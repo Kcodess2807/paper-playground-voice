@@ -2,6 +2,8 @@
 export const SITE = "https://pgpaper.arushk.tech", REPO = "https://github.com/Kcodess2807/paper-playground-voice";
 /** A prepared report about one page. */
 export const report = (path: string) => `${REPO}/issues/new?title=${encodeURIComponent(`Problem on ${path}`)}&body=${encodeURIComponent(`Page: ${SITE}${path}\n\nWhat is wrong? If the paper says otherwise, where?\n`)}`;
+/** A prepared request for the next paper to get a walk of its own. Read by the same person, in the same public list. */
+export const REQUEST = `${REPO}/issues/new?title=${encodeURIComponent("Paper request: ")}&body=${encodeURIComponent("Which paper should get a 3D walk next? Give its title or its arXiv link.\n\nWhat do you want to understand about it?\n")}`;
 
 /** What every value on the site is marked with. */
 export const LABELS = [
