@@ -31,8 +31,23 @@ export async function typedIn(text: string, ask = identify): Promise<Language> {
 const TERMS = ["attention", "transformer", "encoder", "decoder", "embedding", "layer", "gradient", "dataset", "training", "model"];
 
 /** The paper's sentences in reading order, without the reference list. Fragments, formulas, table rows and the authors' names and addresses are left out. A section heading stays with the sentence after it. */
+const SENTENCE = /(?<=[.?!])\s+(?=[A-Z]|\d+(?:\.\d+)* [A-Z])/, SHORTENED = /\b(?:e\.g|i\.e|al|vs|cf|etc|Fig|Eq|resp)\.$/;
+/** A sentence that runs over a page break is put back together on the page where it starts, and the page number between its halves is dropped. One whose second half cannot be found is left out, so that no half sentence is quoted. */
+// ponytail: the second half is taken to be the first piece near the top of the next page that starts in lower case, since a figure or table often comes first there. Read the layout of the PDF if this ever joins the wrong pieces.
+export function mended(body: string[]) {
+  const out = body.map((p) => p.trim().replace(/(?<=\D) \d{1,3}$/, ""));
+  for (let i = 0; i < out.length; i++) {
+    if (/[.?!]$/.test(out[i]) || !out[i]) continue;
+    const tail = out[i].split(SENTENCE).at(-1)!, next = out[i + 1] ?? "", kept = out[i].slice(0, out[i].length - tail.length);
+    const at = [...next.slice(0, 1500).matchAll(/(?:^|(?<=[.?!] ))[a-z]/g)].find((m) => !SHORTENED.test(next.slice(0, m.index).trimEnd()))?.index;
+    if (at === undefined) { out[i] = kept.trimEnd(); continue; }
+    const rest = next.slice(at).split(SENTENCE)[0];
+    out[i] = `${kept}${tail} ${rest}`; out[i + 1] = (next.slice(0, at) + next.slice(at + rest.length)).replace(/\s+/g, " ").trim();
+  }
+  return out;
+}
 export function lines(pages: string[]): Line[] {
-  return clean(pages).body.flatMap((page, i) => page.split(/(?<=[.?!])\s+(?=[A-Z]|\d+(?:\.\d+)* [A-Z])/).map((s) => s.replace(/^[\s\S]*?\bAbstract\s+(?=[A-Z])/, "").trim())
+  return mended(clean(pages).body).flatMap((page, i) => page.split(SENTENCE).map((s) => s.replace(/^[\s\S]*?\bAbstract\s+(?=[A-Z])/, "").trim())
     .filter((s) => s.length >= 40 && s.length <= 500 && !/\S@\S+\.\w/.test(s) && (s.match(/[a-z ]/gi)?.length ?? 0) > s.length * 0.8)
     .map((text) => ({ page: i + 1, text })));
 }

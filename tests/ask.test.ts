@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { TONGUES } from "../components/Hear";
 import { LANGUAGES } from "../lib/sarvam";
-import { chosen, fit, hinglish, typedIn, lines, prompt, written } from "../lib/ask";
+import { chosen, fit, hinglish, typedIn, lines, mended, prompt, written } from "../lib/ask";
 
 test("a paper becomes sentences with their pages, without fragments or references", () => {
   const got = lines([
@@ -14,6 +14,19 @@ test("a paper becomes sentences with their pages, without fragments or reference
     { page: 1, text: "3.3 Position-wise Networks In addition to attention sub-layers, each of the layers contains a fully connected network." },
     { page: 2, text: "We trained on the standard WMT 2014 English-German dataset of about 4.5 million sentence pairs." },
   ]);
+});
+
+test("a sentence cut by a page break is put back together, and half sentences are never quoted", () => {
+  const got = lines([
+    "An attention function can be described as mapping a query and a set of key-value pairs to an output. The output is computed as a weighted sum\n3",
+    "Scaled Dot-Product Attention Figure 2: Multi-head attention consists of several attention layers running in parallel, as in Vaswani et al. and others before them. of the values, where the weight assigned to each value is computed by a compatibility function. In terms of computational complexity, self-attention layers are faster than recurrent layers when the sequence\n6",
+    "length n is smaller than the representation dimensionality d, which is most often the case. We trained the base models for a total of 100,000 steps or 12 hours. This last sentence of the paper stops in the middle of",
+  ]).map((l) => `${l.page}: ${l.text}`);
+  expect(got).toContain("1: The output is computed as a weighted sum of the values, where the weight assigned to each value is computed by a compatibility function.");
+  expect(got).toContain("2: In terms of computational complexity, self-attention layers are faster than recurrent layers when the sequence length n is smaller than the representation dimensionality d, which is most often the case.");
+  expect(got).toContain("3: We trained the base models for a total of 100,000 steps or 12 hours.");
+  expect(got.filter((l) => /weighted sum 3|sequence 6|^\d: (?:of the values|length n)|in the middle of$|parallel\. of/.test(l))).toEqual([]);
+  expect(mended(["Whole. And whole again.", "Nothing here was cut."])).toEqual(["Whole. And whole again.", "Nothing here was cut."]);
 });
 
 test("the model can only choose sentences that exist, and at most three", () => {
