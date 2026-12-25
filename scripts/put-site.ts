@@ -33,7 +33,7 @@ const read = (kept: string) => {
   return [...out];
 };
 /** What the voice panel says while it works. These are not on the page until someone asks, so a browser cannot read them off it. */
-const ALSO = ["Hold to talk", "Let go to send", "Listening. Let go to send.", "Hold the button while you speak, and let go to send.", "Finding the answer in the paper…", "Getting the paper from arXiv…", "Something went wrong. Try again.",
+const ALSO = ["Type it instead", "Not what you said? Correct it", "Send", "Hold to talk", "Let go to send", "Listening. Let go to send.", "Hold the button while you speak, and let go to send.", "Finding the answer in the paper…", "Getting the paper from arXiv…", "Something went wrong. Try again.",
   "We could not reach the server. Check your connection and try again.", "We could not get this paper from arXiv. Check your connection and try again.", "Your browser did not let us use the microphone. Type your question instead.",
   "You asked", "The paper says", "The short answer is", "The answer, read aloud", "The voice did not arrive.", "Try the voice again", "Too many requests. Wait a minute.", "No answer here.", "Undo all", "Back", "Next", "Hear this step in",
   // Talking to the site.

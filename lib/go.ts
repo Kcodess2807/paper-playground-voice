@@ -1,4 +1,4 @@
-import { sayLink } from "./ask.ts";
+import { sayLink, written } from "./ask.ts";
 import { put } from "./hear.ts";
 import { PATHS } from "./path.ts";
 import { explains, measured, stops, type Pick } from "./play.ts";
@@ -89,8 +89,9 @@ const NAMES = ["Transformer", "ResNet", "BERT", "GPT", "LoRA", "diffusion", "pap
 const numbers = (s: string) => (s.match(/\d+(?:\.\d+)?/g) ?? []).sort().join(" ");
 
 /** Hears what someone said to the site, chooses the one thing it can do for them, and says it back in their language. */
-export async function command(audio: Blob, here: Here, ai = { listen, think, put }) {
-  const heard = await ai.listen(audio, NAMES);
+/** What was said, or the same thing typed: a misheard command can be corrected by hand, and nobody has to speak to use the site this way. Typed words skip the listening model, and their language is told from their letters. */
+export async function command(said: Blob | string, here: Here, ai = { listen, think, put }) {
+  const heard = typeof said === "string" ? { text: said, language: written(said) as string | null } : await ai.listen(said, NAMES);
   if (!heard.text?.trim()) throw new Error("No question was heard.");
   const list = can(here), open = PLAYS.find((p) => here.page.replace(/\/$/, "") === `/play/${p.slug}`);
   const did = list[picked(await ai.think(order(heard.text, list, open?.title)), list)] as Can | undefined;

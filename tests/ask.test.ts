@@ -161,6 +161,11 @@ test("what is said to the site can only open a place that is in the list, and th
   // Away from a paper there is nothing to step through, set or ask.
   expect(list.every((c) => c.act.go || c.act.tongue || /^Help/.test(c.say))).toBe(true);
 
+  // The same thing typed is not sent to the listening model, and its language is told from its letters.
+  const deaf = { ...told(line(/Attention Is All You Need/)), listen: async () => { throw new Error("typed words were sent to be heard"); } };
+  const typed = await command("ट्रांसफॉर्मर पेपर खोलो", { page: "/" }, deaf);
+  expect(typed).toMatchObject({ heard: "ट्रांसफॉर्मर पेपर खोलो", act: { go: "/play/attention-is-all-you-need" } });
+
   const opened = await command(VOICE, { page: "/" }, told(line(/Attention Is All You Need/)));
   expect(opened.act).toEqual({ go: TRANSFORMER });
   expect(opened.reply).toBe("[hi-IN] Opening Attention Is All You Need: How AI reads a sentence.");
