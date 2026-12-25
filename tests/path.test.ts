@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "vitest";
-import { DEEPER_PAPERS, GROUPS, PATHS, onPath } from "../lib/path";
+import { expect, test, vi } from "vitest";
+import { BACKS, DEEPER_PAPERS, GROUPS, PATHS, backs, day, days, forget, mark, onPath, studied, walked } from "../lib/path";
 import { measured } from "../lib/play";
 import { PLAYS } from "../lib/plays";
 
@@ -22,4 +22,25 @@ test("a paper on several paths goes on along the one the visitor came by", () =>
   expect(onPath("attention-is-all-you-need", "long-texts")!.path.slug).toBe("long-texts");
   expect(onPath("attention-is-all-you-need", "no-such-path")!.path.slug).toBe("chatgpt");
   expect(onPath("no-such-paper")).toBeUndefined();
+});
+
+test("progress kept in the browser is read with care, and clearing it can be undone", () => {
+  const kept = new Map<string, string>();
+  vi.stubGlobal("localStorage", { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) });
+  mark("resnet"); mark("bert"); mark("resnet");
+  // Someone else's page, or an older version, may have left anything under the key.
+  kept.set(BACKS, JSON.stringify({ resnet: [3, 8], bert: "all", gcn: [1], vgg: [2, 5.5], lora: [-1, 4] }));
+  expect(walked()).toEqual(["resnet", "bert"]);
+  expect(backs()).toEqual({ resnet: [3, 8] });
+  // Two papers walked for the first time, and one try at explaining: three things today. Walking the same paper again is not counted.
+  studied();
+  expect(day(new Date(2026, 11, 5))).toBe("2026-12-05");
+  expect(days()).toEqual({ [day()]: 3 });
+  const undo = forget();
+  expect(walked()).toEqual([]); expect(backs()).toEqual({}); expect(days()).toEqual({});
+  undo();
+  expect(walked()).toEqual(["resnet", "bert"]); expect(backs()).toEqual({ resnet: [3, 8] }); expect(days()).toEqual({ [day()]: 3 });
+  kept.set("days", JSON.stringify({ "2026-12-26": 2, yesterday: 4, "2026-12-27": -1 })); expect(days()).toEqual({ "2026-12-26": 2 });
+  kept.set(BACKS, "not json"); expect(backs()).toEqual({});
+  vi.unstubAllGlobals();
 });

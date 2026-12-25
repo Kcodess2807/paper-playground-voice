@@ -16,7 +16,7 @@
   <img alt="10 Indian languages" src="https://img.shields.io/badge/Indian_languages-10-1B1A18?style=flat-square">
   <img alt="56 papers to walk through" src="https://img.shields.io/badge/papers_to_walk_through-56-1B1A18?style=flat-square">
   <img alt="581 papers on the map" src="https://img.shields.io/badge/papers_on_the_map-581-1B1A18?style=flat-square">
-  <img alt="159 tests" src="https://img.shields.io/badge/tests-159-1B1A18?style=flat-square">
+  <img alt="160 tests" src="https://img.shields.io/badge/tests-160-1B1A18?style=flat-square">
 </p>
 
 ![The paper "Attention Is All You Need" open as a 3D model. On the left, a question typed in Hindi, the two sentences from page 3 of the paper that answer it, one of them also in Hindi, and a short answer in Hindi.](docs/screen-ask.jpg)
@@ -106,6 +106,7 @@ We looked for other sites that do these things and found none. If you know one, 
 | Answers | Written by a model, hard to check | The authors' sentences first, with the page; the model only picks which sentences |
 | Voice | Reads text aloud | Drives the site: opens papers, moves through a walk, changes the model, switches language |
 | Checking yourself | A quiz with fixed answers, or nothing | Say the model back in your own words, in your language, and see which steps you covered and which you left out |
+| Seeing how far you are | An account, or nothing | A progress page kept in your own browser: papers walked, steps explained back, paths and study days. No sign-up, and nothing is sent to us |
 | Language | English | Ask and hear in ten Indian languages; menus in all ten |
 
 Sarvam 105B never writes an address, a setting or a quote. For a command it is shown a numbered list of what can be done from where you are and picks one line. For a question it returns sentence numbers, and the server looks those sentences up in the paper. So it cannot send you somewhere that does not exist or put words in the authors' mouths.
@@ -139,7 +140,7 @@ Sarvam 105B never writes an address, a setting or a quote. For a command it is s
 
 - Next.js, React, TypeScript and three.js. Each paper is one checked file: `papers/<name>/play.json`.
 - A script downloads each paper's PDF and checks every quote and number in that file against the stated page.
-- 159 tests, none of which spend Sarvam credit. The build fails if an API key is in any file git could commit.
+- 160 tests, none of which spend Sarvam credit. The build fails if an API key is in any file git could commit.
 
 [ARCHITECTURE.md](ARCHITECTURE.md) follows one request step by step.
 
@@ -152,7 +153,7 @@ Needs Node 24 or later and a Sarvam API key.
     npm install
     cp .env.example .env     # then paste your key into .env
     npm run dev              # open localhost:3000
-    npm test                 # 159 tests
+    npm test                 # 160 tests
 
     npm run try-ask -- paper.pdf "What is attention?"    # ask a PDF from the terminal
 

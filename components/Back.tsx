@@ -1,11 +1,9 @@
 "use client";
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { BACKS as KEY, backs as kept, studied } from "../lib/path";
 import { Heard, NO_MIC, useTalk } from "./Talk";
 
 type Got = { heard: string; got: number[]; of: number; reply: string; language: string; say: string };
-/** The best try at each paper, kept in this browser only. */
-const KEY = "backs";
-const kept = (): Record<string, [number, number]> => { try { const v = JSON.parse(localStorage.getItem(KEY) ?? "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; } };
 
 /** At the end of a walk, the learner says the model back in their own words and sees which steps they covered. Without a try, it is the list of steps to check oneself against. */
 export function Back({ paper, steps, onVisit }: { paper: string; steps: { id: string; name: string; say: string }[]; onVisit: (id: string) => void }) {
@@ -21,7 +19,7 @@ export function Back({ paper, steps, onVisit }: { paper: string; steps: { id: st
       const r = await fetch("/api/back", { method: "POST", body: form }), a = await r.json();
       if (!r.ok) setProblem(a.problem ?? "Something went wrong. Try again.");
       else {
-        setGot(a); setTyped("");
+        setGot(a); setTyped(""); studied();
         // Only a better try replaces the one remembered.
         const all = kept(), was = all[paper];
         if (!was || a.got.length >= was[0]) { try { localStorage.setItem(KEY, JSON.stringify({ ...all, [paper]: [a.got.length, a.of] })); } catch { /* A browser may keep nothing. */ } setBest([a.got.length, a.of]); }
@@ -52,7 +50,7 @@ export function Back({ paper, steps, onVisit }: { paper: string; steps: { id: st
         <audio key={got.say} src={got.say} controls autoPlay aria-label="The result, read aloud" onError={() => setSilent(true)} />
         {silent && <p>The voice did not arrive. The result is written above.</p>}
       </>}
-      {!got && best && <p>Your best on this paper so far: <b data-keep>{best[0]} / {best[1]}</b></p>}
+      {!got && best && <p>Your best on this paper so far: <b data-keep>{best[0]} / {best[1]}</b>. <a href="/progress">See all your progress</a></p>}
       <p className="label">{got ? "Step by step" : "Or check yourself: say each step, then open it"}</p>
       {steps.map((s, i) => { const hit = got?.got.includes(i); return (
         <details key={s.id} name="recall" data-hit={got ? hit : undefined}>

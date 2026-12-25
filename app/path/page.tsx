@@ -18,7 +18,7 @@ export default function Page() {
       <main id="main">
         <div className="way-top">
           <h1>Paths through the papers</h1>
-          <p className="lead">{PATHS.length} short routes through {PAPERS} papers. On each one, every paper answers what the one before left open, and each starts with a guess.</p>
+          <p className="lead">{PATHS.length} short routes through {PAPERS} papers. On each one, every paper answers what the one before left open, and each starts with a guess. <a href="/progress">See your progress</a></p>
           <nav className="way-jump" aria-label="Kinds of path">{GROUPS.map((g) => <a key={g.id} href={`#${g.id}`}>{g.name}<span>{rest.filter((p) => p.group === g.id).length}</span></a>)}</nav>
         </div>
         <div className="way-first">

@@ -221,4 +221,14 @@ export const onPath = (slug: string, by?: string | null) => { for (const path of
 /** Which papers a visitor has walked to the end, kept only in their own browser. The name of the key is older than the other paths. */
 const KEY = "path-chatgpt";
 export const walked = (): string[] => { try { const v = JSON.parse(localStorage.getItem(KEY) ?? "[]"); return Array.isArray(v) ? v.filter((s) => typeof s === "string" && /^[a-z0-9-]{1,60}$/.test(s)).slice(-200) : []; } catch { return []; } };
-export const mark = (slug: string) => { try { localStorage.setItem(KEY, JSON.stringify([...new Set([...walked(), slug])])); } catch { /* A browser may keep nothing. */ } };
+/** The best try at explaining each paper back: steps covered, and steps in all. Kept in the same browser. */
+export const BACKS = "backs";
+export const backs = (): Record<string, [number, number]> => { try { const v = JSON.parse(localStorage.getItem(BACKS) ?? "{}"); return v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([, b]) => Array.isArray(b) && b.length === 2 && b.every((n) => Number.isInteger(n) && n >= 0 && n <= 99))) as Record<string, [number, number]> : {}; } catch { return {}; } };
+/** How many things a visitor finished on each day, by their own clock: a paper walked for the first time, or a try at explaining one back. Nothing was dated before 26 December 2026. */
+const DAYS = "days";
+export const day = (at = new Date()) => `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, "0")}-${String(at.getDate()).padStart(2, "0")}`;
+export const days = (): Record<string, number> => { try { const v = JSON.parse(localStorage.getItem(DAYS) ?? "{}"); return v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([d, n]) => /^\d{4}-\d\d-\d\d$/.test(d) && Number.isInteger(n) && (n as number) > 0 && (n as number) < 1000).slice(-400)) as Record<string, number> : {}; } catch { return {}; } };
+export const studied = () => { try { const all = days(), d = day(); localStorage.setItem(DAYS, JSON.stringify({ ...all, [d]: (all[d] ?? 0) + 1 })); } catch { /* A browser may keep nothing. */ } };
+/** Wipes all three lists, and hands back a way to put them back. */
+export const forget = () => { try { const was = [KEY, BACKS, DAYS].map((k) => [k, localStorage.getItem(k)] as const); for (const [k] of was) localStorage.removeItem(k); return () => { try { for (const [k, v] of was) if (v) localStorage.setItem(k, v); } catch { /* A browser may keep nothing. */ } }; } catch { return () => {}; } };
+export const mark = (slug: string) => { try { const was = walked(); if (was.includes(slug)) return; localStorage.setItem(KEY, JSON.stringify([...was, slug])); studied(); } catch { /* A browser may keep nothing. */ } };

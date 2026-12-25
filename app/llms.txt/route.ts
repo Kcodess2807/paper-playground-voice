@@ -34,6 +34,7 @@ ${first.map((p) => `  - ${SITE}/play/${p.slug} : ${p.title}`).join("\n")}
 - ${SITE}/path : reading orders for beginners. ${PATHS.map((p) => p.title).join(". ")}.
 - ${SITE}/your-paper : search for any paper or upload a PDF, then study it and ask it questions.
 - At the last step of any walk: explain the model back in your own words, spoken or typed, and see which steps you covered.
+- /progress: what this browser's visitor has walked and explained back. It is kept in the browser only, with no account.
 - ${SITE}/glossary and ${SITE}/about : the words used, and how every number on the site is sourced.
 - ${REPO} : the code, with README.md, SARVAM.md and ARCHITECTURE.md.
 

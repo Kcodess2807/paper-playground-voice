@@ -1233,6 +1233,45 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 .ways-list b { font: 400 1.7rem/1.1 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
 .ways-list a > span:last-child { color: var(--soft); }
 @media (hover: hover) and (pointer: fine) { .ways-list a:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; } }
+/* What a visitor has walked, read from their own browser: tiles in two columns, the papers on the left and how it is going on the right. */
+.mine main { gap: 1.6rem; }
+.mine-grid { display: grid; gap: 1rem; align-items: start; }
+.mine-grid > div { display: grid; gap: 1rem; min-width: 0; }
+@media (min-width: 62rem) { .mine-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+.tile { display: grid; gap: 0.8rem; align-content: start; justify-items: start; padding: 1.5rem; border: 1px solid var(--line); border-radius: 1rem; min-width: 0; }
+.tile > h2 { font: 550 0.9rem/1.3 var(--sans); letter-spacing: 0; color: var(--faint); }
+.tile > h2 span { margin-inline-start: 0.4rem; font-variant-numeric: tabular-nums; }
+.tile > p { color: var(--soft); max-width: 52ch; }
+.mine-head { font: 400 clamp(1.8rem, 3.2vw, 2.6rem)/1.08 var(--serif); letter-spacing: -0.03em; color: var(--fg); text-wrap: balance; }
+.tile > .button { margin-top: 0.4rem; }
+.mine-start { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; }
+.mine-start li { display: flex; align-items: center; gap: 0.8rem; }
+.mine-start li::before { content: ""; flex: none; width: 1.4rem; height: 1.4rem; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--rule); }
+.mine-start li[data-ok="true"]::before { background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F3EEE4' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 0.9rem no-repeat; box-shadow: none; }
+.mine-start li[data-ok="true"] { color: var(--faint); text-decoration: line-through; text-decoration-thickness: 1px; }
+.mine-start a { font-weight: 550; padding-block: 0.3rem; }
+.mine-sum { display: grid; gap: 1.1rem; margin: 0; width: 100%; }
+.mine-sum div { display: grid; gap: 0.2rem; }
+.mine-sum div + div { padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.mine-sum dt { color: var(--soft); }
+.mine-sum dd { margin: 0; font: 400 clamp(2rem, 3vw, 2.6rem)/1 var(--serif); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.mine-list, .mine-paths { list-style: none; margin: 0; padding: 0; width: 100%; }
+.mine-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--line); }
+.mine-list a { flex: 1; min-width: 0; display: grid; gap: 0.2rem; padding: 0.85rem 0; text-decoration: none; }
+.mine-list b { font: 400 1.35rem/1.2 var(--serif); letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.mine-list a > span { color: var(--soft); }
+.mine .tag[data-keep] { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mine-paths { display: grid; gap: 1.1rem; }
+.mine-paths li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0.5rem 1rem; }
+.mine-paths a { font-weight: 550; padding-block: 0.2rem; }
+.mine-paths i { grid-column: 1 / -1; height: 0.4rem; border-radius: 99px; background: linear-gradient(var(--ink) 0 0) left / calc(var(--share) * 100%) 100% no-repeat var(--sand); }
+.mine-days { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); gap: 4px; width: 100%; max-width: 17rem; }
+.mine-days span { aspect-ratio: 1; border-radius: 3px; background: var(--sand); }
+.mine-days span[data-n=""] { background: none; }
+.mine-days span[data-n="1"] { background: var(--ash); }
+.mine-days span[data-n="2"] { background: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .mine-list a:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; } }
+@media (forced-colors: active) { .mine-days span, .mine-paths i { border: 1px solid CanvasText; } .mine-days span[data-n="2"] { background: CanvasText; } }
 /* The list of every path: one to start with, then the rest by kind. */
 .way-index main { gap: clamp(2.6rem, 4.5vw, 4.5rem); padding-top: 6.5rem; }
 .way-index h1 { max-width: none; }

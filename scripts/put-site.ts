@@ -15,7 +15,7 @@ const paper = (s: string) => /^(?:Paper Playground|Arush Karnatak)$/.test(s) || 
 
 const site = process.argv[2] ?? "http://localhost:3333", count = process.argv.includes("--count"), only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : undefined;
 /** Pages whose every word is the site's own. */
-const WHOLE = ["/", "/papers", "/path", "/about", "/your-paper", "/no-such-page"];
+const WHOLE = ["/", "/papers", "/path", "/about", "/your-paper", "/progress", "/no-such-page"];
 /** Pages about one paper. Only what all pages of a kind share is the site's own: the rest is the paper, which stays in English and is read aloud. */
 const KINDS = [
   ["/papers/attention-is-all-you-need", "/papers/resnet", "/papers/gcn"], ["/play/attention-is-all-you-need", "/play/resnet", "/play/gcn"],
@@ -39,6 +39,8 @@ const ALSO = ["Type it instead", "Not what you said? Correct it", "Send", "Hold 
   // Explaining a paper back at the end of its walk.
   "Explain it in your own words", "Hold the button and say what this model does. English, Hindi, Tamil or eight more Indian languages. You have 20 seconds.", "Hold and explain", "Check", "Checking what you said against each step…", "The result, read aloud", "The voice did not arrive. The result is written above.", "Your best on this paper so far:", "Step by step", "Or check yourself: say each step, then open it", "Covered", "Left out", "Go to this step", "Your explanation of this model", "Your browser did not let us use the microphone. Type it instead.",
   "Explaining sends what you say to Sarvam. Sarvam 105B, a language model, checks it against our explanation of each step. No person checks it, and it can miss a point you made.",
+  // The progress page, once there is something to show.
+  "You finished every path you started", "There are more, and each starts with a guess.", "Carry on", "Choose another path", "Explained back", "Not explained back yet", "Clear my progress", "Your progress was cleared.", "Undo", "(done)", "See all your progress",
   // Talking to the site.
   "Talk to the site", "Talk", "Reading every step aloud. Close to stop.", "Read every step from here", "Stop after this step", "Working out what you said…", "You said", "Close", "The reply, read aloud", "Your voice goes to Sarvam, whose models hear, choose and speak.", "You can say: open the Transformer paper, show the paths, next step, or switch to Hindi.", "Your browser did not let us use the microphone."];
 const browser = await chromium.launch({ channel: "msedge" }), page = await browser.newPage();
