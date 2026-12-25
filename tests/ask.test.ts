@@ -57,6 +57,10 @@ test("with a 3D model on screen, the reply names one of its parts by letter, or 
   // The letter after the last part means none.
   expect(chosen("SENTENCES: 1\nPART: B\nANSWER: It is a score.", 5, 1).part).toBeUndefined();
   expect(prompt("What is it?", [], "en-IN")[0].content).not.toContain("PART:");
+  // A follow-up carries the question before it, and a first question carries nothing extra.
+  const after = prompt("Why?", [{ page: 1, text: "One sentence." }], "en-IN", [], { q: "What is a head?", a: "One way of looking." });
+  expect(after[1].content.startsWith("Earlier question: What is a head?\nEarlier answer: One way of looking.\n\nQuestion: Why?")).toBe(true); expect(after[0].content).toContain("question before this one");
+  expect(prompt("Why?", [], "en-IN")[0].content).not.toContain("question before this one"); expect(prompt("Why?", [], "en-IN")[1].content.startsWith("Question: Why?")).toBe(true);
 });
 
 test("a typed question is answered in the language of its letters", () => {

@@ -31,6 +31,8 @@ export function Ask({ pages, parts, onPart, asked, starters = STARTERS, children
     const sent = all.filter((p) => (size += p.length) <= MOST || size === p.length), form = new FormData();
     form.set("pages", JSON.stringify(sent.map((p) => p.slice(0, 40_000))));
     if (parts) form.set("parts", JSON.stringify(parts));
+    // The last question and its answer go along, so "why?" is understood.
+    if (got?.quotes.length) form.set("before", JSON.stringify({ q: got.heard.slice(0, 300), a: got.reply.slice(0, 700) }));
     if (asked.audio) form.set("audio", asked.audio); else form.set("question", asked.question ?? "");
     try {
       const r = await fetch("/api/ask", { method: "POST", body: form }), a = await r.json();

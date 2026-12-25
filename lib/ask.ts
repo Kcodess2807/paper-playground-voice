@@ -59,13 +59,15 @@ export function fit(all: Line[]) {
   return n < 0 ? all : all.slice(0, n);
 }
 
-export function prompt(question: string, sent: Line[], language: Language, parts: string[] = []): Message[] {
+/** The question before this one and what was said to it, so that "why?" or "and the second one?" can be understood. */
+export type Before = { q: string; a: string };
+export function prompt(question: string, sent: Line[], language: Language, parts: string[] = [], before?: Before): Message[] {
   return [
     { role: "system", content: `You help a beginner understand one research paper. You get the paper's sentences, numbered, and the learner's question.
 Reply with exactly these ${parts.length ? "three" : "two"} lines and nothing else, each starting with its label:
 SENTENCES: the numbers of the one to three sentences that most directly answer the question, best first, separated by commas. Prefer a sentence that defines or states the answer over one that only mentions the topic, and leave out any that do not help. Write 0 if none of them answers it.
-${parts.length ? "PART: the learner is looking at a 3D model of this paper, and its parts are listed after the sentences, each with a letter. Write the letter of the one part the answer is about. Choose the last letter, none of these parts, when the answer is about a result, a score, the training, the hardware, the data, a count or the model as a whole.\n" : ""}ANSWER: one or two short sentences in ${how(language, question)}, the way you would explain it to a friend in first year, using only what those sentences say. Do not copy the paper's wording. Keep only the technical terms in English. It will be read aloud, so use no symbols, brackets or lists. If you wrote 0, say only that you could not find this in the paper.` },
-    { role: "user", content: `Question: ${question}\n\nSentences:\n${sent.map((l, i) => `${i + 1}. ${l.text}`).join("\n")}${parts.length ? `\n\nParts of the model:\n${[...parts, "None of these parts"].map((p, i) => `${String.fromCharCode(65 + i)}. ${p}`).join("\n")}` : ""}` },
+${parts.length ? "PART: the learner is looking at a 3D model of this paper, and its parts are listed after the sentences, each with a letter. Write the letter of the one part the answer is about. Choose the last letter, none of these parts, when the answer is about a result, a score, the training, the hardware, the data, a count or the model as a whole.\n" : ""}ANSWER: one or two short sentences in ${how(language, question)}, the way you would explain it to a friend in first year, using only what those sentences say. Do not copy the paper's wording. Keep only the technical terms in English. It will be read aloud, so use no symbols, brackets or lists. If you wrote 0, say only that you could not find this in the paper.${before ? "\nThe learner's question before this one, and the answer they got, come first. The new question may lean on them, as in \"why?\" or \"what about the other one?\". Use them only to understand what is being asked. The answer must still come from the numbered sentences." : ""}` },
+    { role: "user", content: `${before ? `Earlier question: ${before.q}\nEarlier answer: ${before.a}\n\n` : ""}Question: ${question}\n\nSentences:\n${sent.map((l, i) => `${i + 1}. ${l.text}`).join("\n")}${parts.length ? `\n\nParts of the model:\n${[...parts, "None of these parts"].map((p, i) => `${String.fromCharCode(65 + i)}. ${p}`).join("\n")}` : ""}` },
   ];
 }
 
@@ -84,16 +86,16 @@ export function chosen(reply: string, count: number, parts = 0) {
 const kept = new Map<string, Answer>(), KEPT = 500;
 
 /** Hears or reads a question, finds the paper's own sentences that answer it, and writes a short answer in the asker's language. */
-export async function answer(all: Line[], asked: { audio?: Blob; question?: string; parts?: string[] }, ai = { identify, listen, think, translate }): Promise<Answer> {
+export async function answer(all: Line[], asked: { audio?: Blob; question?: string; parts?: string[]; before?: Before }, ai = { identify, listen, think, translate }): Promise<Answer> {
   const times = [Date.now()], lap = <T,>(x: T) => (times.push(Date.now()), x);
-  const key = asked.audio ? "" : createHash("sha256").update(JSON.stringify([(asked.question ?? "").trim().toLowerCase(), asked.parts ?? [], fit(all).map((l) => l.text)])).digest("base64");
+  const key = asked.audio ? "" : createHash("sha256").update(JSON.stringify([(asked.question ?? "").trim().toLowerCase(), asked.parts ?? [], asked.before ?? 0, fit(all).map((l) => l.text)])).digest("base64");
   const before = kept.get(key);
   if (before) return { ...before, took: [0, 0, 0] };
   const heard = lap(asked.audio ? await ai.listen(asked.audio, TERMS) : { text: (asked.question ?? "").trim(), language: await typedIn(asked.question ?? "", ai.identify) });
   if (!heard.text) throw new Error("No question was heard.");
   // A language Bulbul does not speak is answered in English.
   const language: Language = heard.language && heard.language in LANGUAGES ? (heard.language as Language) : "en-IN";
-  const sent = fit(all), parts = asked.parts ?? [], { picks, said, part } = chosen(lap(await ai.think(prompt(heard.text, sent, language, parts))), sent.length, parts.length);
+  const sent = fit(all), parts = asked.parts ?? [], { picks, said, part } = chosen(lap(await ai.think(prompt(heard.text, sent, language, parts, asked.before))), sent.length, parts.length);
   const found = picks.length > 0 && said.length > 0;
   // The paper is in English. For a learner who asked in another language, the sentence that answers best is also put into theirs. If that fails or is slow, it is shown without.
   // ponytail: only the first sentence, because translation costs as much per character as the voice and three would double the price of a question. Translate the others when one is tapped if learners want them.

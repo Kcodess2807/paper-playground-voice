@@ -178,6 +178,18 @@ A guided tour and a spoken "where am I" were added later the same day. Five more
 
 Not measured: real voices, noisy rooms, and commands in the other eight languages.
 
+## Follow-up questions, tried on 25 December 2026
+
+The question before, and the answer it got, are sent with a new question so that Sarvam 105B can tell what "why?" or "and the other one?" refers to. We asked three pairs about "Attention Is All You Need", the second of each pair once on its own and once with the first.
+
+| First question | Follow-up | On its own | With the first question |
+|---|---|---|---|
+| How many layers does the encoder have? | And the decoder? | Said what a decoder does | "The decoder is also made of a stack of six identical layers" |
+| What is multi-head attention? | Why do they use more than one? | Right | Right, same sentence of the paper |
+| BLEU score kitna aaya English to German par? | aur French par? | Right | Right, same sentence of the paper |
+
+So it changed one answer of three for the better and none for the worse. Three pairs is a small trial.
+
 ## What we measured on day 1
 
 `npm run try-sarvam` sends a sentence through the full loop: Bulbul speaks it, Saaras transcribes that audio, and Sarvam 105B is asked to pick one of two actions. Run on 25 December 2026:

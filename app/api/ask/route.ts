@@ -3,7 +3,7 @@ import { allowed, answer, lines, sayLink, trouble } from "../../../lib/ask";
 import { LANGUAGES } from "../../../lib/sarvam";
 
 export const maxDuration = 60;
-const Pages = z.array(z.string().max(40_000)).min(1).max(80), Parts = z.array(z.string().max(200)).max(20);
+const Pages = z.array(z.string().max(40_000)).min(1).max(80), Parts = z.array(z.string().max(200)).max(20), Before = z.object({ q: z.string().min(1).max(300), a: z.string().min(1).max(700) });
 const sorry = (problem: string, status: number) => Response.json({ problem }, { status });
 
 /** A learner's question about one paper, spoken or typed, with the paper's pages as the browser read them. Answers with the paper's own sentences. */
@@ -17,10 +17,13 @@ export async function POST(request: Request) {
   // The parts of the 3D model beside the panel, when the question comes from a paper's 3D page.
   let parts: string[] = [];
   try { parts = Parts.parse(JSON.parse(String(form.get("parts") ?? "[]"))); } catch { /* Without them the answer still comes, it just lights no part. */ }
+  // The question asked just before, when there was one, so a follow-up can be understood. A broken one is left out.
+  let before: z.infer<typeof Before> | undefined;
+  try { before = form.has("before") ? Before.parse(JSON.parse(String(form.get("before")))) : undefined; } catch { /* The question is answered on its own. */ }
   const spoken = audio instanceof Blob && audio.size > 0;
   if (!spoken && !question) return sorry("Ask a question first.", 400);
   try {
-    const a = await answer(lines(read.data), spoken ? { audio, parts } : { question, parts });
+    const a = await answer(lines(read.data), spoken ? { audio, parts, before } : { question, parts, before });
     // How long each step took, where the browser's network panel shows it.
     const timing = ["hear", "find", "translate"].map((step, i) => `${step};dur=${Math.round((a.took[i] ?? 0) * 1000)}`).join(", ");
     return Response.json({ heard: a.heard.text, quotes: a.quotes, reply: a.reply, language: a.language, named: LANGUAGES[a.language], part: a.part, through: a.through, say: sayLink(a.spoken, a.language) }, { headers: { "Server-Timing": timing } });
