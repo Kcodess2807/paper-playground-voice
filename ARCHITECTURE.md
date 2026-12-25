@@ -53,6 +53,22 @@ The pages a visitor sees. **Built.**
 
 The site has no database. Papers, results and the globe are files in the repository, so a number on screen can always be traced to the line it came from.
 
+## How the language is chosen
+
+Nobody picks a language from a menu. One language code is settled at the start of a request and every later step uses it.
+
+| The question is | Who decides the language | How |
+|---|---|---|
+| Spoken | Saaras | We send `language_code: unknown`, and Saaras returns the code with the words |
+| Typed in an Indian script | Our server | `written()` in `lib/ask.ts` reads the script of the letters |
+| Typed in Latin letters | Our server | English, unless `hinglish()` finds everyday Hindi words, and then the reply is Hinglish |
+
+That one code then tells Sarvam 105B which language to write the short answer in, tells Mayura which language to put the best sentence into (skipped for English), and is the `language_code` Bulbul speaks in.
+
+The ten Indian languages and English are one list, `LANGUAGES` in `lib/sarvam.ts`. Adding a language is one line there and its script's range in `lib/ask.ts`.
+
+Two limits. A language outside the list is answered in English. Typed Marathi is answered in Hindi, because the two share a script and the letters alone cannot tell them apart; spoken Marathi is recognised correctly.
+
 ## Where voice joins the site
 
 | Page | What voice adds | State |

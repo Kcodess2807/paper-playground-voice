@@ -1,12 +1,13 @@
 import { expect, test } from "vitest";
-import { chosen, fit, lines, prompt, written } from "../lib/ask";
+import { chosen, fit, hinglish, lines, prompt, written } from "../lib/ask";
 
 test("a paper becomes sentences with their pages, without fragments or references", () => {
   const got = lines([
-    "Attention Is All You Need. An attention function can be described as mapping a query and a set of key-value pairs to an output. 3.3 Position-wise Networks In addition to attention sub-layers, each of the layers contains a fully connected network. Fig. 2 x = 3.1 + 4.2",
+    "Attention Is All You Need. Ashish Vaswani Google Brain someone@example.com Illia Polosukhin Abstract The dominant sequence transduction models are based on complex recurrent networks. Write to someone@example.com for the code and the trained models. An attention function can be described as mapping a query and a set of key-value pairs to an output. 3.3 Position-wise Networks In addition to attention sub-layers, each of the layers contains a fully connected network. Fig. 2 x = 3.1 + 4.2",
     "We trained on the standard WMT 2014 English-German dataset of about 4.5 million sentence pairs. References [1] Someone wrote a very long reference entry that should never be quoted to a learner.",
   ]);
   expect(got).toEqual([
+    { page: 1, text: "The dominant sequence transduction models are based on complex recurrent networks." },
     { page: 1, text: "An attention function can be described as mapping a query and a set of key-value pairs to an output." },
     { page: 1, text: "3.3 Position-wise Networks In addition to attention sub-layers, each of the layers contains a fully connected network." },
     { page: 2, text: "We trained on the standard WMT 2014 English-German dataset of about 4.5 million sentence pairs." },
@@ -39,6 +40,10 @@ test("with a 3D model on screen, the reply names one of its parts by letter, or 
 
 test("a typed question is answered in the language of its letters", () => {
   expect(["What is attention?", "attention kya hota hai?", "attention क्या है?", "attention என்றால் என்ன?", "attention అంటే ఏమిటి?", "attention কী?", "attention ਕੀ ਹੈ?"].map(written)).toEqual(["en-IN", "en-IN", "hi-IN", "ta-IN", "te-IN", "bn-IN", "pa-IN"]);
+  // In Latin letters, English is answered in English and Hinglish in Hinglish.
+  expect(["What problem does this paper solve?", "How many layers does the encoder have?", "attention kya hota hai?", "Dropout kitna use kiya?"].map(hinglish)).toEqual([false, false, true, true]);
+  expect(prompt("attention kya hota hai?", [], "en-IN")[0].content).toContain("Hinglish");
+  expect(prompt("What is attention?", [], "en-IN")[0].content).not.toContain("Hinglish");
 });
 
 test("a long paper is cut to what fits, and the prompt numbers sentences from 1", () => {

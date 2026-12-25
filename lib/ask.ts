@@ -8,8 +8,11 @@ export type Answer = { heard: { text: string; language: string | null }; quotes:
 
 // ponytail: a long paper is cut at this many characters, about 15 pages. Pick sentences by search first if longer papers matter.
 const MOST = 60_000;
-/** How the model is told to write. A question typed in Latin letters may be English or Hinglish, and the answer follows it. */
-const how = (l: Language) => (l === "en-IN" ? "the language of the question: simple English if it is in English, and Hinglish in Latin letters only if the question itself is in Hinglish" : `${LANGUAGES[l]} as students speak it, in its own script`);
+// ponytail: Hinglish is spotted by a short list of everyday Hindi words in Latin letters. Left to choose, the model sometimes answered plain English questions in Hinglish. Ask a model if the list misses too much.
+/** True for a question such as "attention kya hota hai?". */
+export const hinglish = (text: string) => /\b(kya|hai|hain|kaise|kyun|kyu|ka|ki|ke|ko|mein|nahi|hota|hoti|karta|karti|kitna|kitne|kaun|aur|yeh|iska|isme|batao|samjhao|matlab)\b/i.test(text);
+/** How the model is told to write. */
+const how = (l: Language, question: string) => (l !== "en-IN" ? `${LANGUAGES[l]} as students speak it, in its own script` : hinglish(question) ? "Hinglish, in Latin letters" : "simple English");
 /** Said when nothing in the paper answers. We wrote these two. In the other languages the model says it in its own words. */
 const NONE: Partial<Record<Language, string>> = { "en-IN": "I could not find a sentence in this paper that answers that. Try asking it another way.", "hi-IN": "इस पेपर में मुझे इसका जवाब देने वाला वाक्य नहीं मिला। सवाल दूसरे तरीके से पूछकर देखिए।" };
 /** Added to what is read aloud. In the other languages the page is only shown on screen. */
@@ -21,10 +24,10 @@ export const written = (text: string): Language => SCRIPTS.find(([letters]) => l
 /** Words Saaras is told to expect, because technical words are the likeliest to be misheard. */
 const TERMS = ["attention", "transformer", "encoder", "decoder", "embedding", "layer", "gradient", "dataset", "training", "model"];
 
-/** The paper's sentences in reading order, without the reference list. Fragments, formulas and table rows are left out. A section heading stays with the sentence after it. */
+/** The paper's sentences in reading order, without the reference list. Fragments, formulas, table rows and the authors' names and addresses are left out. A section heading stays with the sentence after it. */
 export function lines(pages: string[]): Line[] {
-  return clean(pages).body.flatMap((page, i) => page.split(/(?<=[.?!])\s+(?=[A-Z]|\d+(?:\.\d+)* [A-Z])/).map((s) => s.trim())
-    .filter((s) => s.length >= 40 && s.length <= 500 && (s.match(/[a-z ]/gi)?.length ?? 0) > s.length * 0.8)
+  return clean(pages).body.flatMap((page, i) => page.split(/(?<=[.?!])\s+(?=[A-Z]|\d+(?:\.\d+)* [A-Z])/).map((s) => s.replace(/^[\s\S]*?\bAbstract\s+(?=[A-Z])/, "").trim())
+    .filter((s) => s.length >= 40 && s.length <= 500 && !/\S@\S+\.\w/.test(s) && (s.match(/[a-z ]/gi)?.length ?? 0) > s.length * 0.8)
     .map((text) => ({ page: i + 1, text })));
 }
 
@@ -40,7 +43,7 @@ export function prompt(question: string, sent: Line[], language: Language, parts
     { role: "system", content: `You help a beginner understand one research paper. You get the paper's sentences, numbered, and the learner's question.
 Reply with exactly these ${parts.length ? "three" : "two"} lines and nothing else, each starting with its label:
 SENTENCES: the numbers of the one to three sentences that most directly answer the question, best first, separated by commas. Prefer a sentence that defines or states the answer over one that only mentions the topic, and leave out any that do not help. Write 0 if none of them answers it.
-${parts.length ? "PART: the learner is looking at a 3D model of this paper, and its parts are listed after the sentences, each with a letter. Write the letter of the one part the answer is about. Choose the last letter, none of these parts, when the answer is about a result, a score, the training, the hardware, the data, a count or the model as a whole.\n" : ""}ANSWER: one or two short sentences in ${how(language)}, the way you would explain it to a friend in first year, using only what those sentences say. Do not copy the paper's wording. Keep only the technical terms in English. It will be read aloud, so use no symbols, brackets or lists. If you wrote 0, say only that you could not find this in the paper.` },
+${parts.length ? "PART: the learner is looking at a 3D model of this paper, and its parts are listed after the sentences, each with a letter. Write the letter of the one part the answer is about. Choose the last letter, none of these parts, when the answer is about a result, a score, the training, the hardware, the data, a count or the model as a whole.\n" : ""}ANSWER: one or two short sentences in ${how(language, question)}, the way you would explain it to a friend in first year, using only what those sentences say. Do not copy the paper's wording. Keep only the technical terms in English. It will be read aloud, so use no symbols, brackets or lists. If you wrote 0, say only that you could not find this in the paper.` },
     { role: "user", content: `Question: ${question}\n\nSentences:\n${sent.map((l, i) => `${i + 1}. ${l.text}`).join("\n")}${parts.length ? `\n\nParts of the model:\n${[...parts, "None of these parts"].map((p, i) => `${String.fromCharCode(65 + i)}. ${p}`).join("\n")}` : ""}` },
   ];
 }

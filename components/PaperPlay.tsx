@@ -111,6 +111,7 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
     const all = unpack(location.hash), set = Object.fromEntries(play.knobs.flatMap((k) => (k.options.some(([v]) => v === all[k.key]) ? [[k.key, all[k.key] as number]] : [])));
     if (Object.keys(set).length) { setPick({ ...play.start, ...set }); setMode("change"); setSent(true); }
     if (play.parts.some((p) => p.id === all.at)) { setAt(all.at as string); setMode("walk"); }
+    if (all.ask === true && play.arxiv) setMode("ask");
   }, [play]);
 
   // Part of the path for beginners: walking to the end ticks it off, and leads on to the next paper.
@@ -210,7 +211,7 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
         {mode === "ask" && <>
           {Tabs}
           {/* An answer names the part of the model it is about, and the model turns to show that part. */}
-          <Ask pages={paper} parts={trip.map((id) => whole(play, id).term ?? whole(play, id).name ?? id)} onPart={(i) => { setAt(i === undefined ? "" : trip[i]); setNear(0); setShown(0); }}>
+          <Ask pages={paper} starters={["What problem does this paper solve?", `Explain this part: ${whole(play, trip[1] ?? trip[0]).term}`, "इस पेपर का main idea क्या है?"]} parts={trip.map((id) => whole(play, id).term ?? whole(play, id).name ?? id)} onPart={(i) => { setAt(i === undefined ? "" : trip[i]); setNear(0); setShown(0); }}>
             {part && <p className="shows">The model is now showing <b>{part.name}</b>. <button className="link" onClick={() => visit(at)}>Read about this part</button></p>}
           </Ask>
         </>}

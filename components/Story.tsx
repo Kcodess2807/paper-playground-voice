@@ -353,6 +353,7 @@ export default function Story({ children }: { children: ReactNode }) {
           <div className="hero-copy">
             <h1><span>Walk inside</span> <span>a research paper</span></h1>
             <ul className="doors" onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(null)}>
+              <li><a href="/play/attention-is-all-you-need#ask=true"><b>Ask a paper out loud</b><span>In ten Indian languages, or English</span><i>Ask it</i></a></li>
               {resume ? <li><a href={resume.href}><b>{resume.name}</b><span>{resume.note}</span><i>Carry on</i></a></li> : <li><a href="/path/chatgpt"><b>Understand ChatGPT</b><span>Six papers, one after another</span><i>Start here</i></a></li>}
               {DOORS.map((d, i) => (
                 <li key={d.walk} data-state={i === reel ? (running ? "run" : "on") : undefined}>
