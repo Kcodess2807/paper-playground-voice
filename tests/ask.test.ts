@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { TONGUES } from "../components/Hear";
+import { near, put, step } from "../lib/hear";
+import { TONGUES, said, spoken } from "../lib/tongue";
 import { LANGUAGES } from "../lib/sarvam";
 import { chosen, fit, hinglish, typedIn, lines, mended, prompt, written } from "../lib/ask";
 
@@ -113,4 +115,29 @@ test("a typed question asked twice of the same paper calls Sarvam once", async (
   // Another paper, or the same words spoken, is a new question.
   await answer([{ ...paper[0], text: paper[0].text + " It has more to say here." }], { question: "What is attention, exactly?" }, ai);
   expect(calls).toBe(2);
+});
+
+test("a step is put into a language once, and spoken from the same words after that", async () => {
+  const english = step("attention-is-all-you-need", "in")!; let calls = 0; const ask = async (t: string) => { calls++; return "अनुवाद: " + t.length; };
+  expect(english).toMatch(/^[A-Z].+\. .+/); expect(step("attention-is-all-you-need", "no-such-step")).toBeUndefined(); expect(step("no-such-paper", "in")).toBeUndefined();
+  expect(await put(english, "hi-IN", ask)).toBe(await put(english, "hi-IN", ask)); expect(calls).toBe(1);
+  expect(await put(english, "en-IN", ask)).toBe(english); expect(calls).toBe(1);
+  // A failed translation is not remembered, so the next visitor gets another try.
+  await expect(put(english, "ta-IN", async () => { throw new Error("down"); })).rejects.toThrow(); expect(await put(english, "ta-IN", ask)).toBe(await put(english, "hi-IN", ask)); expect(calls).toBe(2);
+});
+
+test("a visitor is offered their own language, from their browser or their state, and only inside India", () => {
+  expect(spoken(["en-US", "mr-IN", "hi"])).toBe("hi-IN"); expect(spoken(["en-GB", "or"])).toBe("od-IN"); expect(spoken(["en-IN", "fr"])).toBeUndefined();
+  expect(near("IN", "MH")).toBe("mr-IN"); expect(near("IN", "wb")).toBe("bn-IN"); expect(near("IN", "UP")).toBe("hi-IN"); expect(near("IN", "GA")).toBeUndefined(); expect(near("US", "MH")).toBeUndefined(); expect(near(null, null)).toBeUndefined();
+  for (const code of ["MH", "WB", "TN", "KA", "KL", "GJ", "PB", "OD", "AP", "TS"]) expect(Object.keys(TONGUES)).toContain(near("IN", code));
+});
+
+test("the site's own words are there in every language but English, with every number unchanged, and none of them a paper's title", () => {
+  const files = Object.keys(TONGUES).filter((c) => c !== "en-IN").map((c) => JSON.parse(readFileSync(`public/ui/${c}.json`, "utf8")) as Record<string, string>), pieces = Object.keys(files[0]);
+  expect(pieces.length).toBeGreaterThan(200);
+  for (const s of ["Papers", "Paths", "About", "Your paper", "Hold to talk", "Start the path"]) expect(pieces).toContain(s);
+  for (const s of ["Paper Playground", "Attention Is All You Need", "it"]) expect(pieces).not.toContain(s);
+  // A piece may be missing from a language, and then stays in English: one whose translation changed a number is thrown away. No number may differ.
+  for (const f of files) { expect(Object.keys(f).length).toBeGreaterThan(pieces.length * 0.95); for (const [en, to] of Object.entries(f)) { expect(to.trim(), en).not.toBe(""); for (const n of en.match(/\d[\d,.]*\d|\d/g) ?? []) expect(to, en).toContain(n); } }
+  expect(said("  Start \n the   path ")).toBe("Start the path");
 });

@@ -123,9 +123,17 @@ An uploaded paper is read in the browser and the file itself never leaves the de
 | `papers/`, `data/` | Each paper's walk, settings and results, the globe of papers and the recorded models |
 | `docs/` | The two animated diagrams and the script that draws them |
 
+## The site in the visitor's language
+
+The pages are written in English. `components/Tongue.tsx` runs on every page and, once a visitor has chosen another language, swaps the text of menus, buttons and headings for the words in `public/ui/<language>.json`. It remembers what each piece said in English, so the choice can be undone and a change React makes later is seen and swapped too. Paper titles, the papers' own text, code, sums and pictures are left alone.
+
+Nothing is switched without being asked. A visitor who has not chosen is offered one language: the first of their browser's languages that we have, or else the language most spoken in the state their request came from, which `GET /api/near` reads from the headers Vercel adds. The place is not stored. The choice is kept in the browser and is the same one the voice uses.
+
+`scripts/put-site.ts` makes the word files. It opens the built site in a browser, collects the site's own text, and sends each new piece to Sarvam 105B once, in small numbered batches. Text with a number that changes while you use the page stays in English.
+
 ## Tests
 
-`npm test` runs 140 tests with Vitest. 128 cover the paper files, the playgrounds, the paths and the small models. One plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone. Eleven cover asking a paper and hearing a step: splitting it into sentences, reading the model's reply so it can only quote sentences and name parts that exist, telling a typed question's language from its letters, the signed voice links and the limit on use.
+`npm test` runs 143 tests with Vitest. 128 cover the paper files, the playgrounds, the paths and the small models. One plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone. Fourteen cover asking a paper, hearing a step and the site's languages: splitting it into sentences, reading the model's reply so it can only quote sentences and name parts that exist, telling a typed question's language from its letters, the signed voice links, the limit on use, which language a visitor is offered, and that no translated piece of the site changes a number.
 
 The Sarvam calls themselves are not in the test run, because they cost credit. `npm run try-sarvam` and `npm run try-ask` exercise them on demand.
 

@@ -45,6 +45,7 @@ Here you open a paper, walk inside its model in 3D, change a part and see what t
 - If nothing in the paper answers the question, it says so.
 - On a paper's 3D page, the answer also names the part of the model it is about, and the model turns to show that part.
 - Every step of a paper's walk can be read aloud in any of the same languages. Mayura puts the step into your language and Bulbul reads it.
+- The site's own menus, buttons and headings can be shown in any of the ten languages. Sarvam 105B put those words into each language once, and the result is kept in the repository. A visitor is offered the language their browser is set to, or else the one most spoken in their state, and nothing changes until they choose it. The papers themselves stay in English and are read aloud.
 
 ## Languages
 
@@ -78,7 +79,7 @@ Needs Node 24 or later and a Sarvam API key.
                              # or localhost:3000/your-paper and upload a PDF
 
     npm run try-ask -- paper.pdf "What is attention?"    # the same, without the website
-    npm test                 # 140 tests; none of them spend Sarvam credit
+    npm test                 # 143 tests; none of them spend Sarvam credit
 
 Each question uses about one rupee of Sarvam credit, by the estimate in [SARVAM.md](SARVAM.md).
 

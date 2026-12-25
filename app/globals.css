@@ -1235,7 +1235,11 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 .way-group > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1.4rem; }
 .way-group h2 { font: 400 clamp(1.7rem, 2.4vw, 2.4rem)/1.05 var(--serif); letter-spacing: -0.03em; }
 .way-group > div p { color: var(--soft); font-size: 1.05rem; }
-.way-index .ways-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 2.2rem 1.6rem; }
+.way-index .ways-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2.2rem 1.6rem; }
+/* On a wide screen a row of three cards left half the page empty. The heading moves beside its cards, and the cards share the width that is left. */
+@media (min-width: 1100px) { .way-group { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 4.5rem); align-items: start; } .way-group > div { display: grid; gap: 0.8rem; } }
+/* Four cards that do not fit one row make two rows of two, not three and one. */
+@media (min-width: 761px) and (max-width: 1699px) { .way-index .ways-list:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .way-index .ways-list b { font-size: 1.4rem; }
 .way-index .ways-list .filmstrip { transition: border-color 200ms var(--out); }
 @media (hover: hover) and (pointer: fine) { .way-index .ways-list a:hover .filmstrip, .way-first > a:hover { border-color: var(--rule); } }
@@ -1288,6 +1292,28 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 .ask audio { width: 100%; max-width: 26rem; }
 .hear { display: grid; gap: 0.5rem; justify-items: start; }
 .hear audio { width: 100%; max-width: 26rem; height: 2.75rem; }
+/* The offer of the visitor's own language, and the choice at the foot of a page. */
+.tongue-offer { position: fixed; z-index: 5; inset: auto 1rem 1rem auto; max-width: min(26rem, calc(100vw - 2rem)); display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem; padding: 1rem 1.2rem; border-radius: 1rem; background: var(--surface); border: 1px solid var(--rule); box-shadow: 0 0.6rem 2rem color-mix(in srgb, var(--ink) 12%, transparent); }
+.tongue-offer p { flex: 1 1 100%; font-size: 0.98rem; line-height: 1.45; }
+.tongue-offer b { font-weight: 600; }
+.tongue-offer .button { padding: 0.7rem 1.3rem; }
+.tongue-offer .link { min-height: 2.75rem; }
+.tongue-pick { display: grid; gap: 0.5rem; margin-top: 1rem; }
+.tongue-pick select { font: inherit; color: inherit; background: var(--surface); border: 1.5px solid var(--faint); border-radius: 99px; padding: 0.35rem 0.8rem; margin-inline-start: 0.3rem; min-height: 2.75rem; }
+.tongue-pick p { color: var(--faint); font-size: 0.875rem; max-width: 46rem; }
+/* Words in other languages are often longer than the English they stand for. A translated line may wrap where the English one does not, and a long word breaks before it pushes the page wider than the screen. */
+[data-put] { overflow-wrap: anywhere; }
+h1 span[data-put] { white-space: normal; }
+h1[data-put], h1:has([data-put]) { letter-spacing: 0; line-height: 1.2; }
+@media (max-width: 760px) {
+  h1[data-put], h1:has([data-put]) { font-size: clamp(1.7rem, 8vw, 2.4rem); }
+  .bar nav:has([data-put]) { min-width: 0; gap: 0.75rem; overflow-x: auto; scrollbar-width: none; }
+  .bar nav:has([data-put]) > a { flex: none; font-size: 0.85rem; white-space: nowrap; }
+  .bar nav:has([data-put]) .button { padding: 0.6rem 0.8rem; }
+  .bar.site[data-tight] { height: auto; flex-wrap: wrap; gap: 0.1rem 1rem; padding-block: 0.6rem 0.35rem; }
+  .bar.site[data-tight] nav { flex: 1 0 100%; justify-content: space-between; }
+  body:has(.bar.site[data-tight]) { padding-top: 2.7rem; }
+}
 .hear select { font: inherit; color: inherit; background: var(--surface); border: 1.5px solid var(--faint); border-radius: 99px; padding: 0.35rem 0.8rem; margin-inline-start: 0.3rem; }
 .ask .mic { display: flex; align-items: center; gap: 0.7rem; color: var(--soft); font-variant-numeric: tabular-nums; }
 .ask meter { appearance: none; inline-size: 9rem; block-size: 0.5rem; border: 0; border-radius: 99px; background: var(--sand); }

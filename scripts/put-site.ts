@@ -1,0 +1,91 @@
+// Puts the site's own words (menus, buttons, headings; not the papers) into each language with Sarvam 105B, once.
+//   node --env-file=.env scripts/put-site.ts http://localhost:3333          translate what is new
+//   node scripts/put-site.ts http://localhost:3333 --count                  only count, spend nothing
+//   add --only hi-IN to do one language
+// It reads the built site in a browser, so run `npm run build` and `npm start` first. Words already translated are kept, so running it again only pays for what changed.
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { chromium } from "playwright";
+import { LANGUAGES, think, type Language } from "../lib/sarvam.ts";
+import { KEPT, TONGUES } from "../lib/tongue.ts";
+
+const map = JSON.parse(readFileSync("data/map.json", "utf8")) as { papers: { title: string; short: string; say: string; by: string }[] };
+/** A paper's title, its authors and what we say about it are the paper, not the site. */
+const TITLES = [...map.papers.map((p) => p.title), ...readdirSync("papers").filter((d) => existsSync(`papers/${d}/play.json`)).map((d) => JSON.parse(readFileSync(`papers/${d}/play.json`, "utf8")).title as string)].filter((t) => t.length > 5), THEIRS = new Set(map.papers.flatMap((p) => [p.short, p.say, p.by]));
+const paper = (s: string) => /^(?:Paper Playground|Arush Karnatak)$/.test(s) || /, (?:19|20)\d\d\b/.test(s) || THEIRS.has(s) || TITLES.some((t) => s.includes(t)) || /\band \d+ others?\b/.test(s);
+
+const site = process.argv[2] ?? "http://localhost:3333", count = process.argv.includes("--count"), only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : undefined;
+/** Pages whose every word is the site's own. */
+const WHOLE = ["/", "/papers", "/path", "/about", "/your-paper", "/no-such-page"];
+/** Pages about one paper. Only what all pages of a kind share is the site's own: the rest is the paper, which stays in English and is read aloud. */
+const KINDS = [
+  ["/papers/attention-is-all-you-need", "/papers/resnet", "/papers/gcn"], ["/play/attention-is-all-you-need", "/play/resnet", "/play/gcn"],
+  ["/path/chatgpt", "/path/seeing", "/path/small-changes"], ["/deeper/attention-is-all-you-need", "/deeper/deep-residual-learning", "/deeper/ddpm"],
+];
+// ponytail: this is the same rule as swap() in components/Tongue.tsx, written twice because it runs inside the page. Change both together.
+const read = (kept: string) => {
+  const out = new Set<string>(), said = (s: string | null) => (s ?? "").replace(/\s+/g, " ").trim();
+  for (const el of document.body.querySelectorAll("*")) {
+    if (!(el instanceof HTMLElement) || el.closest(kept)) continue;
+    for (const a of ["placeholder", "aria-label"]) if (el.hasAttribute(a)) out.add(said(el.getAttribute(a)));
+    const texts = [...el.childNodes].filter((n) => n.nodeType === 3); if (!texts.length) continue;
+    if (!el.children.length) out.add(said(texts.map((n) => n.nodeValue).join(""))); else for (const n of texts) out.add(said(n.nodeValue));
+  }
+  return [...out];
+};
+/** What the voice panel says while it works. These are not on the page until someone asks, so a browser cannot read them off it. */
+const ALSO = ["Hold to talk", "Let go to send", "Listening. Let go to send.", "Hold the button while you speak, and let go to send.", "Finding the answer in the paper…", "Getting the paper from arXiv…", "Something went wrong. Try again.",
+  "We could not reach the server. Check your connection and try again.", "We could not get this paper from arXiv. Check your connection and try again.", "Your browser did not let us use the microphone. Type your question instead.",
+  "You asked", "The paper says", "The short answer is", "The answer, read aloud", "The voice did not arrive.", "Try the voice again", "Too many requests. Wait a minute.", "No answer here.", "Undo all", "Back", "Next", "Hear this step in"];
+const browser = await chromium.launch({ channel: "msedge" }), page = await browser.newPage();
+const words = async (path: string) => {
+  await page.goto(site + path, { waitUntil: "networkidle" }); await page.waitForTimeout(800); let seen = await page.evaluate(read, KEPT);
+  // A playground keeps its panels behind these buttons.
+  for (const name of ["Walk through it", "Change it", "Ask it"]) { const b = page.getByRole("button", { name, exact: true }).first(); if (await b.isVisible().catch(() => false)) { await b.click().catch(() => {}); await page.waitForTimeout(500); seen = [...seen, ...(await page.evaluate(read, KEPT))]; } }
+  return [...new Set(seen)].filter((s) => /[A-Za-z]{2}/.test(s) && s.length <= 900 && /^[A-Z0-9“]/.test(s) && !paper(s)); };
+const all = new Set<string>(ALSO), sizes: string[] = [];
+for (const path of WHOLE) { const got = await words(path); got.forEach((s) => all.add(s)); sizes.push(`${path}: ${got.length} pieces, ${got.join("").length} characters`); }
+for (const kind of KINDS) {
+  const got: string[][] = []; for (const path of kind) got.push(await words(path));
+  const shared = got[0].filter((s) => got.every((g) => g.includes(s))); shared.forEach((s) => all.add(s));
+  sizes.push(`${kind[0].split("/")[1]} pages: ${shared.length} shared pieces, ${shared.join("").length} characters (of ${got[0].length} on one page)`);
+}
+await browser.close();
+const english = [...all].sort(), letters = english.join("").length;
+console.log(sizes.join("\n")); console.log(`${english.length} pieces, ${letters} characters in all`);
+if (count) { writeFileSync(process.argv[4] ?? "ui-words.txt", english.join("\n")); process.exit(0); }
+
+// Sarvam 105B does this and not Mayura. Mayura is given one piece with nothing around it, and put "0 papers" into Hindi as "zero questions".
+// 105B can be told what the site is and that each line is a button or a heading, and it takes a numbered batch and gives the same numbers back.
+const brief = (language: string) => `You translate the text of a website into ${language}. The site, Paper Playground, teaches AI research papers to beginners: a visitor opens a paper as a 3D model, changes its parts, and asks it questions out loud.
+Each numbered line is a separate menu item, button, heading or sentence from that site. Put each one into simple, natural ${language}, in ${language} script, the way a well-made app in ${language} would say it.
+"Paper" always means a research paper. A "path" is a short course through several papers. "Walk through" and "walk inside" mean exploring a model step by step.
+Keep names (Paper Playground, GPT, BERT, ResNet, arXiv, Sarvam, GitHub, Hugging Face), numbers and symbols as they are. A technical word a student would say in English (AI, model, 3D, PDF, GPU, layer) may be written in ${language} script.
+Write every number in the digits 0 to 9, exactly as given. Reply with the same line numbers, one line for each, and nothing else.`;
+/** Digits of the nine scripts, written 0 to 9, so the numbers on a page all look alike and can be checked. */
+const plain = (s: string) => s.replace(/[\u0966-\u096F\u09E6-\u09EF\u0A66-\u0A6F\u0AE6-\u0AEF\u0B66-\u0B6F\u0BE6-\u0BEF\u0C66-\u0C6F\u0CE6-\u0CEF\u0D66-\u0D6F]/g, (d) => String((d.charCodeAt(0) & 15) - 6));
+/** Bengali once gave 571 for 581. A piece that loses or changes a number is not used, and that text stays in English. */
+const whole = (english: string, to: string) => (english.match(/\d[\d,.]*\d|\d/g) ?? []).every((n) => to.includes(n));
+// The numbers may come back in the language's own digits, as Bengali's did, so any digits count and the order of the lines is trusted.
+const numbered = (reply: string, n: number) => { const got = reply.split("\n").map((l) => /^\s*\p{Nd}+[.)]\s*(.+)$/u.exec(l)?.[1].trim()).filter((l): l is string => !!l); return got.length === n ? got : undefined; };
+/** A batch that does not come back whole is cut in two and asked again. A single piece that fails stays in English. */
+async function put(batch: string[], language: string): Promise<(string | undefined)[]> {
+  let got: string[] | undefined;
+  for (let tries = 0; tries < 3 && !got; tries++) try { got = numbered(await think([{ role: "system", content: brief(language) }, { role: "user", content: batch.map((s, i) => `${i + 1}. ${s}`).join("\n") }]), batch.length); } catch { await new Promise((r) => setTimeout(r, 6000)); }
+  if (got) return got; if (batch.length === 1) return [undefined];
+  const half = Math.ceil(batch.length / 2); return [...(await put(batch.slice(0, half), language)), ...(await put(batch.slice(half), language))];
+}
+mkdirSync("public/ui", { recursive: true });
+await Promise.all((Object.keys(TONGUES) as Language[]).filter((c) => c !== "en-IN" && (!only || c === only)).map(async (code) => {
+  const file = `public/ui/${code}.json`, have: Record<string, string> = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}, batches: string[][] = [[]];
+  for (const s of Object.keys(have)) { have[s] = plain(have[s]); if (!whole(s, have[s])) delete have[s]; }
+  const todo = english.filter((s) => !have[s]), save = () => writeFileSync(file, JSON.stringify(Object.fromEntries(english.filter((s) => have[s]).map((s) => [s, have[s]])), null, 1));
+  save();
+  // An answer may be 1,024 tokens long at most, and these scripts take more tokens than English does, so a batch is kept small.
+  for (const s of todo) { const last = batches.at(-1)!; if (last.length >= 15 || (last.length && [...last, s].join("").length > 450)) batches.push([s]); else last.push(s); }
+  for (const batch of batches.filter((b) => b.length)) {
+    (await put(batch, LANGUAGES[code])).forEach((to, i) => { if (to && whole(batch[i], plain(to))) have[batch[i]] = plain(to); });
+    // Written after every batch, so a run that stops halfway has lost nothing. Words the site no longer has are dropped.
+    save();
+  }
+  console.log(`${code}: ${todo.length} new pieces, ${todo.join("").length} characters, ${english.filter((s) => !have[s]).length} left in English`);
+}));

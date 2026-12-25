@@ -7,7 +7,8 @@ const COUNT = ["", "One paper", "Two papers", "Three papers", "Four papers", "Fi
 const PAPERS = new Set(PATHS.flatMap((p) => p.steps.map((s) => s.slug))).size;
 export const metadata: Metadata = { title: "Paths through the papers | Paper Playground", description: `${PATHS.length} short routes through ${PAPERS} papers, each paper with a guess before you walk inside.`, alternates: { canonical: "/path" } };
 const strip = (p: Way) => <span className="filmstrip">{p.steps.map((s) => <img key={s.slug} src={`/cards/${s.slug}.webp`} alt="" width={640} height={400} loading="lazy" />)}</span>;
-const names = (p: Way) => `${COUNT[p.steps.length]}: ${p.steps.map((s) => s.name).join(", ")}.`;
+// The names of the papers are marked as English, so they stay as they are when the page is shown in another language.
+const names = (p: Way) => <>{COUNT[p.steps.length]}: <span lang="en">{p.steps.map((s) => s.name).join(", ")}.</span></>;
 export default function Page() {
   const [first, ...rest] = PATHS;
   return (

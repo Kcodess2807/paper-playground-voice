@@ -1,5 +1,6 @@
 import type { Level } from "../lib/levels";
 import { report } from "../lib/site";
+import { Pick } from "./Tongue";
 
 const LINKS = [["/papers", "Papers"], ["/path", "Paths"], ["/about", "About"]];
 /** The same way around the site, on every page that is read and not walked. */
@@ -15,6 +16,7 @@ export const Foot = ({ path }: { path: string }) => (
   <footer className="foot">
     <nav aria-label="About this site"><a href="/about">How this site works</a><a href="/glossary">Words to know</a><a href="/about#corrections">Corrections</a><a href={report(path)}>Report a problem with this page</a></nav>
     <p>Built by <a href="/about#who">Arush Karnatak</a>. Explained in our own words, and not yet checked by a reviewer. Not affiliated with the papers&apos; authors.</p>
+    <Pick />
   </footer>
 );
 

@@ -1,0 +1,89 @@
+"use client";
+import { useEffect, useState } from "react";
+import { KEPT, TONGUES, type Tongue, choose, chosen, html, said, spoken } from "../lib/tongue";
+
+type Words = Record<string, string>;
+const loaded = new Map<string, Promise<Words>>();
+const load = (code: Tongue) => loaded.get(code) ?? loaded.set(code, fetch(`/ui/${code}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))).get(code)!;
+
+// The pages are written in English. In another language, the menus, buttons and headings are swapped on the page for words Sarvam 105B made
+// when the site was built. What each piece of text said in English is remembered, so it can be put back, and so that a change React makes is seen.
+// ponytail: the swap works on the finished page, not in each component. Text with a number that changes ("3 of 7") stays in English. Move the words into the components if that list grows.
+const was = new WeakMap<Text, string>(), put = new WeakMap<Text, string>(), ATTRIBUTES = ["placeholder", "aria-label"];
+const english = (n: Text) => (put.get(n) === n.nodeValue ? was.get(n)! : n.nodeValue ?? "");
+const write = (n: Text, to: string) => { if (n.nodeValue === to) return; const from = english(n); was.set(n, from); put.set(n, to); n.nodeValue = to; };
+function swap(root: Element, words: Words | null, code: Tongue) {
+  for (const el of [root, ...root.querySelectorAll("*")]) {
+    if (!(el instanceof HTMLElement) || el.closest(KEPT)) continue;
+    for (const name of ATTRIBUTES) {
+      const now = el.getAttribute(name); if (now === null) continue;
+      // What it said in English is kept beside what we wrote, so a value React has since changed is read as new English.
+      const en = `en${name.replace("-", "")}`, wrote = `put${name.replace("-", "")}`, from = el.dataset[wrote] === now ? el.dataset[en]! : now, to = words?.[said(from)] ?? from;
+      if (to !== now) { el.dataset[en] = from; el.dataset[wrote] = to; el.setAttribute(name, to); }
+    }
+    const texts = [...el.childNodes].filter((n): n is Text => n.nodeType === 3); if (!texts.length) continue;
+    if (!el.children.length) {
+      // Text alone in its element is one piece, even when React keeps it in several.
+      const to = words?.[said(texts.map(english).join(""))];
+      if (to) { texts.forEach((n, i) => write(n, i ? "" : to)); el.lang = html(code); el.dataset.put = to; }
+      else { texts.forEach((n) => write(n, english(n))); if (el.dataset.put !== undefined) { el.removeAttribute("lang"); delete el.dataset.put; } }
+    } else for (const n of texts) {
+      // Text beside a link or a bold word is swapped piece by piece, keeping the spaces around it.
+      const from = english(n), to = words?.[said(from)];
+      write(n, to ? from.replace(/^(\s*)[\s\S]*?(\s*)$/, (_, a, b) => a + to + b) : from);
+    }
+  }
+}
+
+/** Longer words may not fit the menu beside the site's name on a phone. Then the menu takes a row of its own. */
+// ponytail: measured when the language changes, not when the window is resized or the phone is turned.
+function fit() { const bar = document.querySelector(".bar.site"), nav = bar?.querySelector("nav"); if (!bar || !nav) return; bar.removeAttribute("data-tight"); bar.toggleAttribute("data-tight", nav.scrollWidth > nav.clientWidth + 1); }
+
+/** Shows the site in the visitor's language once they choose it, and offers the one their browser or their state suggests. It is never switched for them. */
+export function Site() {
+  const [code, setCode] = useState<Tongue>("en-IN"), [offer, setOffer] = useState<Tongue>();
+  useEffect(() => {
+    const on = (e: Event) => { setCode((e as CustomEvent<Tongue>).detail); setOffer(undefined); }; addEventListener("tongue", on);
+    const kept = chosen(); let live = true;
+    if (kept) setCode(kept); else { const theirs = spoken(navigator.languages); if (theirs) setOffer(theirs); else fetch("/api/near").then((r) => r.json()).then((a) => { if (live && a.language in TONGUES) setOffer(a.language); }).catch(() => {}); }
+    return () => { live = false; removeEventListener("tongue", on); };
+  }, []);
+  useEffect(() => {
+    if (code === "en-IN") { swap(document.body, null, code); return fit(); }
+    let live = true, watch: MutationObserver | undefined;
+    load(code).then((words) => {
+      if (!live) return;
+      swap(document.body, words, code); fit();
+      // Only what changed is looked at again, so a page that redraws many times a second is not read from the top each time.
+      watch = new MutationObserver((changes) => { const roots = new Set<Element>(); for (const c of changes) { const el = c.type === "characterData" ? c.target.parentElement : (c.target as Element); if (el?.isConnected) roots.add(el); } watch!.disconnect(); for (const el of roots) swap(el, words, code); watch!.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRIBUTES }); });
+      watch.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRIBUTES });
+    });
+    return () => { live = false; watch?.disconnect(); };
+  }, [code]);
+  if (!offer || code !== "en-IN") return null;
+  return (
+    <aside className="tongue-offer" aria-label="Language" data-keep>
+      <p>Menus and buttons can be shown in <b lang={html(offer)}>{TONGUES[offer]}</b>. The papers stay in English, and each step can be read aloud.</p>
+      <button className="button" lang={html(offer)} onClick={() => choose(offer)}>{TONGUES[offer]}</button>
+      <button className="link" onClick={() => choose("en-IN")}>Keep English</button>
+    </aside>
+  );
+}
+
+/** The language a visitor chose, for parts that speak or listen in it. */
+export function useTongue() {
+  const [code, setCode] = useState<Tongue>("en-IN");
+  useEffect(() => { const kept = chosen(); if (kept) setCode(kept); const on = (e: Event) => setCode((e as CustomEvent<Tongue>).detail); addEventListener("tongue", on); return () => removeEventListener("tongue", on); }, []);
+  return code;
+}
+
+/** The choice of language, at the foot of every page that is read. */
+export function Pick() {
+  const code = useTongue();
+  return (
+    <div className="tongue-pick">
+      <label>Language <select value={code} onChange={(e) => choose(e.target.value as Tongue)}>{Object.entries(TONGUES).map(([c, name]) => <option key={c} value={c} lang={html(c)}>{name}</option>)}</select></label>
+      {code !== "en-IN" && <p>Menus, buttons and headings were put into this language by Sarvam 105B, a language model, and not checked by a person. The papers stay in English, and each step of a walk can be read aloud.</p>}
+    </div>
+  );
+}

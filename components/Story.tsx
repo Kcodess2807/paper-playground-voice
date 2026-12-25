@@ -351,7 +351,8 @@ export default function Story({ children }: { children: ReactNode }) {
           <div className="pin hero">
           <div className="grab" {...drag} />
           <div className="hero-copy">
-            <h1><span>Walk inside</span> <span>a research paper</span></h1>
+            {/* The headline is one sentence in two lines, which cannot be put into another language half at a time, so it stays as it is. */}
+            <h1 data-keep><span>Walk inside</span> <span>a research paper</span></h1>
             <p>Research papers are written for experts. Here anyone can open one as a 3D model, change its parts, and ask it questions out loud.</p>
             <ul className="doors" onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(null)}>
               <li><a href="/play/attention-is-all-you-need#ask=true"><b>Ask a paper out loud</b><span>In ten Indian languages, or English</span><i>Ask it</i></a></li>
@@ -389,7 +390,7 @@ export default function Story({ children }: { children: ReactNode }) {
             </div>
           );
           return (
-            <section key={p.id} id={p.id} className="scene chapter" data-section={p.id} data-on={on} data-guided={!!c.next || undefined}>
+            <section key={p.id} id={p.id} className="scene chapter" data-keep data-section={p.id} data-on={on} data-guided={!!c.next || undefined}>
               <div className="pin stick">
                 <div className="grab" role="img" aria-label={c.alt} {...drag} />
                 {c.ends && <div className="in-out"><span>{c.ends[0]}</span><a className="button" href={c.walk}>Walk inside</a><span>{c.ends[1]}</span></div>}

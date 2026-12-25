@@ -4,6 +4,7 @@ import "@fontsource-variable/instrument-sans";
 import "./globals.css";
 import { Visits } from "../components/Visits";
 import { Egg } from "../components/Egg";
+import { Site } from "../components/Tongue";
 import { SITE } from "../lib/site";
 
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ export const viewport: Viewport = { themeColor: "#F3EEE4" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}<Egg /><Visits /></body>
+      <body>{children}<Site /><Egg /><Visits /></body>
     </html>
   );
 }

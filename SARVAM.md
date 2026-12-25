@@ -131,6 +131,8 @@ Because of the last row we ask it only about Devanagari, where the answer can on
 
 `GET /api/hear` takes a paper, a step and a language. The server looks the step's words up itself, sends them to Mayura in the `code-mixed` style unless the language is English, and passes Bulbul's stream on. For one step of 137 characters, from a laptop in India:
 
+The site's own words (menus, buttons, headings, about 13,000 characters) are put into each of the ten languages once by `scripts/put-site.ts`, which reads them off the built pages and sends them to Sarvam 105B in numbered batches of up to fifteen. We tried Mayura first. It is given one piece with nothing around it, so short labels went wrong: in the `formal` style "0 papers" came back as "zero questions", and the `code-mixed` style left about half the words in English. It also joins lines, so a batch cannot be taken apart again. Sarvam 105B can be told what the site is and that each line is a button or a heading, and it gives the same numbers back. All ten languages took about 13,000 characters of English each. The results are files in `public/ui`, so showing the site in Tamil costs nothing per visit. They are not checked by a person, and the page says so.
+
 | Language | First sound after | Whole sound after | Saaras heard it back as |
 |---|---|---|---|
 | English | 0.7 s | 1.6 s | `en-IN`, word for word |
