@@ -93,7 +93,8 @@ What still limits the site: Sarvam 105B takes 60 requests a minute on our plan, 
 |---|---|---|
 | `/your-paper` | Ask the uploaded paper a question, spoken or typed; see its own sentences with page numbers and hear a short answer | Built |
 | `/play/<paper>`, the 41 papers with a 3D model and a copy on arXiv | An "Ask it" tab. The browser fetches the paper from arXiv and reads it on the device. The answer names one part of the model by letter, and the model turns to show that part | Built |
-| `/play/attention-is-all-you-need` | "Show me two layers" changes the 3D model and speaks the paper's result | Planned |
+| Every page | A "Talk to the site" button: hold it and say where to go, in any of the eleven languages | Built |
+| `/play/<paper>`, all 44 papers with a 3D model | "Next step" moves the model and reads the step aloud. "Show me two layers" changes the 3D model and speaks the paper's result. A question is handed to the "Ask it" tab | Built |
 | Any study | Listen to a section read aloud | Planned |
 
 An uploaded paper is read in the browser and the file itself never leaves the device. Asking it a question sends the paper's text, up to about 150,000 characters, to our server and on to Sarvam. The panel says so under the question box. A paper longer than about 60,000 characters of sentences is cut there, and the answer says which pages were looked at.
@@ -109,6 +110,18 @@ An uploaded paper is read in the browser and the file itself never leaves the de
 | Someone uses our key to speak their own text | `/api/say` only speaks links that `/api/ask` signed, and a link stops working at the end of the next day | Built |
 | A call fails or the microphone is blocked | Every question can be typed, the reply is always shown as text, and each Sarvam call gives up after 30 seconds with a plain message | Built |
 
+## Talking to the site
+
+`components/Voice.tsx` puts one hold-to-talk button in the corner of every page. It shares its recorder with the "Ask this paper" panel (`components/Talk.tsx`). What was said goes to `/api/go` with the address of the page and, on a paper's page, its settings and the step on show.
+
+`lib/go.ts` then does three things.
+
+1. It writes down everything that can be done from there: six pages, every paper, every path, eleven languages and, on a paper's page, each step, each setting with each of its values, undoing changes, and asking the paper. Settings and steps come from the paper's own file, so a value the page made up is ignored.
+2. Saaras hears the words and Sarvam 105B is given them with that list, numbered. It replies with the number of one line and a copy of the line. The copy decides, because the model often copied the right line beside the number of a neighbouring one. Words that are not a line of the list choose nothing.
+3. The reply is built here, not by the model. For a step it is the step itself, read by the same route that reads steps aloud. For a setting it is the paper's measured result for that design. For anything else it is one sentence. Mayura puts it into the language that was spoken. If the translation drops or changes a number, the English is said.
+
+The page then does the one thing: it moves with the router, so the reply keeps playing while the next page opens. Pressing the button stops whatever is being read aloud.
+
 ## Where the files are
 
 | Path | What it holds |
@@ -117,6 +130,8 @@ An uploaded paper is read in the browser and the file itself never leaves the de
 | `lib/ask.ts` | Turns a paper into numbered sentences, asks Sarvam 105B which ones answer a question, signs voice links and limits use |
 | `app/api/ask`, `app/api/say` | The two server routes the page calls: one answers, one speaks |
 | `components/Ask.tsx` | The "Ask this paper" panel on `/your-paper` |
+| `lib/go.ts`, `app/api/go` | Talking to the site: the list of what can be done, the choice, and the reply |
+| `components/Voice.tsx`, `components/Talk.tsx` | The "Talk to the site" button on every page, and the hold-to-talk recorder it shares with the Ask panel |
 | `scripts/try-sarvam.ts`, `scripts/try-ask.ts` | Real calls to Sarvam from the command line |
 | `scripts/check-key.mjs` | The check that keeps the API key out of the repository |
 | `app/`, `components/` | The pages, the 3D models, the playground and the study sheet |
@@ -133,7 +148,7 @@ Nothing is switched without being asked. A visitor who has not chosen is offered
 
 ## Tests
 
-`npm test` runs 143 tests with Vitest. 128 cover the paper files, the playgrounds, the paths and the small models. One plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone. Fourteen cover asking a paper, hearing a step and the site's languages: splitting it into sentences, reading the model's reply so it can only quote sentences and name parts that exist, telling a typed question's language from its letters, the signed voice links, the limit on use, which language a visitor is offered, and that no translated piece of the site changes a number.
+`npm test` runs 145 tests with Vitest. 128 cover the paper files, the playgrounds, the paths and the small models. One plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone. Sixteen cover asking a paper, hearing a step, the site's languages and talking to the site (a spoken command can only do what is in the list, and a setting changed by voice is answered with the paper's own number): splitting it into sentences, reading the model's reply so it can only quote sentences and name parts that exist, telling a typed question's language from its letters, the signed voice links, the limit on use, which language a visitor is offered, and that no translated piece of the site changes a number.
 
 The Sarvam calls themselves are not in the test run, because they cost credit. `npm run try-sarvam` and `npm run try-ask` exercise them on demand.
 

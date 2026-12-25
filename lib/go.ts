@@ -1,0 +1,100 @@
+import { sayLink } from "./ask.ts";
+import { put } from "./hear.ts";
+import { PATHS } from "./path.ts";
+import { explains, measured, stops, type Pick } from "./play.ts";
+import { PLAYS } from "./plays.ts";
+import { LANGUAGES, listen, think, type Language, type Message } from "./sarvam.ts";
+
+/** What the page does after someone spoke to the site: open a place, change the language, show a step, set the model, or ask the open paper. */
+export type Act = { go?: string; tongue?: Language; at?: string; pick?: Pick; mode?: "change"; /** A question for the open paper, as it was heard. */ ask?: string };
+/** Where the speaker is: the page, and on a paper's page its settings and the step being shown. */
+export type Here = { page: string; pick?: Pick; at?: string };
+type Can = { /** As the model reads it. */ say: string; act: Act; /** Said back in English, before it is put into the speaker's language. */ reply?: string; /** A step of this paper that is read aloud in place of a reply. */ hear?: [string, string] };
+
+const PAGES = [["/", "the home page"], ["/papers", "all papers: the library of every paper, as a list and on a globe"], ["/path", "the paths: reading orders for beginners"], ["/your-paper", "your own paper: search for any paper or upload a PDF to study"], ["/glossary", "the glossary of terms"], ["/about", "the about page: who built this and how sure each number is"]];
+
+/**
+ * Everything a voice can do from where the speaker is. The model only chooses a line of this list by its number,
+ * so whatever is said, nothing else can happen and no address or setting comes from the model.
+ */
+export function can(here: Here): Can[] {
+  const places: Can[] = [
+    ...PAGES.map(([go, name]) => ({ say: `Open ${name}`, act: { go }, reply: `Opening ${name.split(":")[0]}.` })),
+    ...PLAYS.map((p) => ({ say: `Open the paper "${p.title}" (${p.year}): ${p.plain}`, act: { go: `/play/${p.slug}` }, reply: `Opening ${p.title}: ${p.plain}.` })),
+    ...PATHS.map((w) => ({ say: `Open the path "${w.title}"`, act: { go: `/path/${w.slug}` }, reply: `Opening the path: ${w.title}.` })),
+    ...(Object.keys(LANGUAGES) as Language[]).map((code) => ({ say: `Show the site's menus and buttons in ${LANGUAGES[code]}`, act: { tongue: code }, reply: `Menus and buttons are now in ${LANGUAGES[code]}. The papers stay in English.` })),
+  ];
+  const play = PLAYS.find((p) => here.page.replace(/\/$/, "") === `/play/${p.slug}`);
+  if (!play) return places;
+  // What this paper's page can do comes first in the list: it is what someone looking at it most often means.
+  const all: Can[] = [];
+
+  // Only settings this paper offers are taken from the page.
+  const pick: Pick = { ...play.start, ...Object.fromEntries(play.knobs.flatMap((k) => (k.options.some(([v]) => v === here.pick?.[k.key]) ? [[k.key, here.pick![k.key]]] : []))) };
+  const trip = stops(play, pick), i = play.parts.some((p) => p.id === here.at) ? trip.indexOf(explains(play, here.at!)) : -1;
+  const main = play.measures[0], base = measured(play, play.start)!, source = play.by ? "The study" : "The paper";
+  const example = play.knobs[0] && `set ${play.knobs[0].name} to ${play.knobs[0].options.find(([v]) => v !== pick[play.knobs[0].key])?.[1]}`;
+  const settings = play.knobs.length ? `You can change ${play.knobs.map((k) => k.name).join(", ")}. Say, for example: ${example}.` : "This paper has no settings to change.";
+  const step = (id: string, say: string): Can => ({ say, act: { at: id }, hear: [play.slug, id] });
+
+  if (i < 0) all.push(step(trip[0], "Start the walk through this model: show its first step, the next step, and read it aloud"));
+  else {
+    const NEXT = "Next step: go forward, continue, carry on";
+    all.push(i < trip.length - 1 ? step(trip[i + 1], NEXT) : { say: NEXT, act: { mode: "change" }, reply: `That was the last step. ${settings}` });
+    if (i > 0) all.push(step(trip[i - 1], "Previous step: go back one step"));
+    all.push(step(trip[i], "Repeat: read this step aloud again"), step(trip[0], "Start over: go to the first step of the walk"));
+  }
+  all.push({ say: "Show the settings of this model that can be changed", act: { mode: "change" }, reply: settings });
+  for (const k of play.knobs) for (const [value, label] of k.options) if (value !== pick[k.key]) {
+    const next = { ...pick, [k.key]: value }, now = measured(play, next)?.values[main.key], gap = now === undefined ? 0 : now - base.values[main.key];
+    const result = now === undefined ? `${source} gives no result for this version.` : `${main.name}: ${now} ${main.unit}, ${gap ? `${+Math.abs(gap).toFixed(2)} ${gap > 0 ? "higher" : "lower"} than` : "exactly the same as"} the original.`;
+    all.push({ say: `Set ${k.name}${k.hint ? ` (${k.hint})` : ""} to ${label}`, act: { pick: next }, reply: `${k.name}: ${label}. ${result}${now !== undefined && k.why && value !== play.start[k.key] ? ` ${k.why.say}` : ""}` });
+  }
+  if (play.knobs.some((k) => pick[k.key] !== play.start[k.key])) all.push({ say: "Undo every change and go back to the paper's own design", act: { pick: play.start }, reply: `Back to the paper's own design. ${main.name}: ${base.values[main.key]} ${main.unit}.` });
+  if (play.arxiv) all.push({ say: "Answer a question about this paper, or explain something in it", act: { ask: "?" } });
+  return [...all, ...places];
+}
+
+export function order(heard: string, list: Can[], open?: string): Message[] {
+  return [
+    { role: "system", content: `A visitor is speaking to Paper Playground, a website where a beginner opens a famous AI research paper as a 3D model, walks through it step by step, changes its settings and asks it questions. They may speak English, an Indian language, or a mix of the two.${open ? ` The paper "${open}" is open in front of them.` : ""}
+You get what they said, then a numbered list of everything their words can do right now.
+Reply with one line and nothing else: the number of the one line they asked for, then a full stop, then that line copied exactly. People call a paper by its model's common name, such as Transformer, ResNet, BERT, GPT-3, LoRA or diffusion: choose the paper that introduced that model. A path is a reading order of several papers: when they ask for a path, or to understand a whole subject such as ChatGPT, choose a line that opens a path, not a paper. When a paper is open, a question about it or a request to explain something is the line that answers a question. Reply 0 when no line is what they asked for: never choose a line only because it is the nearest.` },
+    { role: "user", content: `They said: ${heard}\n\n${list.map((c, i) => `${i + 1}. ${c.say}`).join("\n")}` },
+  ];
+}
+const bare = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+/**
+ * The line the model chose, or -1 when it chose none. It copies the line as well as its number, and the copy decides:
+ * tried on 25 December 2026, Sarvam 105B often copied the right line beside the number of a neighbouring one.
+ * A copy that is cut short or partly translated still counts when at least half its words are in the numbered line. Other words choose nothing.
+ */
+export function picked(reply: string, list: { say: string }[]) {
+  const [, number, words] = /^\D*?(\d+)?[\s.:)-]*(.*)$/.exec(reply.trim().split("\n")[0]) ?? [], n = +(number ?? 0);
+  const copy = bare(words ?? ""), numbered = n >= 1 && n <= list.length ? n - 1 : -1, exact = list.findIndex((c) => bare(c.say) === copy);
+  if (!copy || exact >= 0 || numbered < 0) return copy ? exact : numbered;
+  const said = copy.split(" "), line = bare(list[numbered].say).split(" ");
+  return said.length > 1 && said.filter((w) => line.includes(w)).length * 2 >= said.length ? numbered : -1;
+}
+
+const NOTHING = "I did not catch a place or an action. You can say: open the Transformer paper, show the paths, or next step.";
+/** Names Saaras should expect to hear. */
+const NAMES = ["Transformer", "ResNet", "BERT", "GPT", "LoRA", "diffusion", "paper", "path", "glossary", "next step"];
+const numbers = (s: string) => (s.match(/\d+(?:\.\d+)?/g) ?? []).sort().join(" ");
+
+/** Hears what someone said to the site, chooses the one thing it can do for them, and says it back in their language. */
+export async function command(audio: Blob, here: Here, ai = { listen, think, put }) {
+  const heard = await ai.listen(audio, NAMES);
+  if (!heard.text?.trim()) throw new Error("No question was heard.");
+  const list = can(here), open = PLAYS.find((p) => here.page.replace(/\/$/, "") === `/play/${p.slug}`);
+  const did = list[picked(await ai.think(order(heard.text, list, open?.title)), list)] as Can | undefined;
+  // The reply is in the language they spoke. A language Bulbul does not speak is answered in English. Asking for a language is answered in that one.
+  const spoke: Language = did?.act.tongue ?? (heard.language && heard.language in LANGUAGES ? (heard.language as Language) : "en-IN");
+  if (did?.hear) return { heard: heard.text, act: did.act, reply: "", language: spoke, say: `/api/hear?${new URLSearchParams({ paper: did.hear[0], part: did.hear[1], language: spoke })}` };
+  // The paper's own answer and its own language reply to a question, so nothing is said here.
+  if (did?.act.ask) return { heard: heard.text, act: { ask: heard.text }, reply: "", language: spoke };
+  const english = did?.reply ?? NOTHING;
+  // ponytail: a translation that drops or changes a number, or spells it out in words, is not used and the reply is said in English. Have the numbers read by rule in each language if English replies turn out to be common.
+  const reply = await ai.put(english, spoke).then((t) => (numbers(t) === numbers(english) ? t : english), () => english), language: Language = reply === english ? "en-IN" : spoke;
+  return { heard: heard.text, act: did?.act ?? {}, reply, language, say: sayLink(reply, language) };
+}

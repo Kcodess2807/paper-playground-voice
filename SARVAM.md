@@ -157,6 +157,23 @@ Nobody who speaks Tamil or Marathi has checked those two. The `classic-colloquia
 
 These are a handful of calls on one afternoon from one home connection, not a benchmark.
 
+## Talking to the site, tried on 25 December 2026
+
+One button on every page takes a spoken command. Saaras hears it, Sarvam 105B picks one line from a numbered list of about 70 things that can be done (about 95 on a paper's page), and Bulbul says the reply. Mayura puts the reply into the speaker's language.
+
+We typed 30 commands to Sarvam 105B as Saaras would hear them, in English, Hindi, Hinglish and Tamil ("heads 32 kar do", "अगला स्टेप", "open resnet", "tell me a joke").
+
+| How the model was asked to reply | Right |
+|---|---|
+| The number of the line only (20 commands) | 14 of 20 |
+| The number, then the line copied out (30 commands, run twice) | 28 of 30, both times |
+
+With the number alone, the model often gave the number of a line next to the right one: "use only one attention head" set 16 heads. Asked to copy the line as well, it copied the right line and still sometimes wrote a neighbour's number, so the copy is what we go by. The misses that remained did nothing, or opened the home page from the home page.
+
+Nine commands were then spoken by Bulbul and sent as sound to the local site. All nine were heard correctly by Saaras. The reply came back in 0.3 to 2.9 seconds, before the voice starts to stream.
+
+Not measured: real voices, noisy rooms, and commands in the other eight languages.
+
 ## What we measured on day 1
 
 `npm run try-sarvam` sends a sentence through the full loop: Bulbul speaks it, Saaras transcribes that audio, and Sarvam 105B is asked to pick one of two actions. Run on 25 December 2026:
@@ -207,7 +224,7 @@ From Sarvam's documentation, pay-as-you-go plan, read on 25 December 2026.
 
 | Feature | Sarvam feature it will use |
 |---|---|
-| Choosing one action from a fixed list | Sarvam 105B with `tools` or a `json_schema` response format, so the reply can only be a valid action |
+| A stricter choice of one action | Talking to the site is built with a numbered list (see above). Sarvam 105B with `tools` or a `json_schema` response format would let the reply be nothing but a valid action. Not tried yet |
 | Hearing technical words correctly | Saaras `keyterms`, filled from the open paper's own vocabulary |
 | Sentences that mix Hindi and English | Saaras `mode`, comparing `transcribe` with `codemix` on recorded speech |
 

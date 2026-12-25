@@ -12,6 +12,7 @@ import { pack, unpack } from "../lib/share";
 import { arxivPages } from "../lib/pdf";
 import { Hear } from "./Hear";
 import { Ask } from "./Ask";
+import { open } from "./Voice";
 import { Levels } from "./Bar";
 import { Choose } from "./Bench";
 import { Light, Model } from "./Model";
@@ -124,6 +125,13 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
   useEffect(() => { if (mode === "walk" && here === trip.length - 1) mark(play.slug); }, [mode, here, trip.length, play.slug]);
   const visit = (id: string, copy = 0) => { setAt(id); setShown(0); setOver(-1); setNear(copy); setMode("walk"); };
   const change = (p: Pick) => { setPick(p); setMode("change"); setAt(""); };
+  // Someone talking to the site can go through the walk, set the model and ask the paper. A result they asked for by voice is shown at once, with no guessing first.
+  const [asked, setAsked] = useState<{ q: string }>();
+  useEffect(() => {
+    open.state = () => ({ pick, at: mode === "walk" ? at : "" });
+    open.act = (a) => { if (a.at) visit(a.at); else if (a.pick) { change(a.pick); setSent(true); } else if (a.mode) { setMode("change"); setAt(""); } else if (a.ask && play.arxiv) { setMode("ask"); setAsked({ q: a.ask }); } };
+    return () => { open.state = open.act = undefined; };
+  });
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (mode !== "walk" || (e.target as HTMLElement).closest?.("input, select, textarea, audio")) return; const to = trip[here + ({ ArrowRight: 1, ArrowLeft: -1 }[e.key] ?? 0)]; if (to && to !== trip[here]) { e.preventDefault(); visit(to); } };
     addEventListener("keydown", key); return () => removeEventListener("keydown", key);
@@ -216,7 +224,7 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
         {mode === "ask" && <>
           {Tabs}
           {/* An answer names the part of the model it is about, and the model turns to show that part. */}
-          <Ask pages={paper} starters={["What problem does this paper solve?", `Explain this part: ${whole(play, trip[1] ?? trip[0]).term}`, "इस पेपर का main idea क्या है?"]} parts={trip.map((id) => whole(play, id).term ?? whole(play, id).name ?? id)} onPart={(i) => { setAt(i === undefined ? "" : trip[i]); setNear(0); setShown(0); }}>
+          <Ask pages={paper} asked={asked} starters={["What problem does this paper solve?", `Explain this part: ${whole(play, trip[1] ?? trip[0]).term}`, "इस पेपर का main idea क्या है?"]} parts={trip.map((id) => whole(play, id).term ?? whole(play, id).name ?? id)} onPart={(i) => { setAt(i === undefined ? "" : trip[i]); setNear(0); setShown(0); }}>
             {part && <p className="shows">The model is now showing <b>{part.name}</b>. <button className="link" onClick={() => visit(at)}>Read about this part</button></p>}
           </Ask>
         </>}

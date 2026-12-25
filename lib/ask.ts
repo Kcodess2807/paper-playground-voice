@@ -106,6 +106,18 @@ export async function answer(all: Line[], asked: { audio?: Blob; question?: stri
   return made;
 }
 
+/** What to tell someone when the question could not be answered, and the status that goes with it. None of these shows the key. */
+export function trouble(e: unknown): [string, number] {
+  const why = (e as Error).message;
+  if (why === "No question was heard.") return ["We could not hear a question in that. Try again, a little closer to the microphone.", 400];
+  // These will not get better by trying again, so the learner is told what is wrong.
+  if (why.startsWith("SARVAM_API_KEY is not set")) return ["Asking is not switched on here yet: this server has no Sarvam key.", 503];
+  if (/answered 40[13]/.test(why)) return ["Sarvam refused this server's key, so it cannot answer right now.", 503];
+  if (why.includes("answered 429")) return ["A lot of people are asking right now. Try again in a few seconds.", 503];
+  if (why.includes("answered 402")) return ["This site's Sarvam credit has run out, so it cannot answer right now.", 503];
+  return ["Sarvam's models did not answer in time. Try again in a moment.", 502];
+}
+
 const mark = (s: string) => createHmac("sha256", process.env.SARVAM_API_KEY ?? "").update(s).digest("base64url");
 /**
  * The address that speaks one reply. It is signed, so nobody can make our key speak a text of their own.

@@ -3,7 +3,11 @@ import { expect, test } from "vitest";
 import { near, put, step } from "../lib/hear";
 import { TONGUES, said, spoken } from "../lib/tongue";
 import { LANGUAGES } from "../lib/sarvam";
-import { chosen, fit, hinglish, typedIn, lines, mended, prompt, written } from "../lib/ask";
+import { chosen, fit, hinglish, typedIn, lines, mended, prompt, sayRequest, written } from "../lib/ask";
+import { can, command, picked } from "../lib/go";
+import { PATHS } from "../lib/path";
+import { measured, stops } from "../lib/play";
+import { PLAYS } from "../lib/plays";
 
 test("a paper becomes sentences with their pages, without fragments or references", () => {
   const got = lines([
@@ -140,4 +144,56 @@ test("the site's own words are there in every language but English, with every n
   // A piece may be missing from a language, and then stays in English: one whose translation changed a number is thrown away. No number may differ.
   for (const f of files) { expect(Object.keys(f).length).toBeGreaterThan(pieces.length * 0.95); for (const [en, to] of Object.entries(f)) { expect(to.trim(), en).not.toBe(""); for (const n of en.match(/\d[\d,.]*\d|\d/g) ?? []) expect(to, en).toContain(n); } }
   expect(said("  Start \n the   path ")).toBe("Start the path");
+});
+
+// Talking to the site. The model is only ever given a numbered list and answers with a number.
+const told = (number: string | ((list: string) => string), heard = { text: "Transformer wala paper kholo", language: "hi-IN" as string | null }) => ({ listen: async () => heard, think: async (m: { content: string }[]) => (typeof number === "string" ? number : number(m[1].content)), put: async (english: string, language: string) => (language === "en-IN" ? english : `[${language}] ${english}`) });
+const line = (say: RegExp) => (list: string) => /^(\d+)\. /.exec(list.split("\n").find((l) => say.test(l)) ?? "")?.[1] ?? "0";
+const VOICE = new Blob(["a voice"]), TRANSFORMER = "/play/attention-is-all-you-need";
+
+test("what is said to the site can only open a place that is in the list, and the reply is in the speaker's language", async () => {
+  const list = can({ page: "/" });
+  for (const go of ["/papers", "/path", "/your-paper", "/about", ...PLAYS.map((p) => `/play/${p.slug}`), ...PATHS.map((w) => `/path/${w.slug}`)]) expect(list.some((c) => c.act.go === go), go).toBe(true);
+  // Away from a paper there is nothing to step through, set or ask.
+  expect(list.every((c) => c.act.go || c.act.tongue)).toBe(true);
+
+  const opened = await command(VOICE, { page: "/" }, told(line(/Attention Is All You Need/)));
+  expect(opened.act).toEqual({ go: TRANSFORMER });
+  expect(opened.reply).toBe("[hi-IN] Opening Attention Is All You Need: How AI reads a sentence.");
+  expect(sayRequest(new URLSearchParams(opened.say!.split("?")[1]))).toEqual({ text: opened.reply, language: "hi-IN" });
+
+  // A number that is not in the list, an address, or words in place of a number: nothing happens, and the speaker is told what they can say.
+  for (const reply of ["0", "9999", "https://example.com", "Open /admin"]) { const none = await command(VOICE, { page: "/" }, told(reply)); expect(none.act, reply).toEqual({}); expect(none.reply).toContain("You can say"); }
+  // The model copies the line beside its number. When the two disagree, the copied line is the one meant.
+  expect(picked("2", list)).toBe(1); expect(picked(`7. ${list[4].say}`, list)).toBe(4); expect(picked(`${list[4].say}`, list)).toBe(4); expect(picked("9999", list)).toBe(-1); expect(picked("3. Delete everything", list)).toBe(-1); expect(picked("3. पाथ: the paths", list)).toBe(2);
+
+  // Asking for a language is answered in that language, whatever was spoken.
+  const tamil = await command(VOICE, { page: "/about" }, told(line(/menus and buttons in Tamil/), { text: "switch to Tamil", language: "en-IN" }));
+  expect(tamil.act).toEqual({ tongue: "ta-IN" }); expect(tamil.language).toBe("ta-IN");
+  await expect(command(VOICE, { page: "/" }, told("1", { text: " ", language: null }))).rejects.toThrow("No question was heard.");
+});
+
+test("on a paper's page a voice walks the steps, sets the model to the paper's own number, and hands a question to the paper", async () => {
+  const play = PLAYS.find((p) => p.slug === "attention-is-all-you-need")!, trip = stops(play, play.start);
+  // A step is read aloud from the paper's own file, in the speaker's language.
+  const first = await command(VOICE, { page: TRANSFORMER }, told(line(/Start the walk through/)));
+  expect(first.act).toEqual({ at: trip[0] }); expect(first.say).toBe(`/api/hear?paper=${play.slug}&part=${trip[0]}&language=hi-IN`);
+  expect((await command(VOICE, { page: TRANSFORMER, at: trip[0] }, told(line(/Next step/)))).act).toEqual({ at: trip[1] });
+  expect((await command(VOICE, { page: TRANSFORMER, at: trip[1] }, told(line(/Previous step/)))).act).toEqual({ at: trip[0] });
+  // After the last step comes changing the model.
+  expect((await command(VOICE, { page: TRANSFORMER, at: trip.at(-1) }, told(line(/Next step/)))).act).toEqual({ mode: "change" });
+
+  // The number said is the one in the paper's table for that design.
+  const one = await command(VOICE, { page: TRANSFORMER }, told(line(/Set Heads .*to 1$/), { text: "use one head", language: "en-IN" }));
+  const score = measured(play, { ...play.start, heads: 1 })!.values.bleu, was = measured(play, play.start)!.values.bleu;
+  expect(one.act).toEqual({ pick: { ...play.start, heads: 1 } });
+  expect(one.reply).toContain(`Translation score: ${score} BLEU, ${+(was - score).toFixed(2)} lower than the original.`);
+  // Every setting on offer is one the paper has, and a setting the page made up is ignored.
+  expect(can({ page: TRANSFORMER, pick: { heads: 7, wings: 2 } }).some((c) => c.act.pick && (c.act.pick.wings !== undefined || c.act.pick.heads === 7))).toBe(false);
+  // A translation that loses the number is not said: the English is.
+  const lost = await command(VOICE, { page: TRANSFORMER }, { ...told(line(/Set Heads .*to 1$/)), put: async () => "एक हेड के साथ स्कोर कम है।" });
+  expect(lost.reply).toBe(one.reply); expect(lost.language).toBe("en-IN");
+
+  const question = await command(VOICE, { page: TRANSFORMER }, told(line(/Answer a question/), { text: "attention kya hota hai?", language: "hi-IN" }));
+  expect(question.act).toEqual({ ask: "attention kya hota hai?" }); expect(question.say).toBeUndefined();
 });

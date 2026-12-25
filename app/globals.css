@@ -62,7 +62,8 @@ h1 span { display: block; overflow: clip; overflow-clip-margin: 0.12em; white-sp
 h1 span:nth-child(2) { animation-delay: 90ms; }
 h1 span:nth-child(3) { animation-delay: 180ms; }
 @keyframes rise { from { opacity: 0; transform: translateY(0.5em); filter: blur(10px); } }
-.reel { position: absolute; right: var(--edge); bottom: 1.9rem; display: flex; align-items: center; gap: 1.6rem; }
+/* It stands to the left of the button for talking to the site, which keeps the corner. */
+.reel { position: absolute; right: calc(var(--edge) + 11.5rem); bottom: 1.9rem; display: flex; align-items: center; gap: 1.6rem; }
 /* The opening list: every paper is a way in. */
 .doors { list-style: none; margin: 0; padding: 0; width: min(100%, 38rem); pointer-events: auto; background: var(--bg); }
 .doors li { position: relative; border-top: 1px solid var(--rule); }
@@ -1282,8 +1283,29 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 .egg:empty { display: none; }
 
 /* Ask the paper out loud. */
-.ask > .button { justify-self: start; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.ask > .button, .voice > .button { justify-self: start; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .ask .button[aria-pressed="true"] { background: none; color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--fg); }
+/* Talking to the site: one button in the same corner of every page, with what was heard and the reply above it. */
+.voice { position: fixed; z-index: 6; inset: auto 1rem 1rem auto; inset-inline: auto max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); display: grid; justify-items: end; gap: 0.6rem; width: min(22rem, calc(100vw - 2rem)); pointer-events: none; }
+.voice > * { pointer-events: auto; }
+.voice > .button { justify-self: end; padding: 0.8rem 1.3rem; box-shadow: 0 0 0 2px var(--bg); }
+.voice > .button[aria-pressed="true"] { background: var(--bg); color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--fg); }
+.voice-said { width: 100%; display: grid; gap: 0.45rem; padding: 0.9rem 1.1rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); color: var(--fg); font-size: 0.95rem; line-height: 1.4; max-height: 60svh; overflow-y: auto; overscroll-behavior: contain; }
+.voice-said .label { margin: 0; }
+.voice-said audio { width: 100%; height: 2.25rem; }
+.voice-said .aside { font-size: 0.85rem; color: var(--faint); }
+.voice-said .link { justify-self: end; font-size: 0.85rem; color: var(--faint); min-height: 1.5rem; }
+.voice-said b { font-weight: 550; }
+/* On the papers page the year counter has the corner, so the button stands above it. */
+@media (min-width: 761px) { body:has(.atlas) .voice { bottom: 6.4rem; } }
+/* The last lines of a page can be scrolled clear of the button. */
+.foot { padding-bottom: 5rem; }
+@media (max-width: 760px) {
+  .voice > .button { padding: 0.65rem 1.05rem; font-size: 0.95rem; }
+  .voice-said { max-height: 45svh; }
+  .walk-card.play-card { padding-bottom: 4.6rem; }
+}
+@media print { .voice { display: none; } }
 .ask .find { max-width: 34rem; }
 .ask .label { margin-top: 0.6rem; scroll-margin-top: 5.5rem; }
 .ask .label + p { font-size: 1.1rem; max-width: 60ch; }
@@ -1304,7 +1326,8 @@ html[data-wait] body { opacity: 0; }
 @media (hover: hover) and (pointer: fine) { .tongue-menu button:not([aria-current]):hover { background: color-mix(in srgb, var(--fg) 8%, transparent); } }
 @media (max-width: 760px) { .tongue-menu { display: none; } }
 /* The offer of the visitor's own language, and the choice at the foot of a page. */
-.tongue-offer { position: fixed; z-index: 5; inset: auto 1rem 1rem auto; max-width: min(26rem, calc(100vw - 2rem)); display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem; padding: 1rem 1.2rem; border-radius: 1rem; background: var(--surface); border: 1px solid var(--rule); box-shadow: 0 0.6rem 2rem color-mix(in srgb, var(--ink) 12%, transparent); }
+/* It sits above the button for talking to the site, not under it. */
+.tongue-offer { position: fixed; z-index: 5; inset: auto 1rem 4.6rem auto; max-width: min(26rem, calc(100vw - 2rem)); display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem; padding: 1rem 1.2rem; border-radius: 1rem; background: var(--surface); border: 1px solid var(--rule); box-shadow: 0 0.6rem 2rem color-mix(in srgb, var(--ink) 12%, transparent); }
 .tongue-offer p { flex: 1 1 100%; font-size: 0.98rem; line-height: 1.45; }
 .tongue-offer b { font-weight: 600; }
 .tongue-offer .button { padding: 0.7rem 1.3rem; }

@@ -1,0 +1,55 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import type { Act } from "../lib/go";
+import { choose, html, type Tongue } from "../lib/tongue";
+import { Heard, useTalk } from "./Talk";
+
+/** What the open page lets a voice do. A paper's page fills this in while it is open. */
+export const open: { state?: () => { pick: Record<string, number>; at: string }; act?: (a: Act) => void } = {};
+
+/**
+ * Talk to the site from any page: open a paper or a path, go through a walk, change the model, switch language.
+ * Every button still works without it. What was heard is always shown, so nobody wonders whether they were understood.
+ */
+export function Voice() {
+  const router = useRouter(), [busy, setBusy] = useState(false), [problem, setProblem] = useState(""), [got, setGot] = useState<{ heard: string; reply: string; language: string; say?: string }>(), [silent, setSilent] = useState(false);
+  const send = async (audio: Blob) => {
+    setBusy(true); setGot(undefined); setSilent(false);
+    const form = new FormData();
+    form.set("audio", audio); form.set("here", JSON.stringify({ page: location.pathname, ...open.state?.() }));
+    try {
+      const r = await fetch("/api/go", { method: "POST", body: form }), a = await r.json();
+      if (!r.ok) setProblem(a.problem ?? "Something went wrong. Try again.");
+      else {
+        const act: Act = a.act;
+        // A question is answered in the paper's own panel, which shows what was heard. This one stays out of its way.
+        setGot(act.ask ? undefined : a);
+        if (act.go) router.push(act.go); else if (act.tongue) choose(act.tongue as Tongue); else open.act?.(act);
+      }
+    } catch { setProblem("We could not reach the server. Check your connection and try again."); }
+    setBusy(false);
+  };
+  const talk = useTalk(send, !busy, setProblem), lang = got && html(got.language);
+
+  return (
+    <aside className="voice" aria-label="Talk to the site">
+      {(talk.listening || busy || problem || got) && (
+        <div className="voice-said" role="status">
+          {talk.listening ? <><p>Listening. Let go to send.</p><Heard mic={talk.mic} /><p className="aside">Your voice goes to Sarvam, whose models hear, choose and speak.</p></>
+            : busy ? <p>Working out what you said…</p>
+            : problem ? <><p>{problem}</p><p className="aside">You can say: open the Transformer paper, show the paths, next step, or switch to Hindi.</p></>
+            : got && <>
+              <p className="label">You said</p>
+              <p lang={lang}>{got.heard}</p>
+              {got.reply && <p lang={lang}><b>{got.reply}</b></p>}
+              {/* The reply is spoken. If the browser will not start it, or Bulbul drops it, the written reply above is enough to go on. */}
+              {got.say && !silent && <audio key={got.say} src={got.say} autoPlay controls aria-label="The reply, read aloud" onError={() => setSilent(true)} />}
+            </>}
+          {!talk.listening && !busy && <button className="link" onClick={() => { setGot(undefined); setProblem(""); }}>Close</button>}
+        </div>
+      )}
+      <button className="button" disabled={busy} {...talk.hold}>{talk.listening ? "Let go to send" : "Talk to the site"}</button>
+    </aside>
+  );
+}

@@ -69,6 +69,21 @@ Hinglish typed in Latin letters is answered in Hinglish. A typed question's lang
 
 Each of the ten was tested on 25 December with a spoken question about the paper "Attention Is All You Need". All ten were heard in the right language, answered in it and spoken back. The spoken questions were made with Bulbul, not recorded from a person, and only the Hindi and English replies were read by someone who knows the language. [SARVAM.md](SARVAM.md) has what was said and heard.
 
+## Talk to the site
+
+Every page has one button, "Talk to the site". Hold it, speak in any of the same languages, and let go.
+
+| You say | What happens |
+|---|---|
+| "Open the Transformer paper", "ट्रांसफॉर्मर वाला पेपर खोलो" | The paper opens, and the site says so in the language you spoke |
+| "Show the path to understand ChatGPT" | The reading order of six papers opens |
+| "Next step", "go back", "read it again" | The 3D model moves to that step, and the step is read aloud |
+| "Use only one head" | The model is rebuilt with one head, and you hear the paper's own measured result for that design |
+| "Why do they use many heads?" | The question goes to the open paper, which answers with its own sentences |
+| "Switch to Bengali" | Menus and buttons change to Bengali |
+
+Sarvam 105B never writes an address or a setting. It is shown a numbered list of what can be done from where you are, and it picks one line. Anything else you say does nothing, and the site tells you what you can say. Every button still works without the voice.
+
 ## Try it
 
 Needs Node 24 or later and a Sarvam API key.
@@ -79,7 +94,7 @@ Needs Node 24 or later and a Sarvam API key.
                              # or localhost:3000/your-paper and upload a PDF
 
     npm run try-ask -- paper.pdf "What is attention?"    # the same, without the website
-    npm test                 # 143 tests; none of them spend Sarvam credit
+    npm test                 # 145 tests; none of them spend Sarvam credit
 
 Each question uses about one rupee of Sarvam credit, by the estimate in [SARVAM.md](SARVAM.md).
 

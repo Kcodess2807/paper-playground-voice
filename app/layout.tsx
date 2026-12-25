@@ -5,6 +5,7 @@ import "./globals.css";
 import { Visits } from "../components/Visits";
 import { Egg } from "../components/Egg";
 import { Site } from "../components/Tongue";
+import { Voice } from "../components/Voice";
 import { SITE } from "../lib/site";
 
 export const metadata: Metadata = {
@@ -22,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {/* Someone who chose another language would see English for a moment on every page. The page waits, for a second and a half at most, until its words are in. */}
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("hear"),d=document.documentElement;if(t&&t!=="en-IN"){d.setAttribute("data-wait","");setTimeout(function(){d.removeAttribute("data-wait")},1500)}}catch(e){}` }} />
-        {children}<Site /><Egg /><Visits /></body>
+        {children}<Site /><Voice /><Egg /><Visits /></body>
     </html>
   );
 }
