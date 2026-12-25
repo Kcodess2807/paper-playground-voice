@@ -18,8 +18,11 @@ export const viewport: Viewport = { themeColor: "#F3EEE4" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body>{children}<Site /><Egg /><Visits /></body>
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        {/* Someone who chose another language would see English for a moment on every page. The page waits, for a second and a half at most, until its words are in. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("hear"),d=document.documentElement;if(t&&t!=="en-IN"){d.setAttribute("data-wait","");setTimeout(function(){d.removeAttribute("data-wait")},1500)}}catch(e){}` }} />
+        {children}<Site /><Egg /><Visits /></body>
     </html>
   );
 }

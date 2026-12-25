@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { KEPT, TONGUES, type Tongue, choose, chosen, html, said, spoken } from "../lib/tongue";
 
 type Words = Record<string, string>;
@@ -49,11 +49,12 @@ export function Site() {
     return () => { live = false; removeEventListener("tongue", on); };
   }, []);
   useEffect(() => {
-    if (code === "en-IN") { swap(document.body, null, code); return fit(); }
+    const shown = () => document.documentElement.removeAttribute("data-wait");
+    if (code === "en-IN") { swap(document.body, null, code); shown(); return fit(); }
     let live = true, watch: MutationObserver | undefined;
     load(code).then((words) => {
       if (!live) return;
-      swap(document.body, words, code); fit();
+      swap(document.body, words, code); fit(); shown();
       // Only what changed is looked at again, so a page that redraws many times a second is not read from the top each time.
       watch = new MutationObserver((changes) => { const roots = new Set<Element>(); for (const c of changes) { const el = c.type === "characterData" ? c.target.parentElement : (c.target as Element); if (el?.isConnected) roots.add(el); } watch!.disconnect(); for (const el of roots) swap(el, words, code); watch!.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRIBUTES }); });
       watch.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRIBUTES });
@@ -75,6 +76,21 @@ export function useTongue() {
   const [code, setCode] = useState<Tongue>("en-IN");
   useEffect(() => { const kept = chosen(); if (kept) setCode(kept); const on = (e: Event) => setCode((e as CustomEvent<Tongue>).detail); addEventListener("tongue", on); return () => removeEventListener("tongue", on); }, []);
   return code;
+}
+
+/** The choice of language in the header, under each language's own name. A list of buttons and not a select, so it looks the same in every browser. */
+export function Menu() {
+  const code = useTongue(), box = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const away = (e: Event) => { if (box.current?.open && !(e instanceof KeyboardEvent ? e.key !== "Escape" : box.current.contains(e.target as Node))) box.current.open = false; };
+    addEventListener("pointerdown", away); addEventListener("keydown", away); return () => { removeEventListener("pointerdown", away); removeEventListener("keydown", away); };
+  }, []);
+  return (
+    <details className="tongue-menu" ref={box} data-keep>
+      <summary aria-label={`Language: ${TONGUES[code]}`}><span lang={html(code)}>{TONGUES[code]}</span></summary>
+      <ul>{Object.entries(TONGUES).map(([c, name]) => <li key={c}><button lang={html(c)} aria-current={c === code || undefined} onClick={() => { choose(c as Tongue); box.current!.open = false; }}>{name}</button></li>)}</ul>
+    </details>
+  );
 }
 
 /** The choice of language, at the foot of every page that is read. */

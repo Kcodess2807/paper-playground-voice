@@ -1,13 +1,13 @@
 import type { Level } from "../lib/levels";
 import { report } from "../lib/site";
-import { Pick } from "./Tongue";
+import { Menu, Pick } from "./Tongue";
 
 const LINKS = [["/papers", "Papers"], ["/path", "Paths"], ["/about", "About"]];
 /** The same way around the site, on every page that is read and not walked. */
 export const Bar = ({ here }: { here?: string }) => (
   <header className="bar site">
     <a className="wordmark" href="/">Paper Playground</a>
-    <nav aria-label="Main">{LINKS.map(([href, name]) => <a key={href} href={href} aria-current={here === href ? "page" : undefined}>{name}</a>)}<a className="button" href="/your-paper" aria-current={here === "/your-paper" ? "page" : undefined}>Your paper</a></nav>
+    <nav aria-label="Main">{LINKS.map(([href, name]) => <a key={href} href={href} aria-current={here === href ? "page" : undefined}>{name}</a>)}<Menu /><a className="button" href="/your-paper" aria-current={here === "/your-paper" ? "page" : undefined}>Your paper</a></nav>
   </header>
 );
 
