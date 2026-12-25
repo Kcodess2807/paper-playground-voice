@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Bar, Foot } from "../../components/Bar";
-import { LABELS, report, REPO } from "../../lib/site";
+import { LABELS, report } from "../../lib/site";
 
 export const metadata: Metadata = { title: "How this site works | Paper Playground", description: "Where every number comes from, how sure it is, what stays on your device, and how to tell us when we are wrong.", alternates: { canonical: "/about" } };
 export default function Page() {
@@ -13,7 +13,6 @@ export default function Page() {
         <section id="who"><h2>Who built this</h2>
           <div>
             <p>Paper Playground is designed and built by Arush Karnatak. It started from one wish: to open a paper and see its model work, instead of reading about it.</p>
-            <p>The code is public, and so is every number&apos;s source. <a href={REPO}>See the code on GitHub</a></p>
           </div>
         </section>
         <section id="labels"><h2>Where every number comes from</h2>
@@ -52,7 +51,7 @@ export default function Page() {
         </section>
         <section id="report"><h2>Tell us when we are wrong</h2>
           <div>
-            <p>Every page has a link at the bottom, “Report a problem with this page”. It opens a short form on GitHub, where <a href={REPO}>this site&apos;s code</a> is public, so you need an account there. Say what is wrong and, if you can, where the paper says otherwise.</p>
+            <p>Every page has a link at the bottom, “Report a problem with this page”. It opens a short form, and you need an account to send it. Say what is wrong and, if you can, where the paper says otherwise.</p>
             <div className="go"><a className="button" href={report("/about")}>Report a problem</a></div>
           </div>
         </section>
