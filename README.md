@@ -32,14 +32,6 @@ Building runs from 25 to 29 December. This table is updated with each day's work
 | 28 Dec | Change the Transformer model by voice and hear the paper's result | Not started |
 | 29 Dec | Phone layout, failure handling, demo video, submission | Not started |
 
-## What existed before the hackathon
-
-Paper Playground itself: live at [paperpg.arushk.tech](https://paperpg.arushk.tech), with its code at [Kcodess2807/paper-playground](https://github.com/Kcodess2807/paper-playground).
-
-The commit "Bring in Paper Playground as it stood before the hackathon" copies that site into this repository unchanged. It holds 44 papers you can walk through, a globe of 581 papers and a page that reads a paper you upload. None of it used voice or any Sarvam product.
-
-Every commit after that one is hackathon work. No commit is backdated.
-
 ## Quick start
 
 Needs Node 24 or later and a Sarvam API key.
