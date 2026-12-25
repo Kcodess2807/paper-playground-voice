@@ -4,18 +4,22 @@
 
 const BASE = "https://api.sarvam.ai";
 
-export type Language = "en-IN" | "hi-IN";
+/** The languages Bulbul speaks, which are the ones a learner can be answered in. */
+export const LANGUAGES = { "en-IN": "English", "hi-IN": "Hindi", "bn-IN": "Bengali", "gu-IN": "Gujarati", "kn-IN": "Kannada", "ml-IN": "Malayalam", "mr-IN": "Marathi", "od-IN": "Odia", "pa-IN": "Punjabi", "ta-IN": "Tamil", "te-IN": "Telugu" } as const;
+export type Language = keyof typeof LANGUAGES;
 export type Message = { role: "system" | "user" | "assistant"; content: string };
 
 async function call(path: string, init: RequestInit) {
   const key = process.env.SARVAM_API_KEY;
   if (!key) throw new Error("SARVAM_API_KEY is not set. Copy .env.example to .env and add your key.");
   // Sarvam usually answers in a few seconds. Without a limit, one stuck call would leave the learner waiting for ever.
-  const res = await fetch(BASE + path, {
+  const send = () => fetch(BASE + path, {
     ...init,
     signal: AbortSignal.timeout(30_000),
     headers: { ...init.headers, "api-subscription-key": key },
   });
+  // A connection that fails to open is tried once more. A call that ran out of time is not, because the learner has waited long enough.
+  const res = await send().catch((e: Error) => { if (e.name === "TimeoutError") throw e; return send(); });
   if (!res.ok) {
     const body = (await res.text()).split(key).join("[key]").slice(0, 300);
     throw new Error(`Sarvam ${path} answered ${res.status}: ${body}`);

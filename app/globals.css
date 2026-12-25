@@ -865,7 +865,7 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 .toy .stop { display: grid; gap: 0.8rem; align-content: start; min-height: 13rem; }
 .toy .stop p { font-size: 1.2rem; color: var(--fg); }
 .toy .link:disabled { opacity: 0.35; cursor: default; }
-.modes { display: grid; grid-template-columns: 1fr 1fr; padding: 0.25rem; border-radius: 0.9rem; background: var(--sand); }
+.modes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 0.25rem; border-radius: 0.9rem; background: var(--sand); }
 .modes button { font: 550 1rem/1 var(--sans); color: inherit; background: none; border: 0; border-radius: 0.7rem; padding: 0.75rem; cursor: pointer; transition: background-color 160ms; }
 .modes button[aria-pressed="true"] { background: var(--surface); }
 .button.quiet { justify-self: start; align-self: start; background: none; color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--fg); }
@@ -1100,7 +1100,7 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 }
 .play-card p.onward { display: grid; grid-template-columns: 1fr; }
 /* Close up, the model can reach behind the words, so it fades out before them. */
-@media (min-width: 1025px) { .play-card[data-mode="walk"] { isolation: isolate; } .play-card[data-mode="walk"]::before { content: ""; position: fixed; z-index: -1; inset: 0 auto 0 0; width: calc(min(25rem, 34vw) + var(--edge) + 3rem); background: linear-gradient(90deg, var(--bg) 88%, transparent); pointer-events: none; } }
+@media (min-width: 1025px) { .play-card:is([data-mode="walk"], [data-mode="ask"]) { isolation: isolate; } .play-card:is([data-mode="walk"], [data-mode="ask"])::before { content: ""; position: fixed; z-index: -1; inset: 0 auto 0 0; width: calc(min(25rem, 34vw) + var(--edge) + 3rem); background: linear-gradient(90deg, var(--bg) 88%, transparent); pointer-events: none; } }
 
 /* A paper in more depth. */
 .deeper main { gap: clamp(2.5rem, 5vw, 4.5rem); }
@@ -1257,3 +1257,10 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 .ask .label + p { font-size: 1.1rem; max-width: 60ch; }
 .ask audio { width: 100%; max-width: 26rem; }
 .ask [role="status"]:empty { display: none; }
+/* Beside a 3D model the panel sits in the narrow card. */
+.play-card .ask { display: grid; gap: 0.8rem; }
+.play-card .ask h3 { font: 400 1.6rem/1.1 var(--serif); letter-spacing: -0.02em; }
+.play-card .ask p { font-size: 1rem; }
+/* The card scrolls, which would cut the focus ring at its edge. */
+.play-card .ask .find { margin-inline: 3px; }
+.play-card .ask .shows { color: var(--fg); padding: 0.7rem 0.9rem; border-radius: 0.8rem; background: var(--sand); }

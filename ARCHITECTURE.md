@@ -57,6 +57,7 @@ The site has no database. Papers, results and the globe are files in the reposit
 | Page | What voice adds | State |
 |---|---|---|
 | `/your-paper` | Ask the uploaded paper a question, spoken or typed; see its own sentences with page numbers and hear a short answer | Built |
+| `/play/<paper>`, the 41 papers with a 3D model and a copy on arXiv | An "Ask it" tab. The browser fetches the paper from arXiv and reads it on the device. The answer names one part of the model by letter, and the model turns to show that part | Built |
 | `/play/attention-is-all-you-need` | "Show me two layers" changes the 3D model and speaks the paper's result | Planned |
 | Any study | Listen to a section read aloud | Planned |
 
@@ -89,7 +90,7 @@ An uploaded paper is read in the browser and the file itself never leaves the de
 
 ## Tests
 
-`npm test` runs 133 tests with Vitest. 127 cover the paper files, the playgrounds, the paths and the small models. One plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone. Five cover asking a paper: splitting it into sentences, reading the model's reply so it can only quote sentences that exist, the signed voice links and the limit on use.
+`npm test` runs 135 tests with Vitest. 127 cover the paper files, the playgrounds, the paths and the small models. One plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone. Seven cover asking a paper: splitting it into sentences, reading the model's reply so it can only quote sentences and name parts that exist, telling a typed question's language from its letters, the signed voice links and the limit on use.
 
 The Sarvam calls themselves are not in the test run, because they cost credit. `npm run try-sarvam` and `npm run try-ask` exercise them on demand.
 

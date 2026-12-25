@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { chosen, fit, lines, prompt } from "../lib/ask";
+import { chosen, fit, lines, prompt, written } from "../lib/ask";
 
 test("a paper becomes sentences with their pages, without fragments or references", () => {
   const got = lines([
@@ -14,9 +14,31 @@ test("a paper becomes sentences with their pages, without fragments or reference
 });
 
 test("the model can only choose sentences that exist, and at most three", () => {
-  expect(chosen("2, 9, 2, 1, 3, 4\nAttention maps a query to an output.", 5)).toEqual({ picks: [1, 0, 2], said: "Attention maps a query to an output." });
-  expect(chosen("0\nNothing.", 5).picks).toEqual([]);
+  expect(chosen("SENTENCES: 2, 9, 2, 1, 3.2.2, 3, 4\nANSWER: Attention maps a query to an output.", 5)).toEqual({ picks: [1, 0, 2], said: "Attention maps a query to an output." });
+  expect(chosen("SENTENCES: 0\nANSWER: Nothing.", 5).picks).toEqual([]);
   expect(chosen("", 5)).toEqual({ picks: [], said: "" });
+  // A reply the model wrote twice is read once, and Hindi is kept whole.
+  expect(chosen("**Sentences:** 4\nAnswer: यह पेज 3 पर है।\nSENTENCES: 4\nANSWER: यह पेज 3 पर है।", 5)).toEqual({ picks: [3], said: "यह पेज 3 पर है।" });
+});
+
+test("with a 3D model on screen, the reply names one of its parts by letter, or none", () => {
+  expect(chosen("SENTENCES: 2\nPART: C\nANSWER: Words look at each other.", 5, 8)).toEqual({ picks: [1], part: 2, said: "Words look at each other." });
+  expect(chosen("SENTENCES: 2\nPART: b. Multi-head self-attention\nANSWER: Yes.", 5, 8).part).toBe(1);
+  expect(chosen("SENTENCES: 7, 144\nPART: none\nANSWER: It got 28.4.", 200, 8).part).toBeUndefined();
+  expect(chosen("SENTENCES: 2\nANSWER: The paper uses 6 layers.", 5, 8)).toEqual({ picks: [1], said: "The paper uses 6 layers." });
+  expect(chosen("SENTENCES: 2\nPART: K\nANSWER: There is no eleventh part.", 5, 8).part).toBeUndefined();
+  expect(chosen("SENTENCES: 2\nPART: C\nANSWER: No model is on screen.", 5).part).toBeUndefined();
+  const asked = prompt("What is it?", [{ page: 1, text: "One sentence." }], "ta-IN", ["Softmax"]);
+  expect(asked[0].content).toContain("PART:");
+  expect(asked[0].content).toContain("Tamil");
+  expect(asked[1].content).toContain("Parts of the model:\nA. Softmax\nB. None of these parts");
+  // The letter after the last part means none.
+  expect(chosen("SENTENCES: 1\nPART: B\nANSWER: It is a score.", 5, 1).part).toBeUndefined();
+  expect(prompt("What is it?", [], "en-IN")[0].content).not.toContain("PART:");
+});
+
+test("a typed question is answered in the language of its letters", () => {
+  expect(["What is attention?", "attention kya hota hai?", "attention क्या है?", "attention என்றால் என்ன?", "attention అంటే ఏమిటి?", "attention কী?", "attention ਕੀ ਹੈ?"].map(written)).toEqual(["en-IN", "en-IN", "hi-IN", "ta-IN", "te-IN", "bn-IN", "pa-IN"]);
 });
 
 test("a long paper is cut to what fits, and the prompt numbers sentences from 1", () => {

@@ -1,15 +1,23 @@
 import { clean } from "./read-paper.ts";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { listen, think, type Language, type Message } from "./sarvam.ts";
+import { LANGUAGES, listen, think, type Language, type Message } from "./sarvam.ts";
 
 /** One sentence of a paper and the page it is on. */
 export type Line = { page: number; text: string };
-export type Answer = { heard: { text: string; language: string | null }; quotes: Line[]; reply: string; language: Language; /** The reply as it is read aloud, with the page it came from. */ spoken: string; /** Seconds each step took: hearing, then finding. */ took: number[]; /** Set when the paper was too long to send whole: the last page we looked at. */ through?: number };
+export type Answer = { heard: { text: string; language: string | null }; quotes: Line[]; reply: string; language: Language; /** The reply as it is read aloud, with the page it came from. */ spoken: string; /** Seconds each step took: hearing, then finding. */ took: number[]; /** Which part of the model on screen the answer is about, counted from 0. */ part?: number; /** Set when the paper was too long to send whole: the last page we looked at. */ through?: number };
 
 // ponytail: a long paper is cut at this many characters, about 15 pages. Pick sentences by search first if longer papers matter.
 const MOST = 60_000;
-const NAMES: Record<Language, string> = { "en-IN": "simple English, or Hinglish in Latin letters if the question is in Hinglish", "hi-IN": "Hindi as students speak it, in Devanagari" };
-const NONE: Record<Language, string> = { "en-IN": "I could not find a sentence in this paper that answers that. Try asking it another way.", "hi-IN": "इस पेपर में मुझे इसका जवाब देने वाला वाक्य नहीं मिला। सवाल दूसरे तरीके से पूछकर देखिए।" };
+/** How the model is told to write. A question typed in Latin letters may be English or Hinglish, and the answer follows it. */
+const how = (l: Language) => (l === "en-IN" ? "the language of the question: simple English if it is in English, and Hinglish in Latin letters only if the question itself is in Hinglish" : `${LANGUAGES[l]} as students speak it, in its own script`);
+/** Said when nothing in the paper answers. We wrote these two. In the other languages the model says it in its own words. */
+const NONE: Partial<Record<Language, string>> = { "en-IN": "I could not find a sentence in this paper that answers that. Try asking it another way.", "hi-IN": "इस पेपर में मुझे इसका जवाब देने वाला वाक्य नहीं मिला। सवाल दूसरे तरीके से पूछकर देखिए।" };
+/** Added to what is read aloud. In the other languages the page is only shown on screen. */
+const PAGE: Partial<Record<Language, (page: number) => string>> = { "en-IN": (n) => ` This is on page ${n}.`, "hi-IN": (n) => ` यह पेज ${n} पर लिखा है।` };
+const SCRIPTS: [RegExp, Language][] = [[/[\u0980-\u09FF]/, "bn-IN"], [/[\u0A00-\u0A7F]/, "pa-IN"], [/[\u0A80-\u0AFF]/, "gu-IN"], [/[\u0B00-\u0B7F]/, "od-IN"], [/[\u0B80-\u0BFF]/, "ta-IN"], [/[\u0C00-\u0C7F]/, "te-IN"], [/[\u0C80-\u0CFF]/, "kn-IN"], [/[\u0D00-\u0D7F]/, "ml-IN"], [/[\u0900-\u097F]/, "hi-IN"]];
+// ponytail: typed Marathi uses the same letters as Hindi, so it is answered in Hindi. Spoken Marathi is told apart by Saaras. Ask a model which it is if typed Marathi matters.
+/** The language of a typed question, from the letters it is written in. */
+export const written = (text: string): Language => SCRIPTS.find(([letters]) => letters.test(text))?.[1] ?? "en-IN";
 /** Words Saaras is told to expect, because technical words are the likeliest to be misheard. */
 const TERMS = ["attention", "transformer", "encoder", "decoder", "embedding", "layer", "gradient", "dataset", "training", "model"];
 
@@ -27,34 +35,38 @@ export function fit(all: Line[]) {
   return n < 0 ? all : all.slice(0, n);
 }
 
-export function prompt(question: string, sent: Line[], language: Language): Message[] {
+export function prompt(question: string, sent: Line[], language: Language, parts: string[] = []): Message[] {
   return [
     { role: "system", content: `You help a beginner understand one research paper. You get the paper's sentences, numbered, and the learner's question.
-Line 1 of your reply: the numbers of the one to three sentences that most directly answer the question, best first, separated by commas. Prefer a sentence that defines or states the answer over one that only mentions the topic, and leave out any that do not help. Write 0 if none of them answers it.
-Line 2: answer the question in one or two short sentences in ${NAMES[language]}, the way you would explain it to a friend in first year, using only what those sentences say. Do not copy the paper's wording. Keep only the technical terms in English. It will be read aloud, so use no symbols, brackets or lists.` },
-    { role: "user", content: `Question: ${question}\n\nSentences:\n${sent.map((l, i) => `${i + 1}. ${l.text}`).join("\n")}` },
+Reply with exactly these ${parts.length ? "three" : "two"} lines and nothing else, each starting with its label:
+SENTENCES: the numbers of the one to three sentences that most directly answer the question, best first, separated by commas. Prefer a sentence that defines or states the answer over one that only mentions the topic, and leave out any that do not help. Write 0 if none of them answers it.
+${parts.length ? "PART: the learner is looking at a 3D model of this paper, and its parts are listed after the sentences, each with a letter. Write the letter of the one part the answer is about. Choose the last letter, none of these parts, when the answer is about a result, a score, the training, the hardware, the data, a count or the model as a whole.\n" : ""}ANSWER: one or two short sentences in ${how(language)}, the way you would explain it to a friend in first year, using only what those sentences say. Do not copy the paper's wording. Keep only the technical terms in English. It will be read aloud, so use no symbols, brackets or lists. If you wrote 0, say only that you could not find this in the paper.` },
+    { role: "user", content: `Question: ${question}\n\nSentences:\n${sent.map((l, i) => `${i + 1}. ${l.text}`).join("\n")}${parts.length ? `\n\nParts of the model:\n${[...parts, "None of these parts"].map((p, i) => `${String.fromCharCode(65 + i)}. ${p}`).join("\n")}` : ""}` },
   ];
 }
 
-/** Reads the model's reply: which sentences it chose (never more than three, never one that is not there) and what it said. */
-export function chosen(reply: string, count: number) {
-  const [first = "", ...rest] = reply.trim().split("\n");
-  const picks = [...new Set((first.match(/\d+/g) ?? []).map((n) => +n - 1))].filter((i) => i >= 0 && i < count).slice(0, 3);
-  return { picks, said: rest.join(" ").replace(/\s+/g, " ").trim() };
+/** Reads the model's reply: which sentences it chose (never more than three, never one that is not there), which part of the model it named, and what it said. */
+export function chosen(reply: string, count: number, parts = 0) {
+  // Each line is found by its label, so a line left out or repeated does not shift the others. Parts have letters so they are never mixed up with sentence numbers.
+  const line = (label: string) => new RegExp(`^[\\s*#-]*${label}[\\s:*-]*(.*)$`, "im").exec(reply)?.[1].trim() ?? "";
+  const picks = [...new Set(line("sentences").split(/[,\s]+/).filter((n) => /^\d+\.?$/.test(n)).map((n) => parseInt(n) - 1))].filter((i) => i >= 0 && i < count).slice(0, 3);
+  const named = (/^[a-z](?![a-z])/i.exec(line("part"))?.[0].toUpperCase().charCodeAt(0) ?? 0) - 65;
+  const said = (reply.split(/^[\s*#-]*answer[\s:*-]*/im)[1] ?? "").split(/^[\s*#-]*(?:sentences|part|answer)\b/im)[0].replace(/\s+/g, " ").trim();
+  return { picks, said, part: named >= 0 && named < parts ? named : undefined };
 }
 
 /** Hears or reads a question, finds the paper's own sentences that answer it, and writes a short answer in the asker's language. */
-export async function answer(all: Line[], asked: { audio?: Blob; question?: string }): Promise<Answer> {
+export async function answer(all: Line[], asked: { audio?: Blob; question?: string; parts?: string[] }): Promise<Answer> {
   const times = [Date.now()], lap = <T,>(x: T) => (times.push(Date.now()), x);
-  const heard = lap(asked.audio ? await listen(asked.audio, TERMS) : { text: (asked.question ?? "").trim(), language: /[\u0900-\u097F]/.test(asked.question ?? "") ? "hi-IN" : "en-IN" });
+  const heard = lap(asked.audio ? await listen(asked.audio, TERMS) : { text: (asked.question ?? "").trim(), language: written(asked.question ?? "") });
   if (!heard.text) throw new Error("No question was heard.");
-  // Bulbul speaks the two languages we have tried. Any other is answered in English.
-  const language: Language = heard.language === "hi-IN" ? "hi-IN" : "en-IN";
-  const sent = fit(all), { picks, said } = chosen(lap(await think(prompt(heard.text, sent, language))), sent.length);
+  // A language Bulbul does not speak is answered in English.
+  const language: Language = heard.language && heard.language in LANGUAGES ? (heard.language as Language) : "en-IN";
+  const sent = fit(all), parts = asked.parts ?? [], { picks, said, part } = chosen(lap(await think(prompt(heard.text, sent, language, parts))), sent.length, parts.length);
   const quotes = picks.map((i) => sent[i]), found = quotes.length > 0 && said.length > 0;
-  const reply = found ? said : NONE[language];
-  const where = found ? (language === "hi-IN" ? ` यह पेज ${quotes[0].page} पर लिखा है।` : ` This is on page ${quotes[0].page}.`) : "";
-  return { heard, quotes: found ? quotes : [], reply, language, spoken: reply + where, took: times.slice(1).map((t, i) => (t - times[i]) / 1000), through: sent.length < all.length ? sent.at(-1)?.page : undefined };
+  const reply = found ? said : NONE[language] ?? (said || NONE["en-IN"]!);
+  const where = found ? PAGE[language]?.(quotes[0].page) ?? "" : "";
+  return { heard, quotes: found ? quotes : [], reply, language, spoken: reply + where, took: times.slice(1).map((t, i) => (t - times[i]) / 1000), part: found ? part : undefined, through: sent.length < all.length ? sent.at(-1)?.page : undefined };
 }
 
 const mark = (s: string) => createHmac("sha256", process.env.SARVAM_API_KEY ?? "").update(s).digest("base64url");

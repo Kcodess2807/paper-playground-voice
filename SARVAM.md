@@ -44,7 +44,7 @@ We read `choices[0].message.content`, and treat an empty reply as an error.
 | Field | Value | Reason |
 |---|---|---|
 | `text` | The reply, up to 2,500 characters | |
-| `language_code` | `en-IN` or `hi-IN` | Matches the language Saaras detected |
+| `language_code` | One of eleven, such as `hi-IN`, `ta-IN` or `en-IN` | Matches the language Saaras detected |
 | `model` | `bulbul:v4-flash` | The model Sarvam recommends for new work |
 | `speaker` | Optional, such as `ritu_hi_edtech` | Left out, Bulbul picks its default voice |
 
@@ -55,11 +55,37 @@ We decode `audios[0]` from base64 into a WAV file.
 | Field | Value | Reason |
 |---|---|---|
 | `text` | The short answer and its page | |
-| `language_code` | `en-IN` or `hi-IN` | Matches the language Saaras detected |
+| `language_code` | One of eleven, such as `hi-IN`, `ta-IN` or `en-IN` | Matches the language Saaras detected |
 | `model` | `bulbul:v4-flash` | |
 | `output_audio_bitrate` | `64k` | Speech sounds fine at this rate and the file is half the size |
 
 The reply is MP3, sent in pieces while it is being made. Our `/api/say` route passes the pieces straight to the browser's audio player, so the learner hears the first words in about a second. The site uses this call. The whole-file call above is kept for scripts.
+
+## Ten Indian languages, tested on 25 December 2026
+
+For each language we wrote one question about the paper "Attention Is All You Need", had Bulbul speak it, and sent that sound through the whole product: Saaras heard it, Sarvam 105B answered from the paper, and Bulbul spoke the answer.
+
+| Language | Code | What Saaras heard | Detected | Answered and spoken in it |
+|---|---|---|---|---|
+| Hindi | `hi-IN` | इस पेपर में अटेंशन क्या है? | `hi-IN` | Yes |
+| Bengali | `bn-IN` | এই পেপারে অ্যাটেনশন কি? | `bn-IN` | Yes |
+| Gujarati | `gu-IN` | આ પેપરમાં અટેન્શન એટલે શું? | `gu-IN` | Yes |
+| Kannada | `kn-IN` | ಈ ಪೇಪರ್ನಲ್ಲಿ ಅಟೆನ್ಷನ್ ಎಂದರೆ ಏನು? | `kn-IN` | Yes |
+| Malayalam | `ml-IN` | ഈ പേപ്പറിൽ അറ്റൻഷൻ എന്നാൽ എന്നാണ്? | `ml-IN` | Yes |
+| Marathi | `mr-IN` | या पेपरमध्ये अटेंशन म्हणजे काय? | `mr-IN` | Yes |
+| Odia | `od-IN` | ଏହି ପେପରରେ ଆଟେନ୍ସନ୍ କ'ଣ? | `od-IN` | Yes |
+| Punjabi | `pa-IN` | ਇਸ ਪੇਪਰ ਵਿੱਚ ਅਟੈਂਸ਼ਨ ਕੀ ਹੈ? | `pa-IN` | Yes |
+| Tamil | `ta-IN` | இந்த பேப்பரில் அட்டென்ஷன் என்றால் என்ன? | `ta-IN` | Yes |
+| Telugu | `te-IN` | ఈ పేపర్లో అటెన్షన్ అంటే ఏమిటి? | `te-IN` | Yes |
+
+What this does and does not show:
+
+- Every question was spoken by Bulbul, not by a person. Real voices, accents and background noise are not tested yet.
+- Each question had the English word "attention" in it. Saaras wrote it in the language's own letters every time, and the model still understood it.
+- In Malayalam, Saaras heard one word a letter off from what we wrote. The answer was still about attention.
+- Only the Hindi and English replies were read by someone who knows the language. The page labels every short answer as not checked by a person.
+- A typed question is matched to a language by its letters. Marathi and Hindi share letters, so typed Marathi is answered in Hindi. Spoken Marathi is not affected.
+- The first full run had five failures: four calls ran past our 30 second limit and one connection did not open. All five passed when run again a few minutes later.
 
 ## Asking a paper, measured on 25 December 2026
 
@@ -141,3 +167,6 @@ Small things we noticed while integrating. Each is from one day of use.
 - Saaras takes a file of type `audio/webm` but answers 400 "Invalid file type" for `audio/webm;codecs=opus`. That longer label is what a browser's MediaRecorder puts on every recording, so a web app that passes the recording straight on fails. We cut the label at the semicolon. Accepting the codecs part would remove a trap for every browser client.
 - On 25 December the whole-file Bulbul call took 16 to 30 seconds for one sentence and often ran past 30. The reply's headers came in 2 seconds and the body then arrived at about 16 KB a second. The streaming call for the same text finished in 2 to 8 seconds. A line in the REST page pointing voice apps to the streaming endpoint would help.
 - The "Stream speech" docs page shows a Python example that prints `response.json()`, but the reply is raw audio.
+- Asked for the numbers of some sentences and then the number of one item from a second list, Sarvam 105B often repeated the first sentence number as the item. Giving the second list letters fixed it. It also picked an item when none fitted until "None of these" was a lettered choice of its own.
+- With `temperature` 0 the same request still gave different replies from one run to the next, and once the whole reply came back written twice. We read each line by its label so a repeat does no harm.
+- Speed changed a lot within an hour. The same request to Sarvam 105B took 0.4 seconds and 6 seconds, and one Saaras call took 24.

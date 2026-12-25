@@ -9,6 +9,8 @@ import type { Level } from "../lib/levels";
 import { mark, onPath } from "../lib/path";
 import { report } from "../lib/site";
 import { pack, unpack } from "../lib/share";
+import { arxivPages } from "../lib/pdf";
+import { Ask } from "./Ask";
 import { Levels } from "./Bar";
 import { Choose } from "./Bench";
 import { Light, Model } from "./Model";
@@ -96,12 +98,14 @@ function Slide({ to, still, children }: { to: [number, number, number]; still: b
   return <group ref={group}>{children}</group>;
 }
 
-type Mode = "start" | "walk" | "change";
+type Mode = "start" | "walk" | "change" | "ask";
 const GUESSES = ["Higher", "Lower", "The same"];
 export default function PaperPlay({ play, more }: { play: Play; /** Everything else we have for this paper. */ more: Level[] }) {
   const card = useRef<HTMLElement>(null), room = useRoom(card), device = useDevice();
   const [mode, setMode] = useState<Mode>("start"), [pick, setPick] = useState<Pick>(play.start), [at, setAt] = useState(""), [near, setNear] = useState(0), [copied, setCopied] = useState(""), [guessed, setGuessed] = useState<Record<string, string>>({}), [sent, setSent] = useState(false);
-  const scene = useMemo(() => build(play, pick), [play, pick]), trip = stops(play, pick), here = trip.indexOf(explains(play, at || trip[0])), part = mode === "walk" && at ? whole(play, at) : undefined;
+  const scene = useMemo(() => build(play, pick), [play, pick]), trip = stops(play, pick), here = trip.indexOf(explains(play, at || trip[0])), part = (mode === "walk" || mode === "ask") && at ? whole(play, at) : undefined;
+  // Asking needs the paper's own text, which comes from arXiv to this device the first time the tab is opened.
+  const paper = useMemo(() => () => arxivPages(play.arxiv!), [play.arxiv]);
   // A link can carry a design and a place. Only what this paper offers is let in.
   useEffect(() => {
     const all = unpack(location.hash), set = Object.fromEntries(play.knobs.flatMap((k) => (k.options.some(([v]) => v === all[k.key]) ? [[k.key, all[k.key] as number]] : [])));
@@ -165,7 +169,7 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
   const gap = now ? now.values[main.key] - base.values[main.key] : 0, truth = GUESSES[gap > 0 ? 0 : gap < 0 ? 1 : 2], asking = changed && now && !sent && guessed[design] === undefined;
   const whys = changed && now && !asking ? play.knobs.filter((k) => k.why && pick[k.key] !== play.start[k.key]) : [];
   const spoken = part ? `${part.name}. ${part.say}` : `${play.plain}. A model in ${scene.spots.length} parts.`;
-  const Tabs = <div className="modes" role="group" aria-label="What to do"><button aria-pressed={mode === "walk"} onClick={() => visit(at || trip[0])}>Look inside</button><button aria-pressed={mode === "change"} onClick={() => { setMode("change"); setAt(""); }}>Change it</button></div>;
+  const Tabs = <div className="modes" role="group" aria-label="What to do"><button aria-pressed={mode === "walk"} onClick={() => visit(at || trip[0])}>Look inside</button><button aria-pressed={mode === "change"} onClick={() => { setMode("change"); setAt(""); }}>Change it</button>{play.arxiv && <button aria-pressed={mode === "ask"} onClick={() => { if (mode !== "ask") setAt(""); setMode("ask"); }}>Ask it</button>}</div>;
   return (
     <main className="walk playing toy" id="main">
       {device && (device.gl ? (
@@ -189,11 +193,11 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
       <section className="walk-card play-card" data-mode={mode} ref={card}>
         {mode === "start" && <>
           <h1>{play.plain}</h1><p>{play.hook}</p>
-          <div className="go"><button className="button" onClick={() => visit(trip[0])}>Walk through it</button>{play.use ? <a href={play.use}>Use a real one</a> : <button className="link" onClick={() => setMode("change")}>Change it</button>}</div>
+          <div className="go"><button className="button" onClick={() => visit(trip[0])}>Walk through it</button>{play.use ? <a href={play.use}>Use a real one</a> : <button className="link" onClick={() => setMode("change")}>Change it</button>}{play.arxiv && <button className="link" onClick={() => setMode("ask")}>Ask it a question</button>}</div>
           <p className="tag">You can also tap any part. From <a href={`${play.url ?? `https://arxiv.org/abs/${play.arxiv}`}`}>{play.title}</a>, {play.authors}, {play.year}. Explained by us, and not yet checked by a reviewer. <a href={report(`/play/${play.slug}`)}>Report a problem</a></p>
           {deeper}
         </>}
-        {part && <>
+        {mode === "walk" && part && <>
           {Tabs}
           <div aria-live="polite" className="stop"><h1>{part.name}</h1><p>{part.say}</p></div>
           {pictures >= 0 && <div className="seen" role="group" aria-label="Recorded pictures of this part">{Array.from({ length: ACROSS }, (_, i) => <button key={i} aria-pressed={shown === i} aria-label={`Picture ${i + 1}`} onClick={() => setShown(i)} style={{ backgroundImage: `url(/seen/${play.slug}.webp)`, backgroundPosition: `${(i / (ACROSS - 1)) * 100}% ${(pictures / Math.max(1, play.seen!.rows.length - 1)) * 100}%`, backgroundSize: `${ACROSS * 100}% ${play.seen!.rows.length * 100}%` }} />)}<p>{play.seen!.note ?? (part.looks === "heads" ? "Who looks at whom, in six of its heads. Brighter is more. Tap one." : "What it really made of the picture. Tap one.")}</p></div>}
@@ -202,6 +206,13 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
           {here === trip.length - 1 && <details className="says recall"><summary>Check yourself</summary><p>Say what each step does, then open it to compare.</p>{trip.map((id) => { const p = whole(play, id); return <details key={id} name="recall"><summary>{p.name}</summary><p>{p.say}</p></details>; })}</details>}
           {here === trip.length - 1 && onward}
           <details className="says" key={at}><summary>What the paper calls it</summary><p><b>{part.term}</b></p>{part.quote && <blockquote>{part.quote}<cite>Page {part.page}</cite></blockquote>}{pictures >= 0 && <p>{play.seen!.from}{!play.seen!.note && " We picked six pictures that differ from each other."}{play.parts[0].shows === "cat" && " Photo: Chelsea, by Stefan van der Walt (CC0)."}</p>}{part.window && <p>Small windows are drawn larger than they are, so you can see them.</p>}</details>
+        </>}
+        {mode === "ask" && <>
+          {Tabs}
+          {/* An answer names the part of the model it is about, and the model turns to show that part. */}
+          <Ask pages={paper} parts={trip.map((id) => whole(play, id).term ?? whole(play, id).name ?? id)} onPart={(i) => { setAt(i === undefined ? "" : trip[i]); setNear(0); setShown(0); }}>
+            {part && <p className="shows">The model is now showing <b>{part.name}</b>. <button className="link" onClick={() => visit(at)}>Read about this part</button></p>}
+          </Ask>
         </>}
         {mode === "change" && <>
           {Tabs}

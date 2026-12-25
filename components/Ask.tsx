@@ -1,25 +1,34 @@
 "use client";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
-type Reply = { heard: string; quotes: { page: number; text: string }[]; reply: string; language: "en-IN" | "hi-IN"; through?: number; say: string };
+type Reply = { heard: string; quotes: { page: number; text: string }[]; reply: string; /** Such as ta-IN, and its name, Tamil. */ language: string; named: string; through?: number; say: string };
 /** Seconds of speech in one question, and how much of a paper goes with it. The server reads about half of this much, so more would only slow the upload. */
 const LONGEST = 20, MOST = 150_000;
 
 /** Ask the open paper a question, out loud or typed. The answer is the paper's own sentences, then a short reply spoken in the asker's language. */
-export function Ask({ pages }: { pages: string[] }) {
-  const [state, setState] = useState<"idle" | "listening" | "thinking">("idle"), [got, setGot] = useState<Reply>(), [problem, setProblem] = useState(""), [typed, setTyped] = useState(""), [silent, setSilent] = useState(false), [tries, setTries] = useState(0);
+export function Ask({ pages, parts, onPart, children }: { /** The paper's pages, or how to get them when they are first needed. */ pages: string[] | (() => Promise<string[]>); /** The parts of the 3D model beside the panel, if there is one. */ parts?: string[]; /** Told which of those parts an answer is about, or none. */ onPart?: (i?: number) => void; /** Shown under the answer. */ children?: ReactNode }) {
+  const [state, setState] = useState<"idle" | "listening" | "fetching" | "thinking">("idle"), busy = state === "fetching" || state === "thinking", [got, setGot] = useState<Reply>(), [problem, setProblem] = useState(""), [typed, setTyped] = useState(""), [silent, setSilent] = useState(false), [tries, setTries] = useState(0);
   const recorder = useRef<MediaRecorder>(undefined), limit = useRef(0);
+  // A paper that has to be fetched is started as soon as the panel opens, so the first answer is not kept waiting for it.
+  useEffect(() => { if (typeof pages === "function") pages().catch(() => {}); }, [pages]);
   useEffect(() => () => { clearTimeout(limit.current); recorder.current?.stream.getTracks().forEach((t) => t.stop()); }, []);
 
   const send = async (asked: { audio?: Blob; question?: string }) => {
-    setState("thinking"); setProblem(""); setSilent(false);
+    setProblem(""); setSilent(false); onPart?.();
+    let all = pages as string[];
+    if (typeof pages === "function") {
+      setState("fetching");
+      try { all = await pages(); } catch { setProblem("We could not get this paper from arXiv. Check your connection and try again."); setState("idle"); return; }
+    }
+    setState("thinking");
     let size = 0;
-    const sent = pages.filter((p) => (size += p.length) <= MOST || size === p.length), form = new FormData();
+    const sent = all.filter((p) => (size += p.length) <= MOST || size === p.length), form = new FormData();
     form.set("pages", JSON.stringify(sent.map((p) => p.slice(0, 40_000))));
+    if (parts) form.set("parts", JSON.stringify(parts));
     if (asked.audio) form.set("audio", asked.audio); else form.set("question", asked.question ?? "");
     try {
       const r = await fetch("/api/ask", { method: "POST", body: form }), a = await r.json();
-      if (r.ok) { setGot({ ...a, through: a.through ?? (sent.length < pages.length ? sent.length : undefined) }); setTyped(""); }
+      if (r.ok) { setGot({ ...a, through: a.through ?? (sent.length < all.length ? sent.length : undefined) }); setTyped(""); onPart?.(a.part ?? undefined); }
       else setProblem(a.problem ?? "Something went wrong. Try again.");
     } catch { setProblem("We could not reach the server. Check your connection and try again."); }
     setState("idle");
@@ -35,26 +44,28 @@ export function Ask({ pages }: { pages: string[] }) {
       limit.current = window.setTimeout(() => rec.stop(), LONGEST * 1000);
     } catch { setProblem("Your browser did not let us use the microphone. Type your question instead."); }
   };
-  const lang = got?.language === "hi-IN" ? "hi" : "en";
+  // Browsers know Odia as "or".
+  const lang = got?.language.slice(0, 2).replace("od", "or") ?? "en";
 
   return (
     <div className="ask">
       <h3>Ask this paper</h3>
-      <p>Ask out loud in Hindi, Hinglish or English, or type. You get the paper&apos;s own sentences with their pages, then a short answer read aloud.</p>
-      <button className="button" aria-pressed={state === "listening"} disabled={state === "thinking"} onClick={listen}>{state === "listening" ? "Stop and send" : "Ask out loud"}</button>
+      <p>Ask out loud or type, in English, Hinglish, Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu. You get the paper&apos;s own sentences with their pages, then a short answer read aloud in your language.</p>
+      <button className="button" aria-pressed={state === "listening"} disabled={busy} onClick={listen}>{state === "listening" ? "Stop and send" : "Ask out loud"}</button>
       <form className="find" onSubmit={(e: FormEvent) => { e.preventDefault(); if (typed.trim() && state === "idle") send({ question: typed }); }}>
         <input type="text" name="question" value={typed} maxLength={300} aria-label="Type a question about this paper" placeholder="What is attention?" autoComplete="off" enterKeyHint="send" onChange={(e) => setTyped(e.target.value)} />
         <button className="button quiet" disabled={state !== "idle"}>Ask</button>
       </form>
-      <p role="status">{state === "listening" ? `Listening. Ask your question, up to ${LONGEST} seconds.` : state === "thinking" ? "Finding the answer in the paper…" : problem}</p>
-      {got && state !== "thinking" && (
+      <p role="status">{state === "listening" ? `Listening. Ask your question, up to ${LONGEST} seconds.` : state === "fetching" ? "Getting the paper from arXiv…" : state === "thinking" ? "Finding the answer in the paper…" : problem}</p>
+      {got && !busy && (
         <>
           <p className="label">You asked</p>
           <p lang={lang}>{got.heard}</p>
           {!!got.quotes.length && <p className="label">The paper says</p>}
           {got.quotes.map((q) => <blockquote key={q.text}>{q.text}<cite>Page {q.page}</cite></blockquote>)}
-          <p className="label">{got.language === "hi-IN" ? "In Hindi" : "In short"}</p>
+          <p className="label">{got.language === "en-IN" ? "In short" : `In ${got.named}`}</p>
           <p lang={lang}>{got.reply}</p>
+          {children}
           {/* Bulbul is sometimes slow or drops the sound, so the learner can ask for the voice again without asking the question again. */}
           <audio key={got.say + tries} src={got.say} controls autoPlay aria-label="The answer, read aloud" onError={() => setSilent(true)} />
           {silent && <p>The voice did not arrive. <button className="link" onClick={() => { setSilent(false); setTries(tries + 1); }}>Try the voice again</button></p>}

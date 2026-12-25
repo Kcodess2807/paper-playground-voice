@@ -1,7 +1,7 @@
 <!-- You read the source. नमस्ते. This was built for the Sarvam Year-End Hackathon, December 2026. Now open the site and type "sarvam". -->
 # Paper Playground Voice
 
-Ask a research paper a question out loud, in Hindi or English, and hear the answer in the paper's own words.
+Ask a research paper a question out loud, in any of ten Indian languages or English, and hear the answer in your language with the paper's own words beside it.
 
 ![You ask out loud. Saaras hears the question. Sarvam 105B finds the sentence the authors wrote. Bulbul says the answer back.](docs/flow.svg)
 
@@ -20,6 +20,18 @@ Here you open a paper, walk inside its model in 3D, change a part and see what t
 - The quoted sentences are the authors' own. Sarvam 105B only returns sentence numbers, and the server looks them up in the paper.
 - The short spoken answer is written by the model from those sentences, and the page labels it as not checked by a person.
 - If nothing in the paper answers the question, it says so.
+- On a paper's 3D page, the answer also names the part of the model it is about, and the model turns to show that part.
+
+## Languages
+
+You never pick a language. Saaras works out which one you spoke, Sarvam 105B answers in it, and Bulbul reads the answer aloud in it.
+
+| | |
+|---|---|
+| Indian languages | Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu |
+| Also | English, and Hinglish typed in Latin letters |
+
+Each of the ten was tested on 25 December with a spoken question about the paper "Attention Is All You Need". All ten were heard in the right language, answered in it and spoken back. The spoken questions were made with Bulbul, not recorded from a person, and only the Hindi and English replies were read by someone who knows the language. [SARVAM.md](SARVAM.md) has what was said and heard.
 
 ## Status
 
@@ -28,6 +40,7 @@ Here you open a paper, walk inside its model in 3D, change a part and see what t
 | 25 Dec | Talk to all three Sarvam products from the server; keep the key out of the repository | Done |
 | 26 Dec | Ask an uploaded paper a question and get quoted sentences with page numbers | Done on 25 Dec |
 | 27 Dec | Hindi questions and replies, a typed fallback, limits on use | Done on 25 Dec. Still to do: test with real recorded speech |
+| Added | Ask on a paper's 3D page, where the model turns to the part the answer is about; ten Indian languages | Done on 25 Dec |
 | 28 Dec | Change the Transformer model by voice and hear the paper's result | Not started |
 | 29 Dec | Phone layout, failure handling, demo video, submission | Not started |
 
@@ -37,10 +50,11 @@ Needs Node 24 or later and a Sarvam API key.
 
     npm install
     cp .env.example .env     # then paste your key into .env
-    npm run dev              # open localhost:3000/your-paper and upload a PDF
+    npm run dev              # open localhost:3000/play/attention-is-all-you-need and choose "Ask it a question",
+                             # or localhost:3000/your-paper and upload a PDF
 
     npm run try-ask -- paper.pdf "What is attention?"    # the same, without the website
-    npm test                 # 133 tests; none of them spend Sarvam credit
+    npm test                 # 135 tests; none of them spend Sarvam credit
 
 Each question uses less than one rupee of Sarvam credit, by the estimate in [SARVAM.md](SARVAM.md).
 
