@@ -14,7 +14,20 @@ Built for the Sarvam Year-End Hackathon, 25 to 30 December 2026, in the track "L
 | Sarvam products | Four: Saaras (speech to text), Sarvam 105B (language model), Mayura (translation), Bulbul (text to speech) |
 | Indian languages | Ten: Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu. English too |
 | Live site | [pgpaper.arushk.tech](https://pgpaper.arushk.tech) |
-| Launch film | [youtu.be/k4UkX8iFTA0](https://youtu.be/k4UkX8iFTA0) |
+| Videos | [Launch film](https://youtu.be/k4UkX8iFTA0), 57 seconds. [Full walkthrough](https://youtu.be/11eHUolevkc), 2 minutes 17 seconds |
+
+## Watch
+
+<table>
+  <tr>
+    <td width="50%"><a href="https://youtu.be/k4UkX8iFTA0"><img src="docs/video-launch.jpg" alt="Play the launch film on YouTube, 57 seconds. The frame shows the Hindi word for listen above a sound wave, with the line: a student asks, in Hindi."></a></td>
+    <td width="50%"><a href="https://youtu.be/11eHUolevkc"><img src="docs/video-tour.jpg" alt="Play the full walkthrough on YouTube, 2 minutes 17 seconds. The frame shows the Transformer as a 3D model with its parts labelled."></a></td>
+  </tr>
+  <tr>
+    <td valign="top"><b><a href="https://youtu.be/k4UkX8iFTA0">Launch film</a></b><br>The problem, and the idea: a student asks a paper a question in Hindi and hears the answer back.</td>
+    <td valign="top"><b><a href="https://youtu.be/11eHUolevkc">Full walkthrough</a></b><br>The real site in a real browser: the library of 581 papers, a 3D model walked and changed, then questions in Hindi and Tamil, with each Sarvam model named as it works.</td>
+  </tr>
+</table>
 
 ## Why
 
@@ -53,18 +66,6 @@ You never pick a language. Saaras works out which one you spoke, Sarvam 105B ans
 Hinglish typed in Latin letters is answered in Hinglish. Typed Marathi is answered in Hindi for now: a typed question's language is read from its letters, and the two share a script. Spoken Marathi is recognised correctly.
 
 Each of the ten was tested on 25 December with a spoken question about the paper "Attention Is All You Need". All ten were heard in the right language, answered in it and spoken back. The spoken questions were made with Bulbul, not recorded from a person, and only the Hindi and English replies were read by someone who knows the language. [SARVAM.md](SARVAM.md) has what was said and heard.
-
-## Status
-
-| Day | Goal | State |
-|---|---|---|
-| 25 Dec | Talk to Saaras, Sarvam 105B and Bulbul from the server; keep the key out of the repository | Done |
-| 26 Dec | Ask an uploaded paper a question and get quoted sentences with page numbers | Done on 25 Dec |
-| 27 Dec | Hindi questions and replies, a typed fallback, limits on use | Done on 25 Dec. Still to do: test with real recorded speech |
-| Added | A link from the home page straight to asking, and three starter questions so nobody faces an empty box | Done on 25 Dec |
-| Added | Ask on a paper's 3D page, where the model turns to the part the answer is about; ten Indian languages; the best sentence translated by Mayura, a fourth Sarvam product | Done on 25 Dec |
-| 28 Dec | Change the Transformer model by voice and hear the paper's result | Not started |
-| 29 Dec | Phone layout, failure handling, demo video, submission | Not started |
 
 ## Try it
 
