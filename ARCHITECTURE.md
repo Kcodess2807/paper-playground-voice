@@ -6,7 +6,7 @@ Parts marked **built** exist in this repository today. Parts marked **planned** 
 
 ## The whole thing in one picture
 
-![The browser sends the question and the paper's text to our server. The server asks Saaras, Sarvam 105B and Bulbul, and holds the API key.](docs/architecture.svg)
+![The browser sends the question and the paper's text to our server. The server asks Saaras, Sarvam 105B, Mayura and Bulbul, and holds the API key.](docs/architecture.svg)
 
 The browser never talks to Sarvam. Every call goes through our server, which holds the key.
 
@@ -17,8 +17,9 @@ The browser never talks to Sarvam. Every call goes through our server, which hol
 | 1 | Record up to 20 seconds, or take typed text, and send it with the paper's pages as the browser read them | Browser, `components/Ask.tsx` | Built |
 | 2 | Send the audio to Saaras and get the words and the language back | Server, `/api/ask`, `listen` | Built |
 | 3 | Give Sarvam 105B the paper's numbered sentences. It replies with the numbers of up to three that answer the question, and a one or two sentence answer in the asker's language | Server, `lib/ask.ts`, `think` | Built for questions; choosing an action from a fixed list is planned |
-| 4 | Show the chosen sentences word for word with their page numbers, then the short answer | Browser | Built |
-| 5 | Bulbul reads the short answer aloud. The sound is passed to the browser while it is still being made | Server, `/api/say`, `speakStream` | Built |
+| 4 | If the question was not in English, Mayura puts the sentence that answers best into the asker's language, leaving technical words in English. If that call fails or takes over 8 seconds, the answer goes on without it | Server, `lib/ask.ts`, `translate` | Built |
+| 5 | Show the chosen sentences word for word with their page numbers, then the short answer | Browser | Built |
+| 6 | Bulbul reads the short answer aloud. The sound is passed to the browser while it is still being made | Server, `/api/say`, `speakStream` | Built |
 
 Step 3 is the important one. The model only returns sentence numbers, and the server looks those up in the paper, so a quoted sentence is always one the authors wrote and a number that is not in the paper is dropped. That is also why the product can say "I could not find a sentence in this paper that answers that" when nothing matches. The short answer is different: the model writes it from the chosen sentences, so the page labels it as machine-written and not checked by a person.
 
@@ -32,7 +33,7 @@ Step 3 is the important one. The model only returns sentence numbers, and the se
 | `think(messages)` | Sarvam 105B, `sarvam-105b` | A list of chat messages | The model's reply as text |
 | `speak(text, language)` | Bulbul, `bulbul:v4-flash` | Up to 2,500 characters and `en-IN` or `hi-IN` | A WAV file |
 
-All three share one `call` helper. It adds the key, turns any failed call into an error that names the endpoint and the status, and removes the key from the error text before it can be logged.
+All four share one `call` helper. It adds the key, turns any failed call into an error that names the endpoint and the status, and removes the key from the error text before it can be logged.
 
 [SARVAM.md](SARVAM.md) lists the exact fields each call sends.
 

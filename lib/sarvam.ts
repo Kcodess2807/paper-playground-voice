@@ -9,13 +9,13 @@ export const LANGUAGES = { "en-IN": "English", "hi-IN": "Hindi", "bn-IN": "Benga
 export type Language = keyof typeof LANGUAGES;
 export type Message = { role: "system" | "user" | "assistant"; content: string };
 
-async function call(path: string, init: RequestInit) {
+async function call(path: string, init: RequestInit, /** Milliseconds before we give up. */ limit = 30_000) {
   const key = process.env.SARVAM_API_KEY;
   if (!key) throw new Error("SARVAM_API_KEY is not set. Copy .env.example to .env and add your key.");
   // Sarvam usually answers in a few seconds. Without a limit, one stuck call would leave the learner waiting for ever.
   const send = () => fetch(BASE + path, {
     ...init,
-    signal: AbortSignal.timeout(30_000),
+    signal: AbortSignal.timeout(limit),
     headers: { ...init.headers, "api-subscription-key": key },
   });
   // A connection that fails to open is tried once more. A call that ran out of time is not, because the learner has waited long enough.
@@ -59,6 +59,17 @@ export async function think(messages: Message[]) {
   const text = ((message.content ?? "") as string).trim();
   if (!text) throw new Error(`Sarvam 105B returned no text (finish_reason: ${finish_reason}).`);
   return text;
+}
+
+/**
+ * Mayura, translation. Puts an English sentence of up to 1,000 characters into an Indian language.
+ * In the "code-mixed" style it keeps technical words such as attention and query in English, the way
+ * students say them. The "formal" style turned attention into the everyday Hindi word for paying attention.
+ */
+export async function translate(text: string, to: Language) {
+  // It usually takes a second or two. It only adds to an answer that is already found, so it gets less time than the other calls.
+  const r = await (await call("/translate", json({ input: text, source_language_code: "en-IN", target_language_code: to, model: "mayura:v1", mode: "code-mixed" }), 8_000)).json();
+  return r.translated_text as string;
 }
 
 /** Bulbul, text to speech. Takes up to 2,500 characters and returns a WAV file. A speaker is optional. */

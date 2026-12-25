@@ -3,9 +3,11 @@
 
 Ask a research paper a question out loud, in any of ten Indian languages or English, and hear the answer in your language with the paper's own words beside it.
 
-![You ask out loud. Saaras hears the question. Sarvam 105B finds the sentence the authors wrote. Bulbul says the answer back.](docs/flow.svg)
+![You ask out loud. Saaras hears the question. Sarvam 105B finds the sentence the authors wrote. Mayura puts that sentence into your language. Bulbul says the answer back.](docs/flow.svg)
 
-Built for the Sarvam Year-End Hackathon, 25 to 30 December 2026, in the track "Learn a new skill".
+**Live:** [pgpaper.arushk.tech](https://pgpaper.arushk.tech)
+
+Built for the Sarvam Year-End Hackathon, 25 to 30 December 2026, in the track "Learn a new skill". It uses four Sarvam products: Saaras, Sarvam 105B, Mayura and Bulbul.
 
 ## Why
 
@@ -15,16 +17,17 @@ Here you open a paper, walk inside its model in 3D, change a part and see what t
 
 ## How an answer is made
 
-![The browser sends the question and the paper's text to our server. The server asks Saaras, Sarvam 105B and Bulbul, and holds the API key.](docs/architecture.svg)
+![The browser sends the question and the paper's text to our server. The server asks Saaras, Sarvam 105B, Mayura and Bulbul, and holds the API key.](docs/architecture.svg)
 
 - The quoted sentences are the authors' own. Sarvam 105B only returns sentence numbers, and the server looks them up in the paper.
-- The short spoken answer is written by the model from those sentences, and the page labels it as not checked by a person.
+- If you did not ask in English, the sentence that answers best is also shown in your language. Mayura translates it and leaves words such as attention and query in English, the way students say them.
+- The short spoken answer is written by the model from those sentences. It and the translation are labelled as not checked by a person.
 - If nothing in the paper answers the question, it says so.
 - On a paper's 3D page, the answer also names the part of the model it is about, and the model turns to show that part.
 
 ## Languages
 
-You never pick a language. Saaras works out which one you spoke, Sarvam 105B answers in it, and Bulbul reads the answer aloud in it.
+You never pick a language. Saaras works out which one you spoke, Sarvam 105B answers in it, Mayura puts the paper's sentence into it, and Bulbul reads the answer aloud in it.
 
 | | |
 |---|---|
@@ -37,10 +40,10 @@ Each of the ten was tested on 25 December with a spoken question about the paper
 
 | Day | Goal | State |
 |---|---|---|
-| 25 Dec | Talk to all three Sarvam products from the server; keep the key out of the repository | Done |
+| 25 Dec | Talk to Saaras, Sarvam 105B and Bulbul from the server; keep the key out of the repository | Done |
 | 26 Dec | Ask an uploaded paper a question and get quoted sentences with page numbers | Done on 25 Dec |
 | 27 Dec | Hindi questions and replies, a typed fallback, limits on use | Done on 25 Dec. Still to do: test with real recorded speech |
-| Added | Ask on a paper's 3D page, where the model turns to the part the answer is about; ten Indian languages | Done on 25 Dec |
+| Added | Ask on a paper's 3D page, where the model turns to the part the answer is about; ten Indian languages; the best sentence translated by Mayura, a fourth Sarvam product | Done on 25 Dec |
 | 28 Dec | Change the Transformer model by voice and hear the paper's result | Not started |
 | 29 Dec | Phone layout, failure handling, demo video, submission | Not started |
 
@@ -56,7 +59,7 @@ Needs Node 24 or later and a Sarvam API key.
     npm run try-ask -- paper.pdf "What is attention?"    # the same, without the website
     npm test                 # 135 tests; none of them spend Sarvam credit
 
-Each question uses less than one rupee of Sarvam credit, by the estimate in [SARVAM.md](SARVAM.md).
+Each question uses about one rupee of Sarvam credit, by the estimate in [SARVAM.md](SARVAM.md).
 
 ## More
 

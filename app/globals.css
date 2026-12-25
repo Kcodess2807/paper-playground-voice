@@ -1256,6 +1256,8 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 .ask .label { margin-top: 0.6rem; }
 .ask .label + p { font-size: 1.1rem; max-width: 60ch; }
 .ask audio { width: 100%; max-width: 26rem; }
+/* The quoted sentence again, in the asker's language. */
+.ask .theirs { display: block; margin-top: 0.5rem; font-family: var(--sans); color: var(--soft); }
 .ask [role="status"]:empty { display: none; }
 /* Beside a 3D model the panel sits in the narrow card. */
 .play-card .ask { display: grid; gap: 0.8rem; }

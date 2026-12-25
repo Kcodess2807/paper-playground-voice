@@ -2,7 +2,7 @@
 
 For reviewers and for anyone building on the same APIs. Written 25 December 2026, from Sarvam's documentation as read that day and from our own calls.
 
-![You ask out loud. Saaras hears the question. Sarvam 105B finds the sentence the authors wrote. Bulbul says the answer back.](docs/flow.svg)
+![You ask out loud. Saaras hears the question. Sarvam 105B finds the sentence the authors wrote. Mayura puts that sentence into your language. Bulbul says the answer back.](docs/flow.svg)
 
 ## Products used
 
@@ -10,9 +10,10 @@ For reviewers and for anyone building on the same APIs. Written 25 December 2026
 |---|---|---|---|---|
 | Saaras, speech to text | `saaras:v4` | `POST /speech-to-text` | `listen` | A learner asks in the language they think in. Saaras turns that into text and tells us which language it was |
 | Sarvam 105B, language model | `sarvam-105b` | `POST /v2/chat/completions` | `think` | Matches the question to the paper's own sentences, or to one action from a fixed list |
-| Bulbul, text to speech | `bulbul:v4-flash` | `POST /text-to-speech` | `speak` | Reads the answer aloud in the language of the question |
+| Mayura, translation | `mayura:v1` | `POST /translate` | `translate` | The paper is in English. The sentence that answers best is also shown in the learner's language |
+| Bulbul, text to speech | `bulbul:v4-flash` | `POST /text-to-speech` and `/text-to-speech/stream` | `speak`, `speakStream` | Reads the answer aloud in the language of the question |
 
-All three functions are in [`lib/sarvam.ts`](lib/sarvam.ts). No other file calls Sarvam. The base address is `https://api.sarvam.ai` and the key is sent in the `api-subscription-key` header.
+All of these functions are in [`lib/sarvam.ts`](lib/sarvam.ts). No other file calls Sarvam. The base address is `https://api.sarvam.ai` and the key is sent in the `api-subscription-key` header.
 
 ## What each call sends
 
@@ -49,6 +50,26 @@ We read `choices[0].message.content`, and treat an empty reply as an error.
 | `speaker` | Optional, such as `ritu_hi_edtech` | Left out, Bulbul picks its default voice |
 
 We decode `audios[0]` from base64 into a WAV file.
+
+**Mayura** (`translate`), as JSON to `/translate`:
+
+| Field | Value | Reason |
+|---|---|---|
+| `input` | One sentence of the paper, 40 to 500 characters | The model takes up to 1,000 |
+| `source_language_code` | `en-IN` | The papers are in English |
+| `target_language_code` | The language Saaras detected, such as `ta-IN` | |
+| `model` | `mayura:v1` | It has the colloquial styles. `sarvam-translate:v1` is formal only |
+| `mode` | `code-mixed` | Keeps technical words in English. See the comparison below |
+
+We read `translated_text` from the reply. The same sentence in three styles, on 25 December 2026:
+
+| Model and style | "An attention function can be described as mapping a query and a set of key-value pairs to an output …" |
+|---|---|
+| `mayura:v1`, `formal` | एक ध्यान फ़ंक्शन को एक क्वेरी और की-वैल्यू जोड़ियों के एक सेट को एक आउटपुट में मैप करने के रूप में वर्णित किया जा सकता है … |
+| `sarvam-translate:v1` | एक अटेंशन फंक्शन को एक क्वेरी और कुंजी-मान युग्मों के एक सेट को एक आउटपुट पर मैप करने के रूप में वर्णित किया जा सकता है … |
+| `mayura:v1`, `code-mixed` | एक attention function को ऐसे describe किया जा सकता है कि यह एक query और key-value pairs को output पर map करता है … |
+
+The formal style turned "attention" into the everyday word for paying attention and "keys" into the word for door keys. A learner who meets those words will not find them in any course or video, so we use `code-mixed`.
 
 **Bulbul, streaming** (`speakStream`), as JSON to `/text-to-speech/stream`:
 
@@ -95,6 +116,7 @@ What this does and does not show:
 |---|---|
 | Saaras, 4 seconds of Hindi speech | 0.9 to 4.9 s |
 | Sarvam 105B, all 168 sentences in one request | 0.9 to 3.8 s |
+| Mayura, one sentence | 0.9 to 2.4 s |
 | Bulbul, whole file, one sentence | 16 to 30 s, and several calls gave up at 30 or 40 s |
 | Bulbul, streaming, first sound | 0.3 to 3.7 s |
 | Bulbul, streaming, all 10 seconds of speech | 2.3 to 8.0 s |
@@ -123,9 +145,10 @@ Worked out from Sarvam's published pay-as-you-go prices, read on 25 December 202
 | Saaras | ₹0.49 a minute, billed by the second | A 10-second question | ₹0.08 |
 | Sarvam 105B | ₹10 per million tokens in, ₹25 per million out | The sentences of a 15-page paper, about 7,000 tokens in, and 100 out. The longest paper we send is about twice that | ₹0.07 |
 | Bulbul v4 Flash | ₹2.00 per 1,000 characters | A 300-character answer | ₹0.60 |
-| **Total** | | | **about ₹0.75** |
+| Mayura | ₹2.00 per 1,000 characters | One sentence of about 200 characters, and only when the question is not in English | ₹0.40 |
+| **Total** | | | **about ₹0.75 in English, about ₹1.15 in another language** |
 
-Speaking the answer is most of the cost, so answers stay short and audio that never changes will be stored and reused.
+Speaking the answer is most of the cost, so answers stay short. Translation costs the same per character as speech, so only the best sentence is translated and not all three.
 
 ## Limits we design around
 
@@ -137,7 +160,7 @@ From Sarvam's documentation, pay-as-you-go plan, read on 25 December 2026.
 | Bulbul text length | 2,500 characters a request | Replies are a few sentences |
 | Saaras and Bulbul rate | 150 requests a minute each | 12 requests a minute for one visitor and 600 a day for the site, well below this |
 | Sarvam 105B rate | 60 requests a minute | The same cap |
-| Empty credit | Calls return 402 | The page says Sarvam did not answer and asks to try again. A message that names the empty credit is planned |
+| Empty credit | Calls return 402 | The page says the site's Sarvam credit has run out. A missing or refused key gets its own message too |
 
 ## The key
 
@@ -169,4 +192,6 @@ Small things we noticed while integrating. Each is from one day of use.
 - The "Stream speech" docs page shows a Python example that prints `response.json()`, but the reply is raw audio.
 - Asked for the numbers of some sentences and then the number of one item from a second list, Sarvam 105B often repeated the first sentence number as the item. Giving the second list letters fixed it. It also picked an item when none fitted until "None of these" was a lettered choice of its own.
 - With `temperature` 0 the same request still gave different replies from one run to the next, and once the whole reply came back written twice. We read each line by its label so a repeat does no harm.
+- The price page lists "Translate", "Translate, formal" and "Translate, colloquial". The API has `mayura:v1` and `sarvam-translate:v1` with a `mode` field. We could not tell which price goes with which model and mode. All three are the same price today, so it did not matter, but the names should match.
+- For technical text, `formal` is a poor default: it translates the field's own terms. A line in the translate docs pointing technical and classroom uses to `code-mixed` would help.
 - Speed changed a lot within an hour. The same request to Sarvam 105B took 0.4 seconds and 6 seconds, and one Saaras call took 24.

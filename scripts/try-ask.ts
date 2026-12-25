@@ -13,8 +13,8 @@ const all = lines(pages);
 console.log(`${pages.length} pages, ${all.length} sentences, ${fit(all).length} sent`);
 const isFile = /\.(wav|webm|mp3|ogg|m4a)$/i.test(asked), start = Date.now();
 const a = await answer(all, isFile ? { audio: new Blob([readFileSync(asked)], { type: asked.endsWith(".webm") ? "audio/webm" : "audio/wav" }) } : { question: asked });
-console.log(`${((Date.now() - start) / 1000).toFixed(1)} s in all. Hearing, finding: ${a.took.map((s) => s.toFixed(1)).join(", ")} s`);
+console.log(`${((Date.now() - start) / 1000).toFixed(1)} s in all. Hearing, finding, translating: ${a.took.map((s) => s.toFixed(1)).join(", ")} s`);
 console.log("Heard:", a.heard.text, `(${a.heard.language})`);
-for (const q of a.quotes) console.log(`Page ${q.page}: ${q.text}`);
+for (const q of a.quotes) console.log(`Page ${q.page}: ${q.text}${q.translated ? `\n  In ${a.language}: ${q.translated}` : ""}`);
 console.log("Reply:", a.reply, a.through ? `(looked at pages 1 to ${a.through} only)` : "");
 if (out) { const t = Date.now(); writeFileSync(out, Buffer.from(await new Response(await speakStream(a.spoken, a.language)).arrayBuffer())); console.log(`Spoken in ${((Date.now() - t) / 1000).toFixed(1)} s: ${a.spoken}`); }

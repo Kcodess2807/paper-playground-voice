@@ -1,10 +1,10 @@
 import { clean } from "./read-paper.ts";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { LANGUAGES, listen, think, type Language, type Message } from "./sarvam.ts";
+import { LANGUAGES, listen, think, translate, type Language, type Message } from "./sarvam.ts";
 
 /** One sentence of a paper and the page it is on. */
-export type Line = { page: number; text: string };
-export type Answer = { heard: { text: string; language: string | null }; quotes: Line[]; reply: string; language: Language; /** The reply as it is read aloud, with the page it came from. */ spoken: string; /** Seconds each step took: hearing, then finding. */ took: number[]; /** Which part of the model on screen the answer is about, counted from 0. */ part?: number; /** Set when the paper was too long to send whole: the last page we looked at. */ through?: number };
+export type Line = { page: number; text: string; /** The same sentence in the asker's language, when they did not ask in English. Machine-made. */ translated?: string };
+export type Answer = { heard: { text: string; language: string | null }; quotes: Line[]; reply: string; language: Language; /** The reply as it is read aloud, with the page it came from. */ spoken: string; /** Seconds each step took: hearing, finding, then translating. */ took: number[]; /** Which part of the model on screen the answer is about, counted from 0. */ part?: number; /** Set when the paper was too long to send whole: the last page we looked at. */ through?: number };
 
 // ponytail: a long paper is cut at this many characters, about 15 pages. Pick sentences by search first if longer papers matter.
 const MOST = 60_000;
@@ -63,7 +63,10 @@ export async function answer(all: Line[], asked: { audio?: Blob; question?: stri
   // A language Bulbul does not speak is answered in English.
   const language: Language = heard.language && heard.language in LANGUAGES ? (heard.language as Language) : "en-IN";
   const sent = fit(all), parts = asked.parts ?? [], { picks, said, part } = chosen(lap(await think(prompt(heard.text, sent, language, parts))), sent.length, parts.length);
-  const quotes = picks.map((i) => sent[i]), found = quotes.length > 0 && said.length > 0;
+  const found = picks.length > 0 && said.length > 0;
+  // The paper is in English. For a learner who asked in another language, the sentence that answers best is also put into theirs. If that fails or is slow, it is shown without.
+  // ponytail: only the first sentence, because translation costs as much per character as the voice and three would double the price of a question. Translate the others when one is tapped if learners want them.
+  const quotes = lap(await Promise.all(picks.map(async (i, k) => (found && language !== "en-IN" && k === 0 ? { ...sent[i], translated: await translate(sent[i].text, language).catch(() => undefined) } : sent[i]))));
   const reply = found ? said : NONE[language] ?? (said || NONE["en-IN"]!);
   const where = found ? PAGE[language]?.(quotes[0].page) ?? "" : "";
   return { heard, quotes: found ? quotes : [], reply, language, spoken: reply + where, took: times.slice(1).map((t, i) => (t - times[i]) / 1000), part: found ? part : undefined, through: sent.length < all.length ? sent.at(-1)?.page : undefined };

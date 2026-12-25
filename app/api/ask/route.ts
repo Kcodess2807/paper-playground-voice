@@ -24,7 +24,12 @@ export async function POST(request: Request) {
     return Response.json({ heard: a.heard.text, quotes: a.quotes, reply: a.reply, language: a.language, named: LANGUAGES[a.language], part: a.part, through: a.through, say: sayLink(a.spoken, a.language) });
   } catch (e) {
     console.error("Could not answer:", e);
-    if ((e as Error).message === "No question was heard.") return sorry("We could not hear a question in that. Try again, a little closer to the microphone.", 400);
+    const why = (e as Error).message;
+    if (why === "No question was heard.") return sorry("We could not hear a question in that. Try again, a little closer to the microphone.", 400);
+    // These three will not get better by trying again, so the learner is told what is wrong. None of them shows the key.
+    if (why.startsWith("SARVAM_API_KEY is not set")) return sorry("Asking is not switched on here yet: this server has no Sarvam key.", 503);
+    if (/answered 40[13]/.test(why)) return sorry("Sarvam refused this server's key, so it cannot answer right now.", 503);
+    if (why.includes("answered 402")) return sorry("This site's Sarvam credit has run out, so it cannot answer right now.", 503);
     return sorry("Sarvam's models did not answer in time. Try again in a moment.", 502);
   }
 }

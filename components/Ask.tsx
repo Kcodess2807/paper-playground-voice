@@ -1,7 +1,7 @@
 "use client";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
-type Reply = { heard: string; quotes: { page: number; text: string }[]; reply: string; /** Such as ta-IN, and its name, Tamil. */ language: string; named: string; through?: number; say: string };
+type Reply = { heard: string; quotes: { page: number; text: string; translated?: string }[]; reply: string; /** Such as ta-IN, and its name, Tamil. */ language: string; named: string; through?: number; say: string };
 /** Seconds of speech in one question, and how much of a paper goes with it. The server reads about half of this much, so more would only slow the upload. */
 const LONGEST = 20, MOST = 150_000;
 
@@ -62,14 +62,14 @@ export function Ask({ pages, parts, onPart, children }: { /** The paper's pages,
           <p className="label">You asked</p>
           <p lang={lang}>{got.heard}</p>
           {!!got.quotes.length && <p className="label">The paper says</p>}
-          {got.quotes.map((q) => <blockquote key={q.text}>{q.text}<cite>Page {q.page}</cite></blockquote>)}
+          {got.quotes.map((q) => <blockquote key={q.text}>{q.text}{q.translated && <span className="theirs" lang={lang}>{q.translated}</span>}<cite>Page {q.page}</cite></blockquote>)}
           <p className="label">{got.language === "en-IN" ? "In short" : `In ${got.named}`}</p>
           <p lang={lang}>{got.reply}</p>
           {children}
           {/* Bulbul is sometimes slow or drops the sound, so the learner can ask for the voice again without asking the question again. */}
           <audio key={got.say + tries} src={got.say} controls autoPlay aria-label="The answer, read aloud" onError={() => setSilent(true)} />
           {silent && <p>The voice did not arrive. <button className="link" onClick={() => { setSilent(false); setTries(tries + 1); }}>Try the voice again</button></p>}
-          <p className="aside">The short answer is written and spoken by Sarvam&apos;s models and not checked by a person, so check it against the sentences above.{got.through ? ` This paper is long, so we looked at pages 1 to ${got.through} only.` : ""}</p>
+          <p className="aside">{got.quotes.some((q) => q.translated) ? `The short answer and the ${got.named} under the first sentence are` : "The short answer is"} written by Sarvam&apos;s models and not checked by a person, so check {got.quotes.some((q) => q.translated) ? "them" : "it"} against the paper&apos;s own sentences above.{got.through ? ` This paper is long, so we looked at pages 1 to ${got.through} only.` : ""}</p>
         </>
       )}
       <p className="aside">Asking sends your question and this paper&apos;s text to Sarvam, whose models hear, answer and speak.</p>
