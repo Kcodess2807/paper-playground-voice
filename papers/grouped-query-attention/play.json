@@ -1,0 +1,200 @@
+{
+ "slug": "grouped-query-attention",
+ "title": "GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints",
+ "authors": "Joshua Ainslie and 5 others",
+ "year": 2023,
+ "arxiv": "2305.13245",
+ "plain": "Sharing notes to write faster",
+ "hook": "A model that writes must load its stored notes again for every new word. Let groups of heads share one set of notes, and it writes much faster at nearly the same quality.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A text goes in",
+   "say": "The model reads a text and then writes: a summary, a translation or an answer. Our drawing shows a translation from English into German.",
+   "term": "Encoder input",
+   "looks": "words",
+   "shows": "english",
+   "quote": "translation dataset WMT 2014 English-to-German",
+   "page": 3
+  },
+  {
+   "id": "read",
+   "name": "Words look at each other",
+   "say": "The reading half is left as it was: every head keeps its own notes. It runs once for the whole text, so it is not what slows the writing down.",
+   "term": "Encoder self-attention, multi-head",
+   "looks": "heads",
+   "shows": "english",
+   "count": 64,
+   "quote": "GQA is not applied to the encoder self-attention layers",
+   "page": 2
+  },
+  {
+   "id": "think",
+   "name": "Each word thinks alone",
+   "say": "Every word works through what it just heard, by itself. In the real model the pair of steps repeats many times. We draw one round.",
+   "term": "Feed-forward layer of T5",
+   "looks": "plate",
+   "shows": "english",
+   "quote": "All models are based on the T5.1.1 architecture",
+   "page": 2
+  },
+  {
+   "id": "so-far",
+   "name": "The text written so far",
+   "say": "The writing half adds one word at a time. For each new word it has to load its notes on all the earlier words again. That loading is the slow part.",
+   "term": "Decoder input",
+   "looks": "words",
+   "shows": "german",
+   "lane": 1,
+   "quote": "loading decoder weights and all attention keys and values at every decoding step",
+   "page": 1
+  },
+  {
+   "id": "ask",
+   "name": "Many heads ask",
+   "say": "Each written word asks the earlier words: who matters to me? All 64 heads ask in their own way. This side is never shared.",
+   "term": "Query heads",
+   "looks": "heads",
+   "shows": "german",
+   "count": 64,
+   "lane": 1,
+   "quote": "Multi-head attention has H query, key, and value heads",
+   "page": 2
+  },
+  {
+   "id": "keep",
+   "name": "Fewer sets of notes",
+   "say": "Every word keeps notes on itself for the others to ask. Usually each head has its own set. Here a group of heads shares one set, made by averaging the old sets and training a little longer.",
+   "term": "Key and value heads, one per group",
+   "looks": "heads",
+   "shows": "german",
+   "count": [
+    1,
+    "groups"
+   ],
+   "dark": true,
+   "lane": 1,
+   "quote": "Grouped-query attention divides query heads into G groups, each of which shares a single key head and value head",
+   "page": 2
+  },
+  {
+   "id": "think2",
+   "like": "think",
+   "shows": "german",
+   "lane": 1
+  },
+  {
+   "id": "over",
+   "name": "Notes on the text that was read",
+   "say": "The written words also look across at the text that was read. Those notes are shared between heads in the same way.",
+   "term": "Cross-attention keys and values",
+   "looks": "bridge",
+   "joins": [
+    [
+     "think",
+     "keep"
+    ]
+   ],
+   "quote": "We apply MQA and GQA to decoder self-attention and cross-attention, but not encoder self-attention",
+   "page": 2
+  },
+  {
+   "id": "out",
+   "name": "Choose the next word",
+   "say": "Every word it knows gets a chance. The model adds the likeliest one to its text, then goes round again.",
+   "term": "Greedy decoding",
+   "looks": "bars",
+   "lane": 1,
+   "quote": "We use greedy decoding for inference",
+   "page": 3
+  }
+ ],
+ "knobs": [
+  {
+   "key": "groups",
+   "name": "Sets of notes",
+   "hint": "key and value heads",
+   "options": [
+    [
+     1,
+     "1, shared by all"
+    ],
+    [
+     8,
+     "8 groups"
+    ],
+    [
+     64,
+     "64, one per head"
+    ]
+   ],
+   "why": {
+    "say": "Fewer sets of notes mean less to load for every new word, so writing is faster. The paper says a single set is a harsher cut in big models, which also lose capacity.",
+    "quote": "Going from MHA to MQA reduces H key and value heads to a single key and value head, reducing the size of the key-value cache and therefore amount of data that needs to be loaded by a factor of H. However, larger models generally scale the number of heads, such that multi-query attention represents a more aggressive cut in both memory bandwidth and capacity.",
+    "page": 2
+   }
+  }
+ ],
+ "start": {
+  "groups": 8
+ },
+ "measures": [
+  {
+   "key": "score",
+   "name": "Quality of what it writes",
+   "unit": "average score over 7 tests",
+   "better": "higher"
+  },
+  {
+   "key": "time",
+   "name": "Time to write one text",
+   "unit": "seconds",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "score": 47.1,
+    "time": 0.28
+   },
+   "where": "Table 1",
+   "quote": "GQA-8-XXL 0.28 47.1 43.5 45.4 47.7 36.3 47.2 28.4 81.6",
+   "page": 3
+  },
+  {
+   "pick": {
+    "groups": 1
+   },
+   "values": {
+    "score": 46.6,
+    "time": 0.24
+   },
+   "where": "Table 1",
+   "quote": "MQA-XXL 0.24 46.6 43.0 45.0 46.9 36.1 46.5 28.5 81.3",
+   "page": 3
+  },
+  {
+   "pick": {
+    "groups": 64
+   },
+   "values": {
+    "score": 47.2,
+    "time": 1.51
+   },
+   "where": "Table 1",
+   "quote": "MHA-XXL 1.51 47.2 43.8 45.6 47.5 36.4 46.9 28.4 81.9",
+   "page": 3
+  }
+ ],
+ "sure": {
+  "kind": "mean",
+  "say": "Where training was shaky, scores for the single shared set are averages of three runs. For the other designs the paper does not say how many runs there were.",
+  "quote": "for multi-query models on unstable tasks we report average performance over three fine-tuning runs",
+  "page": 7
+ },
+ "live": "transformer",
+ "side": -0.85,
+ "tilt": 0.36
+}

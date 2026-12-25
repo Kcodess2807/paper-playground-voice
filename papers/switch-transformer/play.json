@@ -1,0 +1,227 @@
+{
+ "slug": "switch-transformer",
+ "title": "Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity",
+ "authors": "William Fedus and 2 others",
+ "year": 2021,
+ "arxiv": "2101.03961",
+ "plain": "Many experts, one for each word",
+ "hook": "Most models push every word through the same numbers. This one keeps many experts and sends each word to just one, so it can hold far more without more work per word.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "Words go in, some hidden",
+   "say": "Every word becomes a list of numbers. The model first learns by guessing hidden words in a huge pile of text. Later it is taught other tasks and tested on them.",
+   "term": "Masked language modelling",
+   "looks": "words",
+   "shows": "gap",
+   "quote": "the model is trained to predict missing tokens",
+   "page": 8
+  },
+  {
+   "id": "look",
+   "name": "Words look at each other",
+   "say": "Each word asks all the others: who matters to me? Several heads ask at once. This step is the same as in older models.",
+   "term": "Self-attention",
+   "looks": "heads",
+   "shows": "gap",
+   "count": {
+    "by": "size",
+    "is": {
+     "1": 12,
+     "2": 16
+    }
+   },
+   "in": "pair",
+   "quote": "This version of the Switch Transformer does not employ attention sparsity",
+   "page": 25
+  },
+  {
+   "id": "think",
+   "name": "Each word thinks alone",
+   "say": "Every word works through what it just heard, by itself. All words pass through the same numbers here. That is the usual design. With experts on, only every second layer keeps it.",
+   "term": "Dense feed-forward layer, FFN",
+   "looks": "plate",
+   "shows": "gap",
+   "in": "pair",
+   "quote": "with experts at every other feed-forward layer",
+   "page": 9
+  },
+  {
+   "id": "look2",
+   "like": "look",
+   "in": "pair"
+  },
+  {
+   "id": "think2",
+   "like": "think",
+   "in": "pair",
+   "when": {
+    "exp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "route",
+   "name": "A switch picks one expert",
+   "say": "In the other layers, a small router scores every expert for each word. The word goes to the one with the top score. Earlier designs sent it to two or more.",
+   "term": "Router",
+   "looks": "bars",
+   "in": "pair",
+   "when": {
+    "exp": [
+     1
+    ]
+   },
+   "quote": "we route to only a single expert",
+   "page": 6
+  },
+  {
+   "id": "experts",
+   "name": "One expert does the thinking",
+   "say": "There are 128 thinking steps here, each with numbers of its own. A word uses just one of them, so the work per word stays the same while the model holds far more.",
+   "term": "Switch FFN layer",
+   "looks": "sheets",
+   "side": 6,
+   "deep": 128,
+   "note": "128 experts, one used per word",
+   "in": "pair",
+   "when": {
+    "exp": [
+     1
+    ]
+   },
+   "off": [
+    "exp",
+    0
+   ],
+   "quote": "We replace the dense feed forward network (FFN) layer present in the Transformer with a sparse Switch FFN layer",
+   "page": 5
+  },
+  {
+   "id": "out",
+   "name": "Guess the hidden word",
+   "say": "Every word it knows gets a chance. After this first training, the model is taught tasks such as answering questions, and the scores here are from those.",
+   "term": "Pre-training, then fine-tuning",
+   "looks": "bars",
+   "quote": "pre-training on a large corpus followed by fine-tuning on smaller downstream tasks",
+   "page": 11
+  }
+ ],
+ "repeats": {
+  "pair": {
+   "by": "size",
+   "is": {
+    "1": 6,
+    "2": 12
+   }
+  }
+ },
+ "knobs": [
+  {
+   "key": "exp",
+   "name": "Experts",
+   "hint": "who does the thinking for a word",
+   "options": [
+    [
+     1,
+     "128, one per word"
+    ],
+    [
+     0,
+     "None, one shared step"
+    ]
+   ],
+   "why": {
+    "say": "With experts the model holds many more learned numbers, yet does the same amount of work per word. The paper says the extra numbers are what helps, and that this was the aim.",
+    "quote": "Parameters, independent of the total FLOPs used, are a useful axis to scale neural language models.",
+    "page": 25
+   }
+  },
+  {
+   "key": "size",
+   "name": "Size",
+   "hint": "layers, and how wide they are",
+   "options": [
+    [
+     1,
+     "Base, 12 layers"
+    ],
+    [
+     2,
+     "Large, 24 layers"
+    ]
+   ]
+  }
+ ],
+ "start": {
+  "exp": 1,
+  "size": 1
+ },
+ "measures": [
+  {
+   "key": "super",
+   "name": "Hard language tasks",
+   "unit": "SuperGLUE, average score",
+   "better": "higher"
+  },
+  {
+   "key": "squad",
+   "name": "Questions answered exactly right",
+   "unit": "in 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "super": 79.5,
+    "squad": 87.2
+   },
+   "where": "Table 5",
+   "quote": "Switch-Base 86.7 87.2 79.5 73.3",
+   "page": 16
+  },
+  {
+   "pick": {
+    "exp": 0
+   },
+   "values": {
+    "super": 75.1,
+    "squad": 85.5
+   },
+   "where": "Table 5",
+   "quote": "T5-Base 84.3 85.5 75.1 66.6",
+   "page": 16
+  },
+  {
+   "pick": {
+    "size": 2
+   },
+   "values": {
+    "super": 84.7,
+    "squad": 88.6
+   },
+   "where": "Table 5",
+   "quote": "Switch-Large 88.5 88.6 84.7 83.0",
+   "page": 16
+  },
+  {
+   "pick": {
+    "exp": 0,
+    "size": 2
+   },
+   "values": {
+    "super": 82.7,
+    "squad": 88.1
+   },
+   "where": "Table 5",
+   "quote": "T5-Large 87.8 88.1 82.7 79.1",
+   "page": 16
+  }
+ ],
+ "live": "transformer",
+ "side": -0.72,
+ "tilt": 0.42
+}

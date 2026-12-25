@@ -1,0 +1,324 @@
+{
+ "slug": "batchnorm",
+ "title": "Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift",
+ "authors": "Sergey Ioffe and Christian Szegedy",
+ "year": 2015,
+ "arxiv": "1502.03167",
+ "plain": "Steady numbers, faster learning",
+ "hook": "While a network learns, the numbers passed from layer to layer keep drifting. Evening them out, batch by batch, let training take far bigger steps.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A photo goes in",
+   "say": "It starts as a grid of coloured dots, each one just three numbers: red, green and blue.",
+   "term": "Input, a single 224 × 224 crop",
+   "looks": "picture",
+   "shows": "cat",
+   "side": 224,
+   "deep": 3,
+   "quote": "BN-Inception single crop 224",
+   "page": 8
+  },
+  {
+   "id": "c1",
+   "name": "A first look",
+   "say": "Small windows slide over the photo and look for simple patterns. Their answers can come out at any scale, and that scale keeps drifting while the network learns.",
+   "term": "Convolution, 7 × 7, stride 2",
+   "looks": "slab",
+   "side": 112,
+   "deep": 64,
+   "window": 7,
+   "quote": "convolution* 7×7/2 112×112×64",
+   "page": 11
+  },
+  {
+   "id": "bn1",
+   "name": "Even out, across the batch",
+   "say": "Each layer's numbers are shifted and scaled so that, over the 32 photos seen together, they average zero with the same spread. Two learned numbers then give it a scale and a shift of its own.",
+   "term": "Batch Normalizing Transform (BN)",
+   "looks": "heads",
+   "side": 112,
+   "count": 32,
+   "note": "one sheet for each of 32 photos",
+   "when": {
+    "norm": [
+     1
+    ]
+   },
+   "off": [
+    "norm",
+    0
+   ],
+   "quote": "normalize each scalar feature independently, by making it have the mean of zero and the variance of 1",
+   "page": 3
+  },
+  {
+   "id": "p1",
+   "name": "Keep the strongest",
+   "say": "Each small area keeps only its strongest answer, so the picture shrinks.",
+   "term": "Max pooling, 3 × 3, stride 2",
+   "looks": "slab",
+   "side": 56,
+   "deep": 64,
+   "window": 3,
+   "quote": "max pool 3×3/2 56×56×64",
+   "page": 11
+  },
+  {
+   "id": "c2",
+   "like": "c1",
+   "side": 56,
+   "deep": 192,
+   "window": 3
+  },
+  {
+   "id": "bn2",
+   "like": "bn1",
+   "side": 56,
+   "when": {
+    "norm": [
+     1
+    ]
+   },
+   "off": [
+    "norm",
+    0
+   ]
+  },
+  {
+   "id": "p2",
+   "like": "p1",
+   "side": 28,
+   "deep": 192
+  },
+  {
+   "id": "m3",
+   "name": "Look at several sizes at once",
+   "say": "Each block looks through windows of several sizes side by side and stacks the answers. The network is a variant of GoogLeNet, with ten such blocks.",
+   "term": "Inception module",
+   "looks": "slab",
+   "side": 28,
+   "deep": 256,
+   "in": "s3",
+   "note": "one block, several windows side by side",
+   "quote": "We applied Batch Normalization to a new variant of the Inception network",
+   "page": 6
+  },
+  {
+   "id": "b3",
+   "like": "bn1",
+   "side": 28,
+   "in": "s3",
+   "when": {
+    "norm": [
+     1
+    ]
+   },
+   "off": [
+    "norm",
+    0
+   ]
+  },
+  {
+   "id": "m4",
+   "like": "m3",
+   "side": 14,
+   "deep": 576,
+   "in": "s4"
+  },
+  {
+   "id": "b4",
+   "like": "bn1",
+   "side": 14,
+   "in": "s4",
+   "when": {
+    "norm": [
+     1
+    ]
+   },
+   "off": [
+    "norm",
+    0
+   ]
+  },
+  {
+   "id": "m5",
+   "like": "m3",
+   "side": 7,
+   "deep": 1024,
+   "in": "s5"
+  },
+  {
+   "id": "b5",
+   "like": "bn1",
+   "side": 7,
+   "in": "s5",
+   "when": {
+    "norm": [
+     1
+    ]
+   },
+   "off": [
+    "norm",
+    0
+   ]
+  },
+  {
+   "id": "pool",
+   "name": "Forget where, keep what",
+   "say": "Each layer is averaged down to one number: how much of that pattern is in the photo, wherever it is.",
+   "term": "Average pooling, 7 × 7",
+   "looks": "slab",
+   "side": 1,
+   "deep": 1024,
+   "quote": "avg pool 7×7/1 1×1×1024",
+   "page": 11
+  },
+  {
+   "id": "drop",
+   "name": "Switch some off at random",
+   "say": "In the old recipe, some numbers are switched off at random while learning, so the network cannot lean on a few. The faster recipes leave this out: evening out does part of the same job.",
+   "term": "Dropout",
+   "looks": "slab",
+   "dark": true,
+   "side": 1,
+   "deep": 1024,
+   "note": "only in the old recipe",
+   "when": {
+    "rate": [
+     1
+    ]
+   },
+   "quote": "Batch Normalization fulfills some of the same goals as Dropout",
+   "page": 6
+  },
+  {
+   "id": "out",
+   "name": "Pick a name",
+   "say": "Every one of 1,000 possible names gets a score. The highest one wins.",
+   "term": "Softmax layer",
+   "looks": "bars",
+   "quote": "with a softmax layer to predict the image class, out of 1000 possibilities",
+   "page": 6
+  }
+ ],
+ "repeats": {
+  "s3": 3,
+  "s4": 5,
+  "s5": 2
+ },
+ "knobs": [
+  {
+   "key": "norm",
+   "name": "Batch norm",
+   "hint": "evening out each layer's numbers",
+   "options": [
+    [
+     0,
+     "Out"
+    ],
+    [
+     1,
+     "In"
+    ]
+   ],
+   "why": {
+    "say": "Without it, a layer's input keeps shifting as the layers before it learn, and it has to keep adapting. The paper says that evening out steadies the input, so learning goes faster.",
+    "quote": "layers can continue learning on input distributions that exhibit less internal covariate shift, thus accelerating the training",
+    "page": 4
+   }
+  },
+  {
+   "key": "rate",
+   "name": "Learning steps",
+   "hint": "how big, next to the old recipe",
+   "options": [
+    [
+     1,
+     "As before"
+    ],
+    [
+     5,
+     "5 × bigger"
+    ],
+    [
+     30,
+     "30 × bigger"
+    ]
+   ],
+   "why": {
+    "say": "Big steps can make small changes snowball from layer to layer until training breaks. The paper says evening out stops that. The faster recipes also drop helpers it no longer needs.",
+    "quote": "it prevents small changes to the parameters from amplifying into larger and suboptimal changes in activations in gradients",
+    "page": 5
+   }
+  }
+ ],
+ "start": {
+  "norm": 1,
+  "rate": 30
+ },
+ "measures": [
+  {
+   "key": "right",
+   "name": "Photos named right",
+   "unit": "in 100",
+   "better": "higher"
+  },
+  {
+   "key": "steps",
+   "name": "Training steps to get 72.2 in 100 right",
+   "unit": "million",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "right": 74.8,
+    "steps": 2.7
+   },
+   "where": "Figure 3",
+   "quote": "BN-x30 2.7 · 106 74.8%",
+   "page": 7
+  },
+  {
+   "pick": {
+    "rate": 5
+   },
+   "values": {
+    "right": 73,
+    "steps": 2.1
+   },
+   "where": "Figure 3",
+   "quote": "BN-x5 2.1 · 106 73.0%",
+   "page": 7
+  },
+  {
+   "pick": {
+    "rate": 1
+   },
+   "values": {
+    "right": 72.7,
+    "steps": 13.3
+   },
+   "where": "Figure 3",
+   "quote": "BN-Baseline 13.3 · 106 72.7%",
+   "page": 7
+  },
+  {
+   "pick": {
+    "norm": 0,
+    "rate": 1
+   },
+   "values": {
+    "right": 72.2,
+    "steps": 31
+   },
+   "where": "Figure 3",
+   "quote": "Inception 31.0 · 106 72.2%",
+   "page": 7
+  }
+ ],
+ "live": "convolutional"
+}

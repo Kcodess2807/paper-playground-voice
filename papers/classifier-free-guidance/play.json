@@ -1,0 +1,453 @@
+{
+ "slug": "classifier-free-guidance",
+ "title": "Classifier-Free Diffusion Guidance",
+ "authors": "Jonathan Ho and Tim Salimans",
+ "year": 2022,
+ "arxiv": "2207.12598",
+ "plain": "Ask twice, then lean on the difference",
+ "hook": "A network cleans noise into a picture of a named thing. Ask it twice, once without the name, and push away from the second answer. The picture gets clearer.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "Pure noise goes in",
+   "say": "Just random dots, 64 across. They are cleaned up a little at a time, until a picture is left.",
+   "term": "Start of sampling, 64 × 64 ImageNet model",
+   "looks": "picture",
+   "quote": "a 64x64 ImageNet diffusion model",
+   "page": 1,
+   "shows": "noise",
+   "side": 64,
+   "deep": 3
+  },
+  {
+   "id": "label",
+   "name": "And the name of a thing",
+   "say": "The network is also told what the picture should show: a malamute, say, which is a kind of dog.",
+   "term": "Conditioning information c, a class label",
+   "looks": "slab",
+   "quote": "a class label for class-conditional image generation",
+   "page": 3,
+   "beside": true,
+   "note": "the name of a thing"
+  },
+  {
+   "id": "with",
+   "name": "A guess, told the name",
+   "say": "The network looks at the noisy picture and says which part of it is noise. Here it knows what the picture is meant to show.",
+   "term": "Conditional score estimate",
+   "looks": "sheets",
+   "quote": "the reverse process function approximator receives c as input",
+   "page": 3,
+   "side": 64,
+   "note": "the network, run once"
+  },
+  {
+   "id": "without",
+   "name": "A second guess, not told the name",
+   "say": "The same network guesses again, with the name left blank. It can do both because, in training, the name was left out some of the time. Every step now costs two runs, not one.",
+   "term": "Unconditional score estimate, with a null token",
+   "looks": "sheets",
+   "quote": "for the unconditional model we can simply input a null token",
+   "page": 4,
+   "side": 64,
+   "beside": true,
+   "note": "the same network, run again",
+   "when": {
+    "w": [
+     0.1,
+     0.3,
+     0.5,
+     1,
+     2,
+     4
+    ]
+   },
+   "off": [
+    "w",
+    0
+   ]
+  },
+  {
+   "id": "mix",
+   "name": "Push away from the blind guess",
+   "say": "The two guesses are compared. Whatever knowing the name changed is made stronger, by an amount you choose. This final guess at the noise is the one that gets used.",
+   "term": "Classifier-free guided score, with guidance strength w",
+   "looks": "picture",
+   "quote": "We then perform sampling using the following linear combination of the conditional and unconditional score estimates",
+   "page": 5,
+   "shows": "noise",
+   "side": 64,
+   "deep": 3,
+   "when": {
+    "w": [
+     0.1,
+     0.3,
+     0.5,
+     1,
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "id": "out",
+   "name": "After many rounds, a picture",
+   "say": "A little of the guessed noise is taken away and the round starts again. In the end a picture of the named thing is left. The paper scored 50,000 of them for each setting.",
+   "term": "Generated sample",
+   "looks": "picture",
+   "quote": "calculate FID and Inception Scores with 50000 samples for each value",
+   "page": 7,
+   "shows": "",
+   "side": 64,
+   "deep": 3
+  }
+ ],
+ "knobs": [
+  {
+   "key": "w",
+   "name": "Push",
+   "hint": "how hard to lean away from the blind guess",
+   "options": [
+    [
+     0,
+     "None"
+    ],
+    [
+     0.1,
+     "0.1"
+    ],
+    [
+     0.3,
+     "0.3"
+    ],
+    [
+     0.5,
+     "0.5"
+    ],
+    [
+     1,
+     "1"
+    ],
+    [
+     2,
+     "2"
+    ],
+    [
+     4,
+     "4"
+    ]
+   ],
+   "why": {
+    "say": "The paper says this is the expected effect. A harder push makes each picture a clearer example of its name, but the pictures become less varied. It is a trade between the two scores.",
+    "quote": "increasing classifier-free guidance strength has the expected effect of decreasing sample variety and increasing individual sample fidelity",
+    "page": 7
+   }
+  },
+  {
+   "key": "drop",
+   "name": "Name left out",
+   "hint": "how often, in training",
+   "options": [
+    [
+     0.1,
+     "1 time in 10"
+    ],
+    [
+     0.2,
+     "2 in 10"
+    ],
+    [
+     0.5,
+     "5 in 10"
+    ]
+   ],
+   "why": {
+    "say": "The paper concludes that the network needs to spend only a small part of its room on drawing without a name. Leaving the name out half the time gave a worse trade between the two scores.",
+    "quote": "we conclude that only a relatively small portion of the model capacity of the diffusion model needs to be dedicated to the unconditional generation task in order to produce classifier-free guided scores effective for sample quality",
+    "page": 8
+   }
+  }
+ ],
+ "start": {
+  "w": 0.1,
+  "drop": 0.1
+ },
+ "measures": [
+  {
+   "key": "fid",
+   "name": "How far its pictures are from real ones",
+   "unit": "FID",
+   "better": "lower"
+  },
+  {
+   "key": "is",
+   "name": "How recognisable its pictures are",
+   "unit": "Inception score",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "fid": 1.55,
+    "is": 66.11
+   },
+   "where": "Table 1",
+   "quote": "w = 0.1 1.55 / 1.62 / 1.91 66.11 / 64.58 / 56.1",
+   "page": 7
+  },
+  {
+   "pick": {
+    "drop": 0.2
+   },
+   "values": {
+    "fid": 1.62,
+    "is": 64.58
+   },
+   "where": "Table 1",
+   "quote": "w = 0.1 1.55 / 1.62 / 1.91 66.11 / 64.58 / 56.1",
+   "page": 7
+  },
+  {
+   "pick": {
+    "drop": 0.5
+   },
+   "values": {
+    "fid": 1.91,
+    "is": 56.1
+   },
+   "where": "Table 1",
+   "quote": "w = 0.1 1.55 / 1.62 / 1.91 66.11 / 64.58 / 56.1",
+   "page": 7
+  },
+  {
+   "pick": {
+    "w": 0
+   },
+   "values": {
+    "fid": 1.8,
+    "is": 53.71
+   },
+   "where": "Table 1",
+   "quote": "w = 0.0 1.8 / 1.8 / 2.21 53.71 / 52.9 / 47.61",
+   "page": 7
+  },
+  {
+   "pick": {
+    "w": 0,
+    "drop": 0.2
+   },
+   "values": {
+    "fid": 1.8,
+    "is": 52.9
+   },
+   "where": "Table 1",
+   "quote": "w = 0.0 1.8 / 1.8 / 2.21 53.71 / 52.9 / 47.61",
+   "page": 7
+  },
+  {
+   "pick": {
+    "w": 0,
+    "drop": 0.5
+   },
+   "values": {
+    "fid": 2.21,
+    "is": 47.61
+   },
+   "where": "Table 1",
+   "quote": "w = 0.0 1.8 / 1.8 / 2.21 53.71 / 52.9 / 47.61",
+   "page": 7
+  },
+  {
+   "pick": {
+    "w": 0.3
+   },
+   "values": {
+    "fid": 3.03,
+    "is": 92.8
+   },
+   "where": "Table 1",
+   "quote": "w = 0.3 3.03 / 2.93 / 2.65 92.8 / 88.64 / 74.92",
+   "page": 7
+  },
+  {
+   "pick": {
+    "w": 0.3,
+    "drop": 0.2
+   },
+   "values": {
+    "fid": 2.93,
+    "is": 88.64
+   },
+   "where": "Table 1",
+   "quote": "w = 0.3 3.03 / 2.93 / 2.65 92.8 / 88.64 / 74.92",
+   "page": 7
+  },
+  {
+   "pick": {
+    "w": 0.3,
+    "drop": 0.5
+   },
+   "values": {
+    "fid": 2.65,
+    "is": 74.92
+   },
+   "where": "Table 1",
+   "quote": "w = 0.3 3.03 / 2.93 / 2.65 92.8 / 88.64 / 74.92",
+   "page": 7
+  },
+  {
+   "pick": {
+    "w": 0.5
+   },
+   "values": {
+    "fid": 5.74,
+    "is": 119.3
+   },
+   "where": "Table 1",
+   "quote": "w = 0.5 5.74 / 5.19 / 4.34 119.3 / 112.15 / 92.95",
+   "page": 7
+  },
+  {
+   "pick": {
+    "w": 0.5,
+    "drop": 0.2
+   },
+   "values": {
+    "fid": 5.19,
+    "is": 112.15
+   },
+   "where": "Table 1",
+   "quote": "w = 0.5 5.74 / 5.19 / 4.34 119.3 / 112.15 / 92.95",
+   "page": 7
+  },
+  {
+   "pick": {
+    "w": 0.5,
+    "drop": 0.5
+   },
+   "values": {
+    "fid": 4.34,
+    "is": 92.95
+   },
+   "where": "Table 1",
+   "quote": "w = 0.5 5.74 / 5.19 / 4.34 119.3 / 112.15 / 92.95",
+   "page": 7
+  },
+  {
+   "pick": {
+    "w": 1
+   },
+   "values": {
+    "fid": 12.6,
+    "is": 170.1
+   },
+   "where": "Table 1",
+   "quote": "w = 1.0 12.6 / 11.21 / 9.13 170.1 / 158.29 / 131.1",
+   "page": 7
+  },
+  {
+   "pick": {
+    "w": 1,
+    "drop": 0.2
+   },
+   "values": {
+    "fid": 11.21,
+    "is": 158.29
+   },
+   "where": "Table 1",
+   "quote": "w = 1.0 12.6 / 11.21 / 9.13 170.1 / 158.29 / 131.1",
+   "page": 7
+  },
+  {
+   "pick": {
+    "w": 1,
+    "drop": 0.5
+   },
+   "values": {
+    "fid": 9.13,
+    "is": 131.1
+   },
+   "where": "Table 1",
+   "quote": "w = 1.0 12.6 / 11.21 / 9.13 170.1 / 158.29 / 131.1",
+   "page": 7
+  },
+  {
+   "pick": {
+    "w": 2
+   },
+   "values": {
+    "fid": 21.03,
+    "is": 225.5
+   },
+   "where": "Table 1",
+   "quote": "w = 2.0 21.03 / 18.79 / 16.16 225.5 / 212.98 / 183",
+   "page": 7
+  },
+  {
+   "pick": {
+    "w": 2,
+    "drop": 0.2
+   },
+   "values": {
+    "fid": 18.79,
+    "is": 212.98
+   },
+   "where": "Table 1",
+   "quote": "w = 2.0 21.03 / 18.79 / 16.16 225.5 / 212.98 / 183",
+   "page": 7
+  },
+  {
+   "pick": {
+    "w": 2,
+    "drop": 0.5
+   },
+   "values": {
+    "fid": 16.16,
+    "is": 183
+   },
+   "where": "Table 1",
+   "quote": "w = 2.0 21.03 / 18.79 / 16.16 225.5 / 212.98 / 183",
+   "page": 7
+  },
+  {
+   "pick": {
+    "w": 4
+   },
+   "values": {
+    "fid": 26.22,
+    "is": 260.2
+   },
+   "where": "Table 1",
+   "quote": "w = 4.0 26.22 / 23.84 / 21.48 260.2 / 248.97 / 225.1",
+   "page": 7
+  },
+  {
+   "pick": {
+    "w": 4,
+    "drop": 0.2
+   },
+   "values": {
+    "fid": 23.84,
+    "is": 248.97
+   },
+   "where": "Table 1",
+   "quote": "w = 4.0 26.22 / 23.84 / 21.48 260.2 / 248.97 / 225.1",
+   "page": 7
+  },
+  {
+   "pick": {
+    "w": 4,
+    "drop": 0.5
+   },
+   "values": {
+    "fid": 21.48,
+    "is": 225.1
+   },
+   "where": "Table 1",
+   "quote": "w = 4.0 26.22 / 23.84 / 21.48 260.2 / 248.97 / 225.1",
+   "page": 7
+  }
+ ]
+}

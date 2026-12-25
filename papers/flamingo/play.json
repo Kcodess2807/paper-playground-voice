@@ -1,0 +1,399 @@
+{
+ "slug": "flamingo",
+ "title": "Flamingo: a Visual Language Model for Few-Shot Learning",
+ "authors": "Jean-Baptiste Alayrac and 26 others",
+ "year": 2022,
+ "arxiv": "2204.14198",
+ "plain": "Teaching a language model to see",
+ "hook": "Take a network that sees and a model that writes, both already trained. Freeze them, and train only a few new layers in between that let the words look at the photo.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A photo goes in",
+   "say": "A photo, or the frames of a video. The model will be asked to describe it or to answer a question about it.",
+   "term": "Visual input, 320 × 320",
+   "looks": "picture",
+   "shows": "cat",
+   "side": 320,
+   "deep": 3,
+   "quote": "The visual inputs are resized to 320 × 320",
+   "page": 29
+  },
+  {
+   "id": "see",
+   "name": "A network that already sees",
+   "say": "An ordinary network of sliding windows turns the photo into a map of what is where. It was trained earlier, and nothing in it changes now. We draw it as one block.",
+   "term": "Vision encoder, NFNet-F6, frozen",
+   "looks": "slab",
+   "side": 10,
+   "deep": 256,
+   "note": "trained earlier, then frozen",
+   "quote": "Our vision encoder is a pretrained and frozen Normalizer-Free ResNet (NFNet)",
+   "page": 5
+  },
+  {
+   "id": "squeeze",
+   "name": "Boil it down to 64 pieces",
+   "say": "However big the photo or long the video, this new part hands on exactly 64 lists of numbers. That keeps the next step cheap.",
+   "term": "Perceiver Resampler",
+   "looks": "patches",
+   "shows": "",
+   "side": 8,
+   "note": "64 pieces, whatever went in",
+   "quote": "produces a fixed number of visual outputs (64), reducing the computational complexity of the vision-text cross-attention",
+   "page": 5
+  },
+  {
+   "id": "text",
+   "name": "Words go in, with a tag for the photo",
+   "say": "The text so far, with a tag marking where each photo belongs. A few solved examples can stand in front, each a photo with its answer.",
+   "term": "Text interleaved with <image> tags",
+   "looks": "words",
+   "shows": "caption",
+   "lane": 1,
+   "quote": "inserting <image> tags in plain text at the locations of the images",
+   "page": 6
+  },
+  {
+   "id": "look-a",
+   "like": "look",
+   "lane": 1,
+   "in": "first",
+   "when": {
+    "freq": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "think-a",
+   "like": "think",
+   "lane": 1,
+   "in": "first",
+   "when": {
+    "freq": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "ask",
+   "name": "Words look at the photo",
+   "say": "A new layer, trained from nothing. Each word asks the 64 pieces what the photo shows. A gate on it starts shut, so at first the language model behaves just as before.",
+   "term": "GATED XATTN-DENSE layer",
+   "looks": "heads",
+   "shows": "caption",
+   "count": 16,
+   "dark": true,
+   "lane": 1,
+   "in": "block",
+   "quote": "we insert new cross-attention layers between existing pretrained and frozen LM layers",
+   "page": 5
+  },
+  {
+   "id": "look",
+   "name": "Words look at each other",
+   "say": "This is a language model that was trained on text alone. Words look back at earlier words. In the paper's design its numbers are frozen, and only the new parts learn.",
+   "term": "Frozen LM block, self-attention",
+   "looks": "heads",
+   "shows": "caption",
+   "count": 16,
+   "lane": 1,
+   "in": "block",
+   "quote": "We freeze the pretrained LM blocks",
+   "page": 5
+  },
+  {
+   "id": "think",
+   "name": "Each word thinks alone",
+   "say": "Every word works through what it just heard, by itself. This belongs to the language model too. The scores here are for the paper's smallest model, which has 24 such layers.",
+   "term": "Frozen LM block, feed-forward",
+   "looks": "plate",
+   "shows": "caption",
+   "lane": 1,
+   "in": "block",
+   "quote": "Flamingo-3B model composed of 24 LM layers",
+   "page": 23
+  },
+  {
+   "id": "look-b",
+   "like": "look",
+   "lane": 1,
+   "in": "block",
+   "when": {
+    "freq": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "id": "think-b",
+   "like": "think",
+   "lane": 1,
+   "in": "block",
+   "when": {
+    "freq": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "id": "look-c",
+   "like": "look",
+   "lane": 1,
+   "in": "block",
+   "when": {
+    "freq": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "think-c",
+   "like": "think",
+   "lane": 1,
+   "in": "block",
+   "when": {
+    "freq": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "look-d",
+   "like": "look",
+   "lane": 1,
+   "in": "block",
+   "when": {
+    "freq": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "think-d",
+   "like": "think",
+   "lane": 1,
+   "in": "block",
+   "when": {
+    "freq": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "look-z",
+   "like": "look",
+   "lane": 1,
+   "in": "rest",
+   "when": {
+    "freq": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "think-z",
+   "like": "think",
+   "lane": 1,
+   "in": "rest",
+   "when": {
+    "freq": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "over",
+   "name": "The photo, handed over",
+   "say": "The 64 pieces are handed to every one of the new layers. This is the only place where seeing and language meet.",
+   "term": "Keys and values from the vision features",
+   "looks": "bridge",
+   "joins": [
+    [
+     "squeeze",
+     "ask"
+    ]
+   ],
+   "quote": "The keys and values in these layers are obtained from the vision features while the queries are derived from the language inputs",
+   "page": 5
+  },
+  {
+   "id": "out",
+   "name": "Guess the next word",
+   "say": "Every word it knows gets a chance. Word by word, the model writes a caption or an answer.",
+   "term": "Next-token prediction",
+   "looks": "bars",
+   "lane": 1,
+   "quote": "produce free-form text as output",
+   "page": 4
+  }
+ ],
+ "repeats": {
+  "first": 12,
+  "block": {
+   "by": "freq",
+   "is": {
+    "0": 1,
+    "1": 24,
+    "2": 12,
+    "4": 6
+   }
+  },
+  "rest": 11
+ },
+ "knobs": [
+  {
+   "key": "freq",
+   "name": "New layers",
+   "hint": "how often the words look at the photo",
+   "options": [
+    [
+     1,
+     "Before every layer"
+    ],
+    [
+     2,
+     "Every 2nd"
+    ],
+    [
+     4,
+     "Every 4th"
+    ],
+    [
+     0,
+     "One, in the middle"
+    ]
+   ],
+   "why": {
+    "say": "The paper found that a new layer before every layer works best, but adds many numbers to learn and makes training slower. It names no finer cause.",
+    "quote": "Although adding them at every layer is better, it significantly increases the number of trainable parameters and time complexity of the model.",
+    "page": 9
+   }
+  },
+  {
+   "key": "lm",
+   "name": "Language model",
+   "hint": "what happens to it in training",
+   "options": [
+    [
+     1,
+     "Frozen"
+    ],
+    [
+     2,
+     "Trained along"
+    ],
+    [
+     3,
+     "Started from nothing"
+    ]
+   ],
+   "why": {
+    "say": "When the language model keeps learning on the new task, the paper says it gradually forgets what it knew about language. Freezing it protects that.",
+    "quote": "This indicates an instance of “catastrophic forgetting” [71], in which the model progressively forgets its pretraining while training on a new objective.",
+    "page": 9
+   }
+  }
+ ],
+ "start": {
+  "freq": 1,
+  "lm": 1
+ },
+ "measures": [
+  {
+   "key": "overall",
+   "name": "How close to the best published scores",
+   "unit": "in 100, over 5 tests, with 4 examples shown",
+   "better": "higher"
+  },
+  {
+   "key": "step",
+   "name": "Time for one training step",
+   "unit": "seconds",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "overall": 70.7,
+    "step": 1.74
+   },
+   "where": "Table 3",
+   "quote": "Flamingo-3B model 3.2B 1.74s 86.5 42.1 55.8 36.3 53.4 70.7",
+   "page": 8
+  },
+  {
+   "pick": {
+    "freq": 2
+   },
+   "values": {
+    "overall": 68.2,
+    "step": 1.24
+   },
+   "where": "Table 3 (v)",
+   "quote": "Every 2nd 2.6B 1.24s 83.7 41.0 55.8 34.5 49.7 68.2",
+   "page": 8
+  },
+  {
+   "pick": {
+    "freq": 4
+   },
+   "values": {
+    "overall": 68.8,
+    "step": 1.02
+   },
+   "where": "Table 3 (v)",
+   "quote": "Every 4th 2.3B 1.02s 82.3 42.7 55.1 34.6 50.8 68.8",
+   "page": 8
+  },
+  {
+   "pick": {
+    "freq": 0
+   },
+   "values": {
+    "overall": 59.8,
+    "step": 0.87
+   },
+   "where": "Table 3 (v)",
+   "quote": "Single in middle 2.0B 0.87s 71.5 38.1 50.2 29.1 42.3 59.8",
+   "page": 8
+  },
+  {
+   "pick": {
+    "lm": 2
+   },
+   "values": {
+    "overall": 62.7,
+    "step": 2.42
+   },
+   "where": "Table 3 (viii)",
+   "quote": "(pretrained) 3.2B 2.42s 81.2 33.7 47.4 31.0 53.9 62.7",
+   "page": 8
+  },
+  {
+   "pick": {
+    "lm": 3
+   },
+   "values": {
+    "overall": 57.8,
+    "step": 2.42
+   },
+   "where": "Table 3 (viii)",
+   "quote": "(random init) 3.2B 2.42s 74.8 31.5 45.6 26.9 50.1 57.8",
+   "page": 8
+  }
+ ],
+ "sure": {
+  "kind": "one",
+  "say": "Each version was trained once. The authors say results differed too little between runs to be worth the cost of training several times.",
+  "quote": "We do not observe large enough variance in our training runs to justify the computation cost incurred by multiple training runs.",
+  "page": 21
+ },
+ "side": -0.7,
+ "tilt": 0.45
+}

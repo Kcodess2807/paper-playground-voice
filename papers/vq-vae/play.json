@@ -1,0 +1,216 @@
+{
+ "slug": "vq-vae",
+ "title": "Neural Discrete Representation Learning",
+ "authors": "Aaron van den Oord and 2 others",
+ "year": 2017,
+ "arxiv": "1711.00937",
+ "plain": "A picture as a grid of codes",
+ "hook": "Squeeze a picture into a small grid of codes from a learned list, then rebuild it. A second network can later write new grids, and so new pictures.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A picture goes in",
+   "say": "A small photo. The network has to squeeze it through a narrow middle and then rebuild it, so it must learn what matters in a picture.",
+   "term": "Input image, CIFAR10",
+   "looks": "picture",
+   "quote": "We train these models using the same standard VAE architecture on CIFAR10",
+   "page": 5,
+   "shows": "cat",
+   "side": 32,
+   "deep": 3
+  },
+  {
+   "id": "e1",
+   "name": "Shrink and look",
+   "say": "Small windows slide over the picture and halve it, twice. What is left is a grid of 8 by 8 spots, each holding a summary of its corner of the picture.",
+   "term": "Encoder, two strided convolutions",
+   "looks": "slab",
+   "quote": "2 strided convolutional layers with stride 2 and window size 4 × 4",
+   "page": 5,
+   "side": 16,
+   "deep": 256,
+   "window": 4
+  },
+  {
+   "id": "e2",
+   "like": "e1",
+   "side": 8,
+   "deep": 256
+  },
+  {
+   "id": "r",
+   "name": "Think it over, twice",
+   "say": "Two more layers work on the small grid without changing its size. Each adds its result to what was already there.",
+   "term": "Residual blocks, 256 hidden units",
+   "looks": "slab",
+   "quote": "followed by two residual 3 × 3 blocks",
+   "page": 5,
+   "side": 8,
+   "deep": 256,
+   "window": 3,
+   "in": "res"
+  },
+  {
+   "id": "smooth",
+   "name": "Keep ordinary numbers",
+   "say": "The usual way: every spot of the middle holds ordinary numbers that can take any value. Nothing is swapped for a code.",
+   "term": "Continuous latent variables, a normal VAE",
+   "looks": "slab",
+   "quote": "normal VAEs (with continuous variables)",
+   "page": 5,
+   "side": 8,
+   "dark": true,
+   "when": {
+    "code": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "pick",
+   "name": "Swap each spot for the nearest code",
+   "say": "The network keeps a list of codes. At every spot of the grid, what it worked out is swapped for the closest code on the list. Only which codes were chosen is passed on.",
+   "term": "Vector quantisation, a nearest neighbour look-up",
+   "looks": "patches",
+   "quote": "calculated by a nearest neighbour look-up using the shared embedding space",
+   "page": 3,
+   "shows": "",
+   "side": 8,
+   "when": {
+    "code": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "book",
+   "name": "The list of codes",
+   "say": "The list is learned too. Each code is pulled towards the spots that chose it, and each spot is nudged to stay close to its code.",
+   "term": "Embedding space e",
+   "looks": "slab",
+   "quote": "index an embedding table",
+   "page": 3,
+   "beside": true,
+   "note": "a list of learned codes",
+   "when": {
+    "code": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "dice",
+   "name": "Draw codes by chance",
+   "say": "An earlier way to get codes. The network gives odds for each code and the codes are drawn by chance, 50 draws for every training picture.",
+   "term": "VIMCO, a multi-sample objective",
+   "looks": "patches",
+   "quote": "For VIMCO we use 50 samples in the multi-sample training objective",
+   "page": 5,
+   "shows": "",
+   "side": 8,
+   "when": {
+    "code": [
+     2
+    ]
+   }
+  },
+  {
+   "id": "dr",
+   "like": "r",
+   "side": 8,
+   "deep": 256
+  },
+  {
+   "id": "up",
+   "name": "Grow back",
+   "say": "The second half runs the other way. After two more layers of thinking, the grid is doubled twice, back to the size of the picture that went in.",
+   "term": "Decoder, two transposed convolutions",
+   "looks": "slab",
+   "quote": "followed by two transposed convolutions with stride 2 and window size 4 × 4",
+   "page": 5,
+   "side": 16,
+   "deep": 256,
+   "window": 4
+  },
+  {
+   "id": "out",
+   "name": "The picture, rebuilt",
+   "say": "The score is how many bits the network needs to describe each number of the picture. Fewer is better. The paper says its scores are cautious: the true ones can only be better.",
+   "term": "Reconstruction, scored in bits per dimension",
+   "looks": "picture",
+   "quote": "All reported likelihoods are lower bounds",
+   "page": 5,
+   "shows": "",
+   "side": 32,
+   "deep": 3
+  }
+ ],
+ "repeats": {
+  "res": 2
+ },
+ "knobs": [
+  {
+   "key": "code",
+   "name": "The middle",
+   "hint": "how the squeezed picture is written down",
+   "options": [
+    [
+     0,
+     "Ordinary numbers"
+    ],
+    [
+     1,
+     "Nearest code"
+    ],
+    [
+     2,
+     "Codes by chance"
+    ]
+   ]
+  }
+ ],
+ "start": {
+  "code": 1
+ },
+ "measures": [
+  {
+   "key": "bits",
+   "name": "Bits needed for each number of the picture",
+   "unit": "bits/dim",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "bits": 4.67
+   },
+   "where": "Section 4.1",
+   "quote": "The VAE, VQ-VAE and VIMCO models obtain 4.51 bits/dim, 4.67 bits/dim and 5.14 respectively",
+   "page": 5
+  },
+  {
+   "pick": {
+    "code": 0
+   },
+   "values": {
+    "bits": 4.51
+   },
+   "where": "Section 4.1",
+   "quote": "The VAE, VQ-VAE and VIMCO models obtain 4.51 bits/dim, 4.67 bits/dim and 5.14 respectively",
+   "page": 5
+  },
+  {
+   "pick": {
+    "code": 2
+   },
+   "values": {
+    "bits": 5.14
+   },
+   "where": "Section 4.1",
+   "quote": "The VAE, VQ-VAE and VIMCO models obtain 4.51 bits/dim, 4.67 bits/dim and 5.14 respectively",
+   "page": 5
+  }
+ ]
+}

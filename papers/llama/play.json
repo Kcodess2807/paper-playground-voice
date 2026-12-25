@@ -1,0 +1,342 @@
+{
+ "slug": "llama",
+ "title": "LLaMA: Open and Efficient Foundation Language Models",
+ "authors": "Hugo Touvron and 13 others",
+ "year": 2023,
+ "arxiv": "2302.13971",
+ "plain": "Language models trained on public text only",
+ "hook": "It learned only from text that anyone can get, and from more of it than usual. One of its smaller versions beats GPT-3 on most tests at a tenth of the size.",
+ "parts": [
+  {
+   "id": "shot",
+   "name": "Show it some solved examples",
+   "say": "Nothing inside the model changes. A few questions with their answers simply stand in front of the real question, and it reads them first.",
+   "term": "Few-shot examples",
+   "looks": "words",
+   "shows": "shot",
+   "in": "shots",
+   "when": {
+    "shots": [
+     1,
+     5,
+     64
+    ]
+   },
+   "quote": "We provide a few examples of the task (between 1 and 64) and a test example.",
+   "page": 4
+  },
+  {
+   "id": "in",
+   "name": "The question",
+   "say": "A piece of text with the next word missing. Here it is a trivia question, and the model has to answer from memory, with no page to look things up in.",
+   "term": "Closed-book question",
+   "looks": "words",
+   "shows": "next",
+   "quote": "where the models do not have access to documents that contain evidence to answer the question",
+   "page": 5
+  },
+  {
+   "id": "look",
+   "name": "Look back",
+   "say": "Every word looks at the words before it, never ahead. Where a word stands in the line is told to the model afresh in every layer, not once at the start. In big models we draw only a few heads.",
+   "term": "Causal self-attention with rotary positional embeddings",
+   "looks": "heads",
+   "shows": "next",
+   "count": {
+    "by": "size",
+    "is": {
+     "1": 32,
+     "2": 40,
+     "3": 52,
+     "4": 64
+    }
+   },
+   "in": "layer",
+   "quote": "We remove the absolute positional embeddings, and instead, add rotary positional embeddings (RoPE), introduced by Su et al. (2021), at each layer of the network.",
+   "page": 3
+  },
+  {
+   "id": "think",
+   "name": "Each word thinks alone",
+   "say": "Every word works through what it just heard. Before each step its numbers are brought to a common scale, which the paper does to keep training steady. Then the pair of steps repeats.",
+   "term": "Feed-forward network, with pre-normalization",
+   "looks": "plate",
+   "shows": "next",
+   "in": "layer",
+   "quote": "To improve the training stability, we normalize the input of each transformer sub-layer, instead of normalizing the output.",
+   "page": 3
+  },
+  {
+   "id": "out",
+   "name": "Guess the next word",
+   "say": "Every word piece it knows gets a chance. To give a whole answer, it adds its guess to the text and asks itself again.",
+   "term": "Open-ended generation",
+   "looks": "bars",
+   "quote": "The model either provides an answer using open-ended generation, or ranks the proposed answers.",
+   "page": 4
+  }
+ ],
+ "repeats": {
+  "layer": {
+   "by": "size",
+   "is": {
+    "1": 32,
+    "2": 40,
+    "3": 60,
+    "4": 80
+   }
+  },
+  "shots": [
+   1,
+   "shots"
+  ]
+ },
+ "knobs": [
+  {
+   "key": "size",
+   "name": "Size",
+   "hint": "numbers it learned",
+   "options": [
+    [
+     1,
+     "7B"
+    ],
+    [
+     2,
+     "13B"
+    ],
+    [
+     3,
+     "33B"
+    ],
+    [
+     4,
+     "65B"
+    ]
+   ]
+  },
+  {
+   "key": "shots",
+   "name": "Solved examples",
+   "hint": "shown before the question",
+   "options": [
+    [
+     0,
+     "None"
+    ],
+    [
+     1,
+     "1"
+    ],
+    [
+     5,
+     "5"
+    ],
+    [
+     64,
+     "64"
+    ]
+   ]
+  }
+ ],
+ "start": {
+  "size": 4,
+  "shots": 0
+ },
+ "measures": [
+  {
+   "key": "right",
+   "name": "Trivia questions answered exactly right",
+   "unit": "in 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {
+    "size": 1
+   },
+   "values": {
+    "right": 50
+   },
+   "where": "Table 5",
+   "quote": "7B 50.0 53.4 56.3 57.6",
+   "page": 5
+  },
+  {
+   "pick": {
+    "size": 2
+   },
+   "values": {
+    "right": 56.6
+   },
+   "where": "Table 5",
+   "quote": "13B 56.6 60.5 63.1 64.0",
+   "page": 5
+  },
+  {
+   "pick": {
+    "size": 3
+   },
+   "values": {
+    "right": 65.1
+   },
+   "where": "Table 5",
+   "quote": "33B 65.1 67.9 69.9 70.4",
+   "page": 5
+  },
+  {
+   "pick": {},
+   "values": {
+    "right": 68.2
+   },
+   "where": "Table 5",
+   "quote": "65B 68.2 71.6 72.6 73.0",
+   "page": 5
+  },
+  {
+   "pick": {
+    "size": 1,
+    "shots": 1
+   },
+   "values": {
+    "right": 53.4
+   },
+   "where": "Table 5",
+   "quote": "7B 50.0 53.4 56.3 57.6",
+   "page": 5
+  },
+  {
+   "pick": {
+    "size": 2,
+    "shots": 1
+   },
+   "values": {
+    "right": 60.5
+   },
+   "where": "Table 5",
+   "quote": "13B 56.6 60.5 63.1 64.0",
+   "page": 5
+  },
+  {
+   "pick": {
+    "size": 3,
+    "shots": 1
+   },
+   "values": {
+    "right": 67.9
+   },
+   "where": "Table 5",
+   "quote": "33B 65.1 67.9 69.9 70.4",
+   "page": 5
+  },
+  {
+   "pick": {
+    "shots": 1
+   },
+   "values": {
+    "right": 71.6
+   },
+   "where": "Table 5",
+   "quote": "65B 68.2 71.6 72.6 73.0",
+   "page": 5
+  },
+  {
+   "pick": {
+    "size": 1,
+    "shots": 5
+   },
+   "values": {
+    "right": 56.3
+   },
+   "where": "Table 5",
+   "quote": "7B 50.0 53.4 56.3 57.6",
+   "page": 5
+  },
+  {
+   "pick": {
+    "size": 2,
+    "shots": 5
+   },
+   "values": {
+    "right": 63.1
+   },
+   "where": "Table 5",
+   "quote": "13B 56.6 60.5 63.1 64.0",
+   "page": 5
+  },
+  {
+   "pick": {
+    "size": 3,
+    "shots": 5
+   },
+   "values": {
+    "right": 69.9
+   },
+   "where": "Table 5",
+   "quote": "33B 65.1 67.9 69.9 70.4",
+   "page": 5
+  },
+  {
+   "pick": {
+    "shots": 5
+   },
+   "values": {
+    "right": 72.6
+   },
+   "where": "Table 5",
+   "quote": "65B 68.2 71.6 72.6 73.0",
+   "page": 5
+  },
+  {
+   "pick": {
+    "size": 1,
+    "shots": 64
+   },
+   "values": {
+    "right": 57.6
+   },
+   "where": "Table 5",
+   "quote": "7B 50.0 53.4 56.3 57.6",
+   "page": 5
+  },
+  {
+   "pick": {
+    "size": 2,
+    "shots": 64
+   },
+   "values": {
+    "right": 64
+   },
+   "where": "Table 5",
+   "quote": "13B 56.6 60.5 63.1 64.0",
+   "page": 5
+  },
+  {
+   "pick": {
+    "size": 3,
+    "shots": 64
+   },
+   "values": {
+    "right": 70.4
+   },
+   "where": "Table 5",
+   "quote": "33B 65.1 67.9 69.9 70.4",
+   "page": 5
+  },
+  {
+   "pick": {
+    "shots": 64
+   },
+   "values": {
+    "right": 73
+   },
+   "where": "Table 5",
+   "quote": "65B 68.2 71.6 72.6 73.0",
+   "page": 5
+  }
+ ],
+ "live": "transformer",
+ "side": -0.72,
+ "tilt": 0.42
+}

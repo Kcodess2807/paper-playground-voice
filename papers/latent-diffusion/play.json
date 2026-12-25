@@ -1,0 +1,497 @@
+{
+ "slug": "latent-diffusion",
+ "title": "High-Resolution Image Synthesis with Latent Diffusion Models",
+ "authors": "Robin Rombach and 4 others",
+ "year": 2021,
+ "arxiv": "2112.10752",
+ "plain": "Draw it small, then unpack it",
+ "hook": "Cleaning noise out of a full-size picture takes huge computers. Do the same work on a squeezed-down copy, unpack it at the end, and far smaller ones will do.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "Noise goes in, but small",
+   "say": "Just random dots, on a grid far smaller than the final picture. In training, real photos were squeezed to this size by a separate network, then buried in noise.",
+   "term": "Noised latent, zT",
+   "looks": "picture",
+   "shows": "noise",
+   "side": {
+    "by": "squeeze",
+    "is": {
+     "4": 64,
+     "8": 32
+    }
+   },
+   "deep": {
+    "by": "squeeze",
+    "is": {
+     "4": 3,
+     "8": 4
+    }
+   },
+   "quote": "we now have access to an efficient, low-dimensional latent space in which high-frequency, imperceptible details are abstracted away",
+   "page": 4
+  },
+  {
+   "id": "name",
+   "name": "The name of what to draw",
+   "say": "A dog, a castle, a mushroom. The name of the thing to draw is turned into a list of 512 numbers that the network can read.",
+   "term": "Class embedding, τθ",
+   "looks": "slab",
+   "deep": 512,
+   "lane": 1,
+   "note": "512 numbers",
+   "quote": "a single learnable embedding layer with a dimensionality of 512, mapping classes y to",
+   "page": 26
+  },
+  {
+   "id": "d1",
+   "name": "Look closely",
+   "say": "Small windows slide over the noisy grid and look for patterns. The network is also told how far along the clean-up is.",
+   "term": "Time-conditional UNet",
+   "looks": "slab",
+   "side": {
+    "by": "squeeze",
+    "is": {
+     "4": 64,
+     "8": 32
+    }
+   },
+   "deep": {
+    "by": "squeeze",
+    "is": {
+     "4": 192,
+     "8": 256
+    }
+   },
+   "note": "at the grid's full size",
+   "quote": "of our model is realized as a time-conditional UNet",
+   "page": 4
+  },
+  {
+   "id": "far0",
+   "like": "far",
+   "side": 32,
+   "level": 0,
+   "when": {
+    "squeeze": [
+     8
+    ]
+   }
+  },
+  {
+   "id": "d2",
+   "name": "Shrink, then look again",
+   "say": "The grid is halved, so the same small window now covers more of the scene. This goes on until the grid is only 8 dots wide.",
+   "term": "UNet, the way down",
+   "looks": "slab",
+   "side": {
+    "by": "squeeze",
+    "is": {
+     "4": 32,
+     "8": 16
+    }
+   },
+   "deep": {
+    "by": "squeeze",
+    "is": {
+     "4": 384,
+     "8": 512
+    }
+   },
+   "level": 1,
+   "note": "half the size each time",
+   "quote": "the inductive bias of DMs inherited from their UNet architecture",
+   "page": 3
+  },
+  {
+   "id": "far",
+   "name": "Check what was asked for",
+   "say": "Here every spot on the grid looks at the name and adjusts itself to fit. This happens at several sizes, on the way down and on the way up.",
+   "term": "Cross-attention layer",
+   "looks": "heads",
+   "side": {
+    "by": "squeeze",
+    "is": {
+     "4": 32,
+     "8": 16
+    }
+   },
+   "level": 1,
+   "note": "every spot looks at the name",
+   "quote": "which is then mapped to the intermediate layers of the UNet via a cross-attention layer",
+   "page": 4
+  },
+  {
+   "id": "d3",
+   "like": "d2",
+   "side": {
+    "by": "squeeze",
+    "is": {
+     "4": 16,
+     "8": 8
+    }
+   },
+   "deep": {
+    "by": "squeeze",
+    "is": {
+     "4": 576,
+     "8": 1024
+    }
+   },
+   "level": 2
+  },
+  {
+   "id": "far2",
+   "like": "far",
+   "side": {
+    "by": "squeeze",
+    "is": {
+     "4": 16,
+     "8": 8
+    }
+   },
+   "level": 2
+  },
+  {
+   "id": "d4",
+   "like": "d2",
+   "side": 8,
+   "deep": 960,
+   "level": 3,
+   "when": {
+    "squeeze": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "far3",
+   "like": "far",
+   "side": 8,
+   "level": 3,
+   "when": {
+    "squeeze": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "u3",
+   "like": "u2",
+   "side": 16,
+   "deep": 576,
+   "level": 2,
+   "when": {
+    "squeeze": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "far4",
+   "like": "far",
+   "side": 16,
+   "level": 2,
+   "when": {
+    "squeeze": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "u2",
+   "name": "Grow back",
+   "say": "The grid is doubled again, step by step, until it is as large as the noise that went in.",
+   "term": "UNet, the way up",
+   "looks": "slab",
+   "side": {
+    "by": "squeeze",
+    "is": {
+     "4": 32,
+     "8": 16
+    }
+   },
+   "deep": {
+    "by": "squeeze",
+    "is": {
+     "4": 384,
+     "8": 512
+    }
+   },
+   "level": 1,
+   "note": "twice the size each time",
+   "quote": "the underlying UNet primarily from 2D convolutional layers",
+   "page": 4
+  },
+  {
+   "id": "far5",
+   "like": "far",
+   "side": {
+    "by": "squeeze",
+    "is": {
+     "4": 32,
+     "8": 16
+    }
+   },
+   "level": 1
+  },
+  {
+   "id": "u1",
+   "like": "u2",
+   "side": {
+    "by": "squeeze",
+    "is": {
+     "4": 64,
+     "8": 32
+    }
+   },
+   "deep": {
+    "by": "squeeze",
+    "is": {
+     "4": 192,
+     "8": 256
+    }
+   },
+   "level": 0
+  },
+  {
+   "id": "far6",
+   "like": "far",
+   "side": 32,
+   "level": 0,
+   "when": {
+    "squeeze": [
+     8
+    ]
+   }
+  },
+  {
+   "id": "skip",
+   "name": "The bridges",
+   "say": "Each bridge hands the fine detail from the way down straight to the way up, so it is not lost in the squeeze.",
+   "term": "UNet skip connections",
+   "looks": "bridge",
+   "joins": [
+    [
+     "d1",
+     "u1"
+    ],
+    [
+     "far",
+     "u2"
+    ],
+    [
+     "far2",
+     "u3"
+    ]
+   ],
+   "quote": "skip connection",
+   "page": 4
+  },
+  {
+   "id": "tell",
+   "name": "The name reaches every size",
+   "say": "These lines carry the name to every place where the grid checks it, at each size, on the way down and on the way up.",
+   "term": "Conditioning by cross-attention",
+   "looks": "bridge",
+   "joins": [
+    [
+     "name",
+     "far0"
+    ],
+    [
+     "name",
+     "far"
+    ],
+    [
+     "name",
+     "far2"
+    ],
+    [
+     "name",
+     "far3"
+    ],
+    [
+     "name",
+     "far4"
+    ],
+    [
+     "name",
+     "far5"
+    ],
+    [
+     "name",
+     "far6"
+    ]
+   ],
+   "quote": "We condition LDMs either via concatenation or by a more general cross-attention mechanism",
+   "page": 4
+  },
+  {
+   "id": "z",
+   "name": "A clean, small grid",
+   "say": "The network guesses the noise, a little is taken away, and it is asked again, a few hundred times. What is left is clean but still squeezed. It is not a picture yet.",
+   "term": "Denoised latent, z",
+   "looks": "picture",
+   "shows": "",
+   "side": {
+    "by": "squeeze",
+    "is": {
+     "4": 64,
+     "8": 32
+    }
+   },
+   "deep": {
+    "by": "squeeze",
+    "is": {
+     "4": 3,
+     "8": 4
+    }
+   },
+   "quote": "which are trained to predict a denoised variant of their input",
+   "page": 4
+  },
+  {
+   "id": "dec",
+   "name": "Unpack it",
+   "say": "A second network, trained beforehand and then left alone, unpacks the small grid into a full picture in a single pass.",
+   "term": "Decoder D of the autoencoder",
+   "looks": "sheets",
+   "side": 256,
+   "note": "one pass, trained beforehand",
+   "quote": "samples from p(z) can be decoded to image space with a single pass through D",
+   "page": 4
+  },
+  {
+   "id": "out",
+   "name": "A picture nobody took",
+   "say": "It is 256 dots wide, with many times more dots than the grid the network worked on. Doing the slow, repeated work on the small grid is what saves the effort.",
+   "term": "Sample, 256 × 256",
+   "looks": "picture",
+   "shows": "",
+   "side": 256,
+   "deep": 3,
+   "quote": "each with a resolution of 256 × 256",
+   "page": 5
+  }
+ ],
+ "knobs": [
+  {
+   "key": "squeeze",
+   "name": "Squeeze",
+   "hint": "how many times narrower the grid is than the picture",
+   "options": [
+    [
+     4,
+     "4 ×"
+    ],
+    [
+     8,
+     "8 ×"
+    ]
+   ],
+   "why": {
+    "say": "A harder squeeze makes the grid smaller and the work lighter. But the paper says a varied set of photos like this one needs a milder squeeze, or the pictures get worse.",
+    "quote": "Complex datasets such as ImageNet require reduced compression rates to avoid reducing quality.",
+    "page": 5
+   }
+  },
+  {
+   "key": "guide",
+   "name": "Guidance",
+   "hint": "how hard each step is pushed towards the name",
+   "options": [
+    [
+     0,
+     "Off"
+    ],
+    [
+     1.25,
+     "1.25"
+    ],
+    [
+     1.5,
+     "1.5"
+    ]
+   ]
+  }
+ ],
+ "start": {
+  "squeeze": 4,
+  "guide": 1.5
+ },
+ "measures": [
+  {
+   "key": "fid",
+   "name": "Distance from real photos",
+   "unit": "FID",
+   "better": "lower"
+  },
+  {
+   "key": "is",
+   "name": "How recognisable its pictures are",
+   "unit": "Inception score",
+   "better": "higher"
+  },
+  {
+   "key": "recall",
+   "name": "How much of the variety in real photos it covers",
+   "unit": "recall, up to 1",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "fid": 3.6,
+    "is": 247.67,
+    "recall": 0.48
+   },
+   "where": "Table 10",
+   "quote": "LDM-4-G (ours) 3.60 247.67±5.59 0.87 0.48 400M 250 DDIM steps, unconditional guidance [32] scale 1.5",
+   "page": 22
+  },
+  {
+   "pick": {
+    "guide": 1.25
+   },
+   "values": {
+    "fid": 3.95,
+    "is": 178.22,
+    "recall": 0.55
+   },
+   "where": "Table 10",
+   "quote": "LDM-4-G (ours) 3.95 178.22±2.43 0.81 0.55 400M 250 DDIM steps, unconditional guidance [32] scale 1.25",
+   "page": 22
+  },
+  {
+   "pick": {
+    "guide": 0
+   },
+   "values": {
+    "fid": 10.56,
+    "is": 103.49,
+    "recall": 0.62
+   },
+   "where": "Table 10",
+   "quote": "LDM-4 (ours) 10.56 103.49±1.24 0.71 0.62 400M 250 DDIM steps",
+   "page": 22
+  },
+  {
+   "pick": {
+    "squeeze": 8,
+    "guide": 0
+   },
+   "values": {
+    "fid": 15.51,
+    "is": 79.03,
+    "recall": 0.63
+   },
+   "where": "Table 10, the row trained for 4.8M steps",
+   "quote": "LDM-8 (ours) 15.51 79.03±1.03 0.65 0.63 395M 200 DDIM steps, 4.8M train steps",
+   "page": 22
+  }
+ ],
+ "live": "diffusion"
+}

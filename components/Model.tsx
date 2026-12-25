@@ -19,11 +19,13 @@ export const outline = (s: { vertexShader: string; fragmentShader: string }) => 
 };
 
 function Pieces({ pieces, round, still, stay }: { pieces: Piece[]; round?: "ball" | "rod"; still: boolean; stay?: boolean }) {
-  const mesh = useRef<THREE.InstancedMesh>(null!), now = useMemo(() => ({ v: new Float32Array(MOST * 7), n: 0, time: 0 }), []);
+  // Room for every piece. Most scenes fit in 2,000. A bent rod is 14 pieces, so a model with many shortcuts needs more, and gets the next thousand up.
+  const room = Math.max(MOST, Math.ceil(pieces.length / 1000) * 1000);
+  const mesh = useRef<THREE.InstancedMesh>(null!), now = useMemo(() => ({ v: new Float32Array(room * 7), n: 0, time: 0 }), [room]);
   useLayoutEffect(() => {
     // New parts grow from almost nothing at the place where they belong.
     for (let i = now.n; i < pieces.length; i++) now.v.set([...pieces[i].at, ...(stay ? pieces[i].size : pieces[i].size.map((s) => s * 0.05)), 0], i * 7);
-    now.n = mesh.current.count = Math.min(MOST, pieces.length);
+    now.n = mesh.current.count = pieces.length;
   }, [pieces, now, stay]);
   useFrame((_, dt) => {
     const d = Math.min(dt, 0.05), k = still ? 1 : 1 - Math.exp(-7 * d); now.time += still ? 0 : d;
@@ -40,7 +42,7 @@ function Pieces({ pieces, round, still, stay }: { pieces: Piece[]; round?: "ball
     mesh.current.instanceMatrix.needsUpdate = true; if (mesh.current.instanceColor) mesh.current.instanceColor.needsUpdate = true;
   });
   return (
-    <instancedMesh ref={mesh} args={[undefined, undefined, MOST]} frustumCulled={false} castShadow={round !== "rod"} receiveShadow raycast={() => null}>
+    <instancedMesh key={room} ref={mesh} args={[undefined, undefined, room]} frustumCulled={false} castShadow={round !== "rod"} receiveShadow raycast={() => null}>
       {round === "ball" ? <sphereGeometry args={[0.5, 20, 14]} /> : round === "rod" ? <cylinderGeometry args={[0.5, 0.5, 1, 8]} /> : <boxGeometry />}
       <meshLambertMaterial toneMapped={false} onBeforeCompile={round ? undefined : outline} />
     </instancedMesh>

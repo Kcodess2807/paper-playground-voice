@@ -97,7 +97,7 @@ Needs Node 24 or later and a Sarvam API key.
                              # or localhost:3000/your-paper and upload a PDF
 
     npm run try-ask -- paper.pdf "What is attention?"    # the same, without the website
-    npm test                 # 145 tests; none of them spend Sarvam credit
+    npm test                 # 157 tests; none of them spend Sarvam credit
 
 Each question uses about one rupee of Sarvam credit, by the estimate in [SARVAM.md](SARVAM.md).
 

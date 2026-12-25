@@ -1,0 +1,581 @@
+{
+ "slug": "stylegan",
+ "title": "A Style-Based Generator Architecture for Generative Adversarial Networks",
+ "authors": "Tero Karras and 2 others",
+ "year": 2018,
+ "arxiv": "1812.04948",
+ "plain": "Made-up faces, steered at every layer",
+ "hook": "One network draws faces nobody has. This paper rebuilt it so that every layer is handed a style, which lets pose, features and fine detail be steered apart.",
+ "parts": [
+  {
+   "id": "z",
+   "name": "Random numbers go in",
+   "say": "Every face starts as a list of 512 random numbers. A different list gives a different face.",
+   "term": "Latent code z",
+   "looks": "slab",
+   "quote": "Given a latent code z in the input latent space",
+   "page": 1,
+   "deep": 512,
+   "lane": 1
+  },
+  {
+   "id": "mix",
+   "name": "A second list, in training",
+   "say": "While it learns, most pictures are drawn from two lists: one sets the style of the early layers, the other of the rest. So no layer can count on its neighbour having the same style.",
+   "term": "Mixing regularization",
+   "looks": "slab",
+   "quote": "a given percentage of images are generated using two random latent codes instead of one during training",
+   "page": 3,
+   "deep": 512,
+   "lane": 1,
+   "beside": true,
+   "note": "a second list of 512 numbers",
+   "when": {
+    "design": [
+     5
+    ]
+   },
+   "off": [
+    "design",
+    4
+   ]
+  },
+  {
+   "id": "map",
+   "name": "Translate the numbers",
+   "say": "A small network of plain layers rewrites the list into a new one of the same length. The new list is free of any fixed pattern, so each number can come to stand for one thing, such as pose.",
+   "term": "Mapping network f, from z to w",
+   "looks": "slab",
+   "quote": "Our mapping network consists of 8 fully-connected layers",
+   "page": 9,
+   "deep": 512,
+   "lane": 1,
+   "in": "map",
+   "when": {
+    "map": [
+     1,
+     2,
+     8
+    ]
+   },
+   "off": [
+    "map",
+    0
+   ]
+  },
+  {
+   "id": "first",
+   "name": "The first layer makes a sketch",
+   "say": "The numbers enter at the first layer and become a sketch just 4 dots wide. This is how such networks were built before this paper.",
+   "term": "Traditional input layer",
+   "looks": "slab",
+   "quote": "Traditionally the latent code is provided to the generator through an input layer, i.e., the first layer of a feed-forward network",
+   "page": 1,
+   "side": 4,
+   "when": {
+    "design": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "id": "const",
+   "name": "Start from a fixed sketch",
+   "say": "The drawing network no longer takes the numbers in at its start. It always begins from the same learned sketch, 4 dots wide, and is steered only by the styles.",
+   "term": "Learned constant input, 4 × 4 × 512",
+   "looks": "slab",
+   "quote": "starting the image synthesis from a learned 4 × 4 × 512 constant tensor",
+   "page": 2,
+   "side": 4,
+   "deep": 512,
+   "when": {
+    "design": [
+     3,
+     4,
+     5
+    ]
+   }
+  },
+  {
+   "id": "b4",
+   "name": "Draw, then double",
+   "say": "Small windows slide over the sketch twice and add detail. Then the sketch is doubled in size and the same happens again, all the way from 4 dots wide up to 1,024.",
+   "term": "Synthesis network g, two layers for each resolution",
+   "looks": "slab",
+   "quote": "the synthesis network g consists of 18 layers — two for each resolution",
+   "page": 2,
+   "side": 4
+  },
+  {
+   "id": "feed",
+   "name": "Handed over at the start",
+   "say": "The numbers are handed to the first layer. In the older design this is the only place they enter, so every later layer only sees what the one before made of them.",
+   "term": "Latent code fed through the input layer",
+   "looks": "bridge",
+   "quote": "a traditional generator [30] feeds the latent code though the input layer only",
+   "page": 2,
+   "joins": [
+    [
+     "map",
+     "first"
+    ]
+   ],
+   "when": {
+    "design": [
+     1,
+     2
+    ],
+    "map": [
+     1,
+     2,
+     8
+    ]
+   }
+  },
+  {
+   "id": "feed0",
+   "like": "feed",
+   "joins": [
+    [
+     "z",
+     "first"
+    ]
+   ],
+   "when": {
+    "design": [
+     1,
+     2
+    ],
+    "map": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "style",
+   "name": "A style for every layer",
+   "say": "The translated list is turned into a style for each layer: how strong each of its patterns should be. Early layers set pose and face shape, late ones colour and fine detail.",
+   "term": "Styles, applied with adaptive instance normalization (AdaIN)",
+   "looks": "bridge",
+   "quote": "adjusts the “style” of the image at each convolution layer based on the latent code",
+   "page": 1,
+   "joins": [
+    [
+     "map",
+     "b4"
+    ],
+    [
+     "map",
+     "b8"
+    ],
+    [
+     "map",
+     "b16"
+    ],
+    [
+     "map",
+     "b32"
+    ],
+    [
+     "map",
+     "b64"
+    ],
+    [
+     "map",
+     "b128"
+    ],
+    [
+     "map",
+     "b256"
+    ],
+    [
+     "map",
+     "b512"
+    ],
+    [
+     "map",
+     "b1024"
+    ]
+   ],
+   "when": {
+    "design": [
+     2,
+     3,
+     4,
+     5
+    ],
+    "map": [
+     1,
+     2,
+     8
+    ]
+   }
+  },
+  {
+   "id": "style0",
+   "name": "A style for every layer, untranslated",
+   "say": "With no translator, each layer's style is worked out from the random numbers directly. The paper found the pictures worse this way, and the controls more tangled.",
+   "term": "Style-based generator with no mapping network",
+   "looks": "bridge",
+   "quote": "both traditional and style-based generators benefit from having a mapping network",
+   "page": 7,
+   "joins": [
+    [
+     "z",
+     "b4"
+    ],
+    [
+     "z",
+     "b8"
+    ],
+    [
+     "z",
+     "b16"
+    ],
+    [
+     "z",
+     "b32"
+    ],
+    [
+     "z",
+     "b64"
+    ],
+    [
+     "z",
+     "b128"
+    ],
+    [
+     "z",
+     "b256"
+    ],
+    [
+     "z",
+     "b512"
+    ],
+    [
+     "z",
+     "b1024"
+    ]
+   ],
+   "when": {
+    "design": [
+     2,
+     3,
+     4,
+     5
+    ],
+    "map": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "noise",
+   "name": "A pinch of chance for every layer",
+   "say": "Each layer also gets its own sheet of random dots. They settle small things that could fall either way, such as single hairs and freckles, and leave the face itself alone.",
+   "term": "Noise inputs",
+   "looks": "picture",
+   "quote": "we feed a dedicated noise image to each layer of the synthesis network",
+   "page": 2,
+   "shows": "noise",
+   "side": 4,
+   "beside": true,
+   "note": "a sheet of random dots",
+   "when": {
+    "design": [
+     4,
+     5
+    ]
+   },
+   "off": [
+    "design",
+    3
+   ]
+  },
+  {
+   "id": "b8",
+   "like": "b4",
+   "side": 8
+  },
+  {
+   "id": "n8",
+   "like": "noise",
+   "side": 8
+  },
+  {
+   "id": "b16",
+   "like": "b4",
+   "side": 16
+  },
+  {
+   "id": "n16",
+   "like": "noise",
+   "side": 16
+  },
+  {
+   "id": "b32",
+   "like": "b4",
+   "side": 32
+  },
+  {
+   "id": "n32",
+   "like": "noise",
+   "side": 32
+  },
+  {
+   "id": "b64",
+   "like": "b4",
+   "side": 64
+  },
+  {
+   "id": "n64",
+   "like": "noise",
+   "side": 64
+  },
+  {
+   "id": "b128",
+   "like": "b4",
+   "side": 128
+  },
+  {
+   "id": "n128",
+   "like": "noise",
+   "side": 128
+  },
+  {
+   "id": "b256",
+   "like": "b4",
+   "side": 256
+  },
+  {
+   "id": "n256",
+   "like": "noise",
+   "side": 256
+  },
+  {
+   "id": "b512",
+   "like": "b4",
+   "side": 512
+  },
+  {
+   "id": "n512",
+   "like": "noise",
+   "side": 512
+  },
+  {
+   "id": "b1024",
+   "like": "b4",
+   "side": 1024
+  },
+  {
+   "id": "n1024",
+   "like": "noise",
+   "side": 1024
+  },
+  {
+   "id": "pic",
+   "name": "A face nobody has",
+   "say": "1,024 dots wide, made from nothing but the numbers. The paper collected 70,000 photos of real faces to learn from, and scores the made faces against them.",
+   "term": "Generated image, 1024 × 1024",
+   "looks": "picture",
+   "quote": "All images are generated in 1024² resolution",
+   "page": 3,
+   "shows": "",
+   "side": 1024,
+   "deep": 3
+  }
+ ],
+ "repeats": {
+  "map": [
+   1,
+   "map"
+  ]
+ },
+ "knobs": [
+  {
+   "key": "design",
+   "name": "Design",
+   "hint": "the paper's changes, one on top of another",
+   "options": [
+    [
+     1,
+     "Older design"
+    ],
+    [
+     2,
+     "+ styles"
+    ],
+    [
+     3,
+     "+ fixed start"
+    ],
+    [
+     4,
+     "+ noise"
+    ],
+    [
+     5,
+     "+ mixing"
+    ]
+   ],
+   "why": {
+    "say": "The paper explains one of these steps. Without noise inputs, a network has to make up its own randomness, which uses up some of its room to learn. Handing it noise at every layer avoids that.",
+    "quote": "This consumes network capacity and hiding the periodicity of generated signal is difficult — and not always successful, as evidenced by commonly seen repetitive patterns in generated images. Our architecture sidesteps these issues altogether by adding per-pixel noise after each convolution.",
+    "page": 5
+   }
+  },
+  {
+   "key": "map",
+   "name": "Translator",
+   "hint": "plain layers that rewrite the random numbers",
+   "options": [
+    [
+     0,
+     "None"
+    ],
+    [
+     1,
+     "1 layer"
+    ],
+    [
+     2,
+     "2 layers"
+    ],
+    [
+     8,
+     "8 layers"
+    ]
+   ],
+   "why": {
+    "say": "A deeper translator can sort the numbers so that each one controls one thing. The paper takes the gain as a sign that the drawing network does best when its input is untangled like this.",
+    "quote": "increasing the depth of the mapping network improves both image quality and separability in W, which is in line with the hypothesis that the synthesis network inherently favors a disentangled input representation",
+    "page": 8
+   }
+  }
+ ],
+ "start": {
+  "design": 5,
+  "map": 8
+ },
+ "measures": [
+  {
+   "key": "fid",
+   "name": "How far its faces are from real ones",
+   "unit": "FID",
+   "better": "lower"
+  },
+  {
+   "key": "sep",
+   "name": "How tangled its controls are",
+   "unit": "separability score",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "fid": 4.4,
+    "sep": 3.79
+   },
+   "where": "Table 4",
+   "quote": "F Style-based 8 W 4.40 234.0 195.9 3.79",
+   "page": 7
+  },
+  {
+   "pick": {
+    "design": 4
+   },
+   "values": {
+    "fid": 4.42
+   },
+   "where": "Table 1",
+   "quote": "E + Add noise inputs 5.06 4.42",
+   "page": 2
+  },
+  {
+   "pick": {
+    "design": 3
+   },
+   "values": {
+    "fid": 4.88
+   },
+   "where": "Table 1",
+   "quote": "D + Remove traditional input 5.07 4.88",
+   "page": 2
+  },
+  {
+   "pick": {
+    "design": 2
+   },
+   "values": {
+    "fid": 4.85
+   },
+   "where": "Table 1",
+   "quote": "C + Add mapping and styles 5.34 4.85",
+   "page": 2
+  },
+  {
+   "pick": {
+    "design": 1
+   },
+   "values": {
+    "fid": 4.87,
+    "sep": 6.52
+   },
+   "where": "Table 4",
+   "quote": "Traditional 8 W 4.87 324.5 212.2 6.52",
+   "page": 7
+  },
+  {
+   "pick": {
+    "design": 1,
+    "map": 0
+   },
+   "values": {
+    "fid": 5.25,
+    "sep": 10.78
+   },
+   "where": "Table 4",
+   "quote": "B Traditional 0 Z 5.25 412.0 415.3 10.78",
+   "page": 7
+  },
+  {
+   "pick": {
+    "map": 0
+   },
+   "values": {
+    "fid": 5.06,
+    "sep": 9.88
+   },
+   "where": "Table 4",
+   "quote": "Style-based 0 Z 5.06 283.5 285.5 9.88",
+   "page": 7
+  },
+  {
+   "pick": {
+    "map": 1
+   },
+   "values": {
+    "fid": 4.6,
+    "sep": 6.81
+   },
+   "where": "Table 4",
+   "quote": "Style-based 1 W 4.60 219.9 209.4 6.81",
+   "page": 7
+  },
+  {
+   "pick": {
+    "map": 2
+   },
+   "values": {
+    "fid": 4.43,
+    "sep": 6.25
+   },
+   "where": "Table 4",
+   "quote": "Style-based 2 W 4.43 217.8 199.9 6.25",
+   "page": 7
+  }
+ ]
+}

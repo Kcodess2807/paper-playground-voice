@@ -42,8 +42,20 @@ import deit from "../papers/deit/play.json";
 import deepCompression from "../papers/deep-compression/play.json";
 import wanda from "../papers/wanda/play.json";
 import bitnet from "../papers/bitnet/play.json";
+import t5 from "../papers/t5/play.json";
+import roberta from "../papers/roberta/play.json";
+import llama from "../papers/llama/play.json";
+import switchTransformer from "../papers/switch-transformer/play.json";
+import flamingo from "../papers/flamingo/play.json";
+import groupedQueryAttention from "../papers/grouped-query-attention/play.json";
+import stylegan from "../papers/stylegan/play.json";
+import vqVae from "../papers/vq-vae/play.json";
+import classifierFreeGuidance from "../papers/classifier-free-guidance/play.json";
+import googlenet from "../papers/googlenet/play.json";
+import batchnorm from "../papers/batchnorm/play.json";
+import latentDiffusion from "../papers/latent-diffusion/play.json";
 import { PlaySchema } from "./play";
 
 /** Every paper with a playground of its own, oldest first. */
 export const PLAYS = [alexnet, vgg, seq2seq, unet, resnet, densenet, gcn, mobilenet, transformer, mobilenetv2, bert, efficientnet, gpt3, ddim, vit, clip, swin, lora, mae, convnext, instructgpt, dit,
-  dropout, luongAttention, fasterRCnn, senet, maskRCnn, groupnorm, gpt1, gin, biggan, transformerXl, bart, albert, sentenceBert, electra, longformer, detr, nerf, ddpm, deit, deepCompression, wanda, bitnet].map((p) => PlaySchema.parse(p)).sort((a, b) => a.year - b.year);
+  dropout, luongAttention, fasterRCnn, senet, maskRCnn, groupnorm, gpt1, gin, biggan, transformerXl, bart, albert, sentenceBert, electra, longformer, detr, nerf, ddpm, deit, deepCompression, wanda, bitnet, t5, roberta, llama, switchTransformer, flamingo, groupedQueryAttention, stylegan, vqVae, classifierFreeGuidance, googlenet, batchnorm, latentDiffusion].map((p) => PlaySchema.parse(p)).sort((a, b) => a.year - b.year);

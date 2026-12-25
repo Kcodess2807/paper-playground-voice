@@ -1,0 +1,196 @@
+{
+ "slug": "roberta",
+ "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+ "authors": "Yinhan Liu and 9 others",
+ "year": 2019,
+ "arxiv": "1907.11692",
+ "plain": "The same model, trained better",
+ "hook": "Nothing about the BERT network changes. It practises for longer, on ten times more text, with fresh gaps every time, and matches or beats the models that came after it.",
+ "parts": [
+  {
+   "id": "books",
+   "name": "Practise on books and Wikipedia",
+   "say": "This is the text the earlier model, BERT, learned from: a collection of books and the English Wikipedia. Nobody has to label anything.",
+   "term": "BookCorpus plus English Wikipedia",
+   "looks": "slab",
+   "side": 16,
+   "deep": 64,
+   "note": "16 GB of text",
+   "when": {
+    "data": [
+     16
+    ]
+   },
+   "quote": "This is the original data used to train BERT. (16GB).",
+   "page": 3
+  },
+  {
+   "id": "web",
+   "name": "Practise on ten times more text",
+   "say": "News articles, web pages and stories are added to the books and Wikipedia. That makes five collections and over 160 GB of text.",
+   "term": "Five English-language corpora",
+   "looks": "slab",
+   "side": 160,
+   "deep": 64,
+   "note": "160 GB of text",
+   "when": {
+    "data": [
+     160
+    ]
+   },
+   "quote": "We consider five English-language corpora of varying sizes and domains, totaling over 160GB of uncompressed text.",
+   "page": 3
+  },
+  {
+   "id": "in",
+   "name": "A sentence with fresh gaps",
+   "say": "Some words are hidden and the model has to guess them. Which words are hidden is decided afresh every time a sentence is shown, not fixed once before training starts.",
+   "term": "Dynamic masking",
+   "looks": "words",
+   "shows": "gap",
+   "quote": "we generate the masking pattern every time we feed a sequence to the model",
+   "page": 4
+  },
+  {
+   "id": "look",
+   "name": "Look both ways",
+   "say": "Every word looks at the words before it and after it, 16 heads at a time. The network is the one BERT already had. Nothing in it was redesigned.",
+   "term": "Bidirectional self-attention",
+   "looks": "heads",
+   "shows": "gap",
+   "count": 16,
+   "in": "layer",
+   "quote": "This section explores and quantifies which choices are important for successfully pretraining BERT models. We keep the model architecture fixed.",
+   "page": 4
+  },
+  {
+   "id": "think",
+   "name": "Each word thinks alone",
+   "say": "Every word works through what it just heard. Then the pair of steps repeats, 24 layers in all.",
+   "term": "Transformer layer",
+   "looks": "plate",
+   "shows": "gap",
+   "in": "layer",
+   "quote": "All results are based on a 24-layer architecture.",
+   "page": 8
+  },
+  {
+   "id": "out",
+   "name": "Fill the gaps",
+   "say": "Every word piece it knows gets a chance. BERT also had to say whether two pieces of text belong together. That side task is dropped here, and the paper found nothing was lost.",
+   "term": "Masked language modeling, without next sentence prediction",
+   "looks": "bars",
+   "quote": "removing the NSP loss matches or slightly improves downstream task performance",
+   "page": 5
+  }
+ ],
+ "repeats": {
+  "layer": 24
+ },
+ "knobs": [
+  {
+   "key": "data",
+   "name": "Text to practise on",
+   "hint": "how much it reads",
+   "options": [
+    [
+     16,
+     "16 GB"
+    ],
+    [
+     160,
+     "160 GB"
+    ]
+   ]
+  },
+  {
+   "key": "steps",
+   "name": "Practice steps",
+   "hint": "how long it practises",
+   "options": [
+    [
+     100,
+     "100,000"
+    ],
+    [
+     300,
+     "300,000"
+    ],
+    [
+     500,
+     "500,000"
+    ]
+   ]
+  }
+ ],
+ "start": {
+  "data": 160,
+  "steps": 500
+ },
+ "measures": [
+  {
+   "key": "right",
+   "name": "Sentence pairs judged right",
+   "unit": "in 100",
+   "better": "higher"
+  },
+  {
+   "key": "squad",
+   "name": "Answers found in a text",
+   "unit": "points, up to 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "right": 90.2,
+    "squad": 94.6
+   },
+   "where": "Table 4",
+   "quote": "+ pretrain even longer 160GB 8K 500K 94.6/89.4 90.2 96.4",
+   "page": 7
+  },
+  {
+   "pick": {
+    "steps": 300
+   },
+   "values": {
+    "right": 90,
+    "squad": 94.4
+   },
+   "where": "Table 4",
+   "quote": "+ pretrain longer 160GB 8K 300K 94.4/88.7 90.0 96.1",
+   "page": 7
+  },
+  {
+   "pick": {
+    "steps": 100
+   },
+   "values": {
+    "right": 89.3,
+    "squad": 94
+   },
+   "where": "Table 4",
+   "quote": "+ additional data (§3.2) 160GB 8K 100K 94.0/87.7 89.3 95.6",
+   "page": 7
+  },
+  {
+   "pick": {
+    "data": 16,
+    "steps": 100
+   },
+   "values": {
+    "right": 89,
+    "squad": 93.6
+   },
+   "where": "Table 4",
+   "quote": "with BOOKS + WIKI 16GB 8K 100K 93.6/87.3 89.0 95.3",
+   "page": 7
+  }
+ ],
+ "live": "transformer",
+ "side": -0.75,
+ "tilt": 0.34
+}

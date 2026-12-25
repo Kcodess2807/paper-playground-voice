@@ -363,7 +363,7 @@ export default function Story({ children }: { children: ReactNode }) {
                 </li>
               ))}
               <li><a href="/try/translator"><b>Break a real translator</b><span>Type a sentence, then switch parts off</span><i>Try it</i></a></li>
-              <li><a href="/papers"><b>See how papers connect</b><span>581 papers on a globe, 44 to walk through</span><i>See the globe</i></a></li>
+              <li><a href="/papers"><b>See how papers connect</b><span>581 papers on a globe, 56 to walk through</span><i>See the globe</i></a></li>
             </ul>
           </div>
           <div className="reel">{play("Play")}</div>

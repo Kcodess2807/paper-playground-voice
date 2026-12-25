@@ -1,0 +1,531 @@
+{
+ "slug": "t5",
+ "title": "Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer",
+ "authors": "Colin Raffel and 8 others",
+ "year": 2019,
+ "arxiv": "1910.10683",
+ "plain": "Every language task as text in, text out",
+ "hook": "Translating, summing up, answering questions: each task is written as text and answered in text. So one model, trained one way, can learn them all.",
+ "parts": [
+  {
+   "id": "gap",
+   "name": "First, practise filling gaps",
+   "say": "Before any task, the model reads web text with about 15 in every 100 word pieces taken out. It has to write down only the missing ones. Nobody has to label anything for that.",
+   "term": "Denoising objective",
+   "looks": "words",
+   "shows": "gap",
+   "lane": -1,
+   "when": {
+    "obj": [
+     1
+    ]
+   },
+   "quote": "randomly samples and then drops out 15% of tokens in the input sequence",
+   "page": 13
+  },
+  {
+   "id": "carry",
+   "name": "First, practise carrying on a text",
+   "say": "Before any task, the model gets a piece of web text and has to guess how it goes on, word after word. This is the older way to practise.",
+   "term": "Language modeling objective",
+   "looks": "words",
+   "shows": "next",
+   "lane": -1,
+   "when": {
+    "obj": [
+     2
+    ]
+   },
+   "quote": "We include the language modeling objective due to its historic use as a pre-training objective",
+   "page": 19
+  },
+  {
+   "id": "learn",
+   "name": "What it learned stays",
+   "say": "Everything it picked up while practising is kept. The model starts each real task already knowing a lot about language.",
+   "term": "Pre-training, then fine-tuning",
+   "looks": "bridge",
+   "joins": [
+    [
+     "gap",
+     "in"
+    ],
+    [
+     "carry",
+     "in"
+    ]
+   ],
+   "quote": "a model is first pre-trained on a data-rich task before being fine-tuned on a downstream task",
+   "page": 1
+  },
+  {
+   "id": "in",
+   "name": "A task, written as text",
+   "say": "Every task looks the same to this model: text goes in, and text comes out. The text names the task itself, for example: translate English to German.",
+   "term": "Text-to-text format",
+   "looks": "words",
+   "shows": "english",
+   "quote": "is cast as feeding our model text as input and training it to generate some target text",
+   "page": 3
+  },
+  {
+   "id": "look",
+   "name": "Words look at each other",
+   "say": "Every word of the task looks at all the others, before and after it, 12 heads at a time. This half of the model only reads.",
+   "term": "Encoder self-attention, fully visible",
+   "looks": "heads",
+   "shows": "english",
+   "count": 12,
+   "in": "read",
+   "when": {
+    "arch": [
+     1,
+     2,
+     3
+    ]
+   },
+   "quote": "The encoder uses a “fully-visible” attention mask.",
+   "page": 15
+  },
+  {
+   "id": "lm-look",
+   "name": "Look back only",
+   "say": "One stack of layers does all the work. The task and the answer stand in one line, and every word may only look at the words before it, even inside the task.",
+   "term": "Language model, causal mask throughout",
+   "looks": "heads",
+   "shows": "english",
+   "count": 12,
+   "in": "read",
+   "when": {
+    "arch": [
+     4
+    ]
+   },
+   "quote": "A language model consists of a single Transformer layer stack and is fed the concatenation of the input and target, using a causal mask throughout.",
+   "page": 17
+  },
+  {
+   "id": "pre-look",
+   "name": "Read the task whole",
+   "say": "One stack of layers again. But now the words of the task may look at each other freely, before and after. Only the answer being written has to look back.",
+   "term": "Prefix language model",
+   "looks": "heads",
+   "shows": "english",
+   "count": 12,
+   "in": "read",
+   "when": {
+    "arch": [
+     5
+    ]
+   },
+   "quote": "Instead of using a causal mask, we use fully-visible masking during the prefix portion of the sequence.",
+   "page": 18
+  },
+  {
+   "id": "think",
+   "name": "Each word thinks alone",
+   "say": "Every word works through what it just heard, by itself. Then the pair of steps repeats, layer after layer.",
+   "term": "Feed-forward network",
+   "looks": "plate",
+   "shows": "english",
+   "in": "read",
+   "quote": "each block comprising self-attention, optional encoder-decoder attention, and a feed-forward network",
+   "page": 11
+  },
+  {
+   "id": "so-far",
+   "name": "The answer so far",
+   "say": "The second half writes the answer, one word at a time. It starts from the words it has already written. Here the answer is a German sentence.",
+   "term": "Decoder input",
+   "looks": "words",
+   "shows": "german",
+   "lane": 1,
+   "when": {
+    "arch": [
+     1,
+     2,
+     3
+    ]
+   },
+   "quote": "The decoder in an encoder-decoder Transformer is used to autoregressively produce an output sequence.",
+   "page": 16
+  },
+  {
+   "id": "back",
+   "name": "Look back, never ahead",
+   "say": "The written words look at each other too. They may only look back, because the next word does not exist yet.",
+   "term": "Decoder self-attention, causal mask",
+   "looks": "heads",
+   "shows": "german",
+   "count": 12,
+   "lane": 1,
+   "in": "write",
+   "when": {
+    "arch": [
+     1,
+     3
+    ]
+   },
+   "quote": "so that the model can’t “see into the future” as it produces its output",
+   "page": 16
+  },
+  {
+   "id": "back-same",
+   "name": "Look back, with shared numbers",
+   "say": "The written words look back as before. But here the writing half shares its numbers with the reading half, so the model has half as many to learn. Drawn darker.",
+   "term": "Parameters shared across the encoder and decoder",
+   "looks": "heads",
+   "shows": "german",
+   "count": 12,
+   "dark": true,
+   "note": "12 heads, shared with the reading half",
+   "lane": 1,
+   "in": "write",
+   "when": {
+    "arch": [
+     2
+    ]
+   },
+   "quote": "An equivalent model, but with parameters shared across the encoder and decoder",
+   "page": 19
+  },
+  {
+   "id": "cross",
+   "name": "Check the task",
+   "say": "Here each written word looks across at the whole task text, to find what to write next. The paper found that this extra look helps.",
+   "term": "Encoder-decoder attention",
+   "looks": "heads",
+   "shows": "german",
+   "count": 12,
+   "lane": 1,
+   "in": "write",
+   "when": {
+    "arch": [
+     1,
+     2,
+     3
+    ]
+   },
+   "quote": "suggesting that the addition of an explicit encoder-decoder attention is beneficial",
+   "page": 20
+  },
+  {
+   "id": "think2",
+   "like": "think",
+   "shows": "german",
+   "lane": 1,
+   "in": "write",
+   "when": {
+    "arch": [
+     1,
+     3
+    ]
+   }
+  },
+  {
+   "id": "think2-same",
+   "like": "think",
+   "shows": "german",
+   "dark": true,
+   "lane": 1,
+   "in": "write",
+   "when": {
+    "arch": [
+     2
+    ]
+   }
+  },
+  {
+   "id": "over",
+   "name": "The bridge between the halves",
+   "say": "What the reading half understood of the task is handed to every layer of the writing half.",
+   "term": "Encoder output",
+   "looks": "bridge",
+   "joins": [
+    [
+     "think",
+     "cross"
+    ]
+   ],
+   "when": {
+    "arch": [
+     1,
+     2,
+     3
+    ]
+   },
+   "quote": "The encoder, which is fed an input sequence, and the decoder, which produces a new output sequence.",
+   "page": 15
+  },
+  {
+   "id": "out",
+   "name": "Choose the next word",
+   "say": "Every word piece it knows gets a chance, and the most likely one is written down. Then the model goes round again for the next one.",
+   "term": "Greedy decoding",
+   "looks": "bars",
+   "lane": 1,
+   "when": {
+    "arch": [
+     1,
+     2,
+     3
+    ]
+   },
+   "quote": "At test time, we use greedy decoding (i.e. choosing the highest-probability logit at every timestep).",
+   "page": 11
+  },
+  {
+   "id": "out-one",
+   "name": "Write the answer after the task",
+   "say": "The answer is simply the text that comes next. The most likely word piece is added to the line, and the model reads it all again.",
+   "term": "Autoregressive generation from a prefix",
+   "looks": "bars",
+   "when": {
+    "arch": [
+     4,
+     5
+    ]
+   },
+   "quote": "would be asked to generate the remainder of the sequence autoregressively",
+   "page": 17
+  }
+ ],
+ "repeats": {
+  "read": {
+   "by": "arch",
+   "is": {
+    "1": 12,
+    "2": 12,
+    "3": 6,
+    "4": 12,
+    "5": 12
+   }
+  },
+  "write": {
+   "by": "arch",
+   "is": {
+    "1": 12,
+    "2": 12,
+    "3": 6,
+    "4": 12,
+    "5": 12
+   }
+  }
+ },
+ "sure": {
+  "kind": "mean",
+  "say": "The starting design was trained 10 times and its numbers are the average. The other designs were not repeated. The paper assumes they would vary just as much.",
+  "quote": "we train our baseline model 10 times from scratch (i.e. with different random initializations and data set shuffling) and assume that the variance over these runs of the base model also applies to each experimental variant",
+  "page": 14
+ },
+ "knobs": [
+  {
+   "key": "arch",
+   "name": "Layout",
+   "hint": "how the layers are arranged",
+   "options": [
+    [
+     1,
+     "Two halves"
+    ],
+    [
+     2,
+     "Two halves, shared"
+    ],
+    [
+     3,
+     "Two halves, 6 layers each"
+    ],
+    [
+     4,
+     "One stack, looks back"
+    ],
+    [
+     5,
+     "One stack, reads the task whole"
+    ]
+   ],
+   "why": {
+    "say": "If words may only look back, each word of the task sees just the words before it. The paper says the answer is then written from a picture of the task that is needlessly limited.",
+    "quote": "when predicting an entry of the output, the model will attend to a representation of the prefix that is unnecessarily limited",
+    "page": 17
+   }
+  },
+  {
+   "key": "obj",
+   "name": "Practice",
+   "hint": "what it does before any task",
+   "options": [
+    [
+     1,
+     "Fill the gaps"
+    ],
+    [
+     2,
+     "Carry on the text"
+    ]
+   ]
+  }
+ ],
+ "start": {
+  "arch": 1,
+  "obj": 1
+ },
+ "measures": [
+  {
+   "key": "glue",
+   "name": "Average score on a set of language tests",
+   "unit": "points, up to 100",
+   "better": "higher"
+  },
+  {
+   "key": "squad",
+   "name": "Answers found in a text, word for word",
+   "unit": "in 100",
+   "better": "higher"
+  },
+  {
+   "key": "ende",
+   "name": "English to German translation",
+   "unit": "BLEU",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "glue": 83.28,
+    "squad": 80.88,
+    "ende": 26.98
+   },
+   "where": "Table 2",
+   "quote": "Encoder-decoder Denoising 2P M 83.28 19.24 80.88 71.36 26.98 39.82 27.65",
+   "page": 20
+  },
+  {
+   "pick": {
+    "arch": 2
+   },
+   "values": {
+    "glue": 82.81,
+    "squad": 80.63,
+    "ende": 26.72
+   },
+   "where": "Table 2",
+   "quote": "Enc-dec, shared Denoising P M 82.81 18.78 80.63 70.73 26.72 39.03 27.46",
+   "page": 20
+  },
+  {
+   "pick": {
+    "arch": 3
+   },
+   "values": {
+    "glue": 80.88,
+    "squad": 77.59,
+    "ende": 26.38
+   },
+   "where": "Table 2",
+   "quote": "Enc-dec, 6 layers Denoising P M/2 80.88 18.97 77.59 68.42 26.38 38.40 26.95",
+   "page": 20
+  },
+  {
+   "pick": {
+    "arch": 4
+   },
+   "values": {
+    "glue": 74.7,
+    "squad": 61.14,
+    "ende": 25.09
+   },
+   "where": "Table 2",
+   "quote": "Language model Denoising P M 74.70 17.93 61.14 55.02 25.09 35.28 25.86",
+   "page": 20
+  },
+  {
+   "pick": {
+    "arch": 5
+   },
+   "values": {
+    "glue": 81.82,
+    "squad": 78.94,
+    "ende": 26.43
+   },
+   "where": "Table 2",
+   "quote": "Prefix LM Denoising P M 81.82 18.61 78.94 68.11 26.43 37.98 27.39",
+   "page": 20
+  },
+  {
+   "pick": {
+    "obj": 2
+   },
+   "values": {
+    "glue": 79.56,
+    "squad": 76.02,
+    "ende": 26.27
+   },
+   "where": "Table 2",
+   "quote": "Encoder-decoder LM 2P M 79.56 18.59 76.02 64.29 26.27 39.17 26.86",
+   "page": 20
+  },
+  {
+   "pick": {
+    "arch": 2,
+    "obj": 2
+   },
+   "values": {
+    "glue": 79.6,
+    "squad": 76.35,
+    "ende": 26.62
+   },
+   "where": "Table 2",
+   "quote": "Enc-dec, shared LM P M 79.60 18.13 76.35 63.50 26.62 39.17 27.05",
+   "page": 20
+  },
+  {
+   "pick": {
+    "arch": 3,
+    "obj": 2
+   },
+   "values": {
+    "glue": 78.67,
+    "squad": 75.32,
+    "ende": 26.13
+   },
+   "where": "Table 2",
+   "quote": "Enc-dec, 6 layers LM P M/2 78.67 18.26 75.32 64.06 26.13 38.42 26.89",
+   "page": 20
+  },
+  {
+   "pick": {
+    "arch": 4,
+    "obj": 2
+   },
+   "values": {
+    "glue": 73.78,
+    "squad": 53.81,
+    "ende": 25.23
+   },
+   "where": "Table 2",
+   "quote": "Language model LM P M 73.78 17.54 53.81 56.51 25.23 34.31 25.38",
+   "page": 20
+  },
+  {
+   "pick": {
+    "arch": 5,
+    "obj": 2
+   },
+   "values": {
+    "glue": 79.68,
+    "squad": 76.87,
+    "ende": 26.28
+   },
+   "where": "Table 2",
+   "quote": "Prefix LM LM P M 79.68 17.84 76.87 64.86 26.28 37.51 26.76",
+   "page": 20
+  }
+ ],
+ "live": "transformer",
+ "side": -0.85,
+ "tilt": 0.36
+}

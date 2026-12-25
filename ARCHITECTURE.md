@@ -94,7 +94,7 @@ What still limits the site: Sarvam 105B takes 60 requests a minute on our plan, 
 | `/your-paper` | Ask the uploaded paper a question, spoken or typed; see its own sentences with page numbers and hear a short answer | Built |
 | `/play/<paper>`, the 41 papers with a 3D model and a copy on arXiv | An "Ask it" tab. The browser fetches the paper from arXiv and reads it on the device. The answer names one part of the model by letter, and the model turns to show that part | Built |
 | Every page | A "Talk to the site" button: hold it and say where to go, in any of the eleven languages | Built |
-| `/play/<paper>`, all 44 papers with a 3D model | "Next step" moves the model and reads the step aloud. "Show me two layers" changes the 3D model and speaks the paper's result. A question is handed to the "Ask it" tab | Built |
+| `/play/<paper>`, all 56 papers with a 3D model | "Next step" moves the model and reads the step aloud. "Show me two layers" changes the 3D model and speaks the paper's result. A question is handed to the "Ask it" tab | Built |
 | Any study | Listen to a section read aloud | Planned |
 
 An uploaded paper is read in the browser and the file itself never leaves the device. Asking it a question sends the paper's text, up to about 150,000 characters, to our server and on to Sarvam. The panel says so under the question box. A paper longer than about 60,000 characters of sentences is cut there, and the answer says which pages were looked at.
@@ -150,7 +150,7 @@ Nothing is switched without being asked. A visitor who has not chosen is offered
 
 ## Tests
 
-`npm test` runs 145 tests with Vitest. 128 cover the paper files, the playgrounds, the paths and the small models. One plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone. Sixteen cover asking a paper, hearing a step, the site's languages and talking to the site (a spoken command can only do what is in the list, and a setting changed by voice is answered with the paper's own number): splitting it into sentences, reading the model's reply so it can only quote sentences and name parts that exist, telling a typed question's language from its letters, the signed voice links, the limit on use, which language a visitor is offered, and that no translated piece of the site changes a number.
+`npm test` runs 157 tests with Vitest. `node scripts/check-pages.mjs <site address>` opens every paper's 3D page in a real browser, because a paper file can pass every test and still break the page that draws it. 140 cover the paper files, the playgrounds, the paths and the small models. One plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone. Sixteen cover asking a paper, hearing a step, the site's languages and talking to the site (a spoken command can only do what is in the list, and a setting changed by voice is answered with the paper's own number): splitting it into sentences, reading the model's reply so it can only quote sentences and name parts that exist, telling a typed question's language from its letters, the signed voice links, the limit on use, which language a visitor is offered, and that no translated piece of the site changes a number.
 
 The Sarvam calls themselves are not in the test run, because they cost credit. `npm run try-sarvam` and `npm run try-ask` exercise them on demand.
 
