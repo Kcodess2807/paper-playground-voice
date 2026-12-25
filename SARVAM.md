@@ -9,12 +9,14 @@ For reviewers and for anyone building on the same APIs. Written 25 December 2026
 | Product | Model | Endpoint | Our function | Why we need it |
 |---|---|---|---|---|
 | Saaras, speech to text | `saaras:v4` | `POST /speech-to-text` | `listen` | A learner asks in the language they think in. Saaras turns that into text and tells us which language it was |
-| Sarvam 105B, language model | `sarvam-105b` | `POST /v2/chat/completions` | `think` | Matches the question to the paper's own sentences, or to one action from a fixed list |
+| Sarvam 105B, language model, on Token Factory | `sarvam-105b` | `POST /v2/chat/completions` | `think` | Matches the question to the paper's own sentences, or to one action from a fixed list. It also put the site's own menus, buttons and headings into the ten languages, once |
 | Mayura, translation | `mayura:v1` | `POST /translate` | `translate` | The paper is in English. The sentence that answers best is also shown in the learner's language |
 | Language Identification | none to choose | `POST /text-lid` | `identify` | Hindi and Marathi are written in the same letters. For a typed question in those letters, this says which of the two it is |
 | Bulbul, text to speech | `bulbul:v4-flash` | `POST /text-to-speech` and `/text-to-speech/stream` | `speak`, `speakStream` | Reads the answer aloud in the language of the question |
 
 All of these functions are in [`lib/sarvam.ts`](lib/sarvam.ts). No other file calls Sarvam. The base address is `https://api.sarvam.ai` and the key is sent in the `api-subscription-key` header.
+
+Token Factory is Sarvam's service for calling language models, Sarvam 105B among them, on the `/v2` chat completions address with the same key and credits. Every `think` call goes through it. We use one model there, `sarvam-105b`, and none of the others it offers.
 
 ## What each call sends
 

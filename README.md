@@ -11,7 +11,7 @@ Built for the Sarvam Year-End Hackathon, 25 to 30 December 2026, in the track "L
 
 | | |
 |---|---|
-| Sarvam products | Five: Saaras (speech to text), Sarvam 105B (language model), Mayura (translation), Bulbul (text to speech), Language Identification (which language a typed question is in) |
+| Sarvam products | Six: Saaras (speech to text), Sarvam 105B (language model), Token Factory (the service Sarvam 105B is called through), Mayura (translation), Bulbul (text to speech), Language Identification (which language a typed question is in) |
 | Indian languages | Ten: Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu. English too |
 | Live site | [pgpaper.arushk.tech](https://pgpaper.arushk.tech) |
 | Videos | [Launch film](https://youtu.be/k4UkX8iFTA0), 57 seconds. [Full walkthrough](https://youtu.be/11eHUolevkc), 2 minutes 17 seconds |
