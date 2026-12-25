@@ -78,6 +78,8 @@ Every page has one button, "Talk to the site". Hold it, speak in any of the same
 | "Open the Transformer paper", "ट्रांसफॉर्मर वाला पेपर खोलो" | The paper opens, and the site says so in the language you spoke |
 | "Show the path to understand ChatGPT" | The reading order of six papers opens |
 | "Next step", "go back", "read it again" | The 3D model moves to that step, and the step is read aloud |
+| "Walk me through this paper" | Every step is shown and read aloud, one after another, until you close it |
+| "Where am I? What can I say?" | The site names the paper and the step you are at, and a few things you can say from there |
 | "Use only one head" | The model is rebuilt with one head, and you hear the paper's own measured result for that design |
 | "Why do they use many heads?" | The question goes to the open paper, which answers with its own sentences |
 | "Switch to Bengali" | Menus and buttons change to Bengali |

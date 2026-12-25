@@ -37,7 +37,7 @@ const ALSO = ["Hold to talk", "Let go to send", "Listening. Let go to send.", "H
   "We could not reach the server. Check your connection and try again.", "We could not get this paper from arXiv. Check your connection and try again.", "Your browser did not let us use the microphone. Type your question instead.",
   "You asked", "The paper says", "The short answer is", "The answer, read aloud", "The voice did not arrive.", "Try the voice again", "Too many requests. Wait a minute.", "No answer here.", "Undo all", "Back", "Next", "Hear this step in",
   // Talking to the site.
-  "Talk to the site", "Talk", "Working out what you said…", "You said", "Close", "The reply, read aloud", "Your voice goes to Sarvam, whose models hear, choose and speak.", "You can say: open the Transformer paper, show the paths, next step, or switch to Hindi.", "Your browser did not let us use the microphone."];
+  "Talk to the site", "Talk", "Reading every step aloud. Close to stop.", "Working out what you said…", "You said", "Close", "The reply, read aloud", "Your voice goes to Sarvam, whose models hear, choose and speak.", "You can say: open the Transformer paper, show the paths, next step, or switch to Hindi.", "Your browser did not let us use the microphone."];
 const browser = await chromium.launch({ channel: "msedge" }), page = await browser.newPage();
 const words = async (path: string) => {
   await page.goto(site + path, { waitUntil: "networkidle" }); await page.waitForTimeout(800); let seen = await page.evaluate(read, KEPT);

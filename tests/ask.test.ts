@@ -155,7 +155,7 @@ test("what is said to the site can only open a place that is in the list, and th
   const list = can({ page: "/" });
   for (const go of ["/papers", "/path", "/your-paper", "/about", ...PLAYS.map((p) => `/play/${p.slug}`), ...PATHS.map((w) => `/path/${w.slug}`)]) expect(list.some((c) => c.act.go === go), go).toBe(true);
   // Away from a paper there is nothing to step through, set or ask.
-  expect(list.every((c) => c.act.go || c.act.tongue)).toBe(true);
+  expect(list.every((c) => c.act.go || c.act.tongue || /^Help/.test(c.say))).toBe(true);
 
   const opened = await command(VOICE, { page: "/" }, told(line(/Attention Is All You Need/)));
   expect(opened.act).toEqual({ go: TRANSFORMER });
@@ -176,12 +176,20 @@ test("what is said to the site can only open a place that is in the list, and th
 test("on a paper's page a voice walks the steps, sets the model to the paper's own number, and hands a question to the paper", async () => {
   const play = PLAYS.find((p) => p.slug === "attention-is-all-you-need")!, trip = stops(play, play.start);
   // A step is read aloud from the paper's own file, in the speaker's language.
-  const first = await command(VOICE, { page: TRANSFORMER }, told(line(/Start the walk through/)));
+  const first = await command(VOICE, { page: TRANSFORMER }, told(line(/Show only the first step/)));
   expect(first.act).toEqual({ at: trip[0] }); expect(first.say).toBe(`/api/hear?paper=${play.slug}&part=${trip[0]}&language=hi-IN`);
   expect((await command(VOICE, { page: TRANSFORMER, at: trip[0] }, told(line(/Next step/)))).act).toEqual({ at: trip[1] });
   expect((await command(VOICE, { page: TRANSFORMER, at: trip[1] }, told(line(/Previous step/)))).act).toEqual({ at: trip[0] });
   // After the last step comes changing the model.
   expect((await command(VOICE, { page: TRANSFORMER, at: trip.at(-1) }, told(line(/Next step/)))).act).toEqual({ mode: "change" });
+  // A guided tour starts where the visitor is and names every step that follows, in order, so the page can read them one after another.
+  const tour = await command(VOICE, { page: TRANSFORMER, at: trip[1] }, told(line(/Walk me through/)));
+  expect(tour.act).toEqual({ at: trip[1], tour: trip.slice(2) }); expect(tour.say).toContain(`part=${trip[1]}`);
+  expect((await command(VOICE, { page: TRANSFORMER }, told(line(/Walk me through/)))).act).toEqual({ at: trip[0], tour: trip.slice(1) });
+  // Asked where they are, the site names the paper and the step, and changes nothing.
+  const lostWay = await command(VOICE, { page: TRANSFORMER, at: trip[1] }, told(line(/\. Help:/), { text: "where am I", language: "en-IN" }));
+  expect(lostWay.act).toEqual({}); expect(lostWay.reply).toContain(`This is the paper "${play.title}". You are at step 2 of ${trip.length}. You can say: next step`);
+  expect((await command(VOICE, { page: "/papers" }, told(line(/\. Help:/), { text: "where am I", language: "en-IN" }))).reply).toContain("You are on all papers. You can say: open the Transformer paper");
 
   // The number said is the one in the paper's table for that design.
   const one = await command(VOICE, { page: TRANSFORMER }, told(line(/Set Heads .*to 1$/), { text: "use one head", language: "en-IN" }));

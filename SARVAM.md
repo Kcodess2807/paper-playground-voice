@@ -174,6 +174,8 @@ With the number alone, the model often gave the number of a line next to the rig
 
 Nine commands were then spoken by Bulbul and sent as sound to the local site. All nine were heard correctly by Saaras. The reply came back in 0.3 to 2.9 seconds, before the voice starts to stream.
 
+A guided tour and a spoken "where am I" were added later the same day. Five more commands were spoken by Bulbul in English, Hindi and Tamil and sent as sound, with six of the earlier ones repeated. The first try failed twice: "walk me through this paper" showed only the first step, and the Hindi for "read me the whole paper step by step" was taken as a question for the paper. After the two lines were reworded and one sentence was added to the instructions, all eleven were right. Mayura also turned the title "Attention Is All You Need" into Hindi words, or dropped the number of steps, until the title was put in quotation marks in a sentence of its own.
+
 Not measured: real voices, noisy rooms, and commands in the other eight languages.
 
 ## What we measured on day 1

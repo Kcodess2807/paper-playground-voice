@@ -120,6 +120,8 @@ An uploaded paper is read in the browser and the file itself never leaves the de
 2. Saaras hears the words and Sarvam 105B is given them with that list, numbered. It replies with the number of one line and a copy of the line. The copy decides, because the model often copied the right line beside the number of a neighbouring one. Words that are not a line of the list choose nothing.
 3. The reply is built here, not by the model. For a step it is the step itself, read by the same route that reads steps aloud. For a setting it is the paper's measured result for that design. For anything else it is one sentence. Mayura puts it into the language that was spoken. If the translation drops or changes a number, the English is said.
 
+Two lines of that list are for someone who is not looking at the screen. "Walk me through this paper" returns the step to show now and the steps that follow it; when the sound of one step ends, `Voice.tsx` shows the next and has it read, until the walk is over or the panel is closed. "Where am I" is answered with the paper's title, the step's number, and a few things that can be said from there.
+
 The page then does the one thing: it moves with the router, so the reply keeps playing while the next page opens. Pressing the button stops whatever is being read aloud.
 
 ## Where the files are

@@ -1,5 +1,5 @@
 /** Where the site lives, and where its code is public. Mistakes are reported there, as an issue anyone can read. */
-export const SITE = "https://paperpg.arushk.tech", REPO = "https://github.com/Kcodess2807/paper-playground-voice";
+export const SITE = "https://pgpaper.arushk.tech", REPO = "https://github.com/Kcodess2807/paper-playground-voice";
 /** A prepared report about one page. */
 export const report = (path: string) => `${REPO}/issues/new?title=${encodeURIComponent(`Problem on ${path}`)}&body=${encodeURIComponent(`Page: ${SITE}${path}\n\nWhat is wrong? If the paper says otherwise, where?\n`)}`;
 

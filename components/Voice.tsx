@@ -13,9 +13,9 @@ export const open: { state?: () => { pick: Record<string, number>; at: string };
  * Every button still works without it. What was heard is always shown, so nobody wonders whether they were understood.
  */
 export function Voice() {
-  const router = useRouter(), [busy, setBusy] = useState(false), [problem, setProblem] = useState(""), [got, setGot] = useState<{ heard: string; reply: string; language: string; say?: string }>(), [silent, setSilent] = useState(false);
+  const router = useRouter(), [busy, setBusy] = useState(false), [problem, setProblem] = useState(""), [got, setGot] = useState<{ heard: string; reply: string; language: string; say?: string }>(), [silent, setSilent] = useState(false), [tour, setTour] = useState<string[]>([]);
   const send = async (audio: Blob) => {
-    setBusy(true); setGot(undefined); setSilent(false);
+    setBusy(true); setGot(undefined); setSilent(false); setTour([]);
     const form = new FormData();
     form.set("audio", audio); form.set("here", JSON.stringify({ page: location.pathname, ...open.state?.() }));
     try {
@@ -24,13 +24,15 @@ export function Voice() {
       else {
         const act: Act = a.act;
         // A question is answered in the paper's own panel, which shows what was heard. This one stays out of its way.
-        setGot(act.ask ? undefined : a);
+        setGot(act.ask ? undefined : a); setTour(act.tour ?? []);
         if (act.go) router.push(act.go); else if (act.tongue) choose(act.tongue as Tongue); else open.act?.(act);
       }
     } catch { setProblem("We could not reach the server. Check your connection and try again."); }
     setBusy(false);
   };
   const talk = useTalk(send, !busy, setProblem), lang = got && html(got.language);
+  // A guided tour: when a step has been heard to its end, the page moves to the next one and that is read. Pausing the sound pauses the tour, and Close ends it.
+  const onward = () => { const [id, ...rest] = tour; if (!id || !got?.say) return; const link = new URL(got.say, location.href); link.searchParams.set("part", id); open.act?.({ at: id }); setTour(rest); setGot({ ...got, say: link.pathname + link.search }); };
 
   return (
     <aside className="voice" aria-label="Talk to the site">
@@ -44,9 +46,10 @@ export function Voice() {
               <p lang={lang}>{got.heard}</p>
               {got.reply && <p lang={lang}><b>{got.reply}</b></p>}
               {/* The reply is spoken. If the browser will not start it, or Bulbul drops it, the written reply above is enough to go on. */}
-              {got.say && !silent && <audio key={got.say} src={got.say} autoPlay controls aria-label="The reply, read aloud" onError={() => setSilent(true)} />}
+              {got.say && !silent && <audio src={got.say} autoPlay controls aria-label="The reply, read aloud" onError={() => setSilent(true)} onEnded={onward} />}
+              {tour.length > 0 && <p className="aside">Reading every step aloud. Close to stop.</p>}
             </>}
-          {!talk.listening && !busy && <button className="link" onClick={() => { setGot(undefined); setProblem(""); }}>Close</button>}
+          {!talk.listening && !busy && <button className="link" onClick={() => { setGot(undefined); setProblem(""); setTour([]); }}>Close</button>}
         </div>
       )}
       <button className="button" disabled={busy} aria-label={talk.listening ? undefined : "Talk to the site"} {...talk.hold}>{talk.listening ? "Let go to send" : <>{/* A phone has room for one word: in Malayalam the whole label is three quarters of the screen. */}<span className="wide">Talk to the site</span><span className="narrow">Talk</span></>}</button>

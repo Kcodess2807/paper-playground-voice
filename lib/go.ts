@@ -6,7 +6,7 @@ import { PLAYS } from "./plays.ts";
 import { LANGUAGES, listen, think, type Language, type Message } from "./sarvam.ts";
 
 /** What the page does after someone spoke to the site: open a place, change the language, show a step, set the model, or ask the open paper. */
-export type Act = { go?: string; tongue?: Language; at?: string; pick?: Pick; mode?: "change"; /** A question for the open paper, as it was heard. */ ask?: string };
+export type Act = { go?: string; tongue?: Language; at?: string; pick?: Pick; mode?: "change"; /** The steps to read aloud after this one, each when the one before has been heard. */ tour?: string[]; /** A question for the open paper, as it was heard. */ ask?: string };
 /** Where the speaker is: the page, and on a paper's page its settings and the step being shown. */
 export type Here = { page: string; pick?: Pick; at?: string };
 type Can = { /** As the model reads it. */ say: string; act: Act; /** Said back in English, before it is put into the speaker's language. */ reply?: string; /** A step of this paper that is read aloud in place of a reply. */ hear?: [string, string] };
@@ -18,6 +18,8 @@ const PAGES = [["/", "the home page"], ["/papers", "all papers: the library of e
  * so whatever is said, nothing else can happen and no address or setting comes from the model.
  */
 export function can(here: Here): Can[] {
+  // Someone who cannot see the screen, or is new, asks where they are. The answer names the place and a few things that work from it.
+  const help = (where: string, say: string): Can => ({ say: "Help: tell me where I am and what I can say here", act: {}, reply: `${where} You can say: ${say}.` });
   const places: Can[] = [
     ...PAGES.map(([go, name]) => ({ say: `Open ${name}`, act: { go }, reply: `Opening ${name.split(":")[0]}.` })),
     ...PLAYS.map((p) => ({ say: `Open the paper "${p.title}" (${p.year}): ${p.plain}`, act: { go: `/play/${p.slug}` }, reply: `Opening ${p.title}: ${p.plain}.` })),
@@ -25,7 +27,7 @@ export function can(here: Here): Can[] {
     ...(Object.keys(LANGUAGES) as Language[]).map((code) => ({ say: `Show the site's menus and buttons in ${LANGUAGES[code]}`, act: { tongue: code }, reply: `Menus and buttons are now in ${LANGUAGES[code]}. The papers stay in English.` })),
   ];
   const play = PLAYS.find((p) => here.page.replace(/\/$/, "") === `/play/${p.slug}`);
-  if (!play) return places;
+  if (!play) return [...places, help(`You are on ${PAGES.find(([go]) => go === (here.page.replace(/\/$/, "") || "/"))?.[1].split(":")[0] ?? "Paper Playground"}.`, "open the Transformer paper, show the paths, or switch to Hindi")];
   // What this paper's page can do comes first in the list: it is what someone looking at it most often means.
   const all: Can[] = [];
 
@@ -37,13 +39,17 @@ export function can(here: Here): Can[] {
   const settings = play.knobs.length ? `You can change ${play.knobs.map((k) => k.name).join(", ")}. Say, for example: ${example}.` : "This paper has no settings to change.";
   const step = (id: string, say: string): Can => ({ say, act: { at: id }, hear: [play.slug, id] });
 
-  if (i < 0) all.push(step(trip[0], "Start the walk through this model: show its first step, the next step, and read it aloud"));
+  if (i < 0) all.push(step(trip[0], "Show only the first step of the walk and read it aloud, then wait"));
   else {
     const NEXT = "Next step: go forward, continue, carry on";
     all.push(i < trip.length - 1 ? step(trip[i + 1], NEXT) : { say: NEXT, act: { mode: "change" }, reply: `That was the last step. ${settings}` });
     if (i > 0) all.push(step(trip[i - 1], "Previous step: go back one step"));
     all.push(step(trip[i], "Repeat: read this step aloud again"), step(trip[0], "Start over: go to the first step of the walk"));
   }
+  const from = Math.max(i, 0);
+  all.push({ say: "Walk me through this paper: start the walk and read the whole of it aloud, every step one after another, as a guided tour", act: { at: trip[from], tour: trip.slice(from + 1) }, hear: [play.slug, trip[from]] });
+  // The title stands in quotation marks in a sentence of its own. Tried on 25 December 2026: without them Mayura translated "Attention Is All You Need" as words, or dropped the number of steps.
+  all.push(help(`This is the paper "${play.title}".${i < 0 ? "" : ` You are at step ${i + 1} of ${trip.length}.`}`, [i < 0 ? "start the walk" : "next step", "walk me through it", ...(example ? [example] : []), ...(play.arxiv ? ["or ask a question about the paper"] : [])].join(", ")));
   all.push({ say: "Show the settings of this model that can be changed", act: { mode: "change" }, reply: settings });
   for (const k of play.knobs) for (const [value, label] of k.options) if (value !== pick[k.key]) {
     const next = { ...pick, [k.key]: value }, now = measured(play, next)?.values[main.key], gap = now === undefined ? 0 : now - base.values[main.key];
@@ -59,7 +65,7 @@ export function order(heard: string, list: Can[], open?: string): Message[] {
   return [
     { role: "system", content: `A visitor is speaking to Paper Playground, a website where a beginner opens a famous AI research paper as a 3D model, walks through it step by step, changes its settings and asks it questions. They may speak English, an Indian language, or a mix of the two.${open ? ` The paper "${open}" is open in front of them.` : ""}
 You get what they said, then a numbered list of everything their words can do right now.
-Reply with one line and nothing else: the number of the one line they asked for, then a full stop, then that line copied exactly. People call a paper by its model's common name, such as Transformer, ResNet, BERT, GPT-3, LoRA or diffusion: choose the paper that introduced that model. A path is a reading order of several papers: when they ask for a path, or to understand a whole subject such as ChatGPT, choose a line that opens a path, not a paper. When a paper is open, a question about it or a request to explain something is the line that answers a question. Reply 0 when no line is what they asked for: never choose a line only because it is the nearest.` },
+Reply with one line and nothing else: the number of the one line they asked for, then a full stop, then that line copied exactly. People call a paper by its model's common name, such as Transformer, ResNet, BERT, GPT-3, LoRA or diffusion: choose the paper that introduced that model. A path is a reading order of several papers: when they ask for a path, or to understand a whole subject such as ChatGPT, choose a line that opens a path, not a paper. When a paper is open and they ask to be walked through it, to hear the whole paper, or to have it read or explained step by step, choose the line that walks them through it. Any other question about the paper, or a request to explain one thing in it, is the line that answers a question. Reply 0 when no line is what they asked for: never choose a line only because it is the nearest.` },
     { role: "user", content: `They said: ${heard}\n\n${list.map((c, i) => `${i + 1}. ${c.say}`).join("\n")}` },
   ];
 }
