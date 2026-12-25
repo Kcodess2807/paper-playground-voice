@@ -45,7 +45,7 @@ Here you open a paper, walk inside its model in 3D, change a part and see what t
 - If nothing in the paper answers the question, it says so.
 - A follow-up is understood. After "How many layers does the encoder have?", asking "And the decoder?" is answered about the decoder's layers. The question before goes along only to make the new one clear; the answer still comes from the paper's sentences.
 - On a paper's 3D page, the answer also names the part of the model it is about, and the model turns to show that part.
-- Every step of a paper's walk can be read aloud in any of the same languages. Mayura puts the step into your language and Bulbul reads it.
+- Every step of a paper's walk can be read aloud in any of the same languages. Mayura puts the step into your language and Bulbul reads it. "Read every step from here" keeps going: when one step has been heard, the next is shown and read.
 - The site's own menus, buttons and headings can be shown in any of the ten languages. Sarvam 105B put those words into each language once, and the result is kept in the repository. A visitor is offered the language their browser is set to, or else the one most spoken in their state, and nothing changes until they choose it. The papers themselves stay in English and are read aloud.
 
 ## Languages

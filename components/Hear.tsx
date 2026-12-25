@@ -1,16 +1,20 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TONGUES, type Tongue, choose, html } from "../lib/tongue";
 import { useTongue } from "./Tongue";
 
-/** Reads one step of a walk aloud in the learner's language. Nothing is asked of Sarvam until they press play. */
-export function Hear({ paper, part }: { paper: string; part: string }) {
-  const language = useTongue(), [silent, setSilent] = useState(false), [tries, setTries] = useState(0);
+/**
+ * Reads one step of a walk aloud in the learner's language. Nothing is asked of Sarvam until they press play.
+ * It can also read the whole walk: when a step has been heard, the next one is shown and read, until the last or until it is switched off.
+ */
+export function Hear({ paper, part, onward }: { paper: string; part: string; /** Shows the next step. Left out at the last one. */ onward?: () => void }) {
+  const language = useTongue(), [silent, setSilent] = useState(false), [tries, setTries] = useState(0), [through, setThrough] = useState(false), sound = useRef<HTMLAudioElement>(null);
   useEffect(() => setSilent(false), [paper, part, language]);
   return (
     <div className="hear">
       <label>Hear this step in <select value={language} onChange={(e) => choose(e.target.value as Tongue)}>{Object.entries(TONGUES).map(([code, name]) => <option key={code} value={code} lang={html(code)}>{name}</option>)}</select></label>
-      <audio key={paper + part + language + tries} controls preload="none" src={`/api/hear?${new URLSearchParams({ paper, part, language })}`} aria-label="This step, read aloud" onError={() => setSilent(true)} />
+      <audio key={paper + part + language + tries} controls preload="none" src={`/api/hear?${new URLSearchParams({ paper, part, language })}`} aria-label="This step, read aloud" ref={sound} autoPlay={through} onEnded={() => through && onward?.()} onError={() => setSilent(true)} />
+      {(onward || through) && <button className="link" aria-pressed={through} onClick={() => { setThrough(!through); if (!through) sound.current?.play().catch(() => {}); }}>{through ? "Stop after this step" : "Read every step from here"}</button>}
       {silent && <p>The voice did not arrive. <button className="link" onClick={() => { setSilent(false); setTries(tries + 1); }}>Try the voice again</button></p>}
       {language !== "en-IN" && <p className="aside">Put into this language by Mayura and read by Bulbul, two of Sarvam&apos;s models. Not checked by a person.</p>}
     </div>
