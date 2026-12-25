@@ -116,8 +116,11 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
   }, [play]);
 
   // Part of the path for beginners: walking to the end ticks it off, and leads on to the next paper.
-  const on = onPath(play.slug), last = on && on.i === on.path.steps.length - 1, deeper = <Levels of={more} here={`/play/${play.slug}`} />;
-  const onward = <>{on && <p className="onward"><a href={last ? `/path/${on.path.slug}` : `/play/${on.path.steps[on.i + 1].slug}`}>{last ? "Back to the path" : `Next: ${on.path.steps[on.i + 1].asks}`}</a><span><a href={`/path/${on.path.slug}`}>{on.path.short}</a>, {on.i + 1} of {on.path.steps.length}</span></p>}{deeper}</>;
+  // A paper can be on several paths. The one the visitor came by is in the address.
+  const [by, setBy] = useState<string | null>(null);
+  useEffect(() => setBy(new URLSearchParams(location.search).get("path")), []);
+  const on = onPath(play.slug, by), last = on && on.i === on.path.steps.length - 1, deeper = <Levels of={more} here={`/play/${play.slug}`} />;
+  const onward = <>{on && <p className="onward"><a href={last ? `/path/${on.path.slug}` : `/play/${on.path.steps[on.i + 1].slug}?path=${on.path.slug}`}>{last ? "Back to the path" : `Next: ${on.path.steps[on.i + 1].asks}`}</a><span><a href={`/path/${on.path.slug}`}>{on.path.short}</a>, {on.i + 1} of {on.path.steps.length}</span></p>}{deeper}</>;
   useEffect(() => { if (mode === "walk" && here === trip.length - 1) mark(play.slug); }, [mode, here, trip.length, play.slug]);
   const visit = (id: string, copy = 0) => { setAt(id); setShown(0); setOver(-1); setNear(copy); setMode("walk"); };
   const change = (p: Pick) => { setPick(p); setMode("change"); setAt(""); };

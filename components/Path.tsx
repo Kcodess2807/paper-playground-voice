@@ -22,7 +22,7 @@ export default function Path({ way, years }: { way: Way; years: number[] }) {
         </div>
         <ol className="way-steps">{steps.map((s, i) => { const pick = said[s.slug], open = pick !== undefined; return (
           <li key={s.slug} id={s.slug}>
-            <a className="way-shot" href={`/play/${s.slug}`} tabIndex={-1} aria-hidden="true"><img src={`/cards/${s.slug}.webp`} alt="" width={640} height={400} loading={i ? "lazy" : undefined} /></a>
+            <a className="way-shot" href={`/play/${s.slug}?path=${way.slug}`} tabIndex={-1} aria-hidden="true"><img src={`/cards/${s.slug}.webp`} alt="" width={640} height={400} loading={i ? "lazy" : undefined} /></a>
             <div className="way-text">
               <p className="way-name">{s.name}, {years[i]}</p>
               <h2>{s.asks}</h2>
@@ -31,8 +31,8 @@ export default function Path({ way, years }: { way: Way; years: number[] }) {
                 <p><b>{s.guess.say}</b></p>
                 {open ? <p>{pick === s.guess.right ? "You guessed right. " : "Surprise. "}{s.guess.then}</p> : <div className="chips">{s.guess.options.map((o, k) => <button key={o} onClick={() => setSaid({ ...said, [s.slug]: k })}>{o}</button>)}</div>}
               </div>
-              <div className="go"><a className={i === Math.max(0, next) ? "button" : "button quiet"} href={`/play/${s.slug}`}>{done.includes(s.slug) ? "Walk inside again" : "Walk inside"}</a>{s.also && <a href={s.also.href}>{s.also.name}</a>}{DEEPER_PAPERS.includes(s.slug) && <a href={`/deeper/${s.slug}`}>Equation and code</a>}</div>
-              {s.left && <p className="way-left"><b>Still missing:</b> {s.left}</p>}
+              <div className="go"><a className={i === Math.max(0, next) ? "button" : "button quiet"} href={`/play/${s.slug}?path=${way.slug}`}>{done.includes(s.slug) ? "Walk inside again" : "Walk inside"}</a>{s.also && <a href={s.also.href}>{s.also.name}</a>}{DEEPER_PAPERS.includes(s.slug) && <a href={`/deeper/${s.slug}`}>Equation and code</a>}</div>
+              {s.left && <p className="way-left"><b>{way.bridge ?? "Still missing:"}</b> {s.left}</p>}
             </div>
           </li>); })}</ol>
         <div className="way-end">

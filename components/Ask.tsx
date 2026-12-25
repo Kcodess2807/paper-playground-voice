@@ -12,7 +12,9 @@ const STARTERS = ["What problem does this paper solve?", "What is the main resul
 /** Ask the open paper a question, out loud or typed. The answer is the paper's own sentences, then a short reply spoken in the asker's language. */
 export function Ask({ pages, parts, onPart, starters = STARTERS, children }: { starters?: string[]; /** The paper's pages, or how to get them when they are first needed. */ pages: string[] | (() => Promise<string[]>); /** The parts of the 3D model beside the panel, if there is one. */ parts?: string[]; /** Told which of those parts an answer is about, or none. */ onPart?: (i?: number) => void; /** Shown under the answer. */ children?: ReactNode }) {
   const [state, setState] = useState<"idle" | "listening" | "fetching" | "thinking">("idle"), busy = state === "fetching" || state === "thinking", [got, setGot] = useState<Reply>(), [problem, setProblem] = useState(""), [typed, setTyped] = useState(""), [silent, setSilent] = useState(false), [tries, setTries] = useState(0), [mic, setMic] = useState({ level: 0, seconds: 0 });
-  const recorder = useRef<MediaRecorder>(undefined), limit = useRef(0), deaf = useRef<() => void>(undefined), held = useRef(false);
+  const recorder = useRef<MediaRecorder>(undefined), limit = useRef(0), deaf = useRef<() => void>(undefined), held = useRef(false), shown = useRef<HTMLParagraphElement>(null);
+  // On a phone the answer lands below the buttons, out of sight, so the panel moves to it.
+  useEffect(() => { if (got) shown.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [got]);
   // A paper that has to be fetched is started as soon as the panel opens, so the first answer is not kept waiting for it.
   useEffect(() => { if (typeof pages === "function") pages().catch(() => {}); }, [pages]);
   useEffect(() => () => { clearTimeout(limit.current); deaf.current?.(); recorder.current?.stream.getTracks().forEach((t) => t.stop()); }, []);
@@ -82,7 +84,7 @@ export function Ask({ pages, parts, onPart, starters = STARTERS, children }: { s
       <p role="status">{state === "listening" ? "Listening. Let go to send." : state === "fetching" ? "Getting the paper from arXiv…" : state === "thinking" ? "Finding the answer in the paper…" : problem}</p>
       {got && !busy && (
         <>
-          <p className="label">You asked</p>
+          <p className="label" ref={shown}>You asked</p>
           <p lang={lang}>{got.heard}</p>
           {!!got.quotes.length && <p className="label">The paper says</p>}
           {got.quotes.map((q) => <blockquote key={q.text}>{q.text}{q.translated && <span className="theirs" lang={lang}>{q.translated}</span>}<cite>Page {q.page}</cite></blockquote>)}

@@ -57,21 +57,166 @@ const DRAW: Step[] = [
     guess: { say: "Swap the U-Net for a transformer, then grow it from its smallest size to its largest. Its pictures get…", options: ["A little closer to real photos", "Much closer", "No closer"], right: 1, then: "Much closer: from 68.4 away to 19.5. Each step also costs about twenty times the work.", from: [[{ size: 1 }, 68.4], [{}, 19.47], [{ size: 1 }, 6.06], [{}, 118.64]] },
     idea: "Swap the U-Net for a transformer that reads the picture in pieces. Then make it bigger.", left: "" },
 ];
-/** Papers with an equation and a short program of their own. */
+/** The other papers, said once. A path adds what each one leaves open on that path. */
+const MORE: Omit<Step, "left">[] = [
+  { slug: "luong-attention", name: "Luong attention", asks: "Must the whole sentence fit in one list of numbers?",
+    guess: { say: "While it translates, it looks back at the English. At every word, or only through a small window it picks for itself?", options: ["Every word is better", "The window is better", "No difference"], right: 1, then: "The window: a score of 19.0, against 17.3 for every word with the same way of scoring a match. With another way of scoring, every word reached 18.6.", from: [[{}, 19], [{ where: 1 }, 17.3], [{ where: 1, score: 1 }, 18.6]] },
+    idea: "While it writes each word of the translation, it looks back at the English words that matter for that word." },
+  { slug: "gpt-1", name: "GPT-1", asks: "Can reading books help with every language task?",
+    guess: { say: "It first practises guessing the next word in books, then learns each task. Its average on eight language tests is 74.7. Skip the practice. And now?", options: ["About 72", "About 60", "About 40"], right: 1, then: "59.9. Almost fifteen points come from reading first. Swapping in an older word-by-word network cost less: 69.1.", from: [[{}, 74.7], [{ training: 3 }, 59.9], [{ net: 2 }, 69.1]] },
+    idea: "Let a Transformer practise guessing the next word in books. Then train it a little more on each task." },
+  { slug: "electra", name: "ELECTRA", asks: "Is filling gaps the best practice game?",
+    guess: { say: "Some words in a text are swapped for likely ones, and it has to say for every word whether it is the original. Same size, same tests. Which practice game scores higher?", options: ["Fill the gap", "Spot the swap", "No difference"], right: 1, then: "Spot the swap: 85.1 against 82.2. In the smallest model the gap is wider, 79.9 against 75.1.", from: [[{}, 85.1], [{ task: 0 }, 82.2], [{ size: 1 }, 79.9], [{ size: 1, task: 0 }, 75.1]] },
+    idea: "A small network swaps some words for likely ones. The main network says, for every word, whether it is the original." },
+  { slug: "bart", name: "BART", asks: "What if it has to repair the whole text?",
+    guess: { say: "It learns by repairing spoiled text. With its best kind of damage it scores 90.8 out of 100 at finding answers in a text. Spoil the text only by shuffling its sentences. And now?", options: ["About 90", "About 85", "About 60"], right: 1, then: "85.4. Shuffling alone teaches less. The three kinds that hide or remove words all score above 90.", from: [[{}, 90.8], [{ noise: 4 }, 85.4], [{ noise: 1 }, 90.4], [{ noise: 2 }, 90.4], [{ noise: 3 }, 90.8]] },
+    idea: "Spoil a text, by hiding stretches of it and shuffling its sentences, and train the model to write the original back." },
+  { slug: "albert", name: "ALBERT", asks: "Does every layer need its own numbers?",
+    guess: { say: "With its own numbers in every layer, this model holds 89 million of them and scores 81.6 on five language tests. Make all layers share one set: 12 million. And now?", options: ["About 80", "About 70", "About 55"], right: 0, then: "80.1. A model more than seven times smaller loses a point and a half.", from: [[{ share: 0 }, 81.6], [{ share: 0 }, 89], [{}, 80.1], [{}, 12]] },
+    idea: "Use the same layer again and again, and keep each word's own list of numbers short." },
+  { slug: "wanda", name: "Wanda", asks: "Can you cut half of it away?",
+    guess: { say: "Cut away half the weights of a language model and train nothing again. Whole, it answers 60 questions in 100 right. Cutting the smallest weights leaves 47. Wanda also looks at what flows into each weight. And then?", options: ["About 48", "About 54", "About 60"], right: 1, then: "54.2. In the biggest model the cut costs almost nothing: 66.7 against 67.0 whole.", from: [[{ cut: 0 }, 59.99], [{ cut: 1 }, 46.94], [{}, 54.21], [{ size: 65 }, 66.67], [{ cut: 0, size: 65 }, 66.97]] },
+    idea: "Score each weight by its size times the size of the number flowing into it. Cut the lowest half, and train nothing again." },
+  { slug: "bitnet", name: "BitNet", asks: "Do the weights need to be fractions at all?",
+    guess: { say: "Every weight may only be −1, 0 or +1. Against the same model with ordinary weights, how well does it guess the next word?", options: ["Much worse", "A little worse", "About as well"], right: 2, then: "About as well: 9.91 against 10.04, where lower is better. It needs 2.2 gigabytes of memory in place of 7.9.", from: [[{}, 9.91], [{ w: 16 }, 10.04], [{}, 2.22], [{ w: 16 }, 7.89]] },
+    idea: "Train a language model whose weights can only be −1, 0 or +1." },
+  { slug: "deep-compression", name: "Deep Compression", asks: "How small can a trained network get?",
+    guess: { say: "AlexNet takes 240 megabytes and names 42.78 photos in 100 wrong. Cut its weakest connections, let the rest share a few values, and store those cleverly: 6.9 megabytes. And now?", options: ["The same", "About 45", "About 55"], right: 0, then: "The same, 42.78, at about a thirty-fifth of the size. Squeezed harder, to 4 and 2 bits for each weight, it slips to 44.77.", from: [[{ bits: 0 }, 42.78], [{ bits: 0 }, 240], [{}, 42.78], [{}, 6.9], [{ bits: 42 }, 44.77]] },
+    idea: "Cut the connections that matter least, make the rest share a small set of values, and give the commonest values the shortest codes." },
+  { slug: "mobilenet", name: "MobileNet", asks: "Can a network this good run on a phone?",
+    guess: { say: "It looks in two light steps where others use one heavy one. That cuts the work for a photo from 4,866 million sums to 569 million. The heavy way names 71.7 photos in 100 right. And the light way?", options: ["About 70", "About 60", "About 45"], right: 0, then: "70.6. One point lost, for under an eighth of the work.", from: [[{ block: 1 }, 71.7], [{ block: 1 }, 4866], [{}, 70.6], [{}, 569]] },
+    idea: "Split each heavy step in two: first filter every layer of the picture by itself, then mix the results." },
+  { slug: "mobilenetv2", name: "MobileNetV2", asks: "Can the phone network be built better?",
+    guess: { say: "It names 72.0 photos in 100 right. Make every layer 1.4 times as wide, which nearly doubles the work. And now?", options: ["About 73", "About 75", "About 80"], right: 1, then: "74.7. Almost three points, but a photo now takes 143 thousandths of a second on a phone in place of 75.", from: [[{}, 72], [{ width: 1.4 }, 74.7], [{ width: 1.4 }, 143], [{}, 75], [{}, 300], [{ width: 1.4 }, 585]] },
+    idea: "Build each block thin, wide, then thin again, and add a shortcut between the thin ends." },
+  { slug: "efficientnet", name: "EfficientNet", asks: "What is the best way to grow a network?",
+    guess: { say: "You may spend about four times the work to grow a network. Deeper, wider, or a sharper photo: each alone gives about 79 right in 100. What does a little of all three give?", options: ["About 79 too", "About 81", "About 90"], right: 1, then: "81.1, for the same work. Deeper alone gave 79.0, wider 78.9 and sharper 79.1. All started from 77.3.", from: [[{ grow: 1 }, 79], [{ grow: 2 }, 78.9], [{ grow: 3 }, 79.1], [{ grow: 4 }, 81.1], [{}, 77.3]] },
+    idea: "Grow depth, width and photo size together, in a fixed ratio." },
+  { slug: "faster-r-cnn", name: "Faster R-CNN", asks: "Where in the photo are the things?",
+    guess: { say: "To find things, it first needs suggestions for where to look. An older program made those by fixed rules, and it scored 68.1 out of 100 for objects found. Let the network suggest the boxes itself. And now?", options: ["About 60", "About 70", "About 85"], right: 1, then: "69.9. But only when it starts from trial boxes of several sizes and shapes. With small squares alone it scores 65.8.", from: [[{ props: 0 }, 68.1], [{}, 69.9], [{ sizes: 1, shapes: 1 }, 65.8]] },
+    idea: "One network looks at the photo once. It suggests boxes that may hold something, then names what is in each." },
+  { slug: "mask-r-cnn", name: "Mask R-CNN", asks: "Can it trace the outline, not just a box?",
+    guess: { say: "To outline an object, it lifts a box out of the patterns the network made. Cut roughly, snapped to a coarse grid, it scores 26.9 out of 100. Cut exactly?", options: ["About 27", "About 30", "About 45"], right: 1, then: "30.3. A small slip matters when the outline has to fit dot for dot. A deeper network that keeps several sizes reaches 35.4.", from: [[{ align: 0 }, 26.9], [{}, 30.3], [{ depth: 101, fpn: 1 }, 35.4]] },
+    idea: "Add a small branch to the box finder that paints, for every box, which dots belong to the object." },
+  { slug: "detr", name: "DETR", asks: "Can a transformer find things without trial boxes?",
+    guess: { say: "One half of it looks across the whole photo, the other half lists the things it sees. It scores 40.6 for objects found. Take out the half that looks across the photo. And now?", options: ["About 40", "About 37", "About 20"], right: 1, then: "36.7. Large objects lose the most: 54.2, down from 60.2.", from: [[{}, 40.6], [{ enc: 0 }, 36.7], [{ enc: 0 }, 54.2], [{}, 60.2]] },
+    idea: "Hand the photo to a transformer and let it write the list of objects directly: what each is, and where." },
+  { slug: "swin", name: "Swin", asks: "Can a transformer look through windows?",
+    guess: { say: "Its pieces look only at others in the same small window, which keeps the work low. With the windows in the same place in every layer it names 80.2 photos in 100 right. Shift them from one layer to the next?", options: ["About 80, no change", "About 81", "About 90"], right: 1, then: "81.3. Finding objects gains more: 50.5 against 47.7. Shifting links each window to its neighbours.", from: [[{ shift: 0 }, 80.2], [{}, 81.3], [{}, 50.5], [{ shift: 0 }, 47.7]] },
+    idea: "Let pieces of the photo look only at others in the same small window, and move the windows from one layer to the next." },
+  { slug: "deit", name: "DeiT", asks: "Does it really need that many photos?",
+    guess: { say: "A photo-reading transformer learns with an older trained network as its teacher. Alone it names 81.8 photos in 100 right. Show it all of the teacher's scores for every photo. And now?", options: ["About 84", "81.8 again", "About 79"], right: 1, then: "81.8 again. Marked against only the teacher's first choice it reaches 83.0, and 83.4 with an extra piece that holds the teacher's answer.", from: [[{ teach: 0 }, 81.8], [{ teach: 1 }, 81.8], [{ teach: 2 }, 83], [{}, 83.4]] },
+    idea: "Train the transformer on the usual set of photos, with an older trained network as its teacher." },
+  { slug: "mae", name: "MAE", asks: "Can it learn to see without labels?",
+    guess: { say: "It hides most of a photo and learns to paint the missing parts back. A second network does the painting. Shrink that one from 8 layers to 1. After more training it named 84.9 photos in 100 right. And now?", options: ["About 85", "About 75", "About 60"], right: 0, then: "84.8, about the same. But used as it is, without more training, it drops from 73.5 to 65.5.", from: [[{}, 84.9], [{ depth: 1 }, 84.8], [{}, 73.5], [{ depth: 1 }, 65.5]] },
+    idea: "Hide most of a photo and train the network to paint the missing pieces back. Nobody has to label anything." },
+  { slug: "dropout", name: "Dropout", asks: "How do you stop a network memorising?",
+    guess: { say: "It reads handwritten digits and gets 1.35 in 100 wrong. Now switch off units at random while it learns, different ones each time. And now?", options: ["More wrong, about 2", "About the same", "Fewer wrong, about 1"], right: 2, then: "1.05. A much bigger network, trained the same way, gets down to 0.95.", from: [[{ drop: 0 }, 1.35], [{}, 1.05], [{ size: 5 }, 0.95]] },
+    idea: "In training, switch off units at random. No unit can count on another, so each has to be useful by itself." },
+  { slug: "densenet", name: "DenseNet", asks: "What if every layer could see all the ones before?",
+    guess: { say: "Every layer is handed what all the layers before it made. With 121 layers it names 25.0 photos in 100 wrong. More than double that, to 264 layers. Does going deeper still pay off?", options: ["Yes, about 22", "No, still about 25", "It gets worse"], right: 0, then: "Yes: 22.15. The first 80 extra layers did most of it: 22.58 at 201 layers.", from: [[{}, 25.02], [{ layers: 264 }, 22.15], [{ layers: 201 }, 22.58]] },
+    idea: "Hand every layer the output of all the layers before it, not just the last one." },
+  { slug: "groupnorm", name: "Group Norm", asks: "What if only two photos fit at a time?",
+    guess: { say: "Networks even out their numbers over the whole batch of photos they see together. With 32 at a time, this one names 23.6 in 100 wrong. Some jobs only fit 2 at a time. And then?", options: ["About 24", "About 28", "About 35"], right: 2, then: "34.7. Evening out within groups inside each photo stays at 24.1, whether it sees 32 at a time or 2.", from: [[{ norm: 0 }, 23.6], [{ norm: 0, batch: 2 }, 34.7], [{}, 24.1], [{ batch: 2 }, 24.1]] },
+    idea: "Even out the numbers within small groups inside each photo, so nothing depends on the other photos." },
+  { slug: "transformer-xl", name: "Transformer-XL", asks: "What about texts longer than it can hold?",
+    guess: { say: "It reads a long text one stretch at a time, and starts each stretch knowing nothing. Its surprise at the next word is 29.59, where lower is better. Let it keep notes from the stretch before. And now?", options: ["About 29.5, no change", "About 27", "About 15"], right: 1, then: "27.02. With an older rule for telling how far apart two words are, it scores 27.94.", from: [[{ mem: 0 }, 29.59], [{}, 27.02], [{ pos: 2 }, 27.94]] },
+    idea: "Keep notes from the stretch of text before, and tell words apart by how far away they are, not by where they stand." },
+  { slug: "longformer", name: "Longformer", asks: "Does every word have to look at every other?",
+    guess: { say: "To read long texts, each word looks only through a window around it. Small windows in the first layers and bigger ones higher up, or the other way round?", options: ["Growing is better", "Shrinking is better", "No difference"], right: 0, then: "Growing, by a little: 1.21 against 1.24, where lower is better. The same window everywhere scored 1.23. Gaps this small can be chance.", from: [[{}, 1.21], [{ win: 3 }, 1.24], [{ win: 2 }, 1.23]] },
+    idea: "Let each word look only through a small window around it, with small windows low down and bigger ones higher up." },
+  { slug: "clip", name: "CLIP", asks: "Can it name things nobody labelled for it?",
+    guess: { say: "It learned only by matching photos with the words written about them. It never trained on this test. How many photos in 100 does its largest model name right?", options: ["About 25", "About 50", "About 76"], right: 2, then: "76.2. The smallest got 63.2, and reading the photo in smaller pieces took that to 68.6.", from: [[{ model: 4 }, 76.2], [{ model: 1 }, 63.2], [{}, 68.6]] },
+    idea: "Train one network on photos and one on words, until each photo lands closest to the words written about it." },
+  { slug: "biggan", name: "BigGAN", asks: "What happens if you scale up a forger?",
+    guess: { say: "A forger makes pictures and a judge tries to tell them from real photos. Its pictures are 18.65 away from real ones, where lower is closer. Show the two 2,048 pictures in every training step in place of 256. And now?", options: ["About 18, no change", "About 12", "About 2"], right: 1, then: "12.39. Wider layers and three smaller additions bring it to 8.51.", from: [[{ batch: 256, ch: 64, extras: 0 }, 18.65], [{ ch: 64, extras: 0 }, 12.39], [{}, 8.51]] },
+    idea: "Two networks train against each other, one making pictures and one judging them. Then make everything bigger." },
+  { slug: "gcn", name: "GCN", asks: "What can you learn from who is linked to whom?",
+    guess: { say: "It sorts research papers by topic. It reads each paper's words, and also which papers cite each other. It sorts 81.5 in 100 right. Take the links away. And now?", options: ["About 78", "About 55", "About 20"], right: 1, then: "55.1. On another set of papers the links mattered less: 79.0 with them, 71.4 without.", from: [[{}, 81.5], [{ links: 0 }, 55.1], [{}, 79], [{ links: 0 }, 71.4]] },
+    idea: "Let every point take in what its neighbours know, layer after layer." },
+  { slug: "gin", name: "GIN", asks: "Does it matter how a point hears its neighbours?",
+    guess: { say: "Each point hears its neighbours by adding up what they say. It sorts 92.4 online discussions in 100 right, into two kinds. Switch adding up to taking the average. And now?", options: ["About 90", "About 70", "50, a coin toss"], right: 2, then: "50, no better than guessing. Here the points all start out the same, and the average of identical neighbours is the same again. A sum shows how many there are.", from: [[{}, 92.4], [{ gather: 2 }, 50]] },
+    idea: "Add up what the neighbours say, not the average, and think it over in two layers." },
+  { slug: "sentence-bert", name: "Sentence-BERT", asks: "How do you find sentences that mean the same?",
+    guess: { say: "Two copies of BERT each boil a sentence down to one list of numbers, and a judge learns from pairs. Shown only the two lists, it agrees with people's ratings at 66 out of 100. Show the judge the gap between the lists as well?", options: ["About 67", "About 81", "About 99"], right: 1, then: "80.78, up from 66.04. Training with the gap pulls sentences that mean the same close together.", from: [[{ join: 1 }, 66.04], [{}, 80.78]] },
+    idea: "Turn every sentence into one list of numbers, so that sentences that mean the same land close together." },
+  { slug: "nerf", name: "NeRF", asks: "Can a network hold a whole 3D scene?",
+    guess: { say: "A small network learns one scene from 100 photos, then paints it from new sides. Its pictures match the real ones at 31.0, where higher is closer. Stop telling it which way the viewer is looking. And now?", options: ["About 31, no change", "About 27.7", "About 10"], right: 1, then: "27.66. Shiny highlights change with where you stand. Taking away the fast waves that carry fine detail costs less: 28.77.", from: [[{}, 31.01], [{ view: 0 }, 27.66], [{ pe: 0 }, 28.77]] },
+    idea: "Ask a small network one question over and over: at this spot, seen from this side, what colour is it and how solid? Then add up the answers along each line of sight." },
+  { slug: "senet", name: "SENet", asks: "Are all patterns equally useful for every photo?",
+    guess: { say: "After every block, a small step scores the patterns for this photo: useful ones up, the rest down. It makes the network about a tenth bigger. Without it, 23.30 photos in 100 are named wrong. With it?", options: ["About 23.3, no change", "About 22.3", "About 15"], right: 1, then: "22.28: one photo in 100 fewer wrong, for 28.1 million numbers to learn in place of 25.6 million.", from: [[{ se: 0 }, 23.3], [{}, 22.28], [{}, 28.1], [{ se: 0 }, 25.6]] },
+    idea: "After each block, sum up the whole photo and use that to turn the useful patterns up and the others down." },
+];
+const BY = Object.fromEntries([...PATH, ...SEE, ...DRAW, ...MORE].map((s) => [s.slug, s]));
+/** A path's steps: each paper, what it leaves open here, and a question of its own when the usual one does not fit this path. */
+const walk = (steps: [slug: string, left: string, asks?: string][]): Step[] => steps.map(([slug, left, asks]) => ({ ...BY[slug], left, ...(asks ? { asks } : {}) }));
+
+/** The kinds of path, in the order the list shows them. */
+export const GROUPS = [
+  { id: "language", name: "Language", say: "From translating one sentence to an assistant that does what you ask." },
+  { id: "seeing", name: "Seeing", say: "Naming what is in a photo, from the first deep network to transformers." },
+  { id: "pictures", name: "Finding and drawing", say: "Saying where things are in a picture, and making a new one." },
+  { id: "smaller", name: "Smaller and faster", say: "Getting the same work out of far less." },
+  { id: "learning", name: "How networks learn", say: "What makes training work, and where the lessons come from." },
+  { id: "across", name: "Across fields", say: "One idea, followed through text, photos and graphs." },
+] as const;
 /** Every guided way through the papers. */
-export type Way = { slug: string; title: string; short: string; lead: string; steps: Step[]; /** What the path leaves out, said plainly. */ end?: { title: string; text: string; also?: { href: string; name: string } } };
+export type Way = { slug: string; group: (typeof GROUPS)[number]["id"]; title: string; short: string; lead: string; steps: Step[]; /** What stands before a step's last line, when it is a bridge to the next paper and not something missing. */ bridge?: string; /** What the path leaves out, said plainly. */ end?: { title: string; text: string; also?: { href: string; name: string } } };
 export const PATHS: Way[] = [
-  { slug: "chatgpt", title: "Understand ChatGPT in six papers", short: "Understand ChatGPT", lead: "Each one solves a problem the last one left behind. Guess first, then walk inside.", steps: PATH },
-  { slug: "seeing", title: "How AI learned to see, in five papers", short: "How AI learned to see", lead: "Ten years of naming what is in a photo. Guess first, then walk inside.", steps: SEE,
+  { slug: "chatgpt", group: "language", title: "Understand ChatGPT in six papers", short: "Understand ChatGPT", lead: "Each one solves a problem the last one left behind. Guess first, then walk inside.", steps: PATH },
+  { slug: "seeing", group: "seeing", title: "How AI learned to see, in five papers", short: "How AI learned to see", lead: "Ten years of naming what is in a photo. Guess first, then walk inside.", steps: SEE,
     end: { title: "So which design won?", text: "Neither, on this test. ConvNeXt is built from windows, and it matched the transformers it was compared with. Accuracy alone does not settle the choice between them." } },
-  { slug: "drawing", title: "How AI draws a picture, in four papers", short: "How AI draws", lead: "From outlining what is in a picture to making a new one. Guess first, then walk inside.", steps: DRAW,
+  { slug: "drawing", group: "pictures", title: "How AI draws a picture, in four papers", short: "How AI draws", lead: "From outlining what is in a picture to making a new one. Guess first, then walk inside.", steps: DRAW,
     end: { title: "What these four leave out", text: "All of them start from noise and make some picture. Telling a model what to draw, in words, came from other papers. One of them matches photos with captions.", also: { href: "/play/clip", name: "Walk inside CLIP" } } },
+
+  { slug: "translating", group: "language", title: "How machines learned to translate, in three papers", short: "How machines translate", lead: "From one squeezed list of numbers to every word looking at every other. Guess first, then walk inside.",
+    steps: walk([["seq2seq", "The whole sentence has to fit into one list of numbers, however long it is."], ["luong-attention", "It still reads and writes one word at a time, so training is slow."], ["attention-is-all-you-need", "", "What if looking is all it does?"]]) },
+  { slug: "practice-games", group: "language", title: "Four practice games that teach language", short: "Practice games for language", lead: "Nobody labels the text. The model plays a game with it, and each paper picks a different game.",
+    steps: walk([["gpt-1", "It only ever looks back at the words before. To understand a sentence, the words after matter too."], ["bert", "It learns only from the few words that were hidden.", "What if it could see both sides of a word?"], ["electra", "Spotting and filling teach it to understand a text. Writing one is another skill."], ["bart", ""]]) },
+  { slug: "gpt", group: "language", title: "From GPT-1 to an assistant, in three papers", short: "The GPT line", lead: "One simple game, guess the next word, at three stages.",
+    steps: walk([["gpt-1", "It still needs extra training, with examples, for every new task."], ["gpt-3", "It carries on your text. That is not the same as doing what you ask."], ["instructgpt", ""]]) },
+  { slug: "long-texts", group: "language", title: "Reading long texts, in three papers", short: "Reading long texts", lead: "A Transformer lets every word look at every other. That gets costly as the text grows.",
+    steps: walk([["attention-is-all-you-need", "It reads one stretch of text at a time, and carries nothing over to the next.", "Can every word look at every other?"], ["transformer-xl", "Inside a stretch, every word still looks at every other. Twice the text means four times the looks."], ["longformer", ""]]) },
+  { slug: "meaning", group: "language", title: "How AI tells that two things mean the same, in three papers", short: "Meaning as numbers", lead: "Search rests on one trick: turn things into lists of numbers, then compare the lists.",
+    steps: walk([["bert", "It has to read both sentences together. Finding the closest of many sentences means reading every pair.", "Can a model judge a pair of sentences?"], ["sentence-bert", "That works for sentences. A photo is not made of words."], ["clip", ""]]) },
+
+  { slug: "transformers-see", group: "seeing", title: "Transformers learn to see, in four papers", short: "Transformers learn to see", lead: "A design made for sentences, pointed at photos. It worked, with three catches.",
+    steps: walk([["vision-transformer", "It needed far more photos to learn from than the older designs."], ["deit", "Every piece still looks at every other, so a sharper photo costs far more work."], ["swin", "All of these learn from photos that people labelled."], ["mae", ""]]) },
+  { slug: "finding-things", group: "pictures", title: "Finding things in a photo, in four papers", short: "Finding things in a photo", lead: "Naming a photo is one answer. Finding every thing in it is many, each with a place.",
+    steps: walk([["faster-r-cnn", "A box is a rough answer. It says nothing about the object's shape."], ["mask-r-cnn", "It still starts from trial boxes, set by hand in size and shape."], ["detr", "It finds small objects far less well than large ones."], ["swin", "", "Can one network both name and find?"]]) },
+  { slug: "more-than-a-name", group: "pictures", title: "From naming a photo to rebuilding the scene, in four papers", short: "More than a name", lead: "Each paper asks a network to say more about what it sees.",
+    steps: walk([["resnet", "One name for the whole photo. It does not say where anything is.", "What is in this photo?"], ["u-net", "It answers for every dot, but it does not tell one object from the next."], ["mask-r-cnn", "Boxes and outlines are flat. They say nothing about the far side of a thing."], ["nerf", ""]]) },
+  { slug: "after-resnet", group: "seeing", title: "The window design after ResNet, in five papers", short: "After ResNet", lead: "ResNet made deep networks trainable. These papers kept improving the same design.",
+    steps: walk([["resnet", "A shortcut skips one pair of layers. What earlier layers made is only passed along."], ["densenet", "It treats every pattern as equally useful, whatever the photo."], ["senet", "Deeper, wider or sharper: nobody had a rule for which to grow."], ["efficientnet", "Then transformers arrived, and windows began to look old."], ["convnext", ""]]) },
+
+  { slug: "smaller-language-models", group: "smaller", title: "Shrinking a language model, in four papers", short: "Smaller language models", lead: "Four ways to need less: share, cut, round, or leave the big model alone.",
+    steps: walk([["albert", "It stores fewer numbers, but it still runs every layer."], ["wanda", "The weights that are left are still fractions, and fractions take room."], ["bitnet", "It has to be trained that way from the start. What if you only want to teach a finished model something new?"], ["lora", ""]]) },
+  { slug: "on-a-phone", group: "smaller", title: "Fitting AI on a phone, in four papers", short: "AI on a phone", lead: "The best networks were too big and too slow for a phone. Four papers on doing more with less.",
+    steps: walk([["deep-compression", "It takes less room, but it started as a heavy network. Could one be built light from the start?"], ["mobilenet", "Thin it much further and the right answers fall away fast."], ["mobilenetv2", "Width, depth and photo size are still set by hand, one at a time."], ["efficientnet", ""]]) },
+  { slug: "take-it-away", group: "smaller", title: "How much of a network can you take away?", short: "What can you take away", lead: "A good way to learn what a part does is to remove it and measure again.",
+    steps: walk([["alexnet", "Those were whole layers. What about the bridges between them?", "Which of its layers does it need?"], ["u-net", "Layers and bridges are big pieces. What about single weights?", "Does it need its bridges?"], ["deep-compression", "It trims a network that was built heavy. Can the work be designed out before training?"], ["mobilenet", "", "Can the heavy step be split in two?"]]) },
+
+  { slug: "training-deep", group: "learning", title: "Why deep networks train at all, in four papers", short: "Making deep networks train", lead: "A deep network is easy to draw and hard to train. Four fixes that later networks kept.",
+    steps: walk([["dropout", "It stops the memorising. But stack many more layers and training itself stalls."], ["resnet", "The shortcut carries the input around one pair of layers only."], ["densenet", "All of these even out their numbers over a batch of photos. That fails when the batch is small."], ["groupnorm", ""]]) },
+  { slug: "no-labels", group: "learning", title: "Learning without labels, in four papers", short: "Learning without labels", lead: "Labels are written by people, and people are slow. These four learn from raw text and raw photos.",
+    steps: walk([["gpt-1", "It only ever looks back at the words before."], ["bert", "That is text. Can a network learn to see the same way?"], ["mae", "It learns what photos look like, not what anything in them is called."], ["clip", ""]]) },
+  { slug: "teachers", group: "learning", title: "Networks that teach networks, in three papers", short: "Networks teaching networks", lead: "The lesson does not have to come from a person. Here it comes from a second network.",
+    steps: walk([["biggan", "The judge only says real or fake. Could a second network set a finer test?"], ["electra", "Here the helper sets the questions. It could also give the answers."], ["deit", ""]]) },
+  { slug: "small-changes", group: "learning", title: "Small changes, big effects, in five papers", short: "Small changes, big effects", lead: "Five times that a detail which looks like nothing moved the result a lot.", bridge: "Next:",
+    steps: walk([["seq2seq", "One word in a formula: add, or average.", "Does the reading order matter?"], ["gin", "How strictly training marks each guess.", "Add up, or average?"], ["ddpm", "How exactly a box is cut out.", "Strict marking, or simple?"], ["mask-r-cnn", "Whether the network is told where you stand.", "Cut roughly, or exactly?"], ["nerf", "", "Does it need to know where you stand?"]]) },
+
+  { slug: "attention", group: "across", title: "Attention spreads everywhere, in five papers", short: "Attention everywhere", lead: "It began as a helper for translation. Later papers pointed it at photos, and then at drawing.",
+    steps: walk([["luong-attention", "Attention is only a helper here. A word-by-word network still does the reading.", "Can it look back while it translates?"], ["attention-is-all-you-need", "It was built for sentences. A photo is a grid of dots, not a row of words.", "What if looking is all it does?"], ["vision-transformer", "It gives one name for the whole photo. It does not say where things are."], ["detr", "All of this is looking. Can the same design make a picture?"], ["dit", ""]]) },
+  { slug: "who-looks-at-whom", group: "across", title: "Who looks at whom, in five papers", short: "Who looks at whom", lead: "One question sorts many networks: which parts may share what they know?",
+    steps: walk([["gcn", "It takes in its neighbours one way. Is that the best way to listen?"], ["gin", "A point hears only from its neighbours. Far-apart points meet only after many layers."], ["attention-is-all-you-need", "Everyone looking at everyone gets costly as the text grows.", "What if everyone may look at everyone?"], ["longformer", "That was text. A photo cut into pieces has the same problem."], ["swin", ""]]) },
+  { slug: "bigger", group: "across", title: "Is bigger always better?", short: "Is bigger always better?", lead: "Sometimes clearly yes, sometimes no, and once it depended on how you grow.", bridge: "Next:",
+    steps: walk([["vgg", "The same question for a language model.", "Do more layers keep helping?"], ["gpt-3", "And for two networks that train against each other.", "What does a huge language model gain?"], ["biggan", "What to grow first, when you can only afford so much."], ["efficientnet", "Growing a small add-on in place of the whole model."], ["lora", "", "Does a bigger add-on help?"]]) },
 ];
 
-/** The path a paper belongs to, and its place on it. */
-/** Papers with an equation-and-code page: every paper on a path. */
-export const DEEPER_PAPERS = PATHS.flatMap((p) => p.steps.map((s) => s.slug));
-export const onPath = (slug: string) => { for (const path of PATHS) { const i = path.steps.findIndex((s) => s.slug === slug); if (i >= 0) return { path, i }; } };
+/** Papers with an equation-and-code page: the ones on the first three paths. */
+export const DEEPER_PAPERS = [...PATH, ...SEE, ...DRAW].map((s) => s.slug);
+/** A path a paper is on, and its place there: the path the visitor came by when they came by one, or else the first. */
+export const onPath = (slug: string, by?: string | null) => { for (const path of [...PATHS.filter((p) => p.slug === by), ...PATHS]) { const i = path.steps.findIndex((s) => s.slug === slug); if (i >= 0) return { path, i }; } };
 
 /** Which papers a visitor has walked to the end, kept only in their own browser. The name of the key is older than the other paths. */
 const KEY = "path-chatgpt";

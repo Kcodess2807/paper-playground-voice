@@ -32,7 +32,7 @@ export default function Page() {
         </section>
         <section className="gallery also" aria-labelledby="also-title">
           <h2 id="also-title">More ways in</h2>
-          <ul>{PATHS.map((p) => <li key={p.slug}><a href={`/path/${p.slug}`}><b>{p.title}</b><span>{p.steps.map((x) => x.name).join(", ")}. A guess before each.</span></a></li>)}<li><a href="/try/translator"><b>Break a real translator</b><span>Type a sentence and switch off its 144 heads. It runs on your device.</span></a></li>{STUDIES.map((s) => <li key={s.slug}><a href={`/papers/${s.slug}`}><b>{s.plain}</b><span>{DOES[s.slug]}</span></a></li>)}</ul>
+          <ul>{PATHS.slice(0, 3).map((p) => <li key={p.slug}><a href={`/path/${p.slug}`}><b>{p.title}</b><span>{p.steps.map((x) => x.name).join(", ")}. A guess before each.</span></a></li>)}<li><a href="/path"><b>All {PATHS.length} paths</b><span>Short routes through the papers, sorted by what they are about.</span></a></li><li><a href="/try/translator"><b>Break a real translator</b><span>Type a sentence and switch off its 144 heads. It runs on your device.</span></a></li>{STUDIES.map((s) => <li key={s.slug}><a href={`/papers/${s.slug}`}><b>{s.plain}</b><span>{DOES[s.slug]}</span></a></li>)}</ul>
         </section>
       </main>
       <Foot path="/papers" />

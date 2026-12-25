@@ -125,7 +125,7 @@ An uploaded paper is read in the browser and the file itself never leaves the de
 
 ## Tests
 
-`npm test` runs 138 tests with Vitest. 127 cover the paper files, the playgrounds, the paths and the small models. One plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone. Ten cover asking a paper and hearing a step: splitting it into sentences, reading the model's reply so it can only quote sentences and name parts that exist, telling a typed question's language from its letters, the signed voice links and the limit on use.
+`npm test` runs 139 tests with Vitest. 128 cover the paper files, the playgrounds, the paths and the small models. One plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone. Ten cover asking a paper and hearing a step: splitting it into sentences, reading the model's reply so it can only quote sentences and name parts that exist, telling a typed question's language from its letters, the signed voice links and the limit on use.
 
 The Sarvam calls themselves are not in the test run, because they cost credit. `npm run try-sarvam` and `npm run try-ask` exercise them on demand.
 

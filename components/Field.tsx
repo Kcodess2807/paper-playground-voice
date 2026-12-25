@@ -7,7 +7,7 @@ import type { Focus } from "./Equation";
 import { FLOOD, type Formation, formation } from "../lib/formations";
 
 export type Place = "right" | "left" | "wide";
-type Props = { figure: string; place: Place; focus?: Focus; still: boolean; live: boolean; paused: boolean; step: RefObject<number>; spin: RefObject<number>; /** How far through its years the arXiv chart has grown, 0 to 1. */ until: RefObject<number> };
+type Props = { figure: string; place: Place; focus?: Focus; still: boolean; live: boolean; paused: boolean; step: RefObject<number>; spin: RefObject<number>; /** How far through its years the arXiv chart has grown, 0 to 1. */ until: RefObject<number>; /** The opening screen, where a phone gives the figure more of the window. */ big?: boolean };
 
 const VIEW = 10; // world units from top to bottom of the window
 const SPREAD = 0.45; // how much later the last points leave than the first
@@ -77,7 +77,7 @@ const fragment = /* glsl */ `
 
 const INK = new THREE.Color("#1B1A18");
 
-function Swarm({ figure, place, focus, still, live, step, spin, until, count }: Omit<Props, "paused"> & { count: number }) {
+function Swarm({ figure, place, big, focus, still, live, step, spin, until, count }: Omit<Props, "paused"> & { count: number }) {
   const group = useRef<THREE.Group>(null!);
   const { size, viewport } = useThree();
   const goal = useRef<Formation>(null!);
@@ -119,7 +119,7 @@ function Swarm({ figure, place, focus, still, live, step, spin, until, count }: 
       }
     }
     // The new figure has its own place and size. Take them at once, and move the starting points so that nothing appears to jump.
-    const g = group.current, { x, y, sx, sy } = spot(place, next, size, viewport);
+    const g = group.current, { x, y, sx, sy } = spot(place, next, size, viewport, big);
     if (placed.current) {
       const off = g.position.clone().sub(new THREE.Vector3(x, y, 0)).applyQuaternion(g.quaternion.clone().invert());
       for (let i = 0; i < count * 3; i += 3) {
@@ -162,7 +162,7 @@ function Swarm({ figure, place, focus, still, live, step, spin, until, count }: 
     uniforms.pixel.value = (size.height / VIEW) * Math.min(devicePixelRatio, 1.75);
 
     // This only moves when the window changes size.
-    const { x, y, sx, sy } = spot(place, f, size, viewport), k = ease(3.2);
+    const { x, y, sx, sy } = spot(place, f, size, viewport, big), k = ease(3.2);
     g.position.x += (x - g.position.x) * k; g.position.y += (y - g.position.y) * k;
     g.scale.x += (sx - g.scale.x) * k; g.scale.y += (sy - g.scale.y) * k; g.scale.z = g.scale.x;
     // Points keep their proportion to the figure, whatever size it is drawn.
@@ -184,9 +184,9 @@ function Swarm({ figure, place, focus, still, live, step, spin, until, count }: 
 }
 const tmp = new THREE.Vector2();
 /** Where a figure sits in the window, and how large. */
-function spot(place: Place, f: Formation, size: { width: number; height: number }, { width, height }: { width: number; height: number }) {
+function spot(place: Place, f: Formation, size: { width: number; height: number }, { width, height }: { width: number; height: number }, big = false) {
   if (place === "wide") return { x: 0, y: -0.9, sx: width / FLOOD.width, sy: 1 };
-  if (size.width < size.height * 1.05) { const s = Math.min((width * 0.9) / f.width, (height * 0.21) / f.height); return { x: 0, y: height * 0.295, sx: s, sy: s }; }
+  if (size.width < size.height * 1.05) { const s = Math.min((width * 0.9) / f.width, (height * (big ? 0.29 : 0.21)) / f.height); return { x: 0, y: height * (big ? 0.245 : 0.295), sx: s, sy: s }; }
   const s = Math.min((width * 0.4) / f.width, (height * 0.8) / f.height);
   return { x: width * (place === "right" ? 0.245 : -0.25), y: 0, sx: s, sy: s };
 }
