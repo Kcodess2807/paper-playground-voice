@@ -1,0 +1,55 @@
+{
+ "equation": "<mrow><msub><mi>u</mi><mi>i</mi></msub><mo>=</mo><mi>conv</mi><mo>(</mo><mo>[</mo><mi>up</mi><mo>(</mo><msub><mi>u</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>)</mo><mo>,</mo><mi>crop</mi><mo>(</mo><msub><mi>d</mi><mi>i</mi></msub><mo>)</mo><mo>]</mo><mo>)</mo></mrow>",
+ "say": "On the way up, each step doubles the picture from below, lays the sharp picture saved on the way down beside it, and blends the two.",
+ "origin": "Our shorthand. The paper gives this step in words on page 4 and draws it in Figure 1, page 2. Its two numbered equations are about training.",
+ "symbols": [
+  [
+   "uᵢ",
+   "the picture on the way up, at level i"
+  ],
+  [
+   "uᵢ₊₁",
+   "the smaller picture one level below"
+  ],
+  [
+   "up",
+   "doubles its size"
+  ],
+  [
+   "dᵢ",
+   "the same-size picture saved on the way down"
+  ],
+  [
+   "crop",
+   "trims its edge so the two fit"
+  ],
+  [
+   "[ , ]",
+   "lays the two side by side: the bridge"
+  ],
+  [
+   "conv",
+   "small sliding windows that blend them"
+  ]
+ ],
+ "shows": "The sharp view alone is fooled by the grain, and the shrunk view gets the edge wrong. Joined, they do best. This toy learns one simple mix on a made-up picture and tests it on another; on real pictures, a later study found that some bridges can hurt.",
+ "prints": "sharp view only: 502 of 4096 dots wrong\nshrunk and grown back: 136 of 4096 dots wrong\njoined by bridges: 90 of 4096 dots wrong",
+ "later": [
+  {
+   "say": "Newer designs kept claiming to beat the U-Net. A 2024 study retested them with care and found that many of those claims did not hold up.",
+   "title": "nnU-Net Revisited: A Call for Rigorous Validation in 3D Medical Image Segmentation",
+   "arxiv": "2404.09556",
+   "year": 2024,
+   "quote": "many of these recent claims fail to hold up when scrutinized for common validation shortcomings",
+   "page": 1
+  },
+  {
+   "say": "A surprise: the shape built for outlining cells turned up inside image generators. This well-known one uses a U-Net for the step that turns noise back into a picture.",
+   "title": "Denoising Diffusion Probabilistic Models",
+   "arxiv": "2006.11239",
+   "year": 2020,
+   "quote": "To represent the reverse process, we use a U-Net backbone similar to an unmasked PixelCNN++",
+   "page": 5
+  }
+ ]
+}

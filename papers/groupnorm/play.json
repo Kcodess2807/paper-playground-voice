@@ -1,0 +1,309 @@
+{
+ "slug": "groupnorm",
+ "title": "Group Normalization",
+ "authors": "Yuxin Wu and Kaiming He",
+ "year": 2018,
+ "arxiv": "1803.08494",
+ "plain": "Learning from two photos at a time",
+ "hook": "The usual way to keep a network's numbers steady breaks down when it sees only a few photos at a time. Working in groups, inside each photo, fixes that.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A photo goes in",
+   "say": "It starts as a grid of coloured dots, each one just three numbers: red, green and blue.",
+   "term": "Input, 224 × 224 crop",
+   "looks": "picture",
+   "shows": "cat",
+   "side": 224,
+   "deep": 3,
+   "quote": "center crops of 224×224 pixels",
+   "page": 4
+  },
+  {
+   "id": "c1",
+   "name": "A first look",
+   "say": "Small windows slide over the photo and look for simple patterns. Their answers can come out at any scale, huge or tiny, which makes learning hard.",
+   "term": "conv1, the first convolutional layer",
+   "looks": "slab",
+   "side": 112,
+   "deep": 64,
+   "quote": "for conv1 (the first convolutional layer) of a network",
+   "page": 3,
+   "note": "the first layer"
+  },
+  {
+   "id": "bn",
+   "name": "Even out, across the batch",
+   "say": "While it learns, each layer's numbers are shifted and scaled by their average over all the photos seen together. With only a few photos, that average is shaky.",
+   "term": "Batch Norm (BN)",
+   "looks": "heads",
+   "side": 112,
+   "count": [
+    1,
+    "batch"
+   ],
+   "note": "one sheet for each photo seen together",
+   "when": {
+    "norm": [
+     0
+    ]
+   },
+   "quote": "BN normalizes the features by the mean and variance computed within a (mini-)batch",
+   "page": 1
+  },
+  {
+   "id": "gn",
+   "name": "Even out, one photo at a time",
+   "say": "The layers of a single photo are split into 32 groups, and each group's numbers are shifted and scaled by its own average. Other photos play no part.",
+   "term": "Group Norm (GN), G = 32",
+   "looks": "slab",
+   "dark": true,
+   "side": 112,
+   "deep": 64,
+   "when": {
+    "norm": [
+     1
+    ]
+   },
+   "quote": "GN divides the channels into groups and computes within each group the mean and variance for normalization",
+   "page": 1,
+   "note": "32 groups inside each photo"
+  },
+  {
+   "id": "r1",
+   "name": "Look for something new",
+   "say": "Each block looks again and adds what it finds to what was there, by way of the arch. After every look, the numbers are evened out in the same way.",
+   "term": "Residual block of ResNet-50, with normalization layers",
+   "looks": "slab",
+   "side": 56,
+   "deep": 256,
+   "in": "s1",
+   "quote": "each residual block's last normalization layer",
+   "page": 4,
+   "note": "one block of three looks"
+  },
+  {
+   "id": "r2",
+   "like": "r1",
+   "side": 28,
+   "deep": 512,
+   "in": "s2"
+  },
+  {
+   "id": "r3",
+   "like": "r1",
+   "side": 14,
+   "deep": 1024,
+   "in": "s3"
+  },
+  {
+   "id": "r4",
+   "like": "r1",
+   "side": 7,
+   "deep": 2048,
+   "in": "s4"
+  },
+  {
+   "id": "out",
+   "name": "Pick a name",
+   "say": "Every one of 1,000 possible names gets a score. The highest one wins.",
+   "term": "ImageNet classification, 1000 classes",
+   "looks": "bars",
+   "quote": "ImageNet classification dataset [50] with 1000 classes",
+   "page": 4
+  }
+ ],
+ "repeats": {
+  "s1": 3,
+  "s2": 4,
+  "s3": 6,
+  "s4": 3
+ },
+ "jumps": {
+  "s1": "batch",
+  "s2": "batch",
+  "s3": "batch",
+  "s4": "batch"
+ },
+ "knobs": [
+  {
+   "key": "norm",
+   "name": "Evening out",
+   "hint": "whose numbers set the scale",
+   "options": [
+    [
+     0,
+     "Whole batch"
+    ],
+    [
+     1,
+     "Groups"
+    ]
+   ],
+   "why": {
+    "say": "Groups are worked out inside each photo, so they never depend on how many photos are seen together. The whole batch does, and it only works well when there are plenty.",
+    "quote": "GN does not exploit the batch dimension, and its computation is independent of batch sizes.",
+    "page": 2
+   }
+  },
+  {
+   "key": "batch",
+   "name": "Photos at a time",
+   "hint": "seen together while learning",
+   "options": [
+    [
+     2,
+     "2"
+    ],
+    [
+     4,
+     "4"
+    ],
+    [
+     8,
+     "8"
+    ],
+    [
+     16,
+     "16"
+    ],
+    [
+     32,
+     "32"
+    ]
+   ],
+   "why": {
+    "say": "With the whole batch, fewer photos at a time give a poorer guess of the averages, so mistakes pile up. Groups never use the other photos, so the number makes no difference.",
+    "quote": "A small batch leads to inaccurate estimation of the batch statistics, and reducing BN’s batch size increases the model error dramatically",
+    "page": 1
+   }
+  }
+ ],
+ "start": {
+  "norm": 1,
+  "batch": 32
+ },
+ "measures": [
+  {
+   "key": "wrong",
+   "name": "Photos named wrong",
+   "unit": "in 100",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "wrong": 24.1
+   },
+   "where": "Table 2",
+   "quote": "batch size 32 16 8 4 2 BN 23.6 23.7 24.8 27.3 34.7 GN 24.1 24.2 24.0 24.2 24.1",
+   "page": 5
+  },
+  {
+   "pick": {
+    "batch": 16
+   },
+   "values": {
+    "wrong": 24.2
+   },
+   "where": "Table 2",
+   "quote": "batch size 32 16 8 4 2 BN 23.6 23.7 24.8 27.3 34.7 GN 24.1 24.2 24.0 24.2 24.1",
+   "page": 5
+  },
+  {
+   "pick": {
+    "batch": 8
+   },
+   "values": {
+    "wrong": 24
+   },
+   "where": "Table 2",
+   "quote": "batch size 32 16 8 4 2 BN 23.6 23.7 24.8 27.3 34.7 GN 24.1 24.2 24.0 24.2 24.1",
+   "page": 5
+  },
+  {
+   "pick": {
+    "batch": 4
+   },
+   "values": {
+    "wrong": 24.2
+   },
+   "where": "Table 2",
+   "quote": "batch size 32 16 8 4 2 BN 23.6 23.7 24.8 27.3 34.7 GN 24.1 24.2 24.0 24.2 24.1",
+   "page": 5
+  },
+  {
+   "pick": {
+    "batch": 2
+   },
+   "values": {
+    "wrong": 24.1
+   },
+   "where": "Table 2",
+   "quote": "batch size 32 16 8 4 2 BN 23.6 23.7 24.8 27.3 34.7 GN 24.1 24.2 24.0 24.2 24.1",
+   "page": 5
+  },
+  {
+   "pick": {
+    "norm": 0
+   },
+   "values": {
+    "wrong": 23.6
+   },
+   "where": "Table 2",
+   "quote": "batch size 32 16 8 4 2 BN 23.6 23.7 24.8 27.3 34.7 GN 24.1 24.2 24.0 24.2 24.1",
+   "page": 5
+  },
+  {
+   "pick": {
+    "norm": 0,
+    "batch": 16
+   },
+   "values": {
+    "wrong": 23.7
+   },
+   "where": "Table 2",
+   "quote": "batch size 32 16 8 4 2 BN 23.6 23.7 24.8 27.3 34.7 GN 24.1 24.2 24.0 24.2 24.1",
+   "page": 5
+  },
+  {
+   "pick": {
+    "norm": 0,
+    "batch": 8
+   },
+   "values": {
+    "wrong": 24.8
+   },
+   "where": "Table 2",
+   "quote": "batch size 32 16 8 4 2 BN 23.6 23.7 24.8 27.3 34.7 GN 24.1 24.2 24.0 24.2 24.1",
+   "page": 5
+  },
+  {
+   "pick": {
+    "norm": 0,
+    "batch": 4
+   },
+   "values": {
+    "wrong": 27.3
+   },
+   "where": "Table 2",
+   "quote": "batch size 32 16 8 4 2 BN 23.6 23.7 24.8 27.3 34.7 GN 24.1 24.2 24.0 24.2 24.1",
+   "page": 5
+  },
+  {
+   "pick": {
+    "norm": 0,
+    "batch": 2
+   },
+   "values": {
+    "wrong": 34.7
+   },
+   "where": "Table 2",
+   "quote": "batch size 32 16 8 4 2 BN 23.6 23.7 24.8 27.3 34.7 GN 24.1 24.2 24.0 24.2 24.1",
+   "page": 5
+  }
+ ],
+ "live": "convolutional"
+}

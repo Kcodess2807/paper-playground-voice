@@ -1,0 +1,227 @@
+{
+ "slug": "vision-transformer",
+ "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+ "authors": "Alexey Dosovitskiy and 11 others",
+ "year": 2020,
+ "arxiv": "2010.11929",
+ "plain": "Reading a photo like a sentence",
+ "hook": "Cut a photo into small pieces, treat each piece as a word, and let the pieces look at each other.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A photo goes in",
+   "say": "It starts as a grid of coloured dots, each one just three numbers: red, green and blue.",
+   "term": "Input image, 384 × 384",
+   "looks": "picture",
+   "quote": "when pre-trained on Im- ageNet, ImageNet-21k or JFT300M",
+   "page": 15,
+   "shows": "cat",
+   "side": 384,
+   "deep": 3
+  },
+  {
+   "id": "cut",
+   "name": "Cut it into pieces",
+   "say": "The photo becomes a set of small squares. Each one gets a note of where it came from, or the order would be lost.",
+   "term": "Patch embedding with position embeddings",
+   "looks": "patches",
+   "quote": "We split an image into fixed-size patches, linearly embed each of them, add position embeddings",
+   "page": 3,
+   "side": {
+    "by": "piece",
+    "is": {
+     "16": 24,
+     "32": 12
+    }
+   },
+   "deep": 768
+  },
+  {
+   "id": "look",
+   "name": "Pieces look at each other",
+   "say": "Every piece can look at every other piece, even across the whole photo. Bright spots show where one head is looking.",
+   "term": "Multi-head self-attention",
+   "looks": "heads",
+   "quote": "alternating layers of multiheaded self- attention",
+   "page": 3,
+   "side": {
+    "by": "piece",
+    "is": {
+     "16": 24,
+     "32": 12
+    }
+   },
+   "deep": 768,
+   "count": {
+    "by": "layers",
+    "is": {
+     "12": 12,
+     "24": 16
+    }
+   },
+   "in": "layer"
+  },
+  {
+   "id": "think",
+   "name": "Each piece thinks alone",
+   "say": "Every piece works through what it just saw. Then the two steps repeat, layer after layer.",
+   "term": "MLP block",
+   "looks": "plate",
+   "quote": "The MLP contains two layers with a GELU non-linearity",
+   "page": 4,
+   "side": {
+    "by": "piece",
+    "is": {
+     "16": 24,
+     "32": 12
+    }
+   },
+   "deep": 768,
+   "in": "layer"
+  },
+  {
+   "id": "out",
+   "name": "Pick a name",
+   "say": "One extra piece has been collecting the answer all along. It gives every possible name a score.",
+   "term": "Class token and classification head",
+   "looks": "bars",
+   "quote": "we prepend a learnable embedding to the sequence of embed- ded patches",
+   "page": 3
+  }
+ ],
+ "repeats": {
+  "layer": [
+   1,
+   "layers"
+  ]
+ },
+ "knobs": [
+  {
+   "key": "piece",
+   "name": "Piece size",
+   "hint": "dots across",
+   "options": [
+    [
+     16,
+     "16"
+    ],
+    [
+     32,
+     "32"
+    ]
+   ],
+   "why": {
+    "say": "Smaller pieces mean many more of them for the network to look across. The paper found this steadily helps, without adding any numbers to learn.",
+    "quote": "Decreasing the patch size and thus increasing the effective sequence length shows surprisingly robust improvements without introducing parameters.",
+    "page": 16
+   }
+  },
+  {
+   "key": "layers",
+   "name": "Layers",
+   "hint": "rounds of looking and thinking",
+   "options": [
+    [
+     12,
+     "12"
+    ],
+    [
+     24,
+     "24, wider too"
+    ]
+   ],
+   "why": {
+    "say": "Here the network learned from the smallest set of photos. The paper found the bigger network needs far more photos before its extra layers pay off.",
+    "quote": "When pre-trained on the smallest dataset, ImageNet, ViT-Large models underperform compared to ViT-Base models, despite (moderate) regularization. With ImageNet-21k pre-training, their performances are similar.",
+    "page": 6
+   }
+  }
+ ],
+ "start": {
+  "piece": 16,
+  "layers": 12
+ },
+ "measures": [
+  {
+   "key": "right",
+   "name": "Photos named right",
+   "unit": "in 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "right": 77.91
+   },
+   "where": "Table 5",
+   "quote": "ImageNet 77.91 73.38 76.53 71.16",
+   "page": 15
+  },
+  {
+   "pick": {
+    "piece": 32
+   },
+   "values": {
+    "right": 73.38
+   },
+   "where": "Table 5",
+   "quote": "ImageNet 77.91 73.38 76.53 71.16",
+   "page": 15
+  },
+  {
+   "pick": {
+    "layers": 24
+   },
+   "values": {
+    "right": 76.53
+   },
+   "where": "Table 5",
+   "quote": "ImageNet 77.91 73.38 76.53 71.16",
+   "page": 15
+  },
+  {
+   "pick": {
+    "piece": 32,
+    "layers": 24
+   },
+   "values": {
+    "right": 71.16
+   },
+   "where": "Table 5",
+   "quote": "ImageNet 77.91 73.38 76.53 71.16",
+   "page": 15
+  }
+ ],
+ "live": "transformer",
+ "seen": {
+  "rows": [
+   "look@0",
+   "think@0",
+   "look@1",
+   "think@1",
+   "look@2",
+   "think@2",
+   "look@3",
+   "think@3",
+   "look@4",
+   "think@4",
+   "look@5",
+   "think@5",
+   "look@6",
+   "think@6",
+   "look@7",
+   "think@7",
+   "look@8",
+   "think@8",
+   "look@9",
+   "think@9",
+   "look@10",
+   "think@10",
+   "look@11",
+   "think@11"
+  ],
+  "from": "The pictures were recorded from a trained copy of this network (from timm, first trained on a larger set of photos), looking at this photo in colour. Its first guess was “Egyptian cat”. For the looking steps, bright spots are where the answer piece looks."
+ }
+}

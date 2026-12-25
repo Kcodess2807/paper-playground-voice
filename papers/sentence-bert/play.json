@@ -1,0 +1,324 @@
+{
+ "slug": "sentence-bert",
+ "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+ "authors": "Nils Reimers and Iryna Gurevych",
+ "year": 2019,
+ "arxiv": "1908.10084",
+ "plain": "Finding sentences that mean the same",
+ "hook": "Finding the two most alike among 10,000 sentences took the older way about 65 hours. Give every sentence its own list of numbers, and it takes about 5 seconds.",
+ "parts": [
+  {
+   "id": "a",
+   "name": "A sentence goes in",
+   "say": "It is read on its own. The older way fed both sentences in together, so every possible pair needed a full run of its own.",
+   "term": "Sentence A",
+   "looks": "words",
+   "quote": "it requires that both sentences are fed into the network, which causes a massive computational overhead",
+   "page": 1,
+   "shows": "english"
+  },
+  {
+   "id": "look",
+   "name": "Words look at each other",
+   "say": "This reader was already trained on a huge pile of text. Every word looks at the words before it and after it.",
+   "term": "BERT, multi-head attention",
+   "looks": "heads",
+   "quote": "we use the pre-trained BERT and RoBERTa network and only fine-tune it",
+   "page": 3,
+   "shows": "english",
+   "count": 12,
+   "note": "a reader trained beforehand",
+   "in": "one"
+  },
+  {
+   "id": "think",
+   "name": "Each word thinks alone",
+   "say": "Every word works through what it just heard. Then the pair of steps repeats, twelve times in all.",
+   "term": "Transformer layer",
+   "looks": "plate",
+   "quote": "BERT uses 12 stacked transformer layers",
+   "page": 8,
+   "shows": "english",
+   "in": "one"
+  },
+  {
+   "id": "pool",
+   "name": "One list for the whole sentence",
+   "say": "The words' lists are boiled down to a single list. The paper tried three ways: the average, the largest values, or the first piece alone.",
+   "term": "Pooling: MEAN, MAX or CLS",
+   "looks": "slab",
+   "quote": "SBERT adds a pooling operation to the output of BERT / RoBERTa to derive a fixed sized sentence embedding",
+   "page": 3,
+   "deep": 768,
+   "note": "one list of numbers"
+  },
+  {
+   "id": "b",
+   "name": "A second sentence",
+   "say": "It goes through the very same network, on its own. The two sentences do not meet until each has become a list.",
+   "term": "Sentence B, siamese network",
+   "looks": "words",
+   "quote": "The two BERT networks have tied weights (siamese network structure)",
+   "page": 3,
+   "shows": "caption",
+   "lane": 1
+  },
+  {
+   "id": "look2",
+   "like": "look",
+   "shows": "caption",
+   "lane": 1,
+   "in": "two"
+  },
+  {
+   "id": "think2",
+   "like": "think",
+   "shows": "caption",
+   "lane": 1,
+   "in": "two"
+  },
+  {
+   "id": "pool2",
+   "like": "pool",
+   "deep": 768,
+   "lane": 1
+  },
+  {
+   "id": "mix",
+   "name": "Lay the lists side by side",
+   "say": "For training only. The two lists are joined into one long list. Adding the gap between them, number by number, helped the most.",
+   "term": "Concatenation, by default (u, v, |u − v|)",
+   "looks": "slab",
+   "quote": "The most important component is the element-wise difference",
+   "page": 8,
+   "deep": {
+    "by": "join",
+    "is": {
+     "1": 1536,
+     "2": 768,
+     "3": 768,
+     "4": 1536,
+     "5": 2304,
+     "6": 2304,
+     "7": 3072
+    }
+   },
+   "dark": true,
+   "note": "used in training only"
+  },
+  {
+   "id": "judge",
+   "name": "Agree, clash, or neither?",
+   "say": "A small judge learns to say how the sentences relate. After training it is dropped, and the two lists are simply compared.",
+   "term": "Softmax classifier, 3 labels",
+   "looks": "bars",
+   "quote": "We fine-tune SBERT with a 3-way softmax-classifier objective function",
+   "page": 4
+  },
+  {
+   "id": "meet",
+   "name": "Where they meet",
+   "say": "The two sentences only touch here, at the very end. So every sentence's list can be worked out once and kept.",
+   "term": "Sentence embeddings u and v",
+   "looks": "bridge",
+   "quote": "fixed-sized vectors for input sentences can be derived",
+   "page": 1,
+   "joins": [
+    [
+     "pool2",
+     "mix"
+    ]
+   ]
+  }
+ ],
+ "repeats": {
+  "one": 12,
+  "two": 12
+ },
+ "sure": {
+  "kind": "mean",
+  "say": "Each number is the average of ten training runs.",
+  "quote": "For each possible configuration, we train SBERT with 10 different random seeds and average the performances.",
+  "page": 7
+ },
+ "knobs": [
+  {
+   "key": "pool",
+   "name": "Boiling down",
+   "hint": "words into one list",
+   "options": [
+    [
+     1,
+     "Average"
+    ],
+    [
+     2,
+     "Largest values"
+    ],
+    [
+     3,
+     "First piece"
+    ]
+   ],
+   "why": {
+    "say": "The paper found that, with this kind of training, the way the words are boiled down makes only a small difference. It gives no reason.",
+    "quote": "When trained with the classification objective function on NLI data, the pooling strategy has a rather minor impact.",
+    "page": 7
+   }
+  },
+  {
+   "key": "join",
+   "name": "Training",
+   "hint": "what the judge is shown",
+   "options": [
+    [
+     1,
+     "Both lists"
+    ],
+    [
+     2,
+     "Their gap"
+    ],
+    [
+     3,
+     "Their product"
+    ],
+    [
+     4,
+     "Gap and product"
+    ],
+    [
+     5,
+     "Lists and product"
+    ],
+    [
+     6,
+     "Lists and gap"
+    ],
+    [
+     7,
+     "Lists, gap and product"
+    ]
+   ],
+   "why": {
+    "say": "The gap shows how far apart the two lists are, number by number. Training with it pulls sentences that mean the same closer together and pushes the others apart.",
+    "quote": "The element-wise difference measures the distance between the dimensions of the two sentence embeddings, ensuring that similar pairs are closer and dissimilar pairs are further apart.",
+    "page": 8
+   }
+  }
+ ],
+ "start": {
+  "pool": 1,
+  "join": 6
+ },
+ "measures": [
+  {
+   "key": "match",
+   "name": "Agreement with people's ratings",
+   "unit": "Spearman × 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "match": 80.78
+   },
+   "where": "Table 6",
+   "quote": "MEAN 80.78 87.44",
+   "page": 7
+  },
+  {
+   "pick": {
+    "pool": 2
+   },
+   "values": {
+    "match": 79.07
+   },
+   "where": "Table 6",
+   "quote": "MAX 79.07 69.92",
+   "page": 7
+  },
+  {
+   "pick": {
+    "pool": 3
+   },
+   "values": {
+    "match": 79.8
+   },
+   "where": "Table 6",
+   "quote": "CLS 79.80 86.62",
+   "page": 7
+  },
+  {
+   "pick": {
+    "join": 1
+   },
+   "values": {
+    "match": 66.04
+   },
+   "where": "Table 6",
+   "quote": "(u, v) 66.04 -",
+   "page": 7
+  },
+  {
+   "pick": {
+    "join": 2
+   },
+   "values": {
+    "match": 69.78
+   },
+   "where": "Table 6",
+   "quote": "(|u − v|) 69.78 -",
+   "page": 7
+  },
+  {
+   "pick": {
+    "join": 3
+   },
+   "values": {
+    "match": 70.54
+   },
+   "where": "Table 6",
+   "quote": "(u ∗ v) 70.54 -",
+   "page": 7
+  },
+  {
+   "pick": {
+    "join": 4
+   },
+   "values": {
+    "match": 78.37
+   },
+   "where": "Table 6",
+   "quote": "(|u − v|, u ∗ v) 78.37 -",
+   "page": 7
+  },
+  {
+   "pick": {
+    "join": 5
+   },
+   "values": {
+    "match": 77.44
+   },
+   "where": "Table 6",
+   "quote": "(u, v, u ∗ v) 77.44 -",
+   "page": 7
+  },
+  {
+   "pick": {
+    "join": 7
+   },
+   "values": {
+    "match": 80.44
+   },
+   "where": "Table 6",
+   "quote": "(u, v, |u − v|, u ∗ v) 80.44 -",
+   "page": 7
+  }
+ ],
+ "live": "transformer",
+ "side": -0.7,
+ "tilt": 0.45
+}

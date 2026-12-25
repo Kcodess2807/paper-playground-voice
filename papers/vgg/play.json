@@ -1,0 +1,280 @@
+{
+ "slug": "vgg",
+ "title": "Very Deep Convolutional Networks for Large-Scale Image Recognition",
+ "authors": "Karen Simonyan and Andrew Zisserman",
+ "year": 2014,
+ "arxiv": "1409.1556",
+ "plain": "What if we just go deeper?",
+ "hook": "One tiny window, used again and again. The question was simply how many layers to stack.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A photo goes in",
+   "say": "It starts as a grid of coloured dots, each one just three numbers: red, green and blue.",
+   "term": "Input, 224 × 224 RGB",
+   "looks": "picture",
+   "quote": "a fixed-size 224 × 224 RGB image",
+   "page": 2,
+   "shows": "cat",
+   "side": 224,
+   "deep": 3
+  },
+  {
+   "id": "c1",
+   "name": "Look through a tiny window",
+   "say": "Every window is only 3 dots wide. Use many of them in a row and together they see as much as one big window.",
+   "term": "Convolution, 3 × 3",
+   "looks": "slab",
+   "quote": "a very small receptive field: 3 × 3",
+   "page": 2,
+   "window": 3,
+   "side": 224,
+   "deep": 64,
+   "in": "s1"
+  },
+  {
+   "id": "p1",
+   "name": "Halve the picture",
+   "say": "Each group of four dots keeps only its strongest answer. After this, the number of layers doubles.",
+   "term": "Max pooling, 2 × 2",
+   "looks": "slab",
+   "quote": "Max-pooling is performed over a 2 × 2 pixel window, with stride 2",
+   "page": 2,
+   "window": 2,
+   "side": 112,
+   "deep": 64
+  },
+  {
+   "id": "c2",
+   "side": 112,
+   "deep": 128,
+   "in": "s2",
+   "like": "c1"
+  },
+  {
+   "id": "p2",
+   "side": 56,
+   "deep": 128,
+   "like": "p1"
+  },
+  {
+   "id": "c3",
+   "side": 56,
+   "deep": 256,
+   "in": "s3",
+   "like": "c1"
+  },
+  {
+   "id": "p3",
+   "side": 28,
+   "deep": 256,
+   "like": "p1"
+  },
+  {
+   "id": "c4",
+   "side": 28,
+   "deep": 512,
+   "in": "s4",
+   "like": "c1"
+  },
+  {
+   "id": "p4",
+   "side": 14,
+   "deep": 512,
+   "like": "p1"
+  },
+  {
+   "id": "c5",
+   "side": 14,
+   "deep": 512,
+   "in": "s5",
+   "like": "c1"
+  },
+  {
+   "id": "p5",
+   "side": 7,
+   "deep": 512,
+   "like": "p1"
+  },
+  {
+   "id": "f1",
+   "name": "Weigh everything up",
+   "say": "Two wide layers look at all the evidence together.",
+   "term": "Fully-connected layers, 4,096 each",
+   "looks": "slab",
+   "quote": "the first two have 4096 channels each",
+   "page": 2,
+   "deep": 4096
+  },
+  {
+   "id": "f2",
+   "like": "f1",
+   "deep": 4096
+  },
+  {
+   "id": "out",
+   "name": "Pick a name",
+   "say": "One score for each of 1,000 possible names. The highest one wins.",
+   "term": "Soft-max layer",
+   "looks": "bars",
+   "quote": "contains 1000 channels (one for each class). The final layer is the soft-max layer",
+   "page": 2
+  }
+ ],
+ "repeats": {
+  "s1": {
+   "by": "depth",
+   "is": {
+    "11": 1,
+    "13": 2,
+    "16": 2,
+    "19": 2
+   }
+  },
+  "s2": {
+   "by": "depth",
+   "is": {
+    "11": 1,
+    "13": 2,
+    "16": 2,
+    "19": 2
+   }
+  },
+  "s3": {
+   "by": "depth",
+   "is": {
+    "11": 2,
+    "13": 2,
+    "16": 3,
+    "19": 4
+   }
+  },
+  "s4": {
+   "by": "depth",
+   "is": {
+    "11": 2,
+    "13": 2,
+    "16": 3,
+    "19": 4
+   }
+  },
+  "s5": {
+   "by": "depth",
+   "is": {
+    "11": 2,
+    "13": 2,
+    "16": 3,
+    "19": 4
+   }
+  }
+ },
+ "knobs": [
+  {
+   "key": "depth",
+   "name": "Depth",
+   "hint": "layers that learn",
+   "options": [
+    [
+     11,
+     "11"
+    ],
+    [
+     13,
+     "13"
+    ],
+    [
+     16,
+     "16"
+    ],
+    [
+     19,
+     "19"
+    ]
+   ],
+   "why": {
+    "say": "The paper found that adding layers cuts mistakes until the gain runs out at 19 layers. The authors think still more layers might pay off with more photos to learn from.",
+    "quote": "The error rate of our architecture saturates when the depth reaches 19 layers, but even deeper models might be beneficial for larger datasets.",
+    "page": 6
+   }
+  }
+ ],
+ "start": {
+  "depth": 16
+ },
+ "measures": [
+  {
+   "key": "wrong",
+   "name": "Photos named wrong",
+   "unit": "in 100",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {
+    "depth": 11
+   },
+   "values": {
+    "wrong": 29.6
+   },
+   "where": "Table 3",
+   "quote": "A 256 256 29.6 10.4",
+   "page": 6
+  },
+  {
+   "pick": {
+    "depth": 13
+   },
+   "values": {
+    "wrong": 28.7
+   },
+   "where": "Table 3",
+   "quote": "B 256 256 28.7 9.9",
+   "page": 6
+  },
+  {
+   "pick": {},
+   "values": {
+    "wrong": 27.0
+   },
+   "where": "Table 3",
+   "quote": "D 256 256 27.0 8.8",
+   "page": 6
+  },
+  {
+   "pick": {
+    "depth": 19
+   },
+   "values": {
+    "wrong": 27.3
+   },
+   "where": "Table 3",
+   "quote": "E 256 256 27.3 9.0",
+   "page": 6
+  }
+ ],
+ "live": "convolutional",
+ "seen": {
+  "rows": [
+   "c1@0",
+   "c1@1",
+   "p1@0",
+   "c2@0",
+   "c2@1",
+   "p2@0",
+   "c3@0",
+   "c3@1",
+   "c3@2",
+   "p3@0",
+   "c4@0",
+   "c4@1",
+   "c4@2",
+   "p4@0",
+   "c5@0",
+   "c5@1",
+   "c5@2",
+   "p5@0"
+  ],
+  "from": "The pictures were recorded from a trained copy of this network (from torchvision), looking at this photo in colour. Its first guess was “Egyptian cat”."
+ }
+}

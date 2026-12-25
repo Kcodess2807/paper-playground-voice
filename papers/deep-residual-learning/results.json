@@ -1,0 +1,68 @@
+{
+ "metric": "top-1 error on ImageNet validation, 10-crop testing",
+ "results": [
+  {
+   "config": {
+    "depth": 18,
+    "shortcuts": false
+   },
+   "error": 27.94,
+   "label": "From the paper",
+   "source": "He et al., 2015, arXiv 1512.03385, Table 2"
+  },
+  {
+   "config": {
+    "depth": 34,
+    "shortcuts": false
+   },
+   "error": 28.54,
+   "label": "From the paper",
+   "source": "He et al., 2015, arXiv 1512.03385, Table 2"
+  },
+  {
+   "config": {
+    "depth": 18,
+    "shortcuts": true
+   },
+   "error": 27.88,
+   "label": "From the paper",
+   "source": "He et al., 2015, arXiv 1512.03385, Table 2"
+  },
+  {
+   "config": {
+    "depth": 34,
+    "shortcuts": true
+   },
+   "error": 25.03,
+   "label": "From the paper",
+   "source": "He et al., 2015, arXiv 1512.03385, Table 2"
+  },
+  {
+   "config": {
+    "depth": 50,
+    "shortcuts": true
+   },
+   "error": 22.85,
+   "label": "From the paper",
+   "source": "He et al., 2015, arXiv 1512.03385, Table 3"
+  },
+  {
+   "config": {
+    "depth": 101,
+    "shortcuts": true
+   },
+   "error": 21.75,
+   "label": "From the paper",
+   "source": "He et al., 2015, arXiv 1512.03385, Table 3"
+  },
+  {
+   "config": {
+    "depth": 152,
+    "shortcuts": true
+   },
+   "error": 21.43,
+   "label": "From the paper",
+   "source": "He et al., 2015, arXiv 1512.03385, Table 3"
+  }
+ ]
+}

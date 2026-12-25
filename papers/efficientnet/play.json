@@ -1,0 +1,499 @@
+{
+ "slug": "efficientnet",
+ "title": "EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks",
+ "authors": "Mingxing Tan and Quoc V. Le",
+ "year": 2019,
+ "arxiv": "1905.11946",
+ "plain": "How to grow a network",
+ "hook": "You can afford four times the work. Do you make the network deeper, wider, or give it a sharper photo?",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A photo goes in",
+   "say": "It starts as a grid of coloured dots, each one just three numbers: red, green and blue.",
+   "term": "Input image",
+   "looks": "picture",
+   "quote": "with input resolution",
+   "page": 5,
+   "shows": "cat",
+   "side": {
+    "by": "grow",
+    "is": {
+     "0": 224,
+     "1": 224,
+     "2": 224,
+     "3": 448,
+     "4": 291
+    }
+   },
+   "deep": 3
+  },
+  {
+   "id": "first",
+   "name": "A first look",
+   "say": "A window slides over the photo and looks for simple patterns, such as edges.",
+   "term": "Convolution, 3 × 3",
+   "looks": "slab",
+   "quote": "1 Conv3x3 224 × 224 32 1",
+   "page": 5,
+   "side": {
+    "by": "grow",
+    "is": {
+     "0": 112,
+     "1": 112,
+     "2": 112,
+     "3": 224,
+     "4": 146
+    }
+   },
+   "deep": {
+    "by": "grow",
+    "is": {
+     "0": 32,
+     "1": 32,
+     "2": 64,
+     "3": 32,
+     "4": 38
+    }
+   },
+   "window": 3
+  },
+  {
+   "id": "m1",
+   "name": "The building block",
+   "say": "Each slab is one compact block borrowed from phone networks: spread out, look, squeeze back. The whole network is made of these.",
+   "term": "Mobile inverted bottleneck, MBConv",
+   "looks": "slab",
+   "quote": "building block is mobile inverted bottleneck MBConv",
+   "page": 5,
+   "side": {
+    "by": "grow",
+    "is": {
+     "0": 112,
+     "1": 112,
+     "2": 112,
+     "3": 224,
+     "4": 146
+    }
+   },
+   "deep": {
+    "by": "grow",
+    "is": {
+     "0": 16,
+     "1": 16,
+     "2": 32,
+     "3": 16,
+     "4": 19
+    }
+   },
+   "window": 3,
+   "in": "g1"
+  },
+  {
+   "id": "m2",
+   "name": "Smaller picture, more layers",
+   "say": "Stage by stage the picture shrinks, while the number of layers grows. It trades where for what.",
+   "term": "Stages 3 to 8",
+   "looks": "slab",
+   "quote": "3 MBConv6, k3x3 112 × 112 24 2",
+   "page": 5,
+   "side": {
+    "by": "grow",
+    "is": {
+     "0": 56,
+     "1": 56,
+     "2": 56,
+     "3": 112,
+     "4": 73
+    }
+   },
+   "deep": {
+    "by": "grow",
+    "is": {
+     "0": 24,
+     "1": 24,
+     "2": 48,
+     "3": 24,
+     "4": 29
+    }
+   },
+   "window": 3,
+   "in": "g2"
+  },
+  {
+   "id": "m3",
+   "like": "m2",
+   "side": {
+    "by": "grow",
+    "is": {
+     "0": 28,
+     "1": 28,
+     "2": 28,
+     "3": 56,
+     "4": 36
+    }
+   },
+   "deep": {
+    "by": "grow",
+    "is": {
+     "0": 40,
+     "1": 40,
+     "2": 80,
+     "3": 40,
+     "4": 48
+    }
+   },
+   "window": 5,
+   "in": "g3"
+  },
+  {
+   "id": "m4",
+   "like": "m2",
+   "side": {
+    "by": "grow",
+    "is": {
+     "0": 14,
+     "1": 14,
+     "2": 14,
+     "3": 28,
+     "4": 18
+    }
+   },
+   "deep": {
+    "by": "grow",
+    "is": {
+     "0": 80,
+     "1": 80,
+     "2": 160,
+     "3": 80,
+     "4": 96
+    }
+   },
+   "window": 3,
+   "in": "g4"
+  },
+  {
+   "id": "m5",
+   "like": "m2",
+   "side": {
+    "by": "grow",
+    "is": {
+     "0": 14,
+     "1": 14,
+     "2": 14,
+     "3": 28,
+     "4": 18
+    }
+   },
+   "deep": {
+    "by": "grow",
+    "is": {
+     "0": 112,
+     "1": 112,
+     "2": 224,
+     "3": 112,
+     "4": 134
+    }
+   },
+   "window": 5,
+   "in": "g5"
+  },
+  {
+   "id": "m6",
+   "like": "m2",
+   "side": {
+    "by": "grow",
+    "is": {
+     "0": 7,
+     "1": 7,
+     "2": 7,
+     "3": 14,
+     "4": 9
+    }
+   },
+   "deep": {
+    "by": "grow",
+    "is": {
+     "0": 192,
+     "1": 192,
+     "2": 384,
+     "3": 192,
+     "4": 230
+    }
+   },
+   "window": 5,
+   "in": "g6"
+  },
+  {
+   "id": "m7",
+   "like": "m2",
+   "side": {
+    "by": "grow",
+    "is": {
+     "0": 7,
+     "1": 7,
+     "2": 7,
+     "3": 14,
+     "4": 9
+    }
+   },
+   "deep": {
+    "by": "grow",
+    "is": {
+     "0": 320,
+     "1": 320,
+     "2": 640,
+     "3": 320,
+     "4": 384
+    }
+   },
+   "window": 3,
+   "in": "g7"
+  },
+  {
+   "id": "last",
+   "name": "One wide layer",
+   "say": "Just before the answer, the network spreads out once more.",
+   "term": "1 × 1 convolution and pooling",
+   "looks": "slab",
+   "quote": "9 Conv1x1 & Pooling & FC 7 × 7 1280 1",
+   "page": 5,
+   "side": {
+    "by": "grow",
+    "is": {
+     "0": 7,
+     "1": 7,
+     "2": 7,
+     "3": 14,
+     "4": 9
+    }
+   },
+   "deep": {
+    "by": "grow",
+    "is": {
+     "0": 1280,
+     "1": 1280,
+     "2": 2560,
+     "3": 1280,
+     "4": 1536
+    }
+   },
+   "window": 1
+  },
+  {
+   "id": "out",
+   "name": "Pick a name",
+   "say": "Every possible name gets a score. Then the real question of the paper: with four times the budget, what should you make bigger?",
+   "term": "Classifier",
+   "looks": "bars",
+   "quote": "Conv1x1 & Pooling & FC",
+   "page": 5
+  }
+ ],
+ "repeats": {
+  "g1": {
+   "by": "grow",
+   "is": {
+    "0": 1,
+    "1": 4,
+    "2": 1,
+    "3": 1,
+    "4": 2
+   }
+  },
+  "g2": {
+   "by": "grow",
+   "is": {
+    "0": 2,
+    "1": 8,
+    "2": 2,
+    "3": 2,
+    "4": 3
+   }
+  },
+  "g3": {
+   "by": "grow",
+   "is": {
+    "0": 2,
+    "1": 8,
+    "2": 2,
+    "3": 2,
+    "4": 3
+   }
+  },
+  "g4": {
+   "by": "grow",
+   "is": {
+    "0": 3,
+    "1": 12,
+    "2": 3,
+    "3": 3,
+    "4": 5
+   }
+  },
+  "g5": {
+   "by": "grow",
+   "is": {
+    "0": 3,
+    "1": 12,
+    "2": 3,
+    "3": 3,
+    "4": 5
+   }
+  },
+  "g6": {
+   "by": "grow",
+   "is": {
+    "0": 4,
+    "1": 16,
+    "2": 4,
+    "3": 4,
+    "4": 6
+   }
+  },
+  "g7": {
+   "by": "grow",
+   "is": {
+    "0": 1,
+    "1": 4,
+    "2": 1,
+    "3": 1,
+    "4": 2
+   }
+  }
+ },
+ "knobs": [
+  {
+   "key": "grow",
+   "name": "What to grow",
+   "hint": "with about four times the work",
+   "options": [
+    [
+     0,
+     "Nothing"
+    ],
+    [
+     1,
+     "Deeper"
+    ],
+    [
+     2,
+     "Wider"
+    ],
+    [
+     3,
+     "Sharper"
+    ],
+    [
+     4,
+     "All three"
+    ]
+   ],
+   "why": {
+    "say": "The three help each other. The paper reasons that a sharper photo needs more layers to take in wider areas, and wider layers to catch the finer detail. So growing all three together wins.",
+    "quote": "Intuitively, the compound scaling method makes sense because if the input image is bigger, then the network needs more layers to increase the receptive field and more channels to capture more fine-grained patterns on the bigger image",
+    "page": 2
+   }
+  }
+ ],
+ "start": {
+  "grow": 0
+ },
+ "measures": [
+  {
+   "key": "right",
+   "name": "Photos named right",
+   "unit": "in 100",
+   "better": "higher"
+  },
+  {
+   "key": "work",
+   "name": "Work per photo",
+   "unit": "billion sums",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "right": 77.3,
+    "work": 0.4
+   },
+   "where": "Table 7",
+   "quote": "Baseline model (EfficientNet-B0) 0.4B 77.3%",
+   "page": 8
+  },
+  {
+   "pick": {
+    "grow": 1
+   },
+   "values": {
+    "right": 79.0,
+    "work": 1.8
+   },
+   "where": "Table 7",
+   "quote": "Scale model by depth (d=4) 1.8B 79.0%",
+   "page": 8
+  },
+  {
+   "pick": {
+    "grow": 2
+   },
+   "values": {
+    "right": 78.9,
+    "work": 1.8
+   },
+   "where": "Table 7",
+   "quote": "Scale model by width (w=2) 1.8B 78.9%",
+   "page": 8
+  },
+  {
+   "pick": {
+    "grow": 3
+   },
+   "values": {
+    "right": 79.1,
+    "work": 1.9
+   },
+   "where": "Table 7",
+   "quote": "Scale model by resolution (r=2) 1.9B 79.1%",
+   "page": 8
+  },
+  {
+   "pick": {
+    "grow": 4
+   },
+   "values": {
+    "right": 81.1,
+    "work": 1.8
+   },
+   "where": "Table 7",
+   "quote": "1.8B 81.1%",
+   "page": 8
+  }
+ ],
+ "seen": {
+  "rows": [
+   "first@0",
+   "m1@0",
+   "m2@0",
+   "m2@1",
+   "m3@0",
+   "m3@1",
+   "m4@0",
+   "m4@1",
+   "m4@2",
+   "m5@0",
+   "m5@1",
+   "m5@2",
+   "m6@0",
+   "m6@1",
+   "m6@2",
+   "m6@3",
+   "m7@0",
+   "last@0"
+  ],
+  "from": "The pictures were recorded from a trained copy of this network (EfficientNet-B0 from torchvision), looking at this photo in colour. Its first guess was “Egyptian cat”."
+ }
+}

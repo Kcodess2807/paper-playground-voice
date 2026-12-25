@@ -1,0 +1,253 @@
+{
+ "slug": "deep-compression",
+ "title": "Deep Compression: Compressing Deep Neural Networks with Pruning, Trained Quantization and Huffman Coding",
+ "authors": "Song Han and 2 others",
+ "year": 2015,
+ "arxiv": "1510.00149",
+ "plain": "Shrinking a network 35 times",
+ "hook": "A trained network is mostly padding. Cut the weak links, let the rest share a few values, write those in short codes: 35 times smaller and just as accurate.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A photo goes in",
+   "say": "The network and its job stay the same: name what is in the photo. Only the way its weights are stored changes.",
+   "term": "ImageNet classification",
+   "looks": "picture",
+   "quote": "On the ImageNet dataset, our method reduced the storage required by AlexNet by 35×",
+   "page": 1,
+   "shows": "cat",
+   "side": 224,
+   "note": "any photo"
+  },
+  {
+   "id": "net",
+   "name": "A trained network",
+   "say": "It starts as an ordinary network that has finished training. Its tens of millions of weights are too much to ship inside a phone app.",
+   "term": "Reference network",
+   "looks": "slab",
+   "quote": "the large number of weights consumes considerable storage and memory bandwidth",
+   "page": 1,
+   "deep": 256,
+   "note": "tens of millions of weights",
+   "side": 27
+  },
+  {
+   "id": "prune",
+   "name": "Cut the weak links",
+   "say": "Links whose weight is close to zero are removed. Then the network trains a little more, so the links that are left can make up for them. About nine in ten go.",
+   "term": "Pruning",
+   "looks": "picture",
+   "quote": "all connections with weights below a threshold are removed from the network",
+   "page": 2,
+   "shows": "noise",
+   "side": 32,
+   "note": "about one in ten is kept",
+   "when": {
+    "bits": [
+     85,
+     84,
+     42
+    ]
+   },
+   "off": [
+    "bits",
+    0
+   ]
+  },
+  {
+   "id": "share",
+   "name": "Share a few values",
+   "say": "The weights that are left are sorted into groups, and every weight takes its group’s value. Each weight then needs only a short number saying which group it is in.",
+   "term": "Trained quantization and weight sharing",
+   "looks": "sheets",
+   "quote": "all the weights in the same bin share the same value, thus for each weight, we then need to store only a small index into a table of shared weights",
+   "page": 3,
+   "side": 32,
+   "deep": 8,
+   "note": "a few shared values",
+   "when": {
+    "bits": [
+     85,
+     84,
+     42
+    ]
+   }
+  },
+  {
+   "id": "code",
+   "name": "Write them in short codes",
+   "say": "Some values turn up far more often than others. The common ones get the shortest codes, as the letter E does in Morse code. Nothing is lost in this step.",
+   "term": "Huffman coding",
+   "looks": "plate",
+   "quote": "More common symbols are represented with fewer bits",
+   "page": 5,
+   "when": {
+    "bits": [
+     85,
+     84,
+     42
+    ]
+   }
+  },
+  {
+   "id": "out",
+   "name": "Name the photo",
+   "say": "The small file is unpacked and the network answers as before. The paper counts how often the right name is missing from its first guess, and from its first five.",
+   "term": "Top-1 and top-5 error",
+   "looks": "bars",
+   "quote": "The compression pipeline saves network storage by 35× to 49× across different networks without loss of accuracy",
+   "page": 5
+  }
+ ],
+ "knobs": [
+  {
+   "key": "bits",
+   "name": "Compression",
+   "hint": "bits for each weight, in the first layers and the last",
+   "options": [
+    [
+     0,
+     "Off"
+    ],
+    [
+     85,
+     "8 and 5 bits"
+    ],
+    [
+     84,
+     "8 and 4 bits"
+    ],
+    [
+     42,
+     "4 and 2 bits"
+    ]
+   ],
+   "why": {
+    "say": "Fewer bits leave fewer values for the weights to share. The paper found that 8 and 5 bits lose no accuracy, 8 and 4 almost none, and 4 and 2 name about two more photos in 100 wrong.",
+    "quote": "8/5 bit quantization has no loss of accuracy; 8/4 bit quantization, which is more hardware friendly, has negligible loss of accuracy of 0.01%; To be really aggressive, 4/2 bit quantization resulted in 1.99% and 2.60% loss of accuracy.",
+    "page": 10
+   }
+  },
+  {
+   "key": "net",
+   "name": "Network",
+   "hint": "which one is shrunk",
+   "options": [
+    [
+     1,
+     "AlexNet"
+    ],
+    [
+     2,
+     "VGG-16"
+    ]
+   ],
+   "why": {
+    "say": "The paper gives no reason why VGG-16 shrinks more. It does note that its two largest layers, which hold most of its weights, shrink to under 1.6 in 100 of their size.",
+    "quote": "The two largest fully-connected layers can each be pruned to less than 1.6% of their original size.",
+    "page": 6
+   }
+  }
+ ],
+ "start": {
+  "bits": 85,
+  "net": 1
+ },
+ "measures": [
+  {
+   "key": "wrong1",
+   "name": "Photos named wrong at the first guess",
+   "unit": "in 100",
+   "better": "lower"
+  },
+  {
+   "key": "wrong5",
+   "name": "Right name missing from five guesses",
+   "unit": "in 100",
+   "better": "lower"
+  },
+  {
+   "key": "size",
+   "name": "Room it takes",
+   "unit": "megabytes",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {
+    "bits": 0
+   },
+   "values": {
+    "wrong1": 42.78,
+    "wrong5": 19.73,
+    "size": 240
+   },
+   "where": "Table 1",
+   "quote": "AlexNet Ref 42.78% 19.73% 240 MB",
+   "page": 6
+  },
+  {
+   "pick": {},
+   "values": {
+    "wrong1": 42.78,
+    "wrong5": 19.7,
+    "size": 6.9
+   },
+   "where": "Table 1",
+   "quote": "AlexNet Compressed 42.78% 19.70% 6.9 MB 35×",
+   "page": 6
+  },
+  {
+   "pick": {
+    "bits": 84
+   },
+   "values": {
+    "wrong1": 42.79,
+    "wrong5": 19.73
+   },
+   "where": "Table 6",
+   "quote": "8 bits / 4 bits 42.79% 19.73% 0.01% 0.00%",
+   "page": 10
+  },
+  {
+   "pick": {
+    "bits": 42
+   },
+   "values": {
+    "wrong1": 44.77,
+    "wrong5": 22.33
+   },
+   "where": "Table 6",
+   "quote": "4 bits / 2 bits 44.77% 22.33% 1.99% 2.60%",
+   "page": 10
+  },
+  {
+   "pick": {
+    "net": 2,
+    "bits": 0
+   },
+   "values": {
+    "wrong1": 31.5,
+    "wrong5": 11.32,
+    "size": 552
+   },
+   "where": "Table 1",
+   "quote": "VGG-16 Ref 31.50% 11.32% 552 MB",
+   "page": 6
+  },
+  {
+   "pick": {
+    "net": 2
+   },
+   "values": {
+    "wrong1": 31.17,
+    "wrong5": 10.91,
+    "size": 11.3
+   },
+   "where": "Table 1",
+   "quote": "VGG-16 Compressed 31.17% 10.91% 11.3 MB 49×",
+   "page": 6
+  }
+ ]
+}

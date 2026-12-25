@@ -1,0 +1,295 @@
+{
+ "slug": "alexnet",
+ "title": "ImageNet Classification with Deep Convolutional Neural Networks",
+ "authors": "Alex Krizhevsky and 2 others",
+ "year": 2012,
+ "url": "https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html",
+ "pdf": "https://proceedings.neurips.cc/paper_files/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf",
+ "plain": "The network that woke AI up",
+ "hook": "In 2012 it won the big photo contest by a wide margin, and showed how far learning from examples could go.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A photo goes in",
+   "say": "It starts as a grid of coloured dots, each one just three numbers: red, green and blue.",
+   "term": "Input, 224 × 224 × 3",
+   "looks": "picture",
+   "quote": "filters the 224 × 224 × 3 input image",
+   "page": 4,
+   "shows": "cat",
+   "side": 224,
+   "deep": 3
+  },
+  {
+   "id": "c1",
+   "name": "Look for simple patterns",
+   "say": "96 windows slide over the photo in big jumps. Each looks for its own simple pattern, such as an edge or a blob.",
+   "term": "Convolution, 11 × 11, stride 4",
+   "looks": "slab",
+   "quote": "The first convolutional layer filters the 224 × 224 × 3 input image with 96 kernels of size 11 × 11 × 3 with a stride of 4 pixels",
+   "page": 4,
+   "side": 55,
+   "deep": 96,
+   "window": 11
+  },
+  {
+   "id": "p1",
+   "name": "Keep the strongest",
+   "say": "Each small area keeps only its strongest answer. The picture shrinks, and small shifts in the photo stop mattering.",
+   "term": "Max pooling",
+   "looks": "slab",
+   "quote": "Pooling layers in CNNs summarize the outputs of neighboring groups of neurons in the same kernel map",
+   "page": 4,
+   "side": 27,
+   "deep": 96,
+   "window": 3
+  },
+  {
+   "id": "c2",
+   "name": "Combine the patterns",
+   "say": "256 new windows look at the first answers. Edges can now add up to corners, curves and textures.",
+   "term": "Convolution, 5 × 5",
+   "looks": "slab",
+   "quote": "filters it with 256 kernels of size 5 × 5 × 48",
+   "page": 5,
+   "side": 27,
+   "deep": 256,
+   "window": 5
+  },
+  {
+   "id": "p2",
+   "like": "p1",
+   "side": 13,
+   "deep": 256
+  },
+  {
+   "id": "c3",
+   "name": "The middle layers",
+   "say": "Three layers in a row build larger shapes from smaller ones. A later study took two of these out. You can too.",
+   "term": "Third and fourth convolutions",
+   "looks": "slab",
+   "quote": "The third, fourth, and fifth convolutional layers are connected to one another without any intervening pooling or normalization layers",
+   "page": 5,
+   "side": 13,
+   "deep": 384,
+   "window": 3,
+   "when": {
+    "middle": [
+     1
+    ]
+   },
+   "off": [
+    "middle",
+    0
+   ]
+  },
+  {
+   "id": "c4",
+   "like": "c3",
+   "side": 13,
+   "deep": 384,
+   "when": {
+    "middle": [
+     1
+    ]
+   },
+   "off": [
+    "middle",
+    0
+   ]
+  },
+  {
+   "id": "c5",
+   "like": "c3",
+   "side": 13,
+   "deep": 256,
+   "when": {
+    "middle": [
+     1
+    ]
+   },
+   "off": [
+    "middle",
+    0
+   ]
+  },
+  {
+   "id": "c5b",
+   "like": "c2",
+   "side": 13,
+   "deep": 256,
+   "window": 3,
+   "when": {
+    "middle": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "p5",
+   "like": "p1",
+   "side": 6,
+   "deep": 256
+  },
+  {
+   "id": "f6",
+   "name": "Weigh everything up",
+   "say": "Two very wide layers look at all the evidence at once. Most of the network's memory sits here.",
+   "term": "Fully-connected layers, 4,096 each",
+   "looks": "slab",
+   "quote": "The fully-connected layers have 4096 neurons each",
+   "page": 5,
+   "deep": 4096,
+   "when": {
+    "wide": [
+     1
+    ]
+   },
+   "off": [
+    "wide",
+    0
+   ]
+  },
+  {
+   "id": "f7",
+   "like": "f6",
+   "deep": 4096,
+   "when": {
+    "wide": [
+     1
+    ]
+   },
+   "off": [
+    "wide",
+    0
+   ]
+  },
+  {
+   "id": "out",
+   "name": "Pick a name",
+   "say": "One score for each of 1,000 possible names. The highest one wins.",
+   "term": "Softmax",
+   "looks": "bars",
+   "quote": "fed to a 1000-way softmax which produces a distribution over the 1000 class labels",
+   "page": 4
+  }
+ ],
+ "knobs": [
+  {
+   "key": "middle",
+   "name": "Middle layers",
+   "hint": "two of the three",
+   "options": [
+    [
+     0,
+     "Out"
+    ],
+    [
+     1,
+     "In"
+    ]
+   ],
+   "why": {
+    "say": "Taking these out alone costs fairly little. The later study suggests what matters is having enough layers overall, so the big loss only comes when the wide layers go too.",
+    "quote": "removing both the middle convolution layers and the fully connected layers yields a model with only 4 layers whose performance is dramatically worse. This would suggest that the overall depth of the model is important",
+    "page": 8
+   }
+  },
+  {
+   "key": "wide",
+   "name": "Wide layers",
+   "hint": "near the end",
+   "options": [
+    [
+     0,
+     "Out"
+    ],
+    [
+     1,
+     "In"
+    ]
+   ],
+   "why": {
+    "say": "The later study found that no single part is vital. What the network needs is enough layers overall, so losing these hurts a little alone and badly once the middle layers go too.",
+    "quote": "An ablation study on the model revealed that having a minimum depth to the network, rather than any individual section, is vital to the model’s performance.",
+    "page": 10
+   }
+  }
+ ],
+ "start": {
+  "middle": 1,
+  "wide": 1
+ },
+ "measures": [
+  {
+   "key": "wrong",
+   "name": "Photos named wrong",
+   "unit": "in 100",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "wrong": 40.5
+   },
+   "where": "Table 3",
+   "quote": "1 convnet 35.1 40.5 18.1",
+   "page": 9
+  },
+  {
+   "pick": {
+    "middle": 0
+   },
+   "values": {
+    "wrong": 45.4
+   },
+   "where": "Table 3",
+   "quote": "Removed layers 3,4 41.8 45.4 22.1",
+   "page": 9
+  },
+  {
+   "pick": {
+    "wide": 0
+   },
+   "values": {
+    "wrong": 44.8
+   },
+   "where": "Table 3",
+   "quote": "Removed layers 6,7 27.4 44.8 22.4",
+   "page": 9
+  },
+  {
+   "pick": {
+    "middle": 0,
+    "wide": 0
+   },
+   "values": {
+    "wrong": 71.3
+   },
+   "where": "Table 3",
+   "quote": "Removed layer 3,4,6,7 71.1 71.3 50.1",
+   "page": 9
+  }
+ ],
+ "by": {
+  "note": "These numbers come from a later study that rebuilt the network and took layers out.",
+  "title": "Zeiler and Fergus, 2013",
+  "arxiv": "1311.2901"
+ },
+ "live": "convolutional",
+ "seen": {
+  "rows": [
+   "c1@0",
+   "p1@0",
+   "c2@0",
+   "p2@0",
+   "c3@0",
+   "c4@0",
+   "c5@0",
+   "p5@0"
+  ],
+  "from": "The pictures were recorded from a trained copy of this network (the slightly narrower version in torchvision), looking at this photo in colour. Its first guess was “Egyptian cat”."
+ }
+}

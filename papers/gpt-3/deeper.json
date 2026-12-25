@@ -1,0 +1,35 @@
+{
+ "equation": "<mrow><mtext>loss</mtext><mo>=</mo><mo>−</mo><munder><mo>∑</mo><mi>t</mi></munder><mi>log</mi><mspace width=\"0.17em\"></mspace><mi>p</mi><mrow><mo>(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>|</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>)</mo></mrow></mrow>",
+ "say": "At every place in the text, guess the next word from the words before it. A bad guess costs more.",
+ "origin": "Our shorthand for what the paper calls an autoregressive model, on page 1.",
+ "symbols": [
+  [
+   "xₜ",
+   "the next word"
+  ],
+  [
+   "x₁ … xₜ₋₁",
+   "everything before it"
+  ]
+ ],
+ "shows": "Each row is one word, and each number is how much it looks at another. The upper right is all zeros: nobody sees ahead. Changing the fourth word leaves the first three untouched.",
+ "prints": "[[1.   0.   0.   0.   0.  ]\n [0.22 0.78 0.   0.   0.  ]\n [0.01 0.01 0.99 0.   0.  ]\n [0.01 0.02 0.02 0.96 0.  ]\n [0.   0.   0.01 0.   0.98]]\nchanged: [False, False, False, True, True]",
+ "later": [
+  {
+   "say": "Size is only half of it. For the same computing budget, the amount of text should grow as fast as the model.",
+   "title": "Training Compute-Optimal Large Language Models",
+   "arxiv": "2203.15556",
+   "year": 2022,
+   "quote": "the model size and the number of training tokens should be scaled equally",
+   "page": 1
+  },
+  {
+   "say": "The solved examples may teach less than they seem to. With random answers in them, models did almost as well on many tasks.",
+   "title": "Rethinking the Role of Demonstrations",
+   "arxiv": "2202.12837",
+   "year": 2022,
+   "quote": "randomly replacing labels in the demonstrations barely hurts performance",
+   "page": 1
+  }
+ ]
+}

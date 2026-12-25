@@ -1,0 +1,250 @@
+{
+ "slug": "ddim",
+ "title": "Denoising Diffusion Implicit Models",
+ "authors": "Jiaming Song and 2 others",
+ "year": 2020,
+ "arxiv": "2010.02502",
+ "plain": "From noise to a picture, faster",
+ "hook": "Start with pure noise and clean it up step by step. Skip most of the steps, and the picture still comes out.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "Pure noise goes in",
+   "say": "Just random dots. Every different start ends as a different picture.",
+   "term": "Initial noise",
+   "looks": "picture",
+   "quote": "would depend only on the initial state",
+   "page": 7,
+   "shows": "noise",
+   "side": 32
+  },
+  {
+   "id": "guess",
+   "name": "Guess the noise",
+   "say": "A trained network looks at the dots and says which part is noise. It is the same network at every step.",
+   "term": "Noise prediction network",
+   "looks": "slab",
+   "quote": "attempts to predict",
+   "page": 4,
+   "side": 32,
+   "deep": 128,
+   "in": "step"
+  },
+  {
+   "id": "mix",
+   "name": "Sprinkle new noise",
+   "say": "The older way adds a little fresh noise after every step. With only a few steps, its pictures get much worse.",
+   "term": "Stochastic sampling, η = 1",
+   "looks": "sheets",
+   "quote": "For the DDPM, the sample quality deteriorates rapidly when the sampling trajectory has 10 steps.",
+   "page": 7,
+   "side": 32,
+   "deep": 8,
+   "in": "step",
+   "when": {
+    "luck": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "now",
+   "name": "Take some of it away",
+   "say": "The picture as the network imagines it at this step. Blurry at first, then sharper every time.",
+   "term": "Predicted x0",
+   "looks": "picture",
+   "quote": "predict the denoised observation, which is a prediction of x0",
+   "page": 4,
+   "shows": "",
+   "side": 32,
+   "in": "step"
+  },
+  {
+   "id": "out",
+   "name": "A picture nobody took",
+   "say": "The same start always gives the same picture, because nothing random happens on the way.",
+   "term": "Sample",
+   "looks": "picture",
+   "quote": "the generative process is deterministic",
+   "page": 7,
+   "shows": "",
+   "side": 32
+  }
+ ],
+ "repeats": {
+  "step": [
+   1,
+   "steps"
+  ]
+ },
+ "knobs": [
+  {
+   "key": "steps",
+   "name": "Steps",
+   "hint": "from noise to picture",
+   "options": [
+    [
+     10,
+     "10"
+    ],
+    [
+     20,
+     "20"
+    ],
+    [
+     50,
+     "50"
+    ],
+    [
+     100,
+     "100"
+    ]
+   ],
+   "why": {
+    "say": "The paper says this is as expected. More steps give a better picture but take longer, so it is a trade between quality and speed.",
+    "quote": "As expected, the sample quality becomes higher as we increase dim(τ), presenting a trade-off between sample quality and computational costs.",
+    "page": 7
+   }
+  },
+  {
+   "key": "luck",
+   "name": "Fresh noise",
+   "hint": "added at every step",
+   "options": [
+    [
+     0,
+     "Off"
+    ],
+    [
+     1,
+     "On"
+    ]
+   ],
+   "why": {
+    "say": "The older way, with fresh noise, rests on a method that needs many steps to work well. The authors think their way is free of that limit, which may partly explain why it copes with few steps.",
+    "quote": "We derive DDIM from a purely variational perspective, where the restrictions of Langevin dynamics are not relevant; this could partially explain why we are able to observe superior sample quality compared to DDPM under fewer iterations.",
+    "page": 9
+   }
+  }
+ ],
+ "start": {
+  "steps": 10,
+  "luck": 0
+ },
+ "measures": [
+  {
+   "key": "fid",
+   "name": "Distance from real photos",
+   "unit": "FID",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "fid": 13.36
+   },
+   "where": "Table 1",
+   "quote": "0.0 13.36 6.84 4.67 4.16 4.04",
+   "page": 7
+  },
+  {
+   "pick": {
+    "steps": 20
+   },
+   "values": {
+    "fid": 6.84
+   },
+   "where": "Table 1",
+   "quote": "0.0 13.36 6.84 4.67 4.16 4.04",
+   "page": 7
+  },
+  {
+   "pick": {
+    "steps": 50
+   },
+   "values": {
+    "fid": 4.67
+   },
+   "where": "Table 1",
+   "quote": "0.0 13.36 6.84 4.67 4.16 4.04",
+   "page": 7
+  },
+  {
+   "pick": {
+    "steps": 100
+   },
+   "values": {
+    "fid": 4.16
+   },
+   "where": "Table 1",
+   "quote": "0.0 13.36 6.84 4.67 4.16 4.04",
+   "page": 7
+  },
+  {
+   "pick": {
+    "luck": 1
+   },
+   "values": {
+    "fid": 41.07
+   },
+   "where": "Table 1",
+   "quote": "1.0 41.07 18.36 8.01 5.78 4.73",
+   "page": 7
+  },
+  {
+   "pick": {
+    "steps": 20,
+    "luck": 1
+   },
+   "values": {
+    "fid": 18.36
+   },
+   "where": "Table 1",
+   "quote": "1.0 41.07 18.36 8.01 5.78 4.73",
+   "page": 7
+  },
+  {
+   "pick": {
+    "steps": 50,
+    "luck": 1
+   },
+   "values": {
+    "fid": 8.01
+   },
+   "where": "Table 1",
+   "quote": "1.0 41.07 18.36 8.01 5.78 4.73",
+   "page": 7
+  },
+  {
+   "pick": {
+    "steps": 100,
+    "luck": 1
+   },
+   "values": {
+    "fid": 5.78
+   },
+   "where": "Table 1",
+   "quote": "1.0 41.07 18.36 8.01 5.78 4.73",
+   "page": 7
+  }
+ ],
+ "seen": {
+  "rows": [
+   "now@0",
+   "now@1",
+   "now@2",
+   "now@3",
+   "now@4",
+   "now@5",
+   "now@6",
+   "now@7",
+   "now@8",
+   "now@9",
+   "out@0"
+  ],
+  "from": "The pictures were recorded from a noise-guessing network by the earlier diffusion authors, trained on cat photos (ddpm-cat-256, Apache 2.0) and run in 10 steps with this paper's method. We made 24 and show the six clearest, because ten steps often leave a smudge. None of these cats exist. The scores are for the paper's own, smaller pictures.",
+  "note": "The six clearest of 24 tries. Tap one."
+ }
+}

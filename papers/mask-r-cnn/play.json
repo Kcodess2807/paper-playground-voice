@@ -1,0 +1,409 @@
+{
+ "slug": "mask-r-cnn",
+ "title": "Mask R-CNN",
+ "authors": "Kaiming He and 3 others",
+ "year": 2017,
+ "arxiv": "1703.06870",
+ "plain": "Tracing the outline of every object",
+ "hook": "It finds each thing in a photo, names it and traces its outline, all in one network. A small fix to how each box is cut out made the outlines sharp.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A photo goes in",
+   "say": "It may hold many things at once. For each one the network has to give a name, a box and an exact outline, dot by dot.",
+   "term": "Input image, shorter edge 800 pixels",
+   "looks": "picture",
+   "shows": "cat",
+   "side": 800,
+   "deep": 3,
+   "note": "shorter side 800 dots",
+   "quote": "Images are resized such that their scale (shorter edge) is 800 pixels",
+   "page": 4
+  },
+  {
+   "id": "look",
+   "name": "Look for patterns, again and again",
+   "say": "A deep network with an arch around every block does the looking. The picture shrinks step by step while the patterns grow richer.",
+   "term": "Convolutional backbone: ResNet of depth 50 or 101",
+   "looks": "slab",
+   "side": 400,
+   "deep": 64,
+   "note": "one block of layers",
+   "quote": "the convolutional backbone architecture used for feature extraction over an entire image",
+   "page": 4
+  },
+  {
+   "id": "b2",
+   "like": "look",
+   "side": 200,
+   "deep": 256,
+   "in": "g2"
+  },
+  {
+   "id": "b3",
+   "like": "look",
+   "side": 100,
+   "deep": 512,
+   "in": "g3"
+  },
+  {
+   "id": "b4",
+   "like": "look",
+   "side": 50,
+   "deep": 1024,
+   "in": "g4"
+  },
+  {
+   "id": "b5",
+   "like": "look",
+   "side": 25,
+   "deep": 2048,
+   "in": "g5",
+   "when": {
+    "fpn": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "pyr",
+   "name": "Keep sharp and rough views together",
+   "say": "Extra layers pass the rich, small picture back up to the larger, sharper ones. Each box can then be cut from the size that suits it.",
+   "term": "Feature Pyramid Network (FPN)",
+   "looks": "slab",
+   "dark": true,
+   "side": 200,
+   "deep": 256,
+   "note": "several sizes, drawn as one",
+   "when": {
+    "fpn": [
+     1
+    ]
+   },
+   "off": [
+    "fpn",
+    0
+   ],
+   "quote": "FPN uses a top-down architecture with lateral connections to build an in-network feature pyramid from a single-scale input",
+   "page": 4
+  },
+  {
+   "id": "rpn",
+   "name": "Suggest where things are",
+   "say": "A small side network marks boxes that may hold something. This first step is taken unchanged from the earlier paper this one builds on.",
+   "term": "Region Proposal Network (RPN)",
+   "looks": "slab",
+   "side": 12,
+   "deep": 15,
+   "beside": true,
+   "note": "boxes that may hold something",
+   "quote": "The first stage, called a Region Proposal Network (RPN), proposes candidate object bounding boxes",
+   "page": 3
+  },
+  {
+   "id": "align",
+   "name": "Cut out each box, exactly",
+   "say": "Each box is cut from the patterns and brought to one small size. Where its edge falls between two dots, the values are blended, so nothing shifts.",
+   "term": "RoIAlign",
+   "looks": "slab",
+   "side": {
+    "by": "fpn",
+    "is": {
+     "0": 7,
+     "1": 14
+    }
+   },
+   "deep": {
+    "by": "fpn",
+    "is": {
+     "0": 1024,
+     "1": 256
+    }
+   },
+   "when": {
+    "align": [
+     1
+    ]
+   },
+   "off": [
+    "align",
+    0
+   ],
+   "quote": "we propose an RoIAlign layer that removes the harsh quantization of RoIPool, properly aligning the extracted features with the input",
+   "page": 3
+  },
+  {
+   "id": "pool",
+   "name": "Cut out each box, roughly",
+   "say": "The older way. The box's edges are first snapped to the nearest dots, so the cut-out sits slightly off. Fine for naming a thing, bad for tracing it.",
+   "term": "RoIPool",
+   "looks": "slab",
+   "side": {
+    "by": "fpn",
+    "is": {
+     "0": 7,
+     "1": 14
+    }
+   },
+   "deep": {
+    "by": "fpn",
+    "is": {
+     "0": 1024,
+     "1": 256
+    }
+   },
+   "when": {
+    "align": [
+     0
+    ]
+   },
+   "quote": "RoIPool first quantizes a floating-number RoI to the discrete granularity of the feature map",
+   "page": 3
+  },
+  {
+   "id": "res5",
+   "name": "Study each cut-out",
+   "say": "Nine more layers look closely at each cut-out on its own.",
+   "term": "res5, the fifth stage of ResNet, used as the head",
+   "looks": "slab",
+   "side": 7,
+   "deep": 2048,
+   "note": "nine layers drawn as one block",
+   "when": {
+    "fpn": [
+     0
+    ]
+   },
+   "quote": "The head on the ResNet-C4 backbone includes the 5-th stage of ResNet (namely, the 9-layer ‘res5’ [19])",
+   "page": 4
+  },
+  {
+   "id": "cls",
+   "name": "Name it and box it",
+   "say": "One side branch gives each cut-out a score for each of 80 kinds of thing, and adjusts its box. This much the earlier paper already did.",
+   "term": "Class and box branch",
+   "looks": "bars",
+   "side": 24,
+   "beside": true,
+   "note": "a name and a box for each cut-out",
+   "quote": "in parallel with the existing branch for classification and bounding box regression",
+   "page": 1
+  },
+  {
+   "id": "four",
+   "name": "Keep the layout",
+   "say": "Four small looks in a row. They keep the cut-out as a picture, where the naming branch flattens it into a list of numbers.",
+   "term": "Mask branch: four 3 × 3 convolutions",
+   "looks": "slab",
+   "side": 14,
+   "deep": 256,
+   "window": 3,
+   "in": "m",
+   "when": {
+    "fpn": [
+     1
+    ]
+   },
+   "quote": "This allows each layer in the mask branch to maintain the explicit m × m object spatial layout",
+   "page": 3
+  },
+  {
+   "id": "up",
+   "name": "Make room to draw",
+   "say": "The cut-out is doubled in size, so the outline can be finer.",
+   "term": "Deconvolution, 2 × 2, stride 2",
+   "looks": "slab",
+   "side": {
+    "by": "fpn",
+    "is": {
+     "0": 14,
+     "1": 28
+    }
+   },
+   "deep": 256,
+   "quote": "deconvs are 2×2 with stride 2",
+   "page": 4
+  },
+  {
+   "id": "masks",
+   "name": "Trace the outline",
+   "say": "The paper's addition. It draws one small picture for each of the 80 kinds of thing: every dot is part of the thing or not. The name chosen picks which to keep.",
+   "term": "Mask branch output: K binary masks of m × m",
+   "looks": "slab",
+   "dark": true,
+   "side": {
+    "by": "fpn",
+    "is": {
+     "0": 14,
+     "1": 28
+    }
+   },
+   "deep": 80,
+   "window": 1,
+   "quote": "encodes K binary masks of resolution m × m, one for each of the K classes",
+   "page": 3
+  }
+ ],
+ "repeats": {
+  "g2": 3,
+  "g3": 4,
+  "g4": {
+   "by": "depth",
+   "is": {
+    "50": 6,
+    "101": 23
+   }
+  },
+  "g5": 3,
+  "m": 4
+ },
+ "jumps": {
+  "g2": "depth",
+  "g3": "depth",
+  "g4": "depth",
+  "g5": "depth"
+ },
+ "knobs": [
+  {
+   "key": "depth",
+   "name": "Layers",
+   "hint": "in the network that looks",
+   "options": [
+    [
+     50,
+     "50"
+    ],
+    [
+     101,
+     "101"
+    ]
+   ],
+   "why": {
+    "say": "The paper found that the network with more layers traces objects better, and calls this an expected gain. It does not say why.",
+    "quote": "Better backbones bring expected gains: deeper networks do better, FPN outperforms C4 features, and ResNeXt improves on ResNet.",
+    "page": 6
+   }
+  },
+  {
+   "key": "fpn",
+   "name": "Views kept",
+   "hint": "sizes the boxes are cut from",
+   "options": [
+    [
+     0,
+     "One size"
+    ],
+    [
+     1,
+     "Several sizes"
+    ]
+   ],
+   "why": {
+    "say": "With several sizes kept, each box is cut from the view that suits its size. The paper found this gives clearly better outlines, but it does not say why.",
+    "quote": "Using a ResNet-FPN backbone for feature extraction with Mask R-CNN gives excellent gains in both accuracy and speed.",
+    "page": 4
+   }
+  },
+  {
+   "key": "align",
+   "name": "Cutting out",
+   "hint": "how a box is lifted from the patterns",
+   "options": [
+    [
+     0,
+     "Roughly"
+    ],
+    [
+     1,
+     "Exactly"
+    ]
+   ],
+   "why": {
+    "say": "Cutting roughly snaps the box edges to a coarse grid, so the cut-out sits slightly off from the object. An outline has to fit dot for dot, so even a small slip hurts.",
+    "quote": "These quantizations introduce misalignments between the RoI and the extracted features. While this may not impact classification, which is robust to small translations, it has a large negative effect on predicting pixel-accurate masks.",
+    "page": 3
+   }
+  }
+ ],
+ "start": {
+  "depth": 50,
+  "fpn": 0,
+  "align": 1
+ },
+ "measures": [
+  {
+   "key": "mask",
+   "name": "Objects outlined",
+   "unit": "mask AP, up to 100",
+   "better": "higher"
+  },
+  {
+   "key": "strict",
+   "name": "Counting only close fits",
+   "unit": "AP75, up to 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "mask": 30.3,
+    "strict": 31.5
+   },
+   "where": "Table 2a",
+   "quote": "ResNet-50-C4 30.3 51.2 31.5",
+   "page": 6
+  },
+  {
+   "pick": {
+    "depth": 101
+   },
+   "values": {
+    "mask": 32.7,
+    "strict": 34.3
+   },
+   "where": "Table 2a",
+   "quote": "ResNet-101-C4 32.7 54.2 34.3",
+   "page": 6
+  },
+  {
+   "pick": {
+    "fpn": 1
+   },
+   "values": {
+    "mask": 33.6,
+    "strict": 35.3
+   },
+   "where": "Table 2a",
+   "quote": "ResNet-50-FPN 33.6 55.2 35.3",
+   "page": 6
+  },
+  {
+   "pick": {
+    "depth": 101,
+    "fpn": 1
+   },
+   "values": {
+    "mask": 35.4,
+    "strict": 37.5
+   },
+   "where": "Table 2a",
+   "quote": "ResNet-101-FPN 35.4 57.3 37.5",
+   "page": 6
+  },
+  {
+   "pick": {
+    "align": 0
+   },
+   "values": {
+    "mask": 26.9,
+    "strict": 26.4
+   },
+   "where": "Table 2c",
+   "quote": "RoIPool [12] max 26.9 48.8 26.4",
+   "page": 6
+  }
+ ],
+ "live": "convolutional"
+}

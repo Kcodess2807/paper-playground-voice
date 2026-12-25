@@ -1,0 +1,39 @@
+{
+ "equation": "<mrow><mi>f</mi><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>=</mo><mi>max</mi><mrow><mo>(</mo><mn>0</mn><mo>,</mo><mi>x</mi><mo>)</mo></mrow></mrow>",
+ "say": "Each neuron passes on its input if it is above zero, and passes on zero otherwise. That is the whole rule.",
+ "origin": "Section 3.1, page 3 of the paper. It stands in the text, without a number.",
+ "symbols": [
+  [
+   "x",
+   "what comes into the neuron"
+  ],
+  [
+   "f(x)",
+   "what the neuron passes on"
+  ],
+  [
+   "max(0, x)",
+   "the larger of 0 and x"
+  ]
+ ],
+ "shows": "The older choice, tanh, goes flat when its input is large, so a nudge to the input hardly gets through and learning slows down. Above zero, max(0, x) passes the whole nudge on at any size, and below zero it passes on nothing. The program trains nothing: the paper measured the speed-up on a real four-layer network, which reached the same error six times faster than its tanh twin.",
+ "prints": "inputs around 1: tanh passes on 0.61 of a nudge, max(0, x) 1.00\ninputs around 3: tanh passes on 0.25 of a nudge, max(0, x) 1.00\ninputs around 9: tanh passes on 0.09 of a nudge, max(0, x) 1.00\ninputs below zero: max(0, x) passes on 0.00",
+ "later": [
+  {
+   "say": "Five years on, researchers at Google wrote that many replacements had been proposed and that none had taken its place.",
+   "title": "Searching for Activation Functions",
+   "arxiv": "1710.05941",
+   "year": 2017,
+   "quote": "Although various hand-designed alternatives to ReLU have been proposed, none have managed to replace it due to inconsistent gains",
+   "page": 1
+  },
+  {
+   "say": "AlexNet also had a step that damped each neuron by its neighbours, and reported that it cut mistakes. Two years later, the VGG paper tried that step in its own network and found no gain, so it left it out.",
+   "title": "Very Deep Convolutional Networks for Large-Scale Image Recognition",
+   "arxiv": "1409.1556",
+   "year": 2014,
+   "quote": "using local response normalisation (A-LRN network) does not improve on the model A without any normalisation layers. We thus do not employ normalisation in the deeper architectures",
+   "page": 6
+  }
+ ]
+}

@@ -1,0 +1,346 @@
+{
+ "slug": "electra",
+ "title": "ELECTRA: Pre-training Text Encoders as Discriminators Rather Than Generators",
+ "authors": "Kevin Clark and 3 others",
+ "year": 2020,
+ "arxiv": "2003.10555",
+ "plain": "Spot the swapped word",
+ "hook": "Instead of filling gaps, the model checks every word of a sentence: real, or slipped in by a helper? It learns more from the same text.",
+ "parts": [
+  {
+   "id": "gin",
+   "name": "Hide a few words",
+   "say": "It starts like the older gap game. A few words of a real sentence are hidden, usually about 15 in every 100.",
+   "term": "Masked input",
+   "looks": "words",
+   "shows": "gap",
+   "quote": "The tokens in the selected positions are replaced with a [MASK] token",
+   "page": 3
+  },
+  {
+   "id": "glook",
+   "name": "A small helper reads it",
+   "say": "A second, much smaller network looks at the sentence with its gaps. Its only job is to make up words for them. Drawn darker.",
+   "term": "Generator, a small masked language model",
+   "looks": "heads",
+   "shows": "gap",
+   "count": {
+    "by": "size",
+    "is": {
+     "1": 1,
+     "2": 4,
+     "3": 4
+    }
+   },
+   "dark": true,
+   "in": "help",
+   "when": {
+    "task": [
+     1
+    ]
+   },
+   "quote": "we usually use a small masked language model that is trained",
+   "page": 3
+  },
+  {
+   "id": "gthink",
+   "like": "think",
+   "shows": "gap",
+   "in": "help"
+  },
+  {
+   "id": "gout",
+   "name": "It fills the gaps with guesses",
+   "say": "The helper picks a likely word for each gap. Its guesses sound right, which makes them hard to spot. Sometimes it even picks the true word.",
+   "term": "Sampled replacement tokens",
+   "looks": "bars",
+   "when": {
+    "task": [
+     1
+    ]
+   },
+   "quote": "replacing some tokens with plausible alternatives sampled from a small generator network",
+   "page": 1
+  },
+  {
+   "id": "in",
+   "name": "The sentence, gaps filled",
+   "say": "The helper's words go into the gaps. In our example it chose the true word, sat. Often it puts in a wrong word that still sounds right.",
+   "term": "Corrupted input",
+   "looks": "words",
+   "shows": "english",
+   "when": {
+    "task": [
+     1
+    ]
+   },
+   "quote": "replacing the masked-out tokens with generator samples",
+   "page": 3
+  },
+  {
+   "id": "look",
+   "name": "Words look at each other",
+   "say": "Now the main model reads the sentence. Every word looks at all the others, before and after it, to see whether it fits.",
+   "term": "Discriminator, a Transformer encoder",
+   "looks": "heads",
+   "shows": "english",
+   "count": {
+    "by": "size",
+    "is": {
+     "1": 4,
+     "2": 12,
+     "3": 16
+    }
+   },
+   "in": "layer",
+   "when": {
+    "task": [
+     1
+    ]
+   },
+   "quote": "Our model architecture and most hyperparameters are the same as BERT’s",
+   "page": 4
+  },
+  {
+   "id": "think",
+   "name": "Each word thinks alone",
+   "say": "Every word works through what it just heard. Then the pair of steps repeats, layer after layer.",
+   "term": "Transformer layer",
+   "looks": "plate",
+   "shows": "english",
+   "in": "layer",
+   "when": {
+    "task": [
+     1
+    ]
+   },
+   "quote": "Number of layers 12 12 24",
+   "page": 14
+  },
+  {
+   "id": "out",
+   "name": "Real or swapped?",
+   "say": "For every single word the model says: original, or put in by the helper. So it learns from all the words, not only from the few gaps.",
+   "term": "Replaced token detection",
+   "looks": "bars",
+   "note": "one verdict for each word",
+   "when": {
+    "task": [
+     1
+    ]
+   },
+   "quote": "predicts for every token whether it is an original or a replacement",
+   "page": 1
+  },
+  {
+   "id": "blook",
+   "name": "Look both ways",
+   "say": "In the older game, one model does everything. Every word looks at the words before and after it, to work out what is missing.",
+   "term": "Masked language model, as in BERT",
+   "looks": "heads",
+   "shows": "gap",
+   "count": {
+    "by": "size",
+    "is": {
+     "1": 4,
+     "2": 12,
+     "3": 16
+    }
+   },
+   "in": "old",
+   "when": {
+    "task": [
+     0
+    ]
+   },
+   "quote": "MLM trains the network as a generator that predicts the original identities of the corrupted tokens",
+   "page": 1
+  },
+  {
+   "id": "bthink",
+   "like": "think",
+   "shows": "gap",
+   "in": "old",
+   "when": {
+    "task": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "bout",
+   "name": "Fill the gap",
+   "say": "The model names each hidden word. It learns only from the hidden words, about 15 in every 100, so it gets less practice out of each sentence.",
+   "term": "Masked word prediction",
+   "looks": "bars",
+   "when": {
+    "task": [
+     0
+    ]
+   },
+   "quote": "the network only learns from 15% of the tokens per example",
+   "page": 1
+  }
+ ],
+ "repeats": {
+  "help": {
+   "by": "size",
+   "is": {
+    "1": 12,
+    "2": 12,
+    "3": 24
+   }
+  },
+  "layer": {
+   "by": "size",
+   "is": {
+    "1": 12,
+    "2": 12,
+    "3": 24
+   }
+  },
+  "old": {
+   "by": "size",
+   "is": {
+    "1": 12,
+    "2": 12,
+    "3": 24
+   }
+  }
+ },
+ "sure": {
+  "kind": "mean",
+  "say": "Each number is the middle one of 10 fine-tuning runs, all starting from the same pre-trained model.",
+  "quote": "We therefore report the median of 10 fine-tuning runs from the same pre-trained checkpoint for each result.",
+  "page": 4
+ },
+ "knobs": [
+  {
+   "key": "task",
+   "name": "Practice game",
+   "hint": "what it learns from",
+   "options": [
+    [
+     1,
+     "Spot the swap"
+    ],
+    [
+     0,
+     "Fill the gap"
+    ]
+   ],
+   "why": {
+    "say": "Spotting swaps lets the model learn from every word, not only from the few hidden ones. The paper's tests suggest that most of the gain comes from that.",
+    "quote": "these results suggest a large amount of ELECTRA’s improvement can be attributed to learning from all tokens and a smaller amount can be attributed to alleviating the pre-train fine-tune mismatch",
+    "page": 9
+   }
+  },
+  {
+   "key": "size",
+   "name": "Size",
+   "hint": "numbers it learned",
+   "options": [
+    [
+     1,
+     "14M"
+    ],
+    [
+     2,
+     "110M"
+    ],
+    [
+     3,
+     "335M"
+    ]
+   ],
+   "why": {
+    "say": "The paper gives no reason why bigger scores higher. It does find that the swap game helps more the smaller the model gets.",
+    "quote": "We find that the gains from ELECTRA grow larger as the models get smaller.",
+    "page": 9
+   }
+  }
+ ],
+ "start": {
+  "task": 1,
+  "size": 2
+ },
+ "measures": [
+  {
+   "key": "score",
+   "name": "Average score on eight language tests",
+   "unit": "points, up to 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "score": 85.1
+   },
+   "where": "Table 1",
+   "quote": "ELECTRA-Base 6.4e19 / 2.9e10 1x / 1x 110M 4d on 16 TPUv3s 85.1",
+   "page": 6
+  },
+  {
+   "pick": {
+    "task": 0
+   },
+   "values": {
+    "score": 82.2
+   },
+   "where": "Table 1",
+   "quote": "BERT-Base 6.4e19 / 2.9e10 1x / 1x 110M 4d on 16 TPUv3s 82.2",
+   "page": 6
+  },
+  {
+   "pick": {
+    "size": 1
+   },
+   "values": {
+    "score": 79.9
+   },
+   "where": "Table 1",
+   "quote": "ELECTRA-Small 1.4e18 / 3.7e9 45x / 8x 14M 4d on 1 V100 GPU 79.9",
+   "page": 6
+  },
+  {
+   "pick": {
+    "size": 1,
+    "task": 0
+   },
+   "values": {
+    "score": 75.1
+   },
+   "where": "Table 1",
+   "quote": "BERT-Small 1.4e18 / 3.7e9 45x / 8x 14M 4d on 1 V100 GPU 75.1",
+   "page": 6
+  },
+  {
+   "pick": {
+    "size": 3
+   },
+   "values": {
+    "score": 89
+   },
+   "where": "Table 2",
+   "quote": "ELECTRA-400K 7.1e20 (1x) 335M 69.3 96.0 90.6 92.1 92.4 90.5 94.5 86.8 89.0",
+   "page": 7
+  },
+  {
+   "pick": {
+    "size": 3,
+    "task": 0
+   },
+   "values": {
+    "score": 87.2
+   },
+   "where": "Table 2",
+   "quote": "BERT (ours) 7.1e20 (1x) 335M 67.0 95.9 89.1 91.2 91.5 89.6 93.5 79.5 87.2",
+   "page": 7
+  }
+ ],
+ "live": "transformer",
+ "side": -0.75,
+ "tilt": 0.34
+}

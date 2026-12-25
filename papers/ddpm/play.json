@@ -1,0 +1,310 @@
+{
+ "slug": "ddpm",
+ "title": "Denoising Diffusion Probabilistic Models",
+ "authors": "Jonathan Ho and 2 others",
+ "year": 2020,
+ "arxiv": "2006.11239",
+ "plain": "Pictures out of pure noise",
+ "hook": "Bury a photo in noise, a little at a time. A network that learns to undo one small step can then turn pure noise into a new picture.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "Pure noise goes in",
+   "say": "Just random dots, 32 across. In training, real pictures were buried in noise like this, a little at a time. The network learns to dig them out again.",
+   "term": "The starting point of sampling, xT",
+   "looks": "picture",
+   "quote": "gradually adds noise to the data in the opposite direction of sampling until signal is destroyed",
+   "page": 2,
+   "shows": "noise",
+   "side": 32,
+   "deep": 3
+  },
+  {
+   "id": "d1",
+   "name": "Look closely",
+   "say": "Small windows slide over the noisy picture and look for patterns, twice at every size. The network is also told how far along the clean-up is.",
+   "term": "Convolutional residual blocks",
+   "looks": "slab",
+   "quote": "All models have two convolutional residual blocks per resolution level",
+   "page": 14,
+   "side": 32,
+   "deep": 96,
+   "note": "two looks at this size"
+  },
+  {
+   "id": "d2",
+   "name": "Shrink, then look again",
+   "say": "The picture is halved, so the same small window now covers more of the scene. There are four sizes in all, from 32 dots down to 4.",
+   "term": "Downsampling, four resolutions",
+   "looks": "slab",
+   "quote": "Our 32 × 32 models use four feature map resolutions (32 × 32 to 4 × 4)",
+   "page": 14,
+   "side": 16,
+   "level": 1,
+   "deep": 96,
+   "note": "two looks at this size"
+  },
+  {
+   "id": "far",
+   "name": "Far-apart spots compare notes",
+   "say": "At this size, every spot may look at every other spot. The two ends of the picture can agree on what they are showing.",
+   "term": "Self-attention at 16 × 16",
+   "looks": "heads",
+   "quote": "self-attention blocks at the 16 × 16 resolution between the convolutional blocks",
+   "page": 14,
+   "side": 16,
+   "level": 1,
+   "note": "16 × 16 dots"
+  },
+  {
+   "id": "d3",
+   "like": "d2",
+   "side": 8,
+   "level": 2
+  },
+  {
+   "id": "d4",
+   "like": "d2",
+   "side": 4,
+   "level": 3
+  },
+  {
+   "id": "u3",
+   "name": "Grow back",
+   "say": "The picture is doubled again, step by step, until it is as large as the noise that went in.",
+   "term": "U-Net, the way up",
+   "looks": "slab",
+   "quote": "which is a U-Net [48] based on a Wide ResNet [72]",
+   "page": 14,
+   "side": 8,
+   "level": 2,
+   "deep": 96,
+   "note": "two looks at this size"
+  },
+  {
+   "id": "u2",
+   "like": "u3",
+   "side": 16,
+   "level": 1
+  },
+  {
+   "id": "far2",
+   "like": "far",
+   "side": 16,
+   "level": 1
+  },
+  {
+   "id": "u1",
+   "like": "u3",
+   "side": 32,
+   "level": 0
+  },
+  {
+   "id": "skip",
+   "name": "The bridges",
+   "say": "Each bridge hands the fine detail from the way down straight to the way up, so it is not lost in the squeeze.",
+   "term": "U-Net skip connections",
+   "looks": "bridge",
+   "quote": "we use a U-Net backbone similar to an unmasked PixelCNN++",
+   "page": 5,
+   "joins": [
+    [
+     "d1",
+     "u1"
+    ],
+    [
+     "far",
+     "u2"
+    ],
+    [
+     "d3",
+     "u3"
+    ]
+   ]
+  },
+  {
+   "id": "noise",
+   "name": "A guess at the noise",
+   "say": "The network says which part of the picture is noise. Training marks how far off the guess is: simply, with every step counting the same, or by a strict formula.",
+   "term": "Predicting ε",
+   "looks": "picture",
+   "quote": "is a function approximator intended to predict",
+   "page": 4,
+   "shows": "noise",
+   "side": 32,
+   "deep": 3,
+   "when": {
+    "predict": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "mean",
+   "name": "A guess one step cleaner",
+   "say": "The older way: the network draws the picture as it should look one small step cleaner. With the simple marking, training was unstable and the pictures poor.",
+   "term": "Predicting μ̃, the forward process posterior mean",
+   "looks": "picture",
+   "quote": "the forward process posterior mean",
+   "page": 3,
+   "shows": "noise",
+   "side": 32,
+   "deep": 3,
+   "when": {
+    "predict": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "spread",
+   "name": "And how much noise to put back",
+   "say": "Here the network also decides, dot by dot, how much fresh noise goes back in. The paper found this made training shaky and the pictures worse.",
+   "term": "Learned diagonal Σ",
+   "looks": "slab",
+   "quote": "leads to unstable training and poorer sample quality compared to fixed variances",
+   "page": 6,
+   "side": 32,
+   "dark": true,
+   "when": {
+    "goal": [
+     1
+    ]
+   },
+   "deep": 3
+  },
+  {
+   "id": "out",
+   "name": "After 1,000 rounds, a picture",
+   "say": "Take a little noise away, put a pinch of fresh noise back, and ask the same network again. After 1,000 rounds, a picture nobody took is left.",
+   "term": "Sample, after T = 1000 steps",
+   "looks": "picture",
+   "quote": "We set T = 1000 for all experiments",
+   "page": 5,
+   "shows": "",
+   "side": 32,
+   "deep": 3
+  }
+ ],
+ "sure": {
+  "kind": "one",
+  "say": "Each version was trained once, and the paper reports the point in training where its FID score was best.",
+  "quote": "Final experiments were trained once and evaluated throughout training for sample quality. Sample quality scores and log likelihood are reported on the minimum FID value over the course of training.",
+  "page": 15
+ },
+ "knobs": [
+  {
+   "key": "predict",
+   "name": "It guesses",
+   "hint": "what the network is asked for",
+   "options": [
+    [
+     0,
+     "One step cleaner"
+    ],
+    [
+     1,
+     "The noise"
+    ]
+   ],
+   "why": {
+    "say": "The paper found that with strict marking the two kinds of guess do about equally well. Guessing the noise only pulls ahead under the simple marking.",
+    "quote": "when trained on the variational bound with fixed variances, but much better when trained with our simplified objective",
+    "page": 6
+   }
+  },
+  {
+   "key": "goal",
+   "name": "Marking",
+   "hint": "how training scores each guess",
+   "options": [
+    [
+     3,
+     "Simple"
+    ],
+    [
+     2,
+     "Strict"
+    ],
+    [
+     1,
+     "Strict, sets its own noise"
+    ]
+   ],
+   "why": {
+    "say": "The simple marking counts the easy jobs, where only a little noise has to go, for less. The paper says this lets the network focus on the harder, noisier ones.",
+    "quote": "These terms train the network to denoise data with very small amounts of noise, so it is beneficial to down-weight them so that the network can focus on more difficult denoising tasks at larger t terms.",
+    "page": 5
+   }
+  }
+ ],
+ "start": {
+  "predict": 1,
+  "goal": 3
+ },
+ "measures": [
+  {
+   "key": "fid",
+   "name": "How far its pictures are from real ones",
+   "unit": "FID",
+   "better": "lower"
+  },
+  {
+   "key": "is",
+   "name": "How clear and varied its pictures are",
+   "unit": "Inception score",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "fid": 3.17,
+    "is": 9.46
+   },
+   "where": "Table 2",
+   "quote": "(Lsimple) 9.46±0.11 3.17",
+   "page": 5
+  },
+  {
+   "pick": {
+    "goal": 2
+   },
+   "values": {
+    "fid": 13.51,
+    "is": 7.67
+   },
+   "where": "Table 2",
+   "quote": "L, fixed isotropic Σ 7.67±0.13 13.51",
+   "page": 5
+  },
+  {
+   "pick": {
+    "predict": 0,
+    "goal": 2
+   },
+   "values": {
+    "fid": 13.22,
+    "is": 8.06
+   },
+   "where": "Table 2",
+   "quote": "L, fixed isotropic Σ 8.06±0.09 13.22",
+   "page": 5
+  },
+  {
+   "pick": {
+    "predict": 0,
+    "goal": 1
+   },
+   "values": {
+    "fid": 23.69,
+    "is": 7.28
+   },
+   "where": "Table 2",
+   "quote": "L, learned diagonal Σ 7.28±0.10 23.69",
+   "page": 5
+  }
+ ],
+ "live": "diffusion"
+}

@@ -1,0 +1,39 @@
+{
+ "equation": "<mrow><mi>y</mi><mo>=</mo><mi>F</mi><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>+</mo><mi>x</mi></mrow>",
+ "say": "A block hands on its input unchanged, plus whatever its layers add. The layers only have to learn what is missing.",
+ "origin": "Equation 1, page 3 of the paper. The paper writes F(x, {Wᵢ}) to name the block’s own weights; we left them out.",
+ "symbols": [
+  [
+   "x",
+   "what comes into the block"
+  ],
+  [
+   "F(x)",
+   "what the block’s layers work out from it"
+  ],
+  [
+   "y",
+   "what goes out"
+  ]
+ ],
+ "shows": "A block whose weights are near zero has learnt nothing yet. Fifty such blocks in a plain stack wipe the input out. With shortcuts all of it comes through, with only a little added on top, so extra blocks do no harm before they learn something useful. This is not the paper’s experiment: its plain networks kept their signal alive and still learnt worse when deeper.",
+ "prints": "after 50 plain blocks, 0.0 of the input is left\nafter 50 blocks with shortcuts, 1.0 of it is left",
+ "later": [
+  {
+   "say": "A year later, a study found a surprise. While a residual network learns, only its short paths matter: the long paths through many blocks pass back no learning signal.",
+   "title": "Residual Networks Behave Like Ensembles of Relatively Shallow Networks",
+   "arxiv": "1605.06431",
+   "year": 2016,
+   "quote": "only the short paths are needed during training, as longer paths do not contribute any gradient",
+   "page": 1
+  },
+  {
+   "say": "Another study drew the ground a network has to walk down while it learns. In deep networks without shortcuts it turns chaotic, and shortcuts stop that from happening.",
+   "title": "Visualizing the Loss Landscape of Neural Nets",
+   "arxiv": "1712.09913",
+   "year": 2017,
+   "quote": "skip connections promote flat minimizers and prevent the transition to chaotic behavior",
+   "page": 2
+  }
+ ]
+}

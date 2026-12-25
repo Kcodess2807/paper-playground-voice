@@ -1,0 +1,191 @@
+{
+ "slug": "bert",
+ "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+ "authors": "Jacob Devlin and 3 others",
+ "year": 2018,
+ "arxiv": "1810.04805",
+ "plain": "Learning language by filling gaps",
+ "hook": "Hide some words, ask the model to guess them, and repeat with a huge pile of text.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A sentence with a gap",
+   "say": "One word is hidden. Guessing it well takes grammar, meaning and a little common sense.",
+   "term": "Masked language modelling",
+   "looks": "words",
+   "quote": "we simply mask some percentage of the input tokens at random, and then predict those masked tokens",
+   "page": 4,
+   "shows": "gap"
+  },
+  {
+   "id": "look",
+   "name": "Look both ways",
+   "say": "Every word looks at the words before it and after it, all at once. The gap learns from both sides.",
+   "term": "Bidirectional self-attention",
+   "looks": "heads",
+   "quote": "enables the representation to fuse the left and the right context",
+   "page": 2,
+   "shows": "gap",
+   "count": [
+    1,
+    "heads"
+   ],
+   "in": "layer"
+  },
+  {
+   "id": "think",
+   "name": "Each word thinks alone",
+   "say": "Every word works through what it just heard. Then the pair of steps repeats, layer after layer.",
+   "term": "Transformer layer",
+   "looks": "plate",
+   "quote": "BERT: Pre-training of Deep Bidirectional Transformers",
+   "page": 1,
+   "shows": "gap",
+   "in": "layer"
+  },
+  {
+   "id": "out",
+   "name": "Fill the gap",
+   "say": "Every word it knows gets a chance. After enough practice, the same model can be taught many language tasks.",
+   "term": "Softmax over the vocabulary",
+   "looks": "bars",
+   "quote": "the final hidden vectors corresponding to the mask tokens are fed into an output softmax over the vocabulary",
+   "page": 4
+  }
+ ],
+ "repeats": {
+  "layer": [
+   1,
+   "layers"
+  ]
+ },
+ "sure": {
+  "kind": "mean",
+  "say": "Each number is the average of 5 fine-tuning runs.",
+  "quote": "In this table, we report the average Dev Set accuracy from 5 random restarts of fine-tuning.",
+  "page": 8
+ },
+ "knobs": [
+  {
+   "key": "layers",
+   "name": "Layers",
+   "hint": "rounds of looking and thinking",
+   "options": [
+    [
+     3,
+     "3"
+    ],
+    [
+     6,
+     "6"
+    ],
+    [
+     12,
+     "12"
+    ]
+   ],
+   "why": {
+    "say": "The authors think a larger model builds a richer picture of language during its practice, and the later task can then make use of it.",
+    "quote": "hypothesize that when the model is fine-tuned directly on the downstream tasks and uses only a very small number of randomly initialized additional parameters, the task-specific models can benefit from the larger, more expressive pre-trained representations",
+    "page": 9
+   }
+  },
+  {
+   "key": "heads",
+   "name": "Heads",
+   "hint": "looks at the same time",
+   "options": [
+    [
+     3,
+     "3"
+    ],
+    [
+     12,
+     "12"
+    ]
+   ],
+   "why": {
+    "say": "The paper counts heads as part of the model's size and found that larger models always did better. It gives no separate reason for heads.",
+    "quote": "We can see that larger models lead to a strict accuracy improvement across all four datasets",
+    "page": 8
+   }
+  }
+ ],
+ "start": {
+  "layers": 12,
+  "heads": 12
+ },
+ "measures": [
+  {
+   "key": "right",
+   "name": "Sentence pairs judged right",
+   "unit": "in 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "right": 84.4
+   },
+   "where": "Table 6",
+   "quote": "12 768 12 3.99 84.4",
+   "page": 9
+  },
+  {
+   "pick": {
+    "layers": 6
+   },
+   "values": {
+    "right": 81.9
+   },
+   "where": "Table 6",
+   "quote": "6 768 12 4.68 81.9",
+   "page": 9
+  },
+  {
+   "pick": {
+    "layers": 6,
+    "heads": 3
+   },
+   "values": {
+    "right": 80.6
+   },
+   "where": "Table 6",
+   "quote": "6 768 3 5.24 80.6",
+   "page": 9
+  },
+  {
+   "pick": {
+    "layers": 3
+   },
+   "values": {
+    "right": 77.9
+   },
+   "where": "Table 6",
+   "quote": "3 768 12 5.84 77.9",
+   "page": 9
+  }
+ ],
+ "live": "transformer",
+ "side": -0.75,
+ "tilt": 0.34,
+ "seen": {
+  "rows": [
+   "look@0",
+   "look@1",
+   "look@2",
+   "look@3",
+   "look@4",
+   "look@5",
+   "look@6",
+   "look@7",
+   "look@8",
+   "look@9",
+   "look@10",
+   "look@11"
+  ],
+  "from": "The pictures were recorded from the authors' released BERT, reading “The cat [?] down.” Its first three guesses for the gap were “sat”, “looked” and “went”."
+ }
+}

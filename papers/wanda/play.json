@@ -1,0 +1,334 @@
+{
+ "slug": "wanda",
+ "title": "A Simple and Effective Pruning Approach for Large Language Models",
+ "authors": "Mingjie Sun and 3 others",
+ "year": 2023,
+ "arxiv": "2306.11695",
+ "plain": "Cutting half of a language model away",
+ "hook": "Set half the weights of a finished language model to zero, with no retraining. Which half you pick decides whether it still works.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "Some ordinary text goes in",
+   "say": "The model is already trained. A small sample of text, 128 passages, is run through it once, to see how large the numbers flowing inside it get.",
+   "term": "Calibration data",
+   "looks": "words",
+   "quote": "128 sequences with context length size sampled from C4 training set",
+   "page": 5,
+   "shows": "next"
+  },
+  {
+   "id": "look",
+   "name": "Look back",
+   "say": "Every word looks at the words before it, never ahead. Nothing is retrained here: the weights that stay are left exactly as they were.",
+   "term": "A pretrained LLaMA",
+   "looks": "heads",
+   "quote": "Wanda requires no retraining or weight update",
+   "page": 1,
+   "shows": "next",
+   "note": "already trained",
+   "in": "layer"
+  },
+  {
+   "id": "cut",
+   "name": "Cut half the weights",
+   "say": "Half of the weights in every table are set to zero. The speckles stand for the gaps. Which half goes is the whole question, and it is what you can change here.",
+   "term": "Pruning, 50% sparsity",
+   "looks": "picture",
+   "quote": "shrinks network sizes by removing specific weights from the model – essentially setting them to zero",
+   "page": 1,
+   "shows": "noise",
+   "side": 32,
+   "note": "one in two is zero",
+   "in": "layer",
+   "when": {
+    "cut": [
+     1,
+     2,
+     3
+    ]
+   },
+   "off": [
+    "cut",
+    0
+   ]
+  },
+  {
+   "id": "think",
+   "name": "Each word thinks alone",
+   "say": "Every word works through what it just heard, then the pair of steps repeats. Tables like these hold nearly all of the weights, so this is where the cutting happens.",
+   "term": "Linear layers",
+   "looks": "plate",
+   "quote": "we focus on pruning the linear layers (skipping the first embedding layer and the final classification head), which account for around 99% of the total LLM parameters",
+   "page": 5,
+   "shows": "next",
+   "in": "layer"
+  },
+  {
+   "id": "out",
+   "name": "Answer a question",
+   "say": "The cut model is tested as it is, on seven kinds of question it was never trained for. Its score is how many it gets right.",
+   "term": "Zero-shot tasks",
+   "looks": "bars",
+   "quote": "we show the mean zero-shot accuracies on 7 zero-shot tasks of pruned LLaMA and LLaMA-2 models",
+   "page": 5
+  }
+ ],
+ "knobs": [
+  {
+   "key": "cut",
+   "name": "What to cut",
+   "hint": "half of the weights go",
+   "options": [
+    [
+     0,
+     "Nothing"
+    ],
+    [
+     1,
+     "Smallest weights"
+    ],
+    [
+     2,
+     "Cut, then repair"
+    ],
+    [
+     3,
+     "Size × input"
+    ]
+   ],
+   "why": {
+    "say": "A small weight still matters when the number flowing into it is very large, and language models have a few such numbers. Looking at weight size alone misses that.",
+    "quote": "it does not take into account input activations, which could play an equally important role as weight magnitudes in determining the neuron output",
+    "page": 3
+   }
+  },
+  {
+   "key": "size",
+   "name": "Size",
+   "hint": "numbers it learned",
+   "options": [
+    [
+     7,
+     "7B"
+    ],
+    [
+     13,
+     "13B"
+    ],
+    [
+     30,
+     "30B"
+    ],
+    [
+     65,
+     "65B"
+    ]
+   ],
+   "why": {
+    "say": "The paper found that the bigger the model, the less the cutting costs. At 65B, the half-empty model scores about the same as the whole one. It gives no cause.",
+    "quote": "as the model size increases, this accuracy gap diminishes",
+    "page": 5
+   }
+  }
+ ],
+ "start": {
+  "cut": 3,
+  "size": 7
+ },
+ "measures": [
+  {
+   "key": "right",
+   "name": "Questions answered right, on seven tests",
+   "unit": "in 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {
+    "cut": 0
+   },
+   "values": {
+    "right": 59.99
+   },
+   "where": "Table 2",
+   "quote": "Dense - 0% 59.99 62.59 65.38 66.97 59.71 63.03 67.08",
+   "page": 6
+  },
+  {
+   "pick": {
+    "cut": 0,
+    "size": 13
+   },
+   "values": {
+    "right": 62.59
+   },
+   "where": "Table 2",
+   "quote": "Dense - 0% 59.99 62.59 65.38 66.97 59.71 63.03 67.08",
+   "page": 6
+  },
+  {
+   "pick": {
+    "cut": 0,
+    "size": 30
+   },
+   "values": {
+    "right": 65.38
+   },
+   "where": "Table 2",
+   "quote": "Dense - 0% 59.99 62.59 65.38 66.97 59.71 63.03 67.08",
+   "page": 6
+  },
+  {
+   "pick": {
+    "cut": 0,
+    "size": 65
+   },
+   "values": {
+    "right": 66.97
+   },
+   "where": "Table 2",
+   "quote": "Dense - 0% 59.99 62.59 65.38 66.97 59.71 63.03 67.08",
+   "page": 6
+  },
+  {
+   "pick": {
+    "cut": 1
+   },
+   "values": {
+    "right": 46.94
+   },
+   "where": "Table 2",
+   "quote": "Magnitude ✗ 50% 46.94 47.61 53.83 62.74 51.14 52.85 60.93",
+   "page": 6
+  },
+  {
+   "pick": {
+    "cut": 1,
+    "size": 13
+   },
+   "values": {
+    "right": 47.61
+   },
+   "where": "Table 2",
+   "quote": "Magnitude ✗ 50% 46.94 47.61 53.83 62.74 51.14 52.85 60.93",
+   "page": 6
+  },
+  {
+   "pick": {
+    "cut": 1,
+    "size": 30
+   },
+   "values": {
+    "right": 53.83
+   },
+   "where": "Table 2",
+   "quote": "Magnitude ✗ 50% 46.94 47.61 53.83 62.74 51.14 52.85 60.93",
+   "page": 6
+  },
+  {
+   "pick": {
+    "cut": 1,
+    "size": 65
+   },
+   "values": {
+    "right": 62.74
+   },
+   "where": "Table 2",
+   "quote": "Magnitude ✗ 50% 46.94 47.61 53.83 62.74 51.14 52.85 60.93",
+   "page": 6
+  },
+  {
+   "pick": {
+    "cut": 2
+   },
+   "values": {
+    "right": 54.94
+   },
+   "where": "Table 2",
+   "quote": "SparseGPT ✓ 50% 54.94 58.61 63.09 66.30 56.24 60.72 67.28",
+   "page": 6
+  },
+  {
+   "pick": {
+    "cut": 2,
+    "size": 13
+   },
+   "values": {
+    "right": 58.61
+   },
+   "where": "Table 2",
+   "quote": "SparseGPT ✓ 50% 54.94 58.61 63.09 66.30 56.24 60.72 67.28",
+   "page": 6
+  },
+  {
+   "pick": {
+    "cut": 2,
+    "size": 30
+   },
+   "values": {
+    "right": 63.09
+   },
+   "where": "Table 2",
+   "quote": "SparseGPT ✓ 50% 54.94 58.61 63.09 66.30 56.24 60.72 67.28",
+   "page": 6
+  },
+  {
+   "pick": {
+    "cut": 2,
+    "size": 65
+   },
+   "values": {
+    "right": 66.3
+   },
+   "where": "Table 2",
+   "quote": "SparseGPT ✓ 50% 54.94 58.61 63.09 66.30 56.24 60.72 67.28",
+   "page": 6
+  },
+  {
+   "pick": {},
+   "values": {
+    "right": 54.21
+   },
+   "where": "Table 2",
+   "quote": "Wanda ✗ 50% 54.21 59.33 63.60 66.67 56.24 60.83 67.03",
+   "page": 6
+  },
+  {
+   "pick": {
+    "size": 13
+   },
+   "values": {
+    "right": 59.33
+   },
+   "where": "Table 2",
+   "quote": "Wanda ✗ 50% 54.21 59.33 63.60 66.67 56.24 60.83 67.03",
+   "page": 6
+  },
+  {
+   "pick": {
+    "size": 30
+   },
+   "values": {
+    "right": 63.6
+   },
+   "where": "Table 2",
+   "quote": "Wanda ✗ 50% 54.21 59.33 63.60 66.67 56.24 60.83 67.03",
+   "page": 6
+  },
+  {
+   "pick": {
+    "size": 65
+   },
+   "values": {
+    "right": 66.67
+   },
+   "where": "Table 2",
+   "quote": "Wanda ✗ 50% 54.21 59.33 63.60 66.67 56.24 60.83 67.03",
+   "page": 6
+  }
+ ],
+ "side": -0.72,
+ "tilt": 0.42
+}

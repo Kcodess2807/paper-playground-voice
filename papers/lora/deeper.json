@@ -1,0 +1,39 @@
+{
+ "equation": "<mrow><mi>h</mi><mo>=</mo><msub><mi>W</mi><mn>0</mn></msub><mi>x</mi><mo>+</mo><mi>B</mi><mi>A</mi><mi>x</mi></mrow>",
+ "say": "The answer is the old model’s, plus a small correction. Only the two thin tables of the correction are trained.",
+ "origin": "Equation 3, page 4 of the paper. It also scales the correction by a constant.",
+ "symbols": [
+  [
+   "W₀",
+   "the big frozen table"
+  ],
+  [
+   "A",
+   "squeezes the input down to a few numbers"
+  ],
+  [
+   "B",
+   "stretches them back out"
+  ],
+  [
+   "x",
+   "what comes in"
+  ],
+  [
+   "h",
+   "what goes out"
+  ]
+ ],
+ "shows": "The add-on learns this new job while training an eighth of the numbers. It works here because we made the job simple enough to fit. The larger the model, the bigger the saving.",
+ "prints": "off by 2.0971\noff by 0.0 after training\ntrained 512 numbers instead of 4096",
+ "later": [
+  {
+   "say": "The small add-on has a price. Learning to code or do maths, it often fell short of training the whole model. In return, it forgot less of what the model already knew.",
+   "title": "LoRA Learns Less and Forgets Less",
+   "arxiv": "2405.09673",
+   "year": 2024,
+   "quote": "LoRA substantially underperforms full finetuning",
+   "page": 1
+  }
+ ]
+}

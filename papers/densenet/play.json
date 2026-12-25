@@ -1,0 +1,335 @@
+{
+ "slug": "densenet",
+ "title": "Densely Connected Convolutional Networks",
+ "authors": "Gao Huang and 3 others",
+ "year": 2016,
+ "arxiv": "1608.06993",
+ "plain": "Every layer remembers the rest",
+ "hook": "Instead of passing its work only to the next layer, each layer hands it to all the layers that follow.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A photo goes in",
+   "say": "It starts as a grid of coloured dots, each one just three numbers: red, green and blue.",
+   "term": "Input image, 224 × 224",
+   "looks": "picture",
+   "quote": "DenseNet-BC structure with 4 dense blocks on 224×224 input images",
+   "page": 4,
+   "shows": "cat",
+   "side": 224,
+   "deep": 3
+  },
+  {
+   "id": "c1",
+   "name": "A first look",
+   "say": "A window slides over the photo and looks for simple patterns, such as edges.",
+   "term": "7 × 7 convolution, stride 2",
+   "looks": "slab",
+   "quote": "The initial convolution layer comprises 2k convolutions of size 7×7 with stride 2",
+   "page": 4,
+   "side": 112,
+   "deep": 64,
+   "window": 7
+  },
+  {
+   "id": "p1",
+   "name": "Keep the strongest",
+   "say": "Each small area keeps only its strongest answer, so the picture shrinks.",
+   "term": "3 × 3 max pooling",
+   "looks": "slab",
+   "quote": "3 × 3 max pool, stride 2",
+   "page": 4,
+   "side": 56,
+   "deep": 64,
+   "window": 3
+  },
+  {
+   "id": "d1",
+   "name": "Remember everything",
+   "say": "Each layer sees what every layer before it found, and adds just 32 layers of its own. The arcs show this for the first block.",
+   "term": "Dense block, growth rate 32",
+   "looks": "slab",
+   "quote": "we introduce direct connections from any layer to all subsequent layers",
+   "page": 3,
+   "side": 56,
+   "deep": 32,
+   "window": 3,
+   "in": "b1"
+  },
+  {
+   "id": "t1",
+   "name": "Tidy up",
+   "say": "The pile has grown tall. This step boils it down to half as many layers and shrinks the picture.",
+   "term": "Transition layer",
+   "looks": "slab",
+   "quote": "we can reduce the number of feature-maps at transition layers",
+   "page": 4,
+   "side": 28,
+   "deep": 128,
+   "window": 1
+  },
+  {
+   "id": "d2",
+   "like": "d1",
+   "side": 28,
+   "deep": 32,
+   "in": "b2"
+  },
+  {
+   "id": "t2",
+   "like": "t1",
+   "side": 14,
+   "deep": 256
+  },
+  {
+   "id": "d3",
+   "like": "d1",
+   "side": 14,
+   "deep": 32,
+   "in": "b3"
+  },
+  {
+   "id": "t3",
+   "like": "t1",
+   "side": 7,
+   "deep": {
+    "by": "layers",
+    "is": {
+     "121": 512,
+     "169": 640,
+     "201": 896,
+     "264": 1152
+    }
+   }
+  },
+  {
+   "id": "d4",
+   "like": "d1",
+   "side": 7,
+   "deep": 32,
+   "in": "b4"
+  },
+  {
+   "id": "avg",
+   "name": "Forget where, keep what",
+   "say": "Each layer is boiled down to one number: how much of its pattern there was, anywhere in the photo.",
+   "term": "Global average pooling",
+   "looks": "slab",
+   "quote": "a global average pooling is performed",
+   "page": 4,
+   "side": 1,
+   "deep": {
+    "by": "layers",
+    "is": {
+     "121": 1024,
+     "169": 1664,
+     "201": 1920,
+     "264": 2688
+    }
+   }
+  },
+  {
+   "id": "out",
+   "name": "Pick a name",
+   "say": "Every possible name gets a score, and the highest one wins.",
+   "term": "Softmax classifier",
+   "looks": "bars",
+   "quote": "fully-connected, softmax",
+   "page": 4
+  }
+ ],
+ "repeats": {
+  "b1": {
+   "by": "layers",
+   "is": {
+    "121": 6,
+    "169": 6,
+    "201": 6,
+    "264": 6
+   }
+  },
+  "b2": {
+   "by": "layers",
+   "is": {
+    "121": 12,
+    "169": 12,
+    "201": 12,
+    "264": 12
+   }
+  },
+  "b3": {
+   "by": "layers",
+   "is": {
+    "121": 24,
+    "169": 32,
+    "201": 48,
+    "264": 64
+   }
+  },
+  "b4": {
+   "by": "layers",
+   "is": {
+    "121": 16,
+    "169": 32,
+    "201": 32,
+    "264": 48
+   }
+  }
+ },
+ "webs": [
+  "d1"
+ ],
+ "knobs": [
+  {
+   "key": "layers",
+   "name": "Layers",
+   "hint": "how deep it is",
+   "options": [
+    [
+     121,
+     "121"
+    ],
+    [
+     169,
+     "169"
+    ],
+    [
+     201,
+     "201"
+    ],
+    [
+     264,
+     "264"
+    ]
+   ],
+   "why": {
+    "say": "More layers give the network more room to learn. In its tests on small photos, the paper puts the same gain mainly down to that.",
+    "quote": "there is a general trend that DenseNets perform better as L and k increase. We attribute this primarily to the corresponding growth in model capacity",
+    "page": 6
+   }
+  }
+ ],
+ "start": {
+  "layers": 121
+ },
+ "measures": [
+  {
+   "key": "wrong",
+   "name": "Photos named wrong",
+   "unit": "in 100",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "wrong": 25.02
+   },
+   "where": "Table 3",
+   "quote": "DenseNet-121 25.02 / 23.61",
+   "page": 6
+  },
+  {
+   "pick": {
+    "layers": 169
+   },
+   "values": {
+    "wrong": 23.8
+   },
+   "where": "Table 3",
+   "quote": "DenseNet-169 23.80 / 22.08",
+   "page": 6
+  },
+  {
+   "pick": {
+    "layers": 201
+   },
+   "values": {
+    "wrong": 22.58
+   },
+   "where": "Table 3",
+   "quote": "DenseNet-201 22.58 / 21.46",
+   "page": 6
+  },
+  {
+   "pick": {
+    "layers": 264
+   },
+   "values": {
+    "wrong": 22.15
+   },
+   "where": "Table 3",
+   "quote": "DenseNet-264 22.15 / 20.80",
+   "page": 6
+  }
+ ],
+ "seen": {
+  "rows": [
+   "c1@0",
+   "p1@0",
+   "d1@0",
+   "d1@1",
+   "d1@2",
+   "d1@3",
+   "d1@4",
+   "d1@5",
+   "t1@0",
+   "d2@0",
+   "d2@1",
+   "d2@2",
+   "d2@3",
+   "d2@4",
+   "d2@5",
+   "d2@6",
+   "d2@7",
+   "d2@8",
+   "d2@9",
+   "d2@10",
+   "d2@11",
+   "t2@0",
+   "d3@0",
+   "d3@1",
+   "d3@2",
+   "d3@3",
+   "d3@4",
+   "d3@5",
+   "d3@6",
+   "d3@7",
+   "d3@8",
+   "d3@9",
+   "d3@10",
+   "d3@11",
+   "d3@12",
+   "d3@13",
+   "d3@14",
+   "d3@15",
+   "d3@16",
+   "d3@17",
+   "d3@18",
+   "d3@19",
+   "d3@20",
+   "d3@21",
+   "d3@22",
+   "d3@23",
+   "t3@0",
+   "d4@0",
+   "d4@1",
+   "d4@2",
+   "d4@3",
+   "d4@4",
+   "d4@5",
+   "d4@6",
+   "d4@7",
+   "d4@8",
+   "d4@9",
+   "d4@10",
+   "d4@11",
+   "d4@12",
+   "d4@13",
+   "d4@14",
+   "d4@15"
+  ],
+  "from": "The pictures were recorded from a trained copy of this network (DenseNet-121 from torchvision), looking at this photo in colour. Its first guess was “Egyptian cat”."
+ }
+}

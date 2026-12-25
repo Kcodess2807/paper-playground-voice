@@ -1,0 +1,348 @@
+{
+ "slug": "luong-attention",
+ "title": "Effective Approaches to Attention-based Neural Machine Translation",
+ "authors": "Minh-Thang Luong and 2 others",
+ "year": 2015,
+ "arxiv": "1508.04025",
+ "plain": "Looking back at the right words while translating",
+ "hook": "A translator that looks back at the sentence it is translating, for every word it writes. This paper tested where it should look and how it should judge a match.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "The sentence goes in backwards",
+   "say": "The English sentence is fed in last word first. It is a trick from earlier work, and this paper found that it still helps.",
+   "term": "Reversed source sentence",
+   "looks": "words",
+   "shows": "back",
+   "quote": "reversing the source sentence",
+   "page": 6
+  },
+  {
+   "id": "read",
+   "name": "Read word by word",
+   "say": "Four layers read one word at a time. They keep a record for every word, not just one summary at the end.",
+   "term": "Stacking LSTM encoder",
+   "looks": "plate",
+   "shows": "english",
+   "in": "read",
+   "quote": "a set of source hidden states which are consulted throughout the entire course of the translation process",
+   "page": 2
+  },
+  {
+   "id": "so-far",
+   "name": "The translation so far",
+   "say": "The second half writes in German, one word at a time. Each step starts from the word it wrote last and from what it found the last time it looked back.",
+   "term": "Decoder input, with input feeding",
+   "looks": "words",
+   "shows": "german",
+   "lane": 1,
+   "quote": "are concatenated with inputs at the next time steps",
+   "page": 5
+  },
+  {
+   "id": "write",
+   "name": "Write word by word",
+   "say": "Four more layers work out what to say next. The top one holds the writer's thought of the moment, which decides where it looks.",
+   "term": "Stacking LSTM decoder",
+   "looks": "plate",
+   "shows": "german",
+   "lane": 1,
+   "in": "write",
+   "quote": "Our stacking LSTM models have 4 layers, each with 1000 cells",
+   "page": 5
+  },
+  {
+   "id": "over",
+   "name": "The bridge between languages",
+   "say": "The record the reader kept for each English word, from its top layer, is laid out for the writer to consult.",
+   "term": "Source hidden states at the top layer",
+   "looks": "bridge",
+   "joins": [
+    [
+     "read",
+     "look-all"
+    ],
+    [
+     "read",
+     "look-m"
+    ],
+    [
+     "read",
+     "look-p"
+    ]
+   ],
+   "quote": "we simply use hidden states at the top LSTM layers in both the encoder and decoder",
+   "page": 3
+  },
+  {
+   "id": "look-all",
+   "name": "Consider every word",
+   "say": "Before each German word, the writer turns back to the English sentence. Here every English word is weighed, however long the sentence is.",
+   "term": "Global attention",
+   "looks": "heads",
+   "shows": "english",
+   "lane": 1,
+   "note": "all the English words",
+   "when": {
+    "where": [
+     1
+    ]
+   },
+   "quote": "consider all the hidden states of the encoder when deriving the context vector",
+   "page": 3
+  },
+  {
+   "id": "look-m",
+   "name": "Consider a window, straight across",
+   "say": "The writer weighs only a few English words: up to ten either side of the place it has reached in the German. This assumes the two sentences run in step.",
+   "term": "Local attention, monotonic alignment (local-m)",
+   "looks": "heads",
+   "shows": "english",
+   "lane": 1,
+   "note": "ten words either side",
+   "when": {
+    "where": [
+     2
+    ]
+   },
+   "quote": "assuming that source and target sequences are roughly monotonically aligned",
+   "page": 4
+  },
+  {
+   "id": "look-p",
+   "name": "Consider a window it picks",
+   "say": "The writer first guesses where in the English sentence to look. Then it weighs only the words up to ten either side of that spot, the nearest ones most.",
+   "term": "Local attention, predictive alignment (local-p)",
+   "looks": "heads",
+   "shows": "english",
+   "lane": 1,
+   "note": "ten words either side",
+   "when": {
+    "where": [
+     3
+    ]
+   },
+   "quote": "our model predicts an aligned position",
+   "page": 4
+  },
+  {
+   "id": "match-dot",
+   "name": "Score each word by direct comparison",
+   "say": "The writer's thought and the record of an English word are multiplied number by number and added up. Words that score high count most in what is handed on.",
+   "term": "Alignment function: dot",
+   "looks": "plate",
+   "shows": "english",
+   "lane": 1,
+   "when": {
+    "score": [
+     1
+    ]
+   },
+   "quote": "the content-based dot product",
+   "page": 7
+  },
+  {
+   "id": "match-gen",
+   "name": "Score each word through a learned table",
+   "say": "The writer's thought is compared with the record of an English word through a table of numbers learned in training. Words that score high count most in what is handed on.",
+   "term": "Alignment function: general",
+   "looks": "plate",
+   "shows": "english",
+   "lane": 1,
+   "when": {
+    "score": [
+     2
+    ]
+   },
+   "quote": "general is better for the local attention",
+   "page": 8
+  },
+  {
+   "id": "match-loc",
+   "name": "Score by position alone",
+   "say": "The scores come from the writer's thought alone. It decides which positions to weigh without comparing itself with the English words that stand there.",
+   "term": "Alignment function: location",
+   "looks": "plate",
+   "shows": "english",
+   "lane": 1,
+   "when": {
+    "score": [
+     3
+    ]
+   },
+   "quote": "the alignment scores are computed from solely the target hidden state",
+   "page": 3
+  },
+  {
+   "id": "out",
+   "name": "Choose the next word",
+   "say": "What it found in the English and what it had in mind are blended. Then every German word it knows gets a chance, and a likely one is written down.",
+   "term": "Attentional hidden state and softmax",
+   "looks": "bars",
+   "lane": 1,
+   "quote": "fed through the softmax layer to produce the predictive distribution",
+   "page": 3
+  }
+ ],
+ "repeats": {
+  "read": 4,
+  "write": 4
+ },
+ "knobs": [
+  {
+   "key": "where",
+   "name": "Where it looks",
+   "hint": "how much of the English sentence",
+   "options": [
+    [
+     1,
+     "Every word"
+    ],
+    [
+     2,
+     "Window, straight across"
+    ],
+    [
+     3,
+     "Window it picks"
+    ]
+   ],
+   "why": {
+    "say": "The paper found that a window the model picks for itself gave the best translations, when paired with the learned table. It reports this as a result and gives no reason.",
+    "quote": "Among the different models, the local attention model with predictive alignments (local-p) is best, both in terms of perplexities and BLEU.",
+    "page": 8
+   }
+  },
+  {
+   "key": "score",
+   "name": "How it scores a match",
+   "hint": "between its thought and a word",
+   "options": [
+    [
+     1,
+     "Direct comparison"
+    ],
+    [
+     2,
+     "Learned table"
+    ],
+    [
+     3,
+     "Position alone"
+    ]
+   ],
+   "why": {
+    "say": "The paper found direct comparison works well when looking at every word, and the learned table is better with a window. It reports this as a result and gives no reason.",
+    "quote": "It is interesting to observe that dot works well for the global attention and general is better for the local attention.",
+    "page": 8
+   }
+  }
+ ],
+ "start": {
+  "where": 3,
+  "score": 2
+ },
+ "measures": [
+  {
+   "key": "bleu",
+   "name": "Translation score",
+   "unit": "BLEU, up to 100",
+   "better": "higher"
+  },
+  {
+   "key": "unk",
+   "name": "The same, with unknown words patched afterwards",
+   "unit": "BLEU, up to 100",
+   "better": "higher"
+  },
+  {
+   "key": "ppl",
+   "name": "How surprised it is by the right translation",
+   "unit": "perplexity",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "bleu": 19,
+    "unk": 20.9,
+    "ppl": 5.9
+   },
+   "where": "Table 4",
+   "quote": "local-p (general) 5.9 19 20.9 (+1.9)",
+   "page": 8
+  },
+  {
+   "pick": {
+    "score": 1
+   },
+   "values": {
+    "bleu": 18,
+    "unk": 19.6,
+    "ppl": 6.6
+   },
+   "where": "Table 4",
+   "quote": "local-p (dot) 6.6 18.0 19.6 (+1.9)",
+   "page": 8
+  },
+  {
+   "pick": {
+    "where": 2
+   },
+   "values": {
+    "bleu": 18.6,
+    "unk": 20.4,
+    "ppl": 6.2
+   },
+   "where": "Table 4",
+   "quote": "local-m (general) 6.2 18.6 20.4 (+1.8)",
+   "page": 8
+  },
+  {
+   "pick": {
+    "where": 1
+   },
+   "values": {
+    "bleu": 17.3,
+    "unk": 19.1,
+    "ppl": 6.1
+   },
+   "where": "Table 4",
+   "quote": "global (general) 6.1 17.3 19.1 (+1.8)",
+   "page": 8
+  },
+  {
+   "pick": {
+    "where": 1,
+    "score": 1
+   },
+   "values": {
+    "bleu": 18.6,
+    "unk": 20.5,
+    "ppl": 6.1
+   },
+   "where": "Table 4",
+   "quote": "global (dot) 6.1 18.6 20.5 (+1.9)",
+   "page": 8
+  },
+  {
+   "pick": {
+    "where": 1,
+    "score": 3
+   },
+   "values": {
+    "bleu": 18.1,
+    "unk": 19.3,
+    "ppl": 6.4
+   },
+   "where": "Table 4",
+   "quote": "global (location) 6.4 18.1 19.3 (+1.2)",
+   "page": 8
+  }
+ ],
+ "live": "recurrent",
+ "side": -0.85,
+ "tilt": 0.36
+}

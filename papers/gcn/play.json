@@ -1,0 +1,150 @@
+{
+ "slug": "gcn",
+ "title": "Semi-Supervised Classification with Graph Convolutional Networks",
+ "authors": "Thomas N. Kipf and Max Welling",
+ "year": 2016,
+ "arxiv": "1609.02907",
+ "plain": "You are known by your friends",
+ "hook": "Which topic is a paper about? Its own words help. The papers it is linked to help a lot more.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "Papers and their links",
+   "say": "Each ball is a paper, and it only knows its own words. The lines show which papers cite each other.",
+   "term": "Graph with node features",
+   "looks": "net",
+   "quote": "The datasets contain sparse bag-of-words feature vectors for each document and a list of citation links between documents",
+   "page": 6,
+   "deep": 0,
+   "count": [
+    1,
+    "links"
+   ]
+  },
+  {
+   "id": "one",
+   "name": "Ask your neighbours",
+   "say": "Every paper blends its own numbers with those of the papers it is linked to. Papers on one topic start to look alike.",
+   "term": "First graph convolution",
+   "looks": "net",
+   "quote": "we consider a two-layer GCN for semi-supervised node classification",
+   "page": 3,
+   "deep": 0.55,
+   "count": [
+    1,
+    "links"
+   ],
+   "off": [
+    "links",
+    0
+   ]
+  },
+  {
+   "id": "two",
+   "name": "Ask once more",
+   "say": "The second round brings news from the neighbours' neighbours. Now the topics come apart.",
+   "term": "Second graph convolution",
+   "looks": "net",
+   "quote": "nodes that are at maximum K steps away from the central node",
+   "page": 2,
+   "deep": 1,
+   "count": [
+    1,
+    "links"
+   ],
+   "off": [
+    "links",
+    0
+   ]
+  },
+  {
+   "id": "out",
+   "name": "Name the topic",
+   "say": "Each paper gets a score for every topic. Only a few papers had their topic given to learn from.",
+   "term": "Softmax for every node",
+   "looks": "bars",
+   "quote": "is applied row-wise. For semi-supervised multi- class classification",
+   "page": 4
+  }
+ ],
+ "sure": {
+  "kind": "mean",
+  "say": "Each number is the average of 100 training runs.",
+  "quote": "Reported numbers denote mean classification accuracy for 100 repeated runs with random weight matrix initializations.",
+  "page": 7
+ },
+ "knobs": [
+  {
+   "key": "links",
+   "name": "Links",
+   "hint": "between papers",
+   "options": [
+    [
+     0,
+     "Out"
+    ],
+    [
+     1,
+     "In"
+    ]
+   ],
+   "why": {
+    "say": "The links carry clues that a paper's own words do not. The authors expected a model that reads both to do especially well in such cases, like papers that cite each other.",
+    "quote": "We expect this setting to be especially powerful in scenarios where the adjacency matrix contains information not present in the data X, such as citation links between documents in a citation network or relations in a knowledge graph",
+    "page": 3
+   }
+  }
+ ],
+ "start": {
+  "links": 1
+ },
+ "measures": [
+  {
+   "key": "cora",
+   "name": "Papers sorted right, Cora",
+   "unit": "in 100",
+   "better": "higher"
+  },
+  {
+   "key": "cite",
+   "name": "The same, Citeseer",
+   "unit": "in 100",
+   "better": "higher"
+  },
+  {
+   "key": "pub",
+   "name": "The same, Pubmed",
+   "unit": "in 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "cite": 70.3,
+    "cora": 81.5,
+    "pub": 79.0
+   },
+   "where": "Table 3",
+   "quote": "70.3 81.5 79.0 1st-order term only",
+   "page": 7
+  },
+  {
+   "pick": {
+    "links": 0
+   },
+   "values": {
+    "cite": 46.5,
+    "cora": 55.1,
+    "pub": 71.4
+   },
+   "where": "Table 3",
+   "quote": "46.5 55.1 71.4",
+   "page": 7
+  }
+ ],
+ "live": "graph",
+ "side": -0.7,
+ "tilt": 0.24
+}

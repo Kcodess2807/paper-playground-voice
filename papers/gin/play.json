@@ -1,0 +1,240 @@
+{
+ "slug": "gin",
+ "title": "How Powerful are Graph Neural Networks?",
+ "authors": "Keyulu Xu and 3 others",
+ "year": 2018,
+ "arxiv": "1810.00826",
+ "plain": "Why adding beats averaging",
+ "hook": "To tell two networks apart, every point in them asks its neighbours. Add up what they say and the shape shows. Average it, and the shape can vanish.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A network goes in",
+   "say": "Each ball is a person in an online discussion, each line a reply. Every ball starts out the same, so only the shape can tell one discussion from another.",
+   "term": "Graph with identical node features",
+   "looks": "net",
+   "quote": "for the REDDIT datasets, we set all node feature vectors to be the same",
+   "page": 8,
+   "deep": 0
+  },
+  {
+   "id": "sum",
+   "name": "Add up your neighbours",
+   "say": "Every ball adds its neighbours' numbers to its own. A ball with three neighbours now differs from a ball with two, so the shape begins to show.",
+   "term": "Sum aggregation",
+   "looks": "net",
+   "quote": "the sum aggregator distinguishes the structures because",
+   "page": 7,
+   "deep": 0.8,
+   "in": "round",
+   "when": {
+    "gather": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "mean",
+   "name": "Average your neighbours",
+   "say": "Every ball takes the average of its neighbours. If all balls start the same, the average is the same again and the shape never shows. Atoms differ, so chemicals suffer less.",
+   "term": "Mean aggregation",
+   "looks": "net",
+   "quote": "mean and max-pooling aggregators fail to capture any structural information",
+   "page": 7,
+   "deep": 0,
+   "in": "round",
+   "when": {
+    "gather": [
+     2
+    ]
+   }
+  },
+  {
+   "id": "two",
+   "name": "Then think, in two layers",
+   "say": "Each ball runs its new numbers through a small network of two layers. With adding, this can keep every different neighbourhood apart. Four such rounds follow each other.",
+   "term": "Multi-layer perceptron",
+   "looks": "plate",
+   "quote": "5 GNN layers (including the input layer) are applied, and all MLPs have 2 layers",
+   "page": 9,
+   "in": "round",
+   "when": {
+    "brain": [
+     2
+    ]
+   }
+  },
+  {
+   "id": "two2",
+   "like": "two",
+   "in": "round"
+  },
+  {
+   "id": "one",
+   "name": "Then think, in one layer",
+   "say": "Each ball runs its new numbers through a single layer, as many earlier designs did. The paper shows that some neighbourhoods can then never be told apart.",
+   "term": "1-layer perceptron",
+   "looks": "plate",
+   "quote": "models with 1-layer perceptrons can never distinguish",
+   "page": 6,
+   "in": "round",
+   "when": {
+    "brain": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "pool",
+   "name": "Pool the whole network",
+   "say": "All the balls are pooled into one list of numbers for the whole network. The paper does this after every round and keeps all the lists, early and late.",
+   "term": "Graph-level readout",
+   "looks": "sheets",
+   "quote": "graph representations concatenated across all iterations/layers of GIN",
+   "page": 6,
+   "side": 16,
+   "deep": 64,
+   "note": "a list from every round"
+  },
+  {
+   "id": "out",
+   "name": "Name the kind of network",
+   "say": "One score for each kind of discussion the network could be. The highest wins.",
+   "term": "Graph classification",
+   "looks": "bars",
+   "quote": "The task is to classify each graph to a community or a subreddit it belongs to",
+   "page": 17
+  }
+ ],
+ "repeats": {
+  "round": 4
+ },
+ "sure": {
+  "kind": "spread",
+  "say": "Each number is the average over 10 different splits of the data into training and testing parts, and the paper gives the spread across them.",
+  "quote": "We report the average and standard deviation of validation accuracies across the 10 folds within the cross-validation.",
+  "page": 9
+ },
+ "knobs": [
+  {
+   "key": "gather",
+   "name": "Gathering",
+   "hint": "how a ball hears its neighbours",
+   "options": [
+    [
+     1,
+     "Add up"
+    ],
+    [
+     2,
+     "Average"
+    ]
+   ],
+   "why": {
+    "say": "In the discussions every ball starts out the same. The average of identical neighbours is the same again, so the shape never shows. A sum changes with how many neighbours a ball has.",
+    "quote": "When performing neighborhood aggregation, the mean or maximum over f(a) remains f(a) and, by induction, we always obtain the same node representation everywhere. Thus, in this case mean and max-pooling aggregators fail to capture any structural information",
+    "page": 7
+   }
+  },
+  {
+   "key": "brain",
+   "name": "Thinking",
+   "hint": "layers after each gathering",
+   "options": [
+    [
+     2,
+     "Two layers"
+    ],
+    [
+     1,
+     "One layer"
+    ]
+   ],
+   "why": {
+    "say": "The paper proves that with a single layer there are different neighbourhoods the model can never tell apart, however it is trained. Two layers can learn to keep them apart.",
+    "quote": "Lemma 7 suggests that there are indeed network neighborhoods (multisets) that models with 1-layer perceptrons can never distinguish",
+    "page": 6
+   }
+  }
+ ],
+ "start": {
+  "gather": 1,
+  "brain": 2
+ },
+ "measures": [
+  {
+   "key": "rb",
+   "name": "Discussions sorted right, 2 kinds",
+   "unit": "in 100",
+   "better": "higher"
+  },
+  {
+   "key": "rm",
+   "name": "The same, 5 kinds",
+   "unit": "in 100",
+   "better": "higher"
+  },
+  {
+   "key": "nci",
+   "name": "Chemicals sorted right, 2 kinds",
+   "unit": "in 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "rb": 92.4,
+    "rm": 57.5,
+    "nci": 82.7
+   },
+   "where": "Table 1",
+   "quote": "SUM–MLP (GIN-0) 75.1 ± 5.1 52.3 ± 2.8 92.4 ± 2.5 57.5 ± 1.5 80.2 ± 1.9 89.4 ± 5.6 76.2 ± 2.8 64.6 ± 7.0 82.7 ± 1.7",
+   "page": 10
+  },
+  {
+   "pick": {
+    "brain": 1
+   },
+   "values": {
+    "rb": 90.0,
+    "rm": 55.1,
+    "nci": 82.0
+   },
+   "where": "Table 1",
+   "quote": "SUM–1-LAYER 74.1 ± 5.0 52.2 ± 2.4 90.0 ± 2.7 55.1 ± 1.6 80.6 ± 1.9 90.0 ± 8.8 76.2 ± 2.6 63.1 ± 5.7 82.0 ± 1.5",
+   "page": 10
+  },
+  {
+   "pick": {
+    "gather": 2
+   },
+   "values": {
+    "rb": 50.0,
+    "rm": 20.0,
+    "nci": 80.9
+   },
+   "where": "Table 1",
+   "quote": "MEAN–MLP 73.7 ± 3.7 52.3 ± 3.1 50.0 ± 0.0 20.0 ± 0.0 79.2 ± 2.3 83.5 ± 6.3 75.5 ± 3.4 66.6 ± 6.9 80.9 ± 1.8",
+   "page": 10
+  },
+  {
+   "pick": {
+    "gather": 2,
+    "brain": 1
+   },
+   "values": {
+    "rb": 50.0,
+    "rm": 20.0,
+    "nci": 80.2
+   },
+   "where": "Table 1",
+   "quote": "MEAN–1-LAYER (GCN) 74.0 ± 3.4 51.9 ± 3.8 50.0 ± 0.0 20.0 ± 0.0 79.0 ± 1.8 85.6 ± 5.8 76.0 ± 3.2 64.2 ± 4.3 80.2 ± 2.0",
+   "page": 10
+  }
+ ],
+ "live": "graph",
+ "side": -0.7,
+ "tilt": 0.24
+}

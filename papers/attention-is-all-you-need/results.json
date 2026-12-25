@@ -1,0 +1,13 @@
+{
+  "base": { "layers": 6, "heads": 8 },
+  "results": [
+    { "config": { "layers": 6, "heads": 8 }, "bleu": 25.8, "perplexity": 4.92, "paramsM": 65, "label": "From the paper", "source": "Table 3, base" },
+    { "config": { "layers": 2, "heads": 8 }, "bleu": 23.7, "perplexity": 6.11, "paramsM": 36, "label": "From the paper", "source": "Table 3, rows (C)" },
+    { "config": { "layers": 4, "heads": 8 }, "bleu": 25.3, "perplexity": 5.19, "paramsM": 50, "label": "From the paper", "source": "Table 3, rows (C)" },
+    { "config": { "layers": 8, "heads": 8 }, "bleu": 25.5, "perplexity": 4.88, "paramsM": 80, "label": "From the paper", "source": "Table 3, rows (C)" },
+    { "config": { "layers": 6, "heads": 1 }, "bleu": 24.9, "perplexity": 5.29, "label": "From the paper", "source": "Table 3, rows (A)" },
+    { "config": { "layers": 6, "heads": 4 }, "bleu": 25.5, "perplexity": 5.0, "label": "From the paper", "source": "Table 3, rows (A)" },
+    { "config": { "layers": 6, "heads": 16 }, "bleu": 25.8, "perplexity": 4.91, "label": "From the paper", "source": "Table 3, rows (A)" },
+    { "config": { "layers": 6, "heads": 32 }, "bleu": 25.4, "perplexity": 5.01, "label": "From the paper", "source": "Table 3, rows (A)" }
+  ]
+}

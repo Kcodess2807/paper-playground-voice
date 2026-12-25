@@ -1,0 +1,611 @@
+{
+ "slug": "mobilenetv2",
+ "title": "MobileNetV2: Inverted Residuals and Linear Bottlenecks",
+ "authors": "Mark Sandler and 4 others",
+ "year": 2018,
+ "arxiv": "1801.04381",
+ "plain": "Thin, wide, thin again",
+ "hook": "A phone network that keeps its notes short, and only spreads them out while it is working on them.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A photo goes in",
+   "say": "It starts as a grid of coloured dots, each one just three numbers: red, green and blue.",
+   "term": "Input image, 224 × 224",
+   "looks": "picture",
+   "quote": "mary network (width multiplier 1, 224 × 224), has a",
+   "page": 4,
+   "shows": "cat",
+   "side": 224,
+   "deep": 3
+  },
+  {
+   "id": "first",
+   "name": "A first look",
+   "say": "A window slides over the photo and looks for simple patterns, such as edges.",
+   "term": "Convolution, stride 2",
+   "looks": "slab",
+   "quote": "initial fully convolution layer with 32 filters",
+   "page": 4,
+   "side": 112,
+   "deep": [
+    32,
+    "width"
+   ],
+   "window": 3
+  },
+  {
+   "id": "s1.each",
+   "like": "s2.each",
+   "side": 112,
+   "deep": [
+    32,
+    "width"
+   ],
+   "window": 3,
+   "in": "g1"
+  },
+  {
+   "id": "s1.down",
+   "like": "s2.down",
+   "side": 112,
+   "deep": [
+    16,
+    "width"
+   ],
+   "window": 1,
+   "in": "g1"
+  },
+  {
+   "id": "s2.up",
+   "name": "Spread it out",
+   "say": "Thin layers save memory but are hard to work with. So the network first spreads them into six times as many.",
+   "term": "Expansion layer",
+   "looks": "slab",
+   "quote": "representation which is first expanded to high dimension",
+   "page": 1,
+   "side": 112,
+   "deep": [
+    96,
+    "width"
+   ],
+   "window": 1,
+   "in": "g2"
+  },
+  {
+   "id": "s2.each",
+   "name": "Look at each layer alone",
+   "say": "Every layer gets its own small window. Nothing is mixed yet, which makes this step very cheap.",
+   "term": "Depthwise convolution",
+   "looks": "sheets",
+   "quote": "filtered with a lightweight depthwise convolution",
+   "page": 1,
+   "side": 56,
+   "deep": [
+    96,
+    "width"
+   ],
+   "window": 3,
+   "in": "g2"
+  },
+  {
+   "id": "s2.down",
+   "name": "Squeeze it back",
+   "say": "The result is packed into a few layers again. Shortcuts join these thin slices, not the thick ones, so little has to be stored.",
+   "term": "Linear bottleneck",
+   "looks": "slab",
+   "quote": "the shortcut connections are between the thin bottleneck layers",
+   "page": 1,
+   "side": 56,
+   "deep": [
+    24,
+    "width"
+   ],
+   "window": 1,
+   "in": "g2"
+  },
+  {
+   "id": "s3.up",
+   "like": "s2.up",
+   "side": 56,
+   "deep": [
+    144,
+    "width"
+   ],
+   "window": 1,
+   "in": "g3"
+  },
+  {
+   "id": "s3.each",
+   "like": "s2.each",
+   "side": 56,
+   "deep": [
+    144,
+    "width"
+   ],
+   "window": 3,
+   "in": "g3"
+  },
+  {
+   "id": "s3.down",
+   "like": "s2.down",
+   "side": 56,
+   "deep": [
+    24,
+    "width"
+   ],
+   "window": 1,
+   "in": "g3"
+  },
+  {
+   "id": "s4.up",
+   "like": "s2.up",
+   "side": 56,
+   "deep": [
+    144,
+    "width"
+   ],
+   "window": 1,
+   "in": "g4"
+  },
+  {
+   "id": "s4.each",
+   "like": "s2.each",
+   "side": 28,
+   "deep": [
+    144,
+    "width"
+   ],
+   "window": 3,
+   "in": "g4"
+  },
+  {
+   "id": "s4.down",
+   "like": "s2.down",
+   "side": 28,
+   "deep": [
+    32,
+    "width"
+   ],
+   "window": 1,
+   "in": "g4"
+  },
+  {
+   "id": "s5.up",
+   "like": "s2.up",
+   "side": 28,
+   "deep": [
+    192,
+    "width"
+   ],
+   "window": 1,
+   "in": "g5"
+  },
+  {
+   "id": "s5.each",
+   "like": "s2.each",
+   "side": 28,
+   "deep": [
+    192,
+    "width"
+   ],
+   "window": 3,
+   "in": "g5"
+  },
+  {
+   "id": "s5.down",
+   "like": "s2.down",
+   "side": 28,
+   "deep": [
+    32,
+    "width"
+   ],
+   "window": 1,
+   "in": "g5"
+  },
+  {
+   "id": "s6.up",
+   "like": "s2.up",
+   "side": 28,
+   "deep": [
+    192,
+    "width"
+   ],
+   "window": 1,
+   "in": "g6"
+  },
+  {
+   "id": "s6.each",
+   "like": "s2.each",
+   "side": 14,
+   "deep": [
+    192,
+    "width"
+   ],
+   "window": 3,
+   "in": "g6"
+  },
+  {
+   "id": "s6.down",
+   "like": "s2.down",
+   "side": 14,
+   "deep": [
+    64,
+    "width"
+   ],
+   "window": 1,
+   "in": "g6"
+  },
+  {
+   "id": "s7.up",
+   "like": "s2.up",
+   "side": 14,
+   "deep": [
+    384,
+    "width"
+   ],
+   "window": 1,
+   "in": "g7"
+  },
+  {
+   "id": "s7.each",
+   "like": "s2.each",
+   "side": 14,
+   "deep": [
+    384,
+    "width"
+   ],
+   "window": 3,
+   "in": "g7"
+  },
+  {
+   "id": "s7.down",
+   "like": "s2.down",
+   "side": 14,
+   "deep": [
+    64,
+    "width"
+   ],
+   "window": 1,
+   "in": "g7"
+  },
+  {
+   "id": "s8.up",
+   "like": "s2.up",
+   "side": 14,
+   "deep": [
+    384,
+    "width"
+   ],
+   "window": 1,
+   "in": "g8"
+  },
+  {
+   "id": "s8.each",
+   "like": "s2.each",
+   "side": 14,
+   "deep": [
+    384,
+    "width"
+   ],
+   "window": 3,
+   "in": "g8"
+  },
+  {
+   "id": "s8.down",
+   "like": "s2.down",
+   "side": 14,
+   "deep": [
+    96,
+    "width"
+   ],
+   "window": 1,
+   "in": "g8"
+  },
+  {
+   "id": "s9.up",
+   "like": "s2.up",
+   "side": 14,
+   "deep": [
+    576,
+    "width"
+   ],
+   "window": 1,
+   "in": "g9"
+  },
+  {
+   "id": "s9.each",
+   "like": "s2.each",
+   "side": 14,
+   "deep": [
+    576,
+    "width"
+   ],
+   "window": 3,
+   "in": "g9"
+  },
+  {
+   "id": "s9.down",
+   "like": "s2.down",
+   "side": 14,
+   "deep": [
+    96,
+    "width"
+   ],
+   "window": 1,
+   "in": "g9"
+  },
+  {
+   "id": "s10.up",
+   "like": "s2.up",
+   "side": 14,
+   "deep": [
+    576,
+    "width"
+   ],
+   "window": 1,
+   "in": "g10"
+  },
+  {
+   "id": "s10.each",
+   "like": "s2.each",
+   "side": 7,
+   "deep": [
+    576,
+    "width"
+   ],
+   "window": 3,
+   "in": "g10"
+  },
+  {
+   "id": "s10.down",
+   "like": "s2.down",
+   "side": 7,
+   "deep": [
+    160,
+    "width"
+   ],
+   "window": 1,
+   "in": "g10"
+  },
+  {
+   "id": "s11.up",
+   "like": "s2.up",
+   "side": 7,
+   "deep": [
+    960,
+    "width"
+   ],
+   "window": 1,
+   "in": "g11"
+  },
+  {
+   "id": "s11.each",
+   "like": "s2.each",
+   "side": 7,
+   "deep": [
+    960,
+    "width"
+   ],
+   "window": 3,
+   "in": "g11"
+  },
+  {
+   "id": "s11.down",
+   "like": "s2.down",
+   "side": 7,
+   "deep": [
+    160,
+    "width"
+   ],
+   "window": 1,
+   "in": "g11"
+  },
+  {
+   "id": "s12.up",
+   "like": "s2.up",
+   "side": 7,
+   "deep": [
+    960,
+    "width"
+   ],
+   "window": 1,
+   "in": "g12"
+  },
+  {
+   "id": "s12.each",
+   "like": "s2.each",
+   "side": 7,
+   "deep": [
+    960,
+    "width"
+   ],
+   "window": 3,
+   "in": "g12"
+  },
+  {
+   "id": "s12.down",
+   "like": "s2.down",
+   "side": 7,
+   "deep": [
+    320,
+    "width"
+   ],
+   "window": 1,
+   "in": "g12"
+  },
+  {
+   "id": "last",
+   "name": "One wide layer",
+   "say": "Just before the answer, the network spreads out once more.",
+   "term": "1 × 1 convolution",
+   "looks": "slab",
+   "quote": "conv2d 1x1 - 1280 1 1",
+   "page": 5,
+   "side": 7,
+   "deep": [
+    1280,
+    "width"
+   ],
+   "window": 1
+  },
+  {
+   "id": "out",
+   "name": "Pick a name",
+   "say": "Every possible name gets a score, and the highest one wins.",
+   "term": "Classifier",
+   "looks": "bars",
+   "quote": "avgpool 7x7",
+   "page": 5
+  }
+ ],
+ "repeats": {
+  "g1": 1,
+  "g2": 1,
+  "g3": 1,
+  "g4": 1,
+  "g5": 2,
+  "g6": 1,
+  "g7": 3,
+  "g8": 1,
+  "g9": 2,
+  "g10": 1,
+  "g11": 2,
+  "g12": 1
+ },
+ "jumps": {
+  "g3": "width",
+  "g5": "width",
+  "g7": "width",
+  "g9": "width",
+  "g11": "width"
+ },
+ "knobs": [
+  {
+   "key": "width",
+   "name": "Width",
+   "hint": "layers everywhere",
+   "options": [
+    [
+     1,
+     "Normal"
+    ],
+    [
+     1.4,
+     "1.4 ×"
+    ]
+   ],
+   "why": {
+    "say": "The paper treats width as a dial. Turning it up buys more photos named right at the price of more work and time, and no deeper reason is given.",
+    "quote": "the input image resolution and width multiplier as tunable hyper parameters, that can be adjusted depending on desired accuracy/performance trade-offs",
+    "page": 4
+   }
+  }
+ ],
+ "start": {
+  "width": 1
+ },
+ "measures": [
+  {
+   "key": "right",
+   "name": "Photos named right",
+   "unit": "in 100",
+   "better": "higher"
+  },
+  {
+   "key": "work",
+   "name": "Work per photo",
+   "unit": "million sums",
+   "better": "lower"
+  },
+  {
+   "key": "time",
+   "name": "Time on a phone",
+   "unit": "thousandths of a second",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "right": 72.0,
+    "work": 300,
+    "time": 75
+   },
+   "where": "Table 4",
+   "quote": "MobileNetV2 72.0 3.4M 300M 75ms",
+   "page": 7
+  },
+  {
+   "pick": {
+    "width": 1.4
+   },
+   "values": {
+    "right": 74.7,
+    "work": 585,
+    "time": 143
+   },
+   "where": "Table 4",
+   "quote": "MobileNetV2 (1.4) 74.7 6.9M 585M 143ms",
+   "page": 7
+  }
+ ],
+ "seen": {
+  "rows": [
+   "first@0",
+   "s1.each@0",
+   "s1.down@0",
+   "s2.up@0",
+   "s2.each@0",
+   "s2.down@0",
+   "s3.up@0",
+   "s3.each@0",
+   "s3.down@0",
+   "s4.up@0",
+   "s4.each@0",
+   "s4.down@0",
+   "s5.up@0",
+   "s5.each@0",
+   "s5.down@0",
+   "s5.up@1",
+   "s5.each@1",
+   "s5.down@1",
+   "s6.up@0",
+   "s6.each@0",
+   "s6.down@0",
+   "s7.up@0",
+   "s7.each@0",
+   "s7.down@0",
+   "s7.up@1",
+   "s7.each@1",
+   "s7.down@1",
+   "s7.up@2",
+   "s7.each@2",
+   "s7.down@2",
+   "s8.up@0",
+   "s8.each@0",
+   "s8.down@0",
+   "s9.up@0",
+   "s9.each@0",
+   "s9.down@0",
+   "s9.up@1",
+   "s9.each@1",
+   "s9.down@1",
+   "s10.up@0",
+   "s10.each@0",
+   "s10.down@0",
+   "s11.up@0",
+   "s11.each@0",
+   "s11.down@0",
+   "s11.up@1",
+   "s11.each@1",
+   "s11.down@1",
+   "s12.up@0",
+   "s12.each@0",
+   "s12.down@0",
+   "last@0"
+  ],
+  "from": "The pictures were recorded from a trained copy of this network (from torchvision), looking at this photo in colour. Its first guess was “Egyptian cat”."
+ }
+}

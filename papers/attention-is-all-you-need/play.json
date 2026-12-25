@@ -1,0 +1,321 @@
+{
+ "slug": "attention-is-all-you-need",
+ "title": "Attention Is All You Need",
+ "authors": "Ashish Vaswani and 7 others",
+ "year": 2017,
+ "arxiv": "1706.03762",
+ "plain": "How AI reads a sentence",
+ "use": "/try/translator",
+ "hook": "The words of a sentence look straight at each other, all at once. Today's chatbots grew out of this design.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A sentence goes in",
+   "say": "Every word becomes a long list of numbers. A pattern is added to each list, so the model knows which word came first.",
+   "term": "Embeddings and positional encoding",
+   "looks": "words",
+   "shows": "english",
+   "quote": "we must inject some information about the relative or absolute position of the tokens in the sequence",
+   "page": 6
+  },
+  {
+   "id": "look",
+   "name": "Words look at each other",
+   "say": "Each word asks all the others: who matters to me? Several heads ask at once, each free to notice something different.",
+   "term": "Multi-head self-attention",
+   "looks": "heads",
+   "shows": "english",
+   "count": [
+    1,
+    "heads"
+   ],
+   "in": "read",
+   "quote": "Multi-head attention allows the model to jointly attend to information from different representation subspaces at different positions",
+   "page": 5
+  },
+  {
+   "id": "think",
+   "name": "Each word thinks alone",
+   "say": "Every word works through what it just heard, by itself. Then the pair of steps repeats, layer after layer.",
+   "term": "Position-wise feed-forward network",
+   "looks": "plate",
+   "shows": "english",
+   "in": "read",
+   "quote": "feed-forward network, which is applied to each position separately and identically",
+   "page": 5
+  },
+  {
+   "id": "so-far",
+   "name": "The translation so far",
+   "say": "The second half writes in German, one word at a time. It starts from the words it has already written.",
+   "term": "Decoder input",
+   "looks": "words",
+   "shows": "german",
+   "lane": 1,
+   "quote": "The decoder is also composed of a stack of N = 6 identical layers",
+   "page": 3
+  },
+  {
+   "id": "back",
+   "name": "Look back, never ahead",
+   "say": "The written words look at each other too. They may only look back, because the next word doesn't exist yet.",
+   "term": "Masked self-attention",
+   "looks": "heads",
+   "shows": "german",
+   "count": [
+    1,
+    "heads"
+   ],
+   "lane": 1,
+   "in": "write",
+   "quote": "prevent positions from attending to subsequent positions",
+   "page": 3
+  },
+  {
+   "id": "cross",
+   "name": "Check the English",
+   "say": "Here each German word looks across at the whole English sentence, to find what to translate next.",
+   "term": "Encoder-decoder attention",
+   "looks": "heads",
+   "shows": "german",
+   "count": [
+    1,
+    "heads"
+   ],
+   "lane": 1,
+   "in": "write",
+   "quote": "This allows every position in the decoder to attend over all positions in the input sequence",
+   "page": 5
+  },
+  {
+   "id": "think2",
+   "like": "think",
+   "shows": "german",
+   "lane": 1,
+   "in": "write"
+  },
+  {
+   "id": "over",
+   "name": "The bridge between languages",
+   "say": "What the reading half understood is handed to every layer of the writing half.",
+   "term": "Keys and values from the encoder",
+   "looks": "bridge",
+   "joins": [
+    [
+     "think",
+     "cross"
+    ]
+   ],
+   "quote": "the memory keys and values come from the output of the encoder",
+   "page": 5
+  },
+  {
+   "id": "out",
+   "name": "Choose the next word",
+   "say": "Every word it knows gets a chance. The model adds a likely one to the translation, then goes round again.",
+   "term": "Softmax",
+   "looks": "bars",
+   "lane": 1,
+   "quote": "softmax function to convert the decoder output to predicted next-token probabilities",
+   "page": 5
+  }
+ ],
+ "repeats": {
+  "read": [
+   1,
+   "layers"
+  ],
+  "write": [
+   1,
+   "layers"
+  ]
+ },
+ "knobs": [
+  {
+   "key": "layers",
+   "name": "Layers",
+   "hint": "rounds of looking and thinking",
+   "options": [
+    [
+     2,
+     "2"
+    ],
+    [
+     4,
+     "4"
+    ],
+    [
+     6,
+     "6"
+    ],
+    [
+     8,
+     "8"
+    ]
+   ],
+   "why": {
+    "say": "The paper gives no reason. It only notes that bigger models did better, as it expected. In its own table, though, 8 layers score a little below 6.",
+    "quote": "We further observe in rows (C) and (D) that, as expected, bigger models are better, and dropout is very helpful in avoiding over-fitting",
+    "page": 9
+   }
+  },
+  {
+   "key": "heads",
+   "name": "Heads",
+   "hint": "looks at the same time",
+   "options": [
+    [
+     1,
+     "1"
+    ],
+    [
+     4,
+     "4"
+    ],
+    [
+     8,
+     "8"
+    ],
+    [
+     16,
+     "16"
+    ],
+    [
+     32,
+     "32"
+    ]
+   ],
+   "why": {
+    "say": "With one head, a word must blend all it sees into one look. Several heads let it notice different things at once. The paper found too many heads hurt as well, and gives no reason.",
+    "quote": "Multi-head attention allows the model to jointly attend to information from different representation subspaces at different positions. With a single attention head, averaging inhibits this.",
+    "page": 5
+   }
+  }
+ ],
+ "start": {
+  "layers": 6,
+  "heads": 8
+ },
+ "measures": [
+  {
+   "key": "bleu",
+   "name": "Translation score",
+   "unit": "BLEU",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "bleu": 25.8
+   },
+   "where": "Table 3",
+   "quote": "base 6 512 2048 8 64 64 0.1 0.1 100K 4.92 25.8 65",
+   "page": 9
+  },
+  {
+   "pick": {
+    "heads": 1
+   },
+   "values": {
+    "bleu": 24.9
+   },
+   "where": "Table 3 (A)",
+   "quote": "(A) 1 512 512 5.29 24.9",
+   "page": 9
+  },
+  {
+   "pick": {
+    "heads": 4
+   },
+   "values": {
+    "bleu": 25.5
+   },
+   "where": "Table 3 (A)",
+   "quote": "4 128 128 5.00 25.5",
+   "page": 9
+  },
+  {
+   "pick": {
+    "heads": 16
+   },
+   "values": {
+    "bleu": 25.8
+   },
+   "where": "Table 3 (A)",
+   "quote": "16 32 32 4.91 25.8",
+   "page": 9
+  },
+  {
+   "pick": {
+    "heads": 32
+   },
+   "values": {
+    "bleu": 25.4
+   },
+   "where": "Table 3 (A)",
+   "quote": "32 16 16 5.01 25.4",
+   "page": 9
+  },
+  {
+   "pick": {
+    "layers": 2
+   },
+   "values": {
+    "bleu": 23.7
+   },
+   "where": "Table 3 (C)",
+   "quote": "(C) 2 6.11 23.7 36",
+   "page": 9
+  },
+  {
+   "pick": {
+    "layers": 4
+   },
+   "values": {
+    "bleu": 25.3
+   },
+   "where": "Table 3 (C)",
+   "quote": "4 5.19 25.3 50",
+   "page": 9
+  },
+  {
+   "pick": {
+    "layers": 8
+   },
+   "values": {
+    "bleu": 25.5
+   },
+   "where": "Table 3 (C)",
+   "quote": "8 4.88 25.5 80",
+   "page": 9
+  }
+ ],
+ "live": "transformer",
+ "side": -0.85,
+ "tilt": 0.36,
+ "seen": {
+  "rows": [
+   "look@0",
+   "back@0",
+   "cross@0",
+   "look@1",
+   "back@1",
+   "cross@1",
+   "look@2",
+   "back@2",
+   "cross@2",
+   "look@3",
+   "back@3",
+   "cross@3",
+   "look@4",
+   "back@4",
+   "cross@4",
+   "look@5",
+   "back@5",
+   "cross@5"
+  ],
+  "from": "The pictures were recorded from a trained English to German translator with the same 6 layers and 8 heads (Helsinki-NLP opus-mt, CC BY 4.0)."
+ }
+}

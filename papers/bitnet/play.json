@@ -1,0 +1,244 @@
+{
+ "slug": "bitnet",
+ "title": "The Era of 1-bit LLMs: All Large Language Models are in 1.58 Bits",
+ "authors": "Shuming Ma and 9 others",
+ "year": 2024,
+ "arxiv": "2402.17764",
+ "plain": "A language model made of −1, 0 and +1",
+ "hook": "Every weight in a language model is normally a long fraction. Here each one is only minus one, zero or plus one, and the model still keeps up.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A sentence goes in",
+   "say": "A piece of text with the next word missing. The table that turns words into numbers keeps its fractions. Only the layers after it are rounded.",
+   "term": "Embedding, kept at full precision",
+   "looks": "words",
+   "quote": "the embedding remains full precision",
+   "page": 4,
+   "shows": "next"
+  },
+  {
+   "id": "round",
+   "name": "Round every weight",
+   "say": "Each table of weights is divided by its average size, then every weight is rounded to minus one, zero or plus one. The speckles stand for the three values.",
+   "term": "Absmean quantization",
+   "looks": "picture",
+   "quote": "It first scales the weight matrix by its average absolute value, and then round each value to the nearest integer among {-1, 0, +1}",
+   "page": 2,
+   "shows": "noise",
+   "side": 32,
+   "note": "three values only",
+   "in": "layer",
+   "when": {
+    "w": [
+     2
+    ]
+   },
+   "off": [
+    "w",
+    16
+   ]
+  },
+  {
+   "id": "look",
+   "name": "Look back",
+   "say": "Every word looks at the words before it, never ahead. With weights this simple, the sums behind it need almost no multiplying: only adding and taking away.",
+   "term": "Transformer with BitLinear layers",
+   "looks": "heads",
+   "quote": "which requires almost no multiplication operations for matrix multiplication",
+   "page": 2,
+   "shows": "next",
+   "note": "built like LLaMA",
+   "in": "layer"
+  },
+  {
+   "id": "think",
+   "name": "Each word thinks alone",
+   "say": "Every word works through what it just heard, then the pair of steps repeats, layer after layer. The model is trained this way from the start, not rounded afterwards.",
+   "term": "BitLinear in place of nn.Linear",
+   "looks": "plate",
+   "quote": "It is trained from scratch, with 1.58-bit weights and 8-bit activations",
+   "page": 2,
+   "shows": "next",
+   "in": "layer"
+  },
+  {
+   "id": "out",
+   "name": "Guess the next word",
+   "say": "Every word it knows gets a chance. The score is how surprised the model is by the real next word, so lower is better.",
+   "term": "Perplexity",
+   "looks": "bars",
+   "quote": "We also reported the validation perplexity on the WikiText2 [MXBS16] and C4 [RSR+19] datasets",
+   "page": 3
+  }
+ ],
+ "knobs": [
+  {
+   "key": "w",
+   "name": "Weights",
+   "hint": "the values each one can take",
+   "options": [
+    [
+     16,
+     "Any fraction"
+    ],
+    [
+     2,
+     "−1, 0 or +1"
+    ]
+   ],
+   "why": {
+    "say": "The paper gives no cause for the score staying so close. It credits the zero for part of it: a weight of zero switches a link off, so the model can ignore what does not matter.",
+    "quote": "its modeling capability is stronger due to its explicit support for feature filtering, made possible by the inclusion of 0 in the model weights",
+    "page": 2
+   }
+  },
+  {
+   "key": "size",
+   "name": "Size",
+   "hint": "numbers it learned",
+   "options": [
+    [
+     1,
+     "700M"
+    ],
+    [
+     2,
+     "1.3B"
+    ],
+    [
+     3,
+     "3B"
+    ],
+    [
+     4,
+     "3.9B"
+    ]
+   ],
+   "why": {
+    "say": "The paper found that the rounded model starts to match the full one at 3B. Below that it is a little behind. It gives no cause.",
+    "quote": "BitNet b1.58 starts to match full precision LLaMA LLM at 3B model size in terms of perplexity",
+    "page": 3
+   }
+  }
+ ],
+ "start": {
+  "w": 2,
+  "size": 3
+ },
+ "measures": [
+  {
+   "key": "ppl",
+   "name": "How surprised it is by the next word",
+   "unit": "perplexity",
+   "better": "lower"
+  },
+  {
+   "key": "mem",
+   "name": "Memory it needs",
+   "unit": "gigabytes",
+   "better": "lower"
+  },
+  {
+   "key": "time",
+   "name": "Time to write one piece of a word",
+   "unit": "milliseconds",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {
+    "w": 16,
+    "size": 1
+   },
+   "values": {
+    "ppl": 12.33,
+    "mem": 2.08,
+    "time": 1.18
+   },
+   "where": "Table 1",
+   "quote": "LLaMA LLM 700M 2.08 (1.00x) 1.18 (1.00x) 12.33",
+   "page": 3
+  },
+  {
+   "pick": {
+    "size": 1
+   },
+   "values": {
+    "ppl": 12.87,
+    "mem": 0.8,
+    "time": 0.96
+   },
+   "where": "Table 1",
+   "quote": "BitNet b1.58 700M 0.80 (2.60x) 0.96 (1.23x) 12.87",
+   "page": 3
+  },
+  {
+   "pick": {
+    "w": 16,
+    "size": 2
+   },
+   "values": {
+    "ppl": 11.25,
+    "mem": 3.34,
+    "time": 1.62
+   },
+   "where": "Table 1",
+   "quote": "LLaMA LLM 1.3B 3.34 (1.00x) 1.62 (1.00x) 11.25",
+   "page": 3
+  },
+  {
+   "pick": {
+    "size": 2
+   },
+   "values": {
+    "ppl": 11.29,
+    "mem": 1.14,
+    "time": 0.97
+   },
+   "where": "Table 1",
+   "quote": "BitNet b1.58 1.3B 1.14 (2.93x) 0.97 (1.67x) 11.29",
+   "page": 3
+  },
+  {
+   "pick": {
+    "w": 16
+   },
+   "values": {
+    "ppl": 10.04,
+    "mem": 7.89,
+    "time": 5.07
+   },
+   "where": "Table 1",
+   "quote": "LLaMA LLM 3B 7.89 (1.00x) 5.07 (1.00x) 10.04",
+   "page": 3
+  },
+  {
+   "pick": {},
+   "values": {
+    "ppl": 9.91,
+    "mem": 2.22,
+    "time": 1.87
+   },
+   "where": "Table 1",
+   "quote": "BitNet b1.58 3B 2.22 (3.55x) 1.87 (2.71x) 9.91",
+   "page": 3
+  },
+  {
+   "pick": {
+    "size": 4
+   },
+   "values": {
+    "ppl": 9.62,
+    "mem": 2.38,
+    "time": 2.11
+   },
+   "where": "Table 1",
+   "quote": "BitNet b1.58 3.9B 2.38 (3.32x) 2.11 (2.40x) 9.62",
+   "page": 3
+  }
+ ],
+ "side": -0.72,
+ "tilt": 0.42
+}

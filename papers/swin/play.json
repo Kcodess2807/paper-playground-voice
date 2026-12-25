@@ -1,0 +1,385 @@
+{
+ "slug": "swin",
+ "title": "Swin Transformer: Hierarchical Vision Transformer using Shifted Windows",
+ "authors": "Ze Liu and 7 others",
+ "year": 2021,
+ "arxiv": "2103.14030",
+ "plain": "Looking through moving windows",
+ "hook": "Letting every piece of a photo look at every other is slow. Small windows are fast, if you keep moving them.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A photo goes in",
+   "say": "It starts as a grid of coloured dots, each one just three numbers: red, green and blue.",
+   "term": "Input image, 224 × 224",
+   "looks": "picture",
+   "quote": "first splits an input RGB image into non-overlapping patches",
+   "page": 3,
+   "shows": "cat",
+   "side": 224,
+   "deep": 3
+  },
+  {
+   "id": "cut",
+   "name": "Cut it into tiny pieces",
+   "say": "The pieces are only 4 dots wide, so there are 56 × 56 of them. Far too many to all look at each other.",
+   "term": "Patch partition",
+   "looks": "patches",
+   "quote": "splits an input RGB image into non-overlapping patches by a patch splitting module",
+   "page": 3,
+   "side": 56
+  },
+  {
+   "id": "w1",
+   "name": "Look inside a small window",
+   "say": "The picture is split into windows of 7 × 7 pieces. Pieces only look at others in the same window, which saves a lot of work.",
+   "term": "Window-based self-attention, W-MSA",
+   "looks": "heads",
+   "quote": "limiting self-attention computation to non-overlapping local windows",
+   "page": 1,
+   "side": 56,
+   "count": 3,
+   "window": 7,
+   "in": "g1"
+  },
+  {
+   "id": "t1",
+   "name": "Each piece thinks alone",
+   "say": "Every piece works through what it just saw.",
+   "term": "MLP",
+   "looks": "plate",
+   "quote": "a 2-layer MLP with GELU nonlinearity in between",
+   "page": 4,
+   "side": 56,
+   "in": "g1"
+  },
+  {
+   "id": "s1",
+   "name": "Shift the windows",
+   "say": "The windows move by half their width, so pieces that were apart now meet. The darker layers are the shifted ones.",
+   "term": "Shifted window self-attention, SW-MSA",
+   "looks": "heads",
+   "quote": "a shifted window partitioning approach which alternates between two partitioning configurations",
+   "page": 4,
+   "side": 56,
+   "count": 3,
+   "window": 7,
+   "dark": true,
+   "in": "g1",
+   "when": {
+    "shift": [
+     1
+    ]
+   },
+   "off": [
+    "shift",
+    0
+   ]
+  },
+  {
+   "id": "n1",
+   "like": "w1",
+   "side": 56,
+   "count": 3,
+   "window": 7,
+   "in": "g1",
+   "when": {
+    "shift": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "u1",
+   "like": "t1",
+   "side": 56,
+   "in": "g1"
+  },
+  {
+   "id": "m2",
+   "name": "Merge neighbours",
+   "say": "Every four neighbours become one. The pieces get bigger, and there are fewer of them.",
+   "term": "Patch merging",
+   "looks": "slab",
+   "quote": "concatenates the features of each group of 2 × 2 neighboring patches",
+   "page": 3,
+   "side": 28,
+   "deep": 192,
+   "window": 2
+  },
+  {
+   "id": "w2",
+   "like": "w1",
+   "side": 28,
+   "count": 6,
+   "window": 7,
+   "in": "g2"
+  },
+  {
+   "id": "t2",
+   "like": "t1",
+   "side": 28,
+   "in": "g2"
+  },
+  {
+   "id": "s2",
+   "like": "s1",
+   "side": 28,
+   "count": 6,
+   "window": 7,
+   "dark": true,
+   "in": "g2",
+   "when": {
+    "shift": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "n2",
+   "like": "w1",
+   "side": 28,
+   "count": 6,
+   "window": 7,
+   "in": "g2",
+   "when": {
+    "shift": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "u2",
+   "like": "t1",
+   "side": 28,
+   "in": "g2"
+  },
+  {
+   "id": "m3",
+   "like": "m2",
+   "side": 14,
+   "deep": 384,
+   "window": 2
+  },
+  {
+   "id": "w3",
+   "like": "w1",
+   "side": 14,
+   "count": 12,
+   "window": 7,
+   "in": "g3"
+  },
+  {
+   "id": "t3",
+   "like": "t1",
+   "side": 14,
+   "in": "g3"
+  },
+  {
+   "id": "s3",
+   "like": "s1",
+   "side": 14,
+   "count": 12,
+   "window": 7,
+   "dark": true,
+   "in": "g3",
+   "when": {
+    "shift": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "n3",
+   "like": "w1",
+   "side": 14,
+   "count": 12,
+   "window": 7,
+   "in": "g3",
+   "when": {
+    "shift": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "u3",
+   "like": "t1",
+   "side": 14,
+   "in": "g3"
+  },
+  {
+   "id": "m4",
+   "like": "m2",
+   "side": 7,
+   "deep": 768,
+   "window": 2
+  },
+  {
+   "id": "w4",
+   "like": "w1",
+   "side": 7,
+   "count": 24,
+   "window": 7,
+   "in": "g4"
+  },
+  {
+   "id": "t4",
+   "like": "t1",
+   "side": 7,
+   "in": "g4"
+  },
+  {
+   "id": "s4",
+   "like": "s1",
+   "side": 7,
+   "count": 24,
+   "window": 7,
+   "dark": true,
+   "in": "g4",
+   "when": {
+    "shift": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "n4",
+   "like": "w1",
+   "side": 7,
+   "count": 24,
+   "window": 7,
+   "in": "g4",
+   "when": {
+    "shift": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "u4",
+   "like": "t1",
+   "side": 7,
+   "in": "g4"
+  },
+  {
+   "id": "out",
+   "name": "Pick a name",
+   "say": "Every possible name gets a score, and the highest one wins. The same network also finds and outlines objects.",
+   "term": "Average pooling and classifier",
+   "looks": "bars",
+   "quote": "followed by a linear classifier",
+   "page": 9
+  }
+ ],
+ "repeats": {
+  "g1": 1,
+  "g2": 1,
+  "g3": 3,
+  "g4": 1
+ },
+ "knobs": [
+  {
+   "key": "shift",
+   "name": "Windows",
+   "hint": "from one layer to the next",
+   "options": [
+    [
+     0,
+     "Stay put"
+    ],
+    [
+     1,
+     "Shift"
+    ]
+   ],
+   "why": {
+    "say": "If the windows stay put, pieces in different windows never get to look at each other, which holds the network back. Shifting the windows links each window to its neighbours.",
+    "quote": "The window-based self-attention module lacks connections across windows, which limits its modeling power.",
+    "page": 4
+   }
+  }
+ ],
+ "start": {
+  "shift": 1
+ },
+ "measures": [
+  {
+   "key": "right",
+   "name": "Photos named right",
+   "unit": "in 100",
+   "better": "higher"
+  },
+  {
+   "key": "box",
+   "name": "Objects found",
+   "unit": "box AP",
+   "better": "higher"
+  },
+  {
+   "key": "area",
+   "name": "Scenes outlined",
+   "unit": "% overlap",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "right": 81.3,
+    "box": 50.5,
+    "area": 46.1
+   },
+   "where": "Table 4",
+   "quote": "shifted windows 81.3 95.6 50.5 43.7 46.1",
+   "page": 8
+  },
+  {
+   "pick": {
+    "shift": 0
+   },
+   "values": {
+    "right": 80.2,
+    "box": 47.7,
+    "area": 43.3
+   },
+   "where": "Table 4",
+   "quote": "w/o shifting 80.2 95.1 47.7 41.5 43.3",
+   "page": 8
+  }
+ ],
+ "seen": {
+  "rows": [
+   "w1@0",
+   "t1@0",
+   "s1@0",
+   "u1@0",
+   "m2@0",
+   "w2@0",
+   "t2@0",
+   "s2@0",
+   "u2@0",
+   "m3@0",
+   "w3@0",
+   "t3@0",
+   "s3@0",
+   "u3@0",
+   "w3@1",
+   "t3@1",
+   "s3@1",
+   "u3@1",
+   "w3@2",
+   "t3@2",
+   "s3@2",
+   "u3@2",
+   "m4@0",
+   "w4@0",
+   "t4@0",
+   "s4@0",
+   "u4@0"
+  ],
+  "from": "The pictures were recorded from a trained copy of this network (Swin-T from torchvision), looking at this photo in colour. Its first guess was “Egyptian cat”.",
+  "note": "What it really made of the picture. Tap one."
+ }
+}

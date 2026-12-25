@@ -1,0 +1,309 @@
+{
+ "slug": "transformer-xl",
+ "title": "Transformer-XL: Attentive Language Models Beyond a Fixed-Length Context",
+ "authors": "Zihang Dai and 5 others",
+ "year": 2019,
+ "arxiv": "1901.02860",
+ "plain": "Reading on without forgetting",
+ "hook": "Models of its day read a long text in separate chunks and forgot each one. This one keeps notes from the chunk before, so it can look much further back.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A stretch of text goes in",
+   "say": "A long text is too much to take in at once, so it is cut into stretches of equal length. The model reads one stretch at a time and guesses each next word.",
+   "term": "Segment",
+   "looks": "words",
+   "shows": "next",
+   "quote": "split the entire corpus into shorter segments",
+   "page": 2
+  },
+  {
+   "id": "look-new",
+   "name": "Look back, by distance",
+   "say": "Every word looks at earlier words, never ahead. It is told how far back each one is, not where it stands in the stretch, so old notes and new words never get mixed up.",
+   "term": "Relative positional encodings",
+   "looks": "heads",
+   "shows": "next",
+   "count": 10,
+   "in": "layer",
+   "when": {
+    "pos": [
+     1
+    ]
+   },
+   "quote": "it suffices to know the relative distance",
+   "page": 4
+  },
+  {
+   "id": "look-old",
+   "name": "Look back, by an older rule",
+   "say": "Every word looks at earlier words and is told how far back each one is. This is an earlier recipe for distance, taken from a paper on translation, with fewer terms in it.",
+   "term": "Relative encodings of Shaw et al. (2018)",
+   "looks": "heads",
+   "shows": "next",
+   "count": 10,
+   "in": "layer",
+   "when": {
+    "pos": [
+     2
+    ]
+   },
+   "quote": "the idea of relative positional encodings has been explored in the context of machine translation",
+   "page": 5
+  },
+  {
+   "id": "look-abs",
+   "name": "Look back, by place number",
+   "say": "Every word looks at earlier words. Each carries a place number counted from the start of its own stretch, so words from two stretches would share numbers and be hard to tell apart.",
+   "term": "Absolute positional encodings",
+   "looks": "heads",
+   "shows": "next",
+   "count": 10,
+   "in": "layer",
+   "when": {
+    "pos": [
+     3
+    ]
+   },
+   "quote": "the model has no information to distinguish the positional difference",
+   "page": 4
+  },
+  {
+   "id": "mem",
+   "name": "Notes from the stretch before",
+   "say": "Each layer keeps what it worked out for the previous stretch. The new words may look at those notes too, so the model sees further back than one stretch.",
+   "term": "Segment-level recurrence (memory)",
+   "looks": "slab",
+   "side": 6,
+   "deep": 16,
+   "beside": true,
+   "dark": true,
+   "note": "kept, not worked out again",
+   "in": "layer",
+   "when": {
+    "mem": [
+     1
+    ]
+   },
+   "off": [
+    "mem",
+    0
+   ],
+   "quote": "we reuse the hidden states obtained in previous segments",
+   "page": 2
+  },
+  {
+   "id": "think",
+   "name": "Each word thinks alone",
+   "say": "Every word works through what it just heard, and the pair of steps repeats. We draw the 16 layers of 10 heads the paper gives for its best model. The one tested here is a little smaller.",
+   "term": "Transformer layer",
+   "looks": "plate",
+   "shows": "next",
+   "in": "layer",
+   "quote": "this model has 16 10-head transformer layers",
+   "page": 14
+  },
+  {
+   "id": "out",
+   "name": "Guess the next word",
+   "say": "Every word it knows gets a chance. The less surprised the model is by the word that really comes next, the better it has understood the text.",
+   "term": "Next-token probability",
+   "looks": "bars",
+   "quote": "yielding a categorical probability distribution over the next token",
+   "page": 2
+  }
+ ],
+ "repeats": {
+  "layer": 16
+ },
+ "knobs": [
+  {
+   "key": "mem",
+   "name": "Memory",
+   "hint": "notes kept from the text before",
+   "options": [
+    [
+     1,
+     "Kept"
+    ],
+    [
+     0,
+     "None"
+    ]
+   ],
+   "why": {
+    "say": "The notes carry what the model worked out in one stretch into the next, so it can use words from far back. It also no longer starts each stretch knowing nothing.",
+    "quote": "As a result, modeling very long-term dependency becomes possible because information can be propagated through the recurrent connections. Meanwhile, passing information from the previous segment can also resolve the problem of context fragmentation.",
+    "page": 2
+   }
+  },
+  {
+   "key": "pos",
+   "name": "Sense of order",
+   "hint": "how words know where others are",
+   "options": [
+    [
+     1,
+     "Distance"
+    ],
+    [
+     2,
+     "Distance, older rule"
+    ],
+    [
+     3,
+     "Place numbers"
+    ]
+   ],
+   "why": {
+    "say": "The paper's way of telling distance keeps a fixed pattern that the older rule throws away. The authors say this lets the model look further back than it did in training.",
+    "quote": "As a benefit of the inductive bias, a model trained on a memory of some certain length can automatically generalize to a memory several times longer during evaluation.",
+    "page": 5
+   }
+  },
+  {
+   "key": "loss",
+   "name": "Marked on",
+   "hint": "which guesses count while learning",
+   "options": [
+    [
+     1,
+     "Every word"
+    ],
+    [
+     2,
+     "Later half only"
+    ]
+   ],
+   "why": {
+    "say": "Marking only the later half skips words with very little text before them. The paper says place numbers need that to work well. It does not say why distance does better with every word.",
+    "quote": "We found that absolute encodings only work well with half losses because half losses exclude positions with very short attention lengths during training for better generalization.",
+    "page": 7
+   }
+  }
+ ],
+ "start": {
+  "mem": 1,
+  "pos": 1,
+  "loss": 1
+ },
+ "measures": [
+  {
+   "key": "init",
+   "name": "How surprised it is by the next word",
+   "unit": "perplexity",
+   "better": "lower"
+  },
+  {
+   "key": "best",
+   "name": "The same, looking back as far as helps",
+   "unit": "perplexity",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "init": 27.02,
+    "best": 26.77
+   },
+   "where": "Table 6",
+   "quote": "Transformer-XL (128M) 3 Ours Full 27.02 26.77 500",
+   "page": 8
+  },
+  {
+   "pick": {
+    "pos": 2
+   },
+   "values": {
+    "init": 27.94,
+    "best": 27.94
+   },
+   "where": "Table 6",
+   "quote": "- 3 Shaw et al. (2018) Full 27.94 27.94 256",
+   "page": 8
+  },
+  {
+   "pick": {
+    "loss": 2
+   },
+   "values": {
+    "init": 28.69,
+    "best": 28.33
+   },
+   "where": "Table 6",
+   "quote": "- 3 Ours Half 28.69 28.33 460",
+   "page": 8
+  },
+  {
+   "pick": {
+    "mem": 0
+   },
+   "values": {
+    "init": 29.59,
+    "best": 29.02
+   },
+   "where": "Table 6",
+   "quote": "- 7 Ours Full 29.59 29.02 260",
+   "page": 8
+  },
+  {
+   "pick": {
+    "mem": 0,
+    "loss": 2
+   },
+   "values": {
+    "init": 30.1,
+    "best": 30.1
+   },
+   "where": "Table 6",
+   "quote": "- 7 Ours Half 30.10 30.10 120",
+   "page": 8
+  },
+  {
+   "pick": {
+    "mem": 0,
+    "pos": 2
+   },
+   "values": {
+    "init": 29.75,
+    "best": 29.75
+   },
+   "where": "Table 6",
+   "quote": "- 7 Shaw et al. (2018) Full 29.75 29.75 120",
+   "page": 8
+  },
+  {
+   "pick": {
+    "mem": 0,
+    "pos": 2,
+    "loss": 2
+   },
+   "values": {
+    "init": 30.5,
+    "best": 30.5
+   },
+   "where": "Table 6",
+   "quote": "- 7 Shaw et al. (2018) Half 30.50 30.50 120",
+   "page": 8
+  },
+  {
+   "pick": {
+    "mem": 0,
+    "pos": 3,
+    "loss": 2
+   },
+   "values": {
+    "init": 30.97,
+    "best": 30.97
+   },
+   "where": "Table 6",
+   "quote": "- 7 Vaswani et al. (2017) Half 30.97 30.97 120",
+   "page": 8
+  }
+ ],
+ "live": "transformer",
+ "side": -0.72,
+ "tilt": 0.42
+}

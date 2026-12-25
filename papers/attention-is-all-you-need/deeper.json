@@ -1,0 +1,35 @@
+{
+ "equation": "<mrow><mtext>Attention</mtext><mrow><mo>(</mo><mi>Q</mi><mo>,</mo><mi>K</mi><mo>,</mo><mi>V</mi><mo>)</mo></mrow><mo>=</mo><mtext>softmax</mtext><mrow><mo>(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi>T</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo>)</mo></mrow><mi>V</mi></mrow>",
+ "say": "Compare every word with every other word, turn the matches into shares that add up to 1, and mix the words by those shares.",
+ "origin": "Equation 1, page 4 of the paper.",
+ "symbols": [
+  [
+   "Q",
+   "what each word is looking for"
+  ],
+  [
+   "K",
+   "what each word offers"
+  ],
+  [
+   "V",
+   "what each word passes on"
+  ],
+  [
+   "√dₖ",
+   "keeps the matches from growing with the size"
+  ]
+ ],
+ "shows": "Without the square root, large models stare at almost one word only, and the paper suspects that this makes them learn badly. With it, the look stays spread out at every size.",
+ "prints": "size   4: strongest look 0.05, without the square root 0.18\nsize  64: strongest look 0.05, without the square root 0.77\nsize 512: strongest look 0.05, without the square root 0.91",
+ "later": [
+  {
+   "say": "Many heads can be taken out of a trained model with little harm. But not all of them: some layers do need several.",
+   "title": "Are Sixteen Heads Really Better than One?",
+   "arxiv": "1905.10650",
+   "year": 2019,
+   "quote": "percentage of attention heads can be removed at test time without significantly impacting performance",
+   "page": 1
+  }
+ ]
+}

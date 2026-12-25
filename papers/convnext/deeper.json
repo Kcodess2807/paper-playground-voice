@@ -1,0 +1,55 @@
+{
+ "equation": "<mrow><mi>y</mi><mo>=</mo><mi>x</mi><mo>+</mo><msub><mi>W</mi><mn>2</mn></msub><mi>GELU</mi><mo>(</mo><msub><mi>W</mi><mn>1</mn></msub><mi>LN</mi><mo>(</mo><mi>d</mi><mo>∗</mo><mi>x</mi><mo>)</mo><mo>)</mo></mrow>",
+ "say": "Each layer looks through its own wide window. Then every spot mixes its layers, four times wider and back again, and what came in is added on.",
+ "origin": "Our shorthand. The paper has no numbered equations; it draws this block in Figure 4, page 5.",
+ "symbols": [
+  [
+   "x",
+   "what comes in: 96 layers"
+  ],
+  [
+   "d ∗",
+   "slides a window 7 dots wide over each layer, one window per layer"
+  ],
+  [
+   "LN",
+   "evens out the numbers at each spot"
+  ],
+  [
+   "W₁",
+   "mixes the layers, four times wider"
+  ],
+  [
+   "GELU",
+   "a soft switch: lets positive numbers through, mutes most negative ones"
+  ],
+  [
+   "W₂",
+   "narrows them back"
+  ],
+  [
+   "y",
+   "what goes out"
+  ]
+ ],
+ "shows": "A wider window lets one dot reach many more neighbours, yet the count of numbers to learn barely grows. Each layer has its own small window, and the mixing holds most of the numbers. This is one block with random tables, counting only its three main tables; it says nothing about how well a network names photos.",
+ "prints": "window  3: the change reaches   9 dots, 74592 numbers to learn\nwindow  7: the change reaches  49 dots, 78432 numbers to learn\nwindow 11: the change reaches 121 dots, 85344 numbers to learn\nan ordinary window 7 wide, not one per layer: 451584 numbers on its own",
+ "later": [
+  {
+   "say": "The paper saw no gain from windows wider than 7. A later team swapped ConvNeXt’s 7-wide windows for ones up to 31 wide and reported clear gains.",
+   "title": "Scaling Up Your Kernels to 31x31: Revisiting Large Kernel Design in CNNs",
+   "arxiv": "2203.06717",
+   "year": 2022,
+   "quote": "though the original kernels are already 7×7, further increasing the kernel sizes still brings significant improvements",
+   "page": 9
+  },
+  {
+   "say": "The paper’s wider point held up. A later team trained another network built from sliding windows on a huge set of photos, and it matched transformers given similar computing power.",
+   "title": "ConvNets Match Vision Transformers at Scale",
+   "arxiv": "2310.16764",
+   "year": 2023,
+   "quote": "NFNets match the reported performance of Vision Transformers with comparable compute budgets",
+   "page": 1
+  }
+ ]
+}

@@ -1,0 +1,168 @@
+{
+ "slug": "longformer",
+ "title": "Longformer: The Long-Document Transformer",
+ "authors": "Iz Beltagy and 2 others",
+ "year": 2020,
+ "arxiv": "2004.05150",
+ "plain": "Reading long texts through a small window",
+ "hook": "When every word looks at every other word, a long text costs too much. Here each one looks through a small window instead, so whole documents fit.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "Text goes in, letter by letter",
+   "say": "The model measured here reads single letters, thousands of them in one go. Our drawing shows four words, to keep it readable.",
+   "term": "Character-level language modelling",
+   "looks": "words",
+   "shows": "next",
+   "quote": "we focus on character-level LM",
+   "page": 5
+  },
+  {
+   "id": "low-grow",
+   "name": "A small window to begin",
+   "say": "Each letter looks only at the nearest letters before it, not at the whole text. The window is 32 letters wide in the lowest layer and widens layer by layer, to 512 at the top.",
+   "term": "Sliding window attention, increasing window size",
+   "looks": "heads",
+   "shows": "next",
+   "count": 8,
+   "in": "low",
+   "when": {
+    "win": [
+     1
+    ]
+   },
+   "quote": "we use small window sizes for the lower layers and increase window sizes as we move to higher layers",
+   "page": 5
+  },
+  {
+   "id": "low-same",
+   "name": "The same window in every layer",
+   "say": "Each letter looks only at the nearest letters before it, not at the whole text. Here every layer gets one window size, 230 letters, the average of the sizes in the growing design.",
+   "term": "Sliding window attention, fixed window size",
+   "looks": "heads",
+   "shows": "next",
+   "count": 8,
+   "in": "low",
+   "when": {
+    "win": [
+     2
+    ]
+   },
+   "quote": "using a fixed window size (the average of window sizes of the other configuration)",
+   "page": 6
+  },
+  {
+   "id": "low-shrink",
+   "name": "A wide window to begin",
+   "say": "Each letter looks only at the nearest letters before it. Here the order is turned round: 512 letters wide in the lowest layer, narrowing layer by layer to 32 at the top.",
+   "term": "Sliding window attention, decreasing window size",
+   "looks": "heads",
+   "shows": "next",
+   "count": 8,
+   "in": "low",
+   "when": {
+    "win": [
+     3
+    ]
+   },
+   "quote": "arranging them in the reverse way leads to worse performance",
+   "page": 6
+  },
+  {
+   "id": "think",
+   "name": "Each letter thinks alone",
+   "say": "Every letter works through what it just saw, by itself. Then the pair of steps repeats: twelve layers in all, each with eight heads.",
+   "term": "Transformer layer",
+   "looks": "plate",
+   "shows": "next",
+   "in": "low",
+   "quote": "12 layers, 8 heads, 512 hidden size",
+   "page": 15
+  },
+  {
+   "id": "out",
+   "name": "Guess the next letter",
+   "say": "Every letter gets a chance. The less surprised the model is by the letter that really comes next, the better it has understood the text.",
+   "term": "Next-character prediction",
+   "looks": "bars",
+   "quote": "estimating the probability distribution of an existing token/character given its previous tokens/characters",
+   "page": 4
+  }
+ ],
+ "repeats": {
+  "low": 12
+ },
+ "knobs": [
+  {
+   "key": "win",
+   "name": "Window size",
+   "hint": "how it changes from layer to layer",
+   "options": [
+    [
+     1,
+     "Growing"
+    ],
+    [
+     2,
+     "The same"
+    ],
+    [
+     3,
+     "Shrinking"
+    ]
+   ],
+   "why": {
+    "say": "Small windows in the lower layers let them pick up what is close by. Bigger windows higher up let the top layers build a picture of the whole text.",
+    "quote": "This allows the top layers to learn higher-level representation of the entire sequence while having the lower layers capture local information.",
+    "page": 5
+   }
+  }
+ ],
+ "start": {
+  "win": 1
+ },
+ "measures": [
+  {
+   "key": "bpc",
+   "name": "How surprised it is by the next letter",
+   "unit": "bits per letter",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "bpc": 1.21
+   },
+   "where": "Table 4",
+   "quote": "Increasing w (from 32 to 512) 1.21",
+   "page": 6
+  },
+  {
+   "pick": {
+    "win": 2
+   },
+   "values": {
+    "bpc": 1.23
+   },
+   "where": "Table 4",
+   "quote": "Fixed w (= 230) 1.23",
+   "page": 6
+  },
+  {
+   "pick": {
+    "win": 3
+   },
+   "values": {
+    "bpc": 1.24
+   },
+   "where": "Table 4",
+   "quote": "Decreasing w (from 512 to 32) 1.24",
+   "page": 6
+  }
+ ],
+ "live": "transformer",
+ "side": -0.72,
+ "tilt": 0.42
+}

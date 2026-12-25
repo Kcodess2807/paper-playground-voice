@@ -1,0 +1,329 @@
+{
+ "slug": "dit",
+ "title": "Scalable Diffusion Models with Transformers",
+ "authors": "William Peebles and Saining Xie",
+ "year": 2022,
+ "arxiv": "2212.09748",
+ "plain": "A transformer that draws",
+ "hook": "Image makers used to be built around a U-Net. Swap it for a transformer, and bigger simply means better.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A noisy picture goes in",
+   "say": "Not a photo, but a squeezed version of one: 32 dots wide instead of 256, and covered in noise.",
+   "term": "Noised latent, 32 × 32 × 4",
+   "looks": "picture",
+   "quote": "z has shape 32 × 32 × 4",
+   "page": 4,
+   "shows": "noise",
+   "side": 32,
+   "deep": 4
+  },
+  {
+   "id": "cut",
+   "name": "Cut it into pieces",
+   "say": "The dots are grouped into squares. Smaller squares mean more of them, and much more work.",
+   "term": "Patchify",
+   "looks": "patches",
+   "quote": "The input to DiT is a spatial representation z",
+   "page": 4,
+   "side": {
+    "by": "piece",
+    "is": {
+     "8": 4,
+     "4": 8,
+     "2": 16
+    }
+   }
+  },
+  {
+   "id": "look",
+   "name": "Pieces look at each other",
+   "say": "Every piece can look at every other piece, even across the whole picture.",
+   "term": "Multi-head self-attention",
+   "looks": "heads",
+   "quote": "processed by several DiT blocks",
+   "page": 3,
+   "side": {
+    "by": "piece",
+    "is": {
+     "8": 4,
+     "4": 8,
+     "2": 16
+    }
+   },
+   "count": {
+    "by": "size",
+    "is": {
+     "1": 6,
+     "2": 12,
+     "3": 16,
+     "4": 16
+    }
+   },
+   "in": "layer"
+  },
+  {
+   "id": "think",
+   "name": "Each piece thinks alone",
+   "say": "Every piece works through what it saw. Every layer is also told how noisy the picture is, and what it should show.",
+   "term": "DiT block with adaLN-Zero",
+   "looks": "plate",
+   "quote": "DiT Block with adaLN-Zero",
+   "page": 3,
+   "side": {
+    "by": "piece",
+    "is": {
+     "8": 4,
+     "4": 8,
+     "2": 16
+    }
+   },
+   "in": "layer"
+  },
+  {
+   "id": "out",
+   "name": "A guess at the noise",
+   "say": "The network says which part is noise. Take a little away, ask again, and after many rounds a picture is left.",
+   "term": "Noise prediction",
+   "looks": "picture",
+   "quote": "a noise prediction network",
+   "page": 3,
+   "shows": "noise",
+   "side": 32
+  }
+ ],
+ "repeats": {
+  "layer": {
+   "by": "size",
+   "is": {
+    "1": 12,
+    "2": 12,
+    "3": 24,
+    "4": 28
+   }
+  }
+ },
+ "knobs": [
+  {
+   "key": "size",
+   "name": "Size",
+   "hint": "of the network",
+   "options": [
+    [
+     1,
+     "S"
+    ],
+    [
+     2,
+     "B"
+    ],
+    [
+     3,
+     "L"
+    ],
+    [
+     4,
+     "XL"
+    ]
+   ],
+   "why": {
+    "say": "A bigger network does more work on every step. The paper's results suggest that this extra work per step is the key thing that brings its pictures closer to real photos.",
+    "quote": "We find a strong negative correlation between model Gflops and FID-50K, suggesting that additional model compute is the critical ingredient for improved DiT models",
+    "page": 8
+   }
+  },
+  {
+   "key": "piece",
+   "name": "Piece size",
+   "hint": "dots across",
+   "options": [
+    [
+     8,
+     "8"
+    ],
+    [
+     4,
+     "4"
+    ],
+    [
+     2,
+     "2"
+    ]
+   ],
+   "why": {
+    "say": "Smaller pieces mean more of them, so each step takes more work. The paper says that extra work, not a network with more to learn, is what brings the pictures closer to real photos.",
+    "quote": "only Gflops are increased. These results indicate that scaling model Gflops is actually the key to improved performance",
+    "page": 8
+   }
+  }
+ ],
+ "start": {
+  "size": 4,
+  "piece": 2
+ },
+ "measures": [
+  {
+   "key": "fid",
+   "name": "Distance from real photos",
+   "unit": "FID",
+   "better": "lower"
+  },
+  {
+   "key": "work",
+   "name": "Work per step",
+   "unit": "billion sums",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {
+    "size": 1,
+    "piece": 8
+   },
+   "values": {
+    "fid": 153.6,
+    "work": 0.36
+   },
+   "where": "Table 4",
+   "quote": "DiT-S/8 256 × 256 0.36 33 400 256 1 × 10−4 adaLN-Zero 153.60",
+   "page": 13
+  },
+  {
+   "pick": {
+    "size": 1,
+    "piece": 4
+   },
+   "values": {
+    "fid": 100.41,
+    "work": 1.41
+   },
+   "where": "Table 4",
+   "quote": "DiT-S/4 256 × 256 1.41 33 400 256 1 × 10−4 adaLN-Zero 100.41",
+   "page": 13
+  },
+  {
+   "pick": {
+    "size": 1
+   },
+   "values": {
+    "fid": 68.4,
+    "work": 6.06
+   },
+   "where": "Table 4",
+   "quote": "DiT-S/2 256 × 256 6.06 33 400 256 1 × 10−4 adaLN-Zero 68.40",
+   "page": 13
+  },
+  {
+   "pick": {
+    "size": 2,
+    "piece": 8
+   },
+   "values": {
+    "fid": 122.74,
+    "work": 1.42
+   },
+   "where": "Table 4",
+   "quote": "DiT-B/8 256 × 256 1.42 131 400 256 1 × 10−4 adaLN-Zero 122.74",
+   "page": 13
+  },
+  {
+   "pick": {
+    "size": 2,
+    "piece": 4
+   },
+   "values": {
+    "fid": 68.38,
+    "work": 5.56
+   },
+   "where": "Table 4",
+   "quote": "DiT-B/4 256 × 256 5.56 130 400 256 1 × 10−4 adaLN-Zero 68.38",
+   "page": 13
+  },
+  {
+   "pick": {
+    "size": 2
+   },
+   "values": {
+    "fid": 43.47,
+    "work": 23.01
+   },
+   "where": "Table 4",
+   "quote": "DiT-B/2 256 × 256 23.01 130 400 256 1 × 10−4 adaLN-Zero 43.47",
+   "page": 13
+  },
+  {
+   "pick": {
+    "size": 3,
+    "piece": 8
+   },
+   "values": {
+    "fid": 118.87,
+    "work": 5.01
+   },
+   "where": "Table 4",
+   "quote": "DiT-L/8 256 × 256 5.01 459 400 256 1 × 10−4 adaLN-Zero 118.87",
+   "page": 13
+  },
+  {
+   "pick": {
+    "size": 3,
+    "piece": 4
+   },
+   "values": {
+    "fid": 45.64,
+    "work": 19.7
+   },
+   "where": "Table 4",
+   "quote": "DiT-L/4 256 × 256 19.70 458 400 256 1 × 10−4 adaLN-Zero 45.64",
+   "page": 13
+  },
+  {
+   "pick": {
+    "size": 3
+   },
+   "values": {
+    "fid": 23.33,
+    "work": 80.71
+   },
+   "where": "Table 4",
+   "quote": "DiT-L/2 256 × 256 80.71 458 400 256 1 × 10−4 adaLN-Zero 23.33",
+   "page": 13
+  },
+  {
+   "pick": {
+    "piece": 8
+   },
+   "values": {
+    "fid": 106.41,
+    "work": 7.39
+   },
+   "where": "Table 4",
+   "quote": "DiT-XL/8 256 × 256 7.39 676 400 256 1 × 10−4 adaLN-Zero 106.41",
+   "page": 13
+  },
+  {
+   "pick": {
+    "piece": 4
+   },
+   "values": {
+    "fid": 43.01,
+    "work": 29.05
+   },
+   "where": "Table 4",
+   "quote": "DiT-XL/4 256 × 256 29.05 675 400 256 1 × 10−4 adaLN-Zero 43.01",
+   "page": 13
+  },
+  {
+   "pick": {},
+   "values": {
+    "fid": 19.47,
+    "work": 118.64
+   },
+   "where": "Table 4",
+   "quote": "DiT-XL/2 256 × 256 118.64 675 400 256 1 × 10−4 adaLN-Zero 19.47",
+   "page": 13
+  }
+ ]
+}

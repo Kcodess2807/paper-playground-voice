@@ -1,0 +1,47 @@
+{
+ "equation": "<mrow><mi>L</mi><mo>=</mo><msup><mrow><mo>‖</mo><mi>ε</mi><mo>−</mo><msub><mi>ε</mi><mi>θ</mi></msub><mrow><mo>(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><mi>t</mi><mo>)</mo></mrow><mo>‖</mo></mrow><mn>2</mn></msup></mrow>",
+ "say": "Mix a picture with noise you made yourself, then ask the network which part is the noise. The further off its guess, the higher the loss.",
+ "origin": "Equation 14, page 5 of the paper. We write xₜ for the noisy picture, which the paper spells out in full, and leave out the average over many pictures, noises and steps.",
+ "symbols": [
+  [
+   "L",
+   "the loss: how wrong the guess was"
+  ],
+  [
+   "ε",
+   "the noise that was really mixed in"
+  ],
+  [
+   "ε_θ",
+   "the network’s guess at that noise"
+  ],
+  [
+   "xₜ",
+   "the picture with t steps of noise on it"
+  ],
+  [
+   "t",
+   "which step this is; the later the step, the more noise"
+  ]
+ ],
+ "shows": "After 1000 small steps of noise, numbers close to 3 look like pure noise around 0. A guesser trained with the equation then walks fresh noise back to numbers close to 3. It is a toy: the guesser is one straight line per step, not a network, and the data is far simpler than a picture.",
+ "prints": "data: mean 3.0 spread 0.5\nafter 1000 steps of noise: mean 0.02 spread 0.99\nwalked back: mean 3.01 spread 0.5",
+ "later": [
+  {
+   "say": "The paper’s timetable for adding noise was hastier than it had to be. Next to a gentler one, it wipes out the picture sooner than needed.",
+   "title": "Improved Denoising Diffusion Probabilistic Models",
+   "arxiv": "2102.09672",
+   "year": 2021,
+   "quote": "the linear schedule from Ho et al. (2020) falls towards zero much faster, destroying information more quickly than necessary",
+   "page": 4
+  },
+  {
+   "say": "The idea held up. A year later, models of this kind made better-looking pictures than the best picture makers of the day.",
+   "title": "Diffusion Models Beat GANs on Image Synthesis",
+   "arxiv": "2105.05233",
+   "year": 2021,
+   "quote": "We show that diffusion models can achieve image sample quality superior to the current state-of-the-art generative models.",
+   "page": 1
+  }
+ ]
+}

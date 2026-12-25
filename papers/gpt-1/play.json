@@ -1,0 +1,262 @@
+{
+ "slug": "gpt-1",
+ "title": "Improving Language Understanding by Generative Pre-Training",
+ "authors": "Alec Radford and 3 others",
+ "year": 2018,
+ "url": "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf",
+ "pdf": "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf",
+ "plain": "Practise on books, then learn a task",
+ "hook": "Let a model read thousands of books, guessing each next word. After that, a little teaching is enough for many language tasks.",
+ "parts": [
+  {
+   "id": "book",
+   "name": "First, practise on books",
+   "say": "Before any task, the model reads over 7,000 books and keeps guessing the next word. Nobody has to label anything for that.",
+   "term": "Unsupervised pre-training",
+   "looks": "words",
+   "shows": "next",
+   "lane": 1,
+   "when": {
+    "training": [
+     1,
+     2
+    ]
+   },
+   "quote": "It contains over 7,000 unique unpublished books",
+   "page": 4
+  },
+  {
+   "id": "learn",
+   "name": "What it learned stays",
+   "say": "Everything it picked up from the books is kept. The network starts the real task already knowing a lot about language.",
+   "term": "Pre-trained parameters as the starting point",
+   "looks": "bridge",
+   "joins": [
+    [
+     "book",
+     "in"
+    ]
+   ],
+   "when": {
+    "training": [
+     1,
+     2
+    ]
+   },
+   "quote": "we use a language modeling objective on the unlabeled data to learn the initial parameters",
+   "page": 2
+  },
+  {
+   "id": "in",
+   "name": "Then a task goes in",
+   "say": "Now a real task, such as: is this sentence good English? Tasks with several pieces of text are joined into one line of words, so the model hardly has to change.",
+   "term": "Task-specific input transformation",
+   "looks": "words",
+   "shows": "english",
+   "quote": "we convert structured inputs into an ordered sequence that our pre-trained model can process",
+   "page": 4
+  },
+  {
+   "id": "look",
+   "name": "Look back, never ahead",
+   "say": "Each word looks at the words before it, 12 heads at a time. It never looks ahead, because during practice the next word was the thing to guess.",
+   "term": "Masked multi-head self-attention",
+   "looks": "heads",
+   "shows": "english",
+   "count": 12,
+   "in": "layer",
+   "when": {
+    "net": [
+     1
+    ]
+   },
+   "quote": "12-layer decoder-only transformer with masked self-attention heads",
+   "page": 5
+  },
+  {
+   "id": "think",
+   "name": "Each word thinks alone",
+   "say": "Every word works through what it just heard. Then the pair of steps repeats, 12 layers in all.",
+   "term": "Position-wise feed-forward network",
+   "looks": "plate",
+   "shows": "english",
+   "in": "layer",
+   "when": {
+    "net": [
+     1
+    ]
+   },
+   "quote": "For the position-wise feed-forward networks, we used 3072 dimensional inner states",
+   "page": 5
+  },
+  {
+   "id": "lstm",
+   "name": "Read word by word",
+   "say": "An older kind of network, for comparison. It reads one word at a time and keeps a running memory, so words from far back fade more easily.",
+   "term": "Single-layer LSTM, 2048 units",
+   "looks": "plate",
+   "shows": "english",
+   "when": {
+    "net": [
+     2
+    ]
+   },
+   "quote": "a single layer 2048 unit LSTM",
+   "page": 8
+  },
+  {
+   "id": "out",
+   "name": "Give the answer",
+   "say": "One small new layer turns what the model understood into an answer. It is almost the only part made fresh for each task.",
+   "term": "Linear output layer",
+   "looks": "bars",
+   "quote": "fed into an added linear output layer",
+   "page": 3
+  },
+  {
+   "id": "keep",
+   "name": "Keep guessing next words",
+   "say": "While learning the task, it also goes on guessing the next word in the task's own sentences. The paper found this helps on large tasks, but not on small ones.",
+   "term": "Auxiliary language modelling objective",
+   "looks": "words",
+   "shows": "english",
+   "lane": -1,
+   "when": {
+    "training": [
+     1
+    ]
+   },
+   "quote": "including language modeling as an auxiliary objective to the fine-tuning",
+   "page": 3
+  },
+  {
+   "id": "keep-in",
+   "like": "keep",
+   "looks": "bridge",
+   "joins": [
+    [
+     "keep",
+     "out"
+    ]
+   ]
+  }
+ ],
+ "repeats": {
+  "layer": 12
+ },
+ "knobs": [
+  {
+   "key": "training",
+   "name": "Training",
+   "hint": "before and during the task",
+   "options": [
+    [
+     1,
+     "Full"
+    ],
+    [
+     2,
+     "No side goal"
+    ],
+    [
+     3,
+     "No practice"
+    ]
+   ],
+   "why": {
+    "say": "Reading books first gives the model knowledge of the world and of long texts, which it carries into each task. The paper found the side goal only helps on tasks with many examples.",
+    "quote": "By pre-training on a diverse corpus with long stretches of contiguous text our model acquires significant world knowledge and ability to process long-range dependencies which are then successfully transferred to solving discriminative tasks",
+    "page": 8
+   }
+  },
+  {
+   "key": "net",
+   "name": "Network",
+   "hint": "how it reads",
+   "options": [
+    [
+     1,
+     "Looks back"
+    ],
+    [
+     2,
+     "Word by word"
+    ]
+   ],
+   "why": {
+    "say": "The network that looks back has a more orderly memory for linking words that are far apart. The paper says this helps it carry what it learned into many kinds of task.",
+    "quote": "This model choice provides us with a more structured memory for handling long-term dependencies in text, compared to alternatives like recurrent networks, resulting in robust transfer performance across diverse tasks.",
+    "page": 2
+   }
+  }
+ ],
+ "start": {
+  "training": 1,
+  "net": 1
+ },
+ "measures": [
+  {
+   "key": "avg",
+   "name": "Average score on eight language tests",
+   "unit": "points, up to 100",
+   "better": "higher"
+  },
+  {
+   "key": "right",
+   "name": "Sentence pairs judged right",
+   "unit": "in 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "avg": 74.7,
+    "right": 81.8
+   },
+   "where": "Table 5",
+   "quote": "Transformer w/ aux LM (full) 74.7 45.4 91.3 82.3 82.0 70.3 81.8 88.1 56.0",
+   "page": 8
+  },
+  {
+   "pick": {
+    "training": 2
+   },
+   "values": {
+    "avg": 75,
+    "right": 81.1
+   },
+   "where": "Table 5",
+   "quote": "Transformer w/o aux LM 75.0 47.9 92.0 84.9 83.2 69.8 81.1 86.9 54.4",
+   "page": 8
+  },
+  {
+   "pick": {
+    "training": 3
+   },
+   "values": {
+    "avg": 59.9,
+    "right": 75.7
+   },
+   "where": "Table 5",
+   "quote": "Transformer w/o pre-training 59.9 18.9 84.0 79.4 30.9 65.5 75.7 71.2 53.8",
+   "page": 8
+  },
+  {
+   "pick": {
+    "net": 2
+   },
+   "values": {
+    "avg": 69.1,
+    "right": 73.7
+   },
+   "where": "Table 5",
+   "quote": "LSTM w/ aux LM 69.1 30.3 90.5 83.2 71.8 68.1 73.7 81.1 54.6",
+   "page": 8
+  }
+ ],
+ "live": "transformer",
+ "side": -0.8,
+ "tilt": 0.42
+}

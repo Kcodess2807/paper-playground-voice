@@ -1,0 +1,304 @@
+{
+ "slug": "clip",
+ "title": "Learning Transferable Visual Models From Natural Language Supervision",
+ "authors": "Alec Radford and 11 others",
+ "year": 2021,
+ "arxiv": "2103.00020",
+ "plain": "Matching photos with words",
+ "hook": "One network looks at the photo, another reads the caption. They learn to agree, so new things can be named without training.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A photo goes in",
+   "say": "Nobody tells the model what is in it. It only has to find the caption that fits.",
+   "term": "Input image",
+   "looks": "picture",
+   "quote": "jointly trains an image encoder and a text encoder",
+   "page": 2,
+   "shows": "cat",
+   "side": {
+    "by": "model",
+    "is": {
+     "1": 224,
+     "2": 224,
+     "3": 224,
+     "4": 336
+    }
+   },
+   "deep": 3
+  },
+  {
+   "id": "cut",
+   "name": "Cut it into pieces",
+   "say": "The photo becomes a set of small squares, which the network reads like words.",
+   "term": "Patch embedding",
+   "looks": "patches",
+   "quote": "ViT-B/16 5 × 10−4 512 224 12 768 12",
+   "page": 48,
+   "side": {
+    "by": "model",
+    "is": {
+     "1": 7,
+     "2": 14,
+     "3": 16,
+     "4": 24
+    }
+   }
+  },
+  {
+   "id": "see",
+   "name": "Pieces look at each other",
+   "say": "Every piece can look at every other piece. Bright spots show where one head is looking.",
+   "term": "Image encoder, a Vision Transformer",
+   "looks": "heads",
+   "quote": "the recently introduced Vision Transformer (ViT)",
+   "page": 5,
+   "side": {
+    "by": "model",
+    "is": {
+     "1": 7,
+     "2": 14,
+     "3": 16,
+     "4": 24
+    }
+   },
+   "count": {
+    "by": "model",
+    "is": {
+     "1": 12,
+     "2": 12,
+     "3": 16,
+     "4": 16
+    }
+   },
+   "in": "eye"
+  },
+  {
+   "id": "grasp",
+   "name": "Each piece thinks alone",
+   "say": "Every piece works through what it just saw. Then the two steps repeat, layer after layer.",
+   "term": "Image encoder layer",
+   "looks": "plate",
+   "quote": "the recently introduced Vision Transformer (ViT)",
+   "page": 5,
+   "side": {
+    "by": "model",
+    "is": {
+     "1": 7,
+     "2": 14,
+     "3": 16,
+     "4": 24
+    }
+   },
+   "in": "eye"
+  },
+  {
+   "id": "text",
+   "name": "A caption goes in",
+   "say": "Written by us. In training, the photos and captions came in pairs from the internet: 400 million of them.",
+   "term": "Text input",
+   "looks": "words",
+   "quote": "400 million (image, text) pairs",
+   "page": 3,
+   "shows": "caption",
+   "lane": 1
+  },
+  {
+   "id": "read",
+   "name": "Words look at each other",
+   "say": "A second network reads the caption. It never sees the photo.",
+   "term": "Text encoder, a Transformer",
+   "looks": "heads",
+   "quote": "The text encoder is a Transformer",
+   "page": 5,
+   "shows": "caption",
+   "count": {
+    "by": "model",
+    "is": {
+     "1": 8,
+     "2": 8,
+     "3": 12,
+     "4": 12
+    }
+   },
+   "in": "ear",
+   "lane": 1
+  },
+  {
+   "id": "sense",
+   "name": "Each word thinks alone",
+   "say": "In the end, the whole caption is one list of numbers, of the same length as the one for the photo.",
+   "term": "Text encoder layer",
+   "looks": "plate",
+   "quote": "The text encoder is a Transformer",
+   "page": 5,
+   "shows": "caption",
+   "in": "ear",
+   "lane": 1
+  },
+  {
+   "id": "out",
+   "name": "Do they match?",
+   "say": "The two lists are compared. For a set of names, the one whose caption fits the photo best wins.",
+   "term": "Cosine similarity",
+   "looks": "bars",
+   "quote": "maximize the cosine similarity of the image and text embeddings of the N real pairs",
+   "page": 4
+  },
+  {
+   "id": "meet",
+   "name": "Where they meet",
+   "say": "The two networks only touch here, at the very end. That is why you can swap in any new caption.",
+   "term": "Joint embedding space",
+   "looks": "bridge",
+   "quote": "learned text encoder synthesizes a zero-shot linear classifier",
+   "page": 2,
+   "joins": [
+    [
+     "sense",
+     "out"
+    ]
+   ]
+  }
+ ],
+ "repeats": {
+  "eye": {
+   "by": "model",
+   "is": {
+    "1": 12,
+    "2": 12,
+    "3": 24,
+    "4": 24
+   }
+  },
+  "ear": 12
+ },
+ "knobs": [
+  {
+   "key": "model",
+   "name": "Model",
+   "hint": "network size, then dots across a piece",
+   "options": [
+    [
+     1,
+     "Base, 32"
+    ],
+    [
+     2,
+     "Base, 16"
+    ],
+    [
+     3,
+     "Large, 14"
+    ],
+    [
+     4,
+     "Large, 14, sharper photo"
+    ]
+   ],
+   "why": {
+    "say": "Smaller pieces, a bigger network and a sharper photo all mean more computing. The paper found that across its eight models, results rise steadily with it. It names no finer cause.",
+    "quote": "transfer performance is a smoothly predictable function of compute",
+    "page": 2
+   }
+  }
+ ],
+ "start": {
+  "model": 2
+ },
+ "measures": [
+  {
+   "key": "right",
+   "name": "Photos named right",
+   "unit": "in 100, without training on them",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {
+    "model": 1
+   },
+   "values": {
+    "right": 63.2
+   },
+   "where": "Table 11",
+   "quote": "CLIP-ViT B/32 84.4 91.3 65.1 37.8 63.2 59.4 21.2 83.1 44.5 87.0 87.9 66.7 51.9 47.3 97.2 49.4 60.3 32.2 39.4 17.8 58.4 64.5 47.8 24.8 57.6 59.6 63.2",
+   "page": 43
+  },
+  {
+   "pick": {},
+   "values": {
+    "right": 68.6
+   },
+   "where": "Table 11",
+   "quote": "B/16 89.2 91.6 68.7 39.1 65.2 65.6 27.1 83.9 46.0 88.9 89.3 70.4 56.0 52.7 98.2 54.1 65.5 43.3 44.0 23.3 48.1 69.8 52.4 23.4 61.7 59.8 68.6",
+   "page": 43
+  },
+  {
+   "pick": {
+    "model": 3
+   },
+   "values": {
+    "right": 75.3
+   },
+   "where": "Table 11",
+   "quote": "L/14 92.9 96.2 77.9 48.3 67.7 77.3 36.1 84.1 55.3 93.5 92.6 78.7 87.2 57.5 99.3 59.9 71.6 50.3 23.1 32.7 58.8 76.2 60.3 24.3 63.3 64.0 75.3",
+   "page": 43
+  },
+  {
+   "pick": {
+    "model": 4
+   },
+   "values": {
+    "right": 76.2
+   },
+   "where": "Table 11",
+   "quote": "L/14-336px 93.8 95.7 77.5 49.5 68.4 78.8 37.2 84.3 55.7 93.5 92.8 78.3 88.3 57.7 99.4 59.6 71.7 52.3 21.9 34.9 63.0 76.9 61.3 24.8 63.3 67.9 76.2",
+   "page": 43
+  }
+ ],
+ "side": -0.7,
+ "tilt": 0.45,
+ "seen": {
+  "rows": [
+   "see@0",
+   "grasp@0",
+   "see@1",
+   "grasp@1",
+   "see@2",
+   "grasp@2",
+   "see@3",
+   "grasp@3",
+   "see@4",
+   "grasp@4",
+   "see@5",
+   "grasp@5",
+   "see@6",
+   "grasp@6",
+   "see@7",
+   "grasp@7",
+   "see@8",
+   "grasp@8",
+   "see@9",
+   "grasp@9",
+   "see@10",
+   "grasp@10",
+   "see@11",
+   "grasp@11",
+   "read@0",
+   "read@1",
+   "read@2",
+   "read@3",
+   "read@4",
+   "read@5",
+   "read@6",
+   "read@7",
+   "read@8",
+   "read@9",
+   "read@10",
+   "read@11"
+  ],
+  "from": "The pictures were recorded from the CLIP that OpenAI released, with pieces 16 dots wide. Out of eight captions such as “a photo of a dog”, it gave “a photo of a cat” 95 in 100. For the photo, bright spots are where the answer piece looks."
+ }
+}

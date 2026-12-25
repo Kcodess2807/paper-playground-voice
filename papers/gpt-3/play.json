@@ -1,0 +1,463 @@
+{
+ "slug": "gpt-3",
+ "title": "Language Models are Few-Shot Learners",
+ "authors": "Tom B. Brown and 30 others",
+ "year": 2020,
+ "arxiv": "2005.14165",
+ "plain": "Big enough to learn from examples",
+ "hook": "It only ever learned to guess the next word. Made large enough, it can pick up a new task from a few examples.",
+ "parts": [
+  {
+   "id": "shot",
+   "name": "Show it some examples",
+   "say": "Nothing inside the model changes. The solved examples simply stand in front of the question, and it reads them first.",
+   "term": "Few-shot demonstrations",
+   "looks": "words",
+   "quote": "demonstrations of the task at inference time as conditioning",
+   "page": 6,
+   "shows": "shot",
+   "in": "shots",
+   "when": {
+    "shots": [
+     1,
+     15
+    ]
+   }
+  },
+  {
+   "id": "in",
+   "name": "The question",
+   "say": "A piece of text with the next word missing. That is the only kind of question this model knows.",
+   "term": "Prompt",
+   "looks": "words",
+   "quote": "predict the last word of sentences which require reading a paragraph of context",
+   "page": 11,
+   "shows": "next"
+  },
+  {
+   "id": "look",
+   "name": "Look back",
+   "say": "Every word looks at the words before it, never ahead. In the largest model we draw only a few of its 96 heads.",
+   "term": "Self-attention",
+   "looks": "heads",
+   "quote": "We use the same model and architecture as GPT-2",
+   "page": 8,
+   "shows": "next",
+   "count": {
+    "by": "size",
+    "is": {
+     "1": 12,
+     "2": 16,
+     "3": 16,
+     "4": 24,
+     "5": 32,
+     "6": 32,
+     "7": 40,
+     "8": 96
+    }
+   },
+   "in": "layer"
+  },
+  {
+   "id": "think",
+   "name": "Each word thinks alone",
+   "say": "Every word works through what it just heard. Then the pair of steps repeats, layer after layer.",
+   "term": "Transformer layer",
+   "looks": "plate",
+   "quote": "GPT-3 175B or “GPT-3” 175.0B 96 12288 96 128",
+   "page": 8,
+   "shows": "next",
+   "in": "layer"
+  },
+  {
+   "id": "out",
+   "name": "Guess the next word",
+   "say": "Every word it knows gets a chance. To write a whole text, it adds its guess and asks itself again.",
+   "term": "Next-word prediction",
+   "looks": "bars",
+   "quote": "an autoregressive language model with 175 billion parameters",
+   "page": 1
+  }
+ ],
+ "repeats": {
+  "layer": {
+   "by": "size",
+   "is": {
+    "1": 12,
+    "2": 24,
+    "3": 24,
+    "4": 24,
+    "5": 32,
+    "6": 32,
+    "7": 40,
+    "8": 96
+   }
+  },
+  "shots": [
+   1,
+   "shots"
+  ]
+ },
+ "knobs": [
+  {
+   "key": "size",
+   "name": "Size",
+   "hint": "numbers it learned",
+   "options": [
+    [
+     1,
+     "125M"
+    ],
+    [
+     2,
+     "350M"
+    ],
+    [
+     3,
+     "760M"
+    ],
+    [
+     4,
+     "1.3B"
+    ],
+    [
+     5,
+     "2.7B"
+    ],
+    [
+     6,
+     "6.7B"
+    ],
+    [
+     7,
+     "13B"
+    ],
+    [
+     8,
+     "175B"
+    ]
+   ],
+   "why": {
+    "say": "The paper reasons that learning from examples means holding many skills inside the model's numbers. So it expects a bigger model to make better use of what it is shown.",
+    "quote": "Since in-context learning involves absorbing many skills and tasks within the parameters of the model, it is plausible that in-context learning abilities might show similarly strong gains with scale.",
+    "page": 4
+   }
+  },
+  {
+   "key": "shots",
+   "name": "Solved examples",
+   "hint": "shown before the question",
+   "options": [
+    [
+     0,
+     "None"
+    ],
+    [
+     1,
+     "1"
+    ],
+    [
+     15,
+     "15"
+    ]
+   ],
+   "why": {
+    "say": "Examples show the model that exactly one word is wanted. The paper guesses a single example is too few to spot that, and found the smallest model does worse with examples.",
+    "quote": "The few-shot setting instead allows us to “frame” the task as a cloze-test and allows the language model to infer from examples that a completion of exactly one word is desired.",
+    "page": 12
+   }
+  }
+ ],
+ "start": {
+  "size": 8,
+  "shots": 15
+ },
+ "measures": [
+  {
+   "key": "right",
+   "name": "Last words guessed right",
+   "unit": "in 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {
+    "size": 1,
+    "shots": 0
+   },
+   "values": {
+    "right": 42.7
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "size": 2,
+    "shots": 0
+   },
+   "values": {
+    "right": 54.3
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "size": 3,
+    "shots": 0
+   },
+   "values": {
+    "right": 60.4
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "size": 4,
+    "shots": 0
+   },
+   "values": {
+    "right": 63.6
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "size": 5,
+    "shots": 0
+   },
+   "values": {
+    "right": 67.1
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "size": 6,
+    "shots": 0
+   },
+   "values": {
+    "right": 70.3
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "size": 7,
+    "shots": 0
+   },
+   "values": {
+    "right": 72.5
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "shots": 0
+   },
+   "values": {
+    "right": 76.2
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "size": 1,
+    "shots": 1
+   },
+   "values": {
+    "right": 22.0
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "size": 2,
+    "shots": 1
+   },
+   "values": {
+    "right": 47.1
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "size": 3,
+    "shots": 1
+   },
+   "values": {
+    "right": 52.6
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "size": 4,
+    "shots": 1
+   },
+   "values": {
+    "right": 58.3
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "size": 5,
+    "shots": 1
+   },
+   "values": {
+    "right": 61.1
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "size": 6,
+    "shots": 1
+   },
+   "values": {
+    "right": 65.4
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "size": 7,
+    "shots": 1
+   },
+   "values": {
+    "right": 69.0
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "shots": 1
+   },
+   "values": {
+    "right": 72.5
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "size": 1
+   },
+   "values": {
+    "right": 22.0
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "size": 2
+   },
+   "values": {
+    "right": 40.4
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "size": 3
+   },
+   "values": {
+    "right": 63.2
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "size": 4
+   },
+   "values": {
+    "right": 57.0
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "size": 5
+   },
+   "values": {
+    "right": 78.1
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "size": 6
+   },
+   "values": {
+    "right": 79.1
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {
+    "size": 7
+   },
+   "values": {
+    "right": 81.3
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  },
+  {
+   "pick": {},
+   "values": {
+    "right": 86.4
+   },
+   "where": "Table H.1",
+   "quote": "LAMBADA acc test 68.0 15 42.7 54.3 60.4 63.6 67.1 70.3 72.5 76.2 22.0 47.1 52.6 58.3 61.1 65.4 69.0 72.5 22.0 40.4 63.2 57.0 78.1 79.1 81.3 86.4",
+   "page": 63
+  }
+ ],
+ "side": -0.72,
+ "tilt": 0.42
+}

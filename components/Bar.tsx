@@ -1,0 +1,27 @@
+import type { Level } from "../lib/levels";
+import { report } from "../lib/site";
+
+const LINKS = [["/papers", "Papers"], ["/path", "Paths"], ["/about", "About"]];
+/** The same way around the site, on every page that is read and not walked. */
+export const Bar = ({ here }: { here?: string }) => (
+  <header className="bar site">
+    <a className="wordmark" href="/">Paper Playground</a>
+    <nav aria-label="Main">{LINKS.map(([href, name]) => <a key={href} href={href} aria-current={here === href ? "page" : undefined}>{name}</a>)}<a className="button" href="/your-paper" aria-current={here === "/your-paper" ? "page" : undefined}>Your paper</a></nav>
+  </header>
+);
+
+/** Where to turn when something looks wrong. */
+export const Foot = ({ path }: { path: string }) => (
+  <footer className="foot">
+    <nav aria-label="About this site"><a href="/about">How this site works</a><a href="/glossary">Words to know</a><a href="/about#corrections">Corrections</a><a href={report(path)}>Report a problem with this page</a></nav>
+    <p>Built by <a href="/about#who">Arush Karnatak</a>. Explained in our own words, and not yet checked by a reviewer. Not affiliated with the papers&apos; authors.</p>
+  </footer>
+);
+
+/** Everything we have for one paper, in the order we would take it. */
+export const Levels = ({ of, here, title = "More on this paper" }: { of: Level[]; here?: string; title?: string }) => (of.length < 2 ? null : (
+  <nav className="levels" aria-label={title}>
+    <h2>{title}</h2>
+    <ol>{of.map((l) => <li key={l.href} data-here={l.href === here || undefined}>{l.href === here ? <b aria-current="page">{l.name}</b> : <a href={l.href}>{l.name}</a>}<span>{l.say}</span></li>)}</ol>
+  </nav>
+));

@@ -1,0 +1,393 @@
+{
+ "slug": "nerf",
+ "title": "NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis",
+ "authors": "Ben Mildenhall and 5 others",
+ "year": 2020,
+ "arxiv": "2003.08934",
+ "plain": "A whole scene inside a small network",
+ "hook": "Photograph a thing from many sides, and a small network learns the whole scene. Then it can paint the view from a place where no photo was taken.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "One spot in space",
+   "say": "To colour one dot of a new picture, follow the line of sight through that dot and ask about spots along it. A spot is three numbers: where it is.",
+   "term": "3D location (x, y, z), sampled along a camera ray",
+   "looks": "slab",
+   "quote": "march camera rays through the scene to generate a sampled set of 3D points",
+   "page": 2,
+   "deep": 3,
+   "note": "3 numbers"
+  },
+  {
+   "id": "scout",
+   "name": "A rough first pass",
+   "say": "A second copy of the network first tries 64 evenly spread spots. Where it finds something, 128 more spots are placed. We draw the copy as one block.",
+   "term": "Coarse network and hierarchical sampling",
+   "looks": "slab",
+   "quote": "each sampled at Nc = 64 coordinates in the coarse volume and Nf = 128 additional coordinates in the fine volume",
+   "page": 9,
+   "deep": 256,
+   "dark": true,
+   "note": "a model of its own",
+   "when": {
+    "hier": [
+     1
+    ]
+   },
+   "off": [
+    "hier",
+    0
+   ]
+  },
+  {
+   "id": "wave",
+   "name": "Spell the place out in waves",
+   "say": "Each of the three numbers is rewritten as a set of waves, from slow to fast. Without this, the network paints a smooth blur and loses fine detail.",
+   "term": "Positional encoding",
+   "looks": "slab",
+   "quote": "a positional encoding of the input coordinates that assists the MLP in representing high-frequency functions",
+   "page": 7,
+   "deep": {
+    "by": "pe",
+    "is": {
+     "5": 30,
+     "10": 60,
+     "15": 90
+    }
+   },
+   "when": {
+    "pe": [
+     5,
+     10,
+     15
+    ]
+   },
+   "off": [
+    "pe",
+    0
+   ]
+  },
+  {
+   "id": "net",
+   "name": "Eight plain layers",
+   "say": "Nothing looks at anything else here. Each layer just turns one list of numbers into the next. The whole scene is stored in these layers.",
+   "term": "Fully-connected layers, 256 channels",
+   "looks": "slab",
+   "quote": "8 fully-connected layers (using ReLU activations and 256 channels per layer)",
+   "page": 5,
+   "deep": 256,
+   "in": "mlp"
+  },
+  {
+   "id": "fog",
+   "name": "Is anything there?",
+   "say": "The first answer is one number: how solid this spot is. It depends only on the place, not on where you stand.",
+   "term": "Volume density",
+   "looks": "slab",
+   "quote": "restricting the network to predict the volume density",
+   "page": 5,
+   "deep": 1,
+   "beside": true,
+   "dark": true,
+   "note": "1 number"
+  },
+  {
+   "id": "tint",
+   "name": "Its colour from where you stand",
+   "say": "One more layer is told which way you are looking, and gives the spot a colour. That is how shiny things get glints that move as you walk round.",
+   "term": "View-dependent colour layer, 128 channels",
+   "looks": "slab",
+   "quote": "passed to one additional fully-connected layer (using a ReLU activation and 128 channels)",
+   "page": 5,
+   "deep": 128,
+   "when": {
+    "view": [
+     1
+    ]
+   },
+   "off": [
+    "view",
+    0
+   ]
+  },
+  {
+   "id": "flat",
+   "name": "One colour from every side",
+   "say": "The spot still gets a colour, but the network is no longer told which way you are looking. The paper found it then struggles with shiny things.",
+   "term": "Colour without view dependence",
+   "looks": "slab",
+   "quote": "a model trained without view dependence (only x as input) has difficulty representing specularities",
+   "page": 5,
+   "deep": 128,
+   "when": {
+    "view": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "paint",
+   "name": "Add up along the line",
+   "say": "Every spot on the line of sight now has a colour and a solidness. Solid spots near the front count most, and what lies behind them is hidden.",
+   "term": "Volume rendering",
+   "looks": "bars",
+   "quote": "use classical volume rendering techniques to accumulate those colors and densities into a 2D image",
+   "page": 2
+  },
+  {
+   "id": "out",
+   "name": "A view nobody photographed",
+   "say": "Do this for every dot and a new picture appears. The network learns by painting views it has photos of and comparing the two.",
+   "term": "Rendered novel view, 800 × 800",
+   "looks": "picture",
+   "quote": "minimizing the error between each observed image and the corresponding views rendered from our representation",
+   "page": 2,
+   "shows": "",
+   "side": 64,
+   "note": "800 dots across"
+  }
+ ],
+ "repeats": {
+  "mlp": 8
+ },
+ "knobs": [
+  {
+   "key": "pe",
+   "name": "Waves",
+   "hint": "how many speeds for each number",
+   "options": [
+    [
+     0,
+     "None"
+    ],
+    [
+     5,
+     "5"
+    ],
+    [
+     10,
+     "10"
+    ],
+    [
+     15,
+     "15"
+    ]
+   ],
+   "why": {
+    "say": "Networks like this lean towards smooth, slowly changing things. Rewriting each number as fast waves helps them fit fine detail.",
+    "quote": "deep networks are biased towards learning lower frequency functions. They additionally show that mapping the inputs to a higher dimensional space using high frequency functions before passing them to the network enables better fitting",
+    "page": 7
+   }
+  },
+  {
+   "key": "view",
+   "name": "Viewing direction",
+   "hint": "told to the network",
+   "options": [
+    [
+     0,
+     "Out"
+    ],
+    [
+     1,
+     "In"
+    ]
+   ],
+   "why": {
+    "say": "Shiny highlights change with where you stand. A network that is not told which way you are looking has trouble painting them.",
+    "quote": "a model trained without view dependence (only x as input) has difficulty representing specularities",
+    "page": 5
+   }
+  },
+  {
+   "key": "hier",
+   "name": "Rough first pass",
+   "hint": "to find where to look closer",
+   "options": [
+    [
+     0,
+     "Out"
+    ],
+    [
+     1,
+     "In"
+    ]
+   ],
+   "why": {
+    "say": "Without the rough first pass, many spots are spent on empty space and on parts hidden behind others. The first pass puts more spots where there is something to see.",
+    "quote": "free space and occluded regions that do not contribute to the rendered image are still sampled repeatedly",
+    "page": 8
+   }
+  },
+  {
+   "key": "imgs",
+   "name": "Photos",
+   "hint": "of the scene, to learn from",
+   "options": [
+    [
+     25,
+     "25"
+    ],
+    [
+     50,
+     "50"
+    ],
+    [
+     100,
+     "100"
+    ]
+   ],
+   "why": {
+    "say": "The paper found that the fewer photos the network has to learn from, the less its new views match the real ones. It gives no reason.",
+    "quote": "our performance decreases as the number of input images is reduced",
+    "page": 13
+   }
+  }
+ ],
+ "start": {
+  "pe": 10,
+  "view": 1,
+  "hier": 1,
+  "imgs": 100
+ },
+ "measures": [
+  {
+   "key": "psnr",
+   "name": "Closeness to the real photo",
+   "unit": "PSNR",
+   "better": "higher"
+  },
+  {
+   "key": "ssim",
+   "name": "Same shapes and edges",
+   "unit": "SSIM, up to 1",
+   "better": "higher"
+  },
+  {
+   "key": "lpips",
+   "name": "Difference a trained network sees",
+   "unit": "LPIPS",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "psnr": 31.01,
+    "ssim": 0.947,
+    "lpips": 0.081
+   },
+   "where": "Table 2, row 9",
+   "quote": "9) Complete Model xyzθφ 100 10 (64, 128) 31.01 0.947 0.081",
+   "page": 14
+  },
+  {
+   "pick": {
+    "pe": 0,
+    "view": 0,
+    "hier": 0
+   },
+   "values": {
+    "psnr": 26.67,
+    "ssim": 0.906,
+    "lpips": 0.136
+   },
+   "where": "Table 2, row 1",
+   "quote": "1) No PE, VD, H xyz 100 - (256, - ) 26.67 0.906 0.136",
+   "page": 14
+  },
+  {
+   "pick": {
+    "pe": 0
+   },
+   "values": {
+    "psnr": 28.77,
+    "ssim": 0.924,
+    "lpips": 0.108
+   },
+   "where": "Table 2, row 2",
+   "quote": "2) No Pos. Encoding xyzθφ 100 - (64, 128) 28.77 0.924 0.108",
+   "page": 14
+  },
+  {
+   "pick": {
+    "view": 0
+   },
+   "values": {
+    "psnr": 27.66,
+    "ssim": 0.925,
+    "lpips": 0.117
+   },
+   "where": "Table 2, row 3",
+   "quote": "3) No View Dependence xyz 100 10 (64, 128) 27.66 0.925 0.117",
+   "page": 14
+  },
+  {
+   "pick": {
+    "hier": 0
+   },
+   "values": {
+    "psnr": 30.06,
+    "ssim": 0.938,
+    "lpips": 0.109
+   },
+   "where": "Table 2, row 4",
+   "quote": "4) No Hierarchical xyzθφ 100 10 (256, - ) 30.06 0.938 0.109",
+   "page": 14
+  },
+  {
+   "pick": {
+    "imgs": 25
+   },
+   "values": {
+    "psnr": 27.78,
+    "ssim": 0.925,
+    "lpips": 0.107
+   },
+   "where": "Table 2, row 5",
+   "quote": "5) Far Fewer Images xyzθφ 25 10 (64, 128) 27.78 0.925 0.107",
+   "page": 14
+  },
+  {
+   "pick": {
+    "imgs": 50
+   },
+   "values": {
+    "psnr": 29.79,
+    "ssim": 0.94,
+    "lpips": 0.096
+   },
+   "where": "Table 2, row 6",
+   "quote": "6) Fewer Images xyzθφ 50 10 (64, 128) 29.79 0.940 0.096",
+   "page": 14
+  },
+  {
+   "pick": {
+    "pe": 5
+   },
+   "values": {
+    "psnr": 30.59,
+    "ssim": 0.944,
+    "lpips": 0.088
+   },
+   "where": "Table 2, row 7",
+   "quote": "7) Fewer Frequencies xyzθφ 100 5 (64, 128) 30.59 0.944 0.088",
+   "page": 14
+  },
+  {
+   "pick": {
+    "pe": 15
+   },
+   "values": {
+    "psnr": 30.81,
+    "ssim": 0.946,
+    "lpips": 0.096
+   },
+   "where": "Table 2, row 8",
+   "quote": "8) More Frequencies xyzθφ 100 15 (64, 128) 30.81 0.946 0.096",
+   "page": 14
+  }
+ ],
+ "live": "network"
+}

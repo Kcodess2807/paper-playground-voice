@@ -1,0 +1,47 @@
+{
+ "equation": "<mrow><msub><mi>z</mi><mn>0</mn></msub><mo>=</mo><mo>[</mo><msub><mi>x</mi><mi>class</mi></msub><mo>;</mo><msub><mi>x</mi><mn>1</mn></msub><mi>E</mi><mo>;</mo><mo>…</mo><mo>;</mo><msub><mi>x</mi><mi>N</mi></msub><mi>E</mi><mo>]</mo><mo>+</mo><msub><mi>E</mi><mi>pos</mi></msub></mrow>",
+ "say": "Cut the photo into pieces and shorten each one to a row of numbers. Put one extra row in front for the answer, and add to every row a note of where it sits.",
+ "origin": "Equation 1, page 4 of the paper. We number the pieces from 1 to N below the x; the paper writes the number above it.",
+ "symbols": [
+  [
+   "z₀",
+   "the list of rows that goes into the first layer"
+  ],
+  [
+   "x_class",
+   "one extra row that collects the answer"
+  ],
+  [
+   "x₁ … x_N",
+   "the N pieces of the photo, each laid out flat"
+  ],
+  [
+   "E",
+   "the table that shortens every piece to the same length"
+  ],
+  [
+   "E_pos",
+   "a note of where each row sits"
+  ]
+ ],
+ "shows": "A photo 384 dots across becomes 576 short rows, plus one for the answer. In a single look, the corner piece finds its copy at the far side of the photo. The tables here are random, not trained, and we planted the copy ourselves.",
+ "prints": "576 pieces of 768 numbers each\nwith the answer piece: 577 rows of 64 numbers\ncorner piece looks 0.39 at itself, 0.34 at its copy in the far corner, 0.27 at the rest",
+ "later": [
+  {
+   "say": "The paper found this design learns poorly without a huge set of photos. A later team trained it on the far smaller ImageNet set alone, and it still came out competitive.",
+   "title": "Training data-efficient image transformers & distillation through attention",
+   "arxiv": "2012.12877",
+   "year": 2020,
+   "quote": "we produce competitive convolution-free transformers by training on Imagenet only",
+   "page": 1
+  },
+  {
+   "say": "A later study looked inside trained networks. It confirmed that the looking step lets even the early layers gather information from the whole photo.",
+   "title": "Do Vision Transformers See Like Convolutional Neural Networks?",
+   "arxiv": "2108.08810",
+   "year": 2021,
+   "quote": "finding crucial roles played by self-attention, which enables early aggregation of global information",
+   "page": 1
+  }
+ ]
+}

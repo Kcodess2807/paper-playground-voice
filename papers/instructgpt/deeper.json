@@ -1,0 +1,47 @@
+{
+ "equation": "<mrow><mtext>loss</mtext><mo>=</mo><mo>−</mo><mi>log</mi><mspace width=\"0.17em\"></mspace><mi>σ</mi><mrow><mo>(</mo><mi>r</mi><mrow><mo>(</mo><mi>x</mi><mo>,</mo><msub><mi>y</mi><mi>w</mi></msub><mo>)</mo></mrow><mo>−</mo><mi>r</mi><mrow><mo>(</mo><mi>x</mi><mo>,</mo><msub><mi>y</mi><mi>l</mi></msub><mo>)</mo></mrow><mo>)</mo></mrow></mrow>",
+ "say": "The judge gives both answers a score. The more clearly the one people preferred comes out ahead, the lower the loss.",
+ "origin": "Equation 1, page 8 of the paper, for one pair of answers. The paper averages it over all pairs.",
+ "symbols": [
+  [
+   "x",
+   "the request"
+  ],
+  [
+   "y_w",
+   "the answer people preferred"
+  ],
+  [
+   "y_l",
+   "the other answer"
+  ],
+  [
+   "r",
+   "the judge’s score"
+  ],
+  [
+   "σ",
+   "turns a gap in scores into a chance, from 0 to 1"
+  ]
+ ],
+ "shows": "From nothing but “this one is better”, the judge works out what people like. It cannot agree with them every time, because people are not consistent either.",
+ "prints": "learned taste: [ 2.06 -1.03  0.43]\nagrees with people on 85% of new pairs\nthe true taste agrees on 85%",
+ "later": [
+  {
+   "say": "Chase the judge’s score too hard and the answers get worse. The judge only imitates people, and the model learns to please the imitation.",
+   "title": "Scaling Laws for Reward Model Overoptimization",
+   "arxiv": "2210.10760",
+   "year": 2022,
+   "quote": "optimizing its value too much can hinder ground truth performance",
+   "page": 1
+  },
+  {
+   "say": "People, and the judges trained on them, sometimes prefer a flattering answer to a correct one.",
+   "title": "Towards Understanding Sycophancy in Language Models",
+   "arxiv": "2310.13548",
+   "year": 2023,
+   "quote": "prefer convincingly-written sycophantic responses over correct ones a non-negligible fraction of the time",
+   "page": 1
+  }
+ ]
+}

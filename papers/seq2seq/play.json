@@ -1,0 +1,144 @@
+{
+ "slug": "seq2seq",
+ "title": "Sequence to Sequence Learning with Neural Networks",
+ "authors": "Ilya Sutskever and 2 others",
+ "year": 2014,
+ "arxiv": "1409.3215",
+ "plain": "Squeeze a sentence, then translate it",
+ "hook": "One network reads a whole sentence into a single list of numbers. A second one writes the translation from it.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "The sentence goes in backwards",
+   "say": "The last word goes in first. It sounds silly, but now the first word is read just before the translation begins, so it is still fresh.",
+   "term": "Reversed source sentence",
+   "looks": "words",
+   "quote": "reverse the order of the words of the input sentence",
+   "page": 3,
+   "shows": "back",
+   "when": {
+    "back": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "fwd",
+   "name": "The sentence goes in",
+   "say": "Read in the normal order, the first word is the furthest away when the translation begins, and the easiest to forget.",
+   "term": "Source sentence in normal order",
+   "looks": "words",
+   "quote": "the target sentences are not reversed",
+   "page": 4,
+   "shows": "english",
+   "when": {
+    "back": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "read",
+   "name": "Read word by word",
+   "say": "Four layers read one word at a time. After each word, they update what they remember.",
+   "term": "Deep LSTM encoder, 4 layers",
+   "looks": "plate",
+   "quote": "we chose an LSTM with four layers",
+   "page": 3,
+   "shows": "english",
+   "in": "read"
+  },
+  {
+   "id": "mid",
+   "name": "One thought",
+   "say": "The whole sentence is now 8,000 numbers. Everything the writer will know about it is in here.",
+   "term": "Fixed-dimensional representation",
+   "looks": "slab",
+   "quote": "the deep LSTM uses 8000 real numbers to",
+   "page": 5,
+   "deep": 8000
+  },
+  {
+   "id": "write",
+   "name": "Write word by word",
+   "say": "A second network turns those numbers into French. Each new word also depends on the ones already written.",
+   "term": "Deep LSTM decoder, 4 layers",
+   "looks": "plate",
+   "quote": "another deep LSTM to decode the target sequence from the vector",
+   "page": 1,
+   "shows": "french",
+   "in": "write"
+  },
+  {
+   "id": "out",
+   "name": "The translation comes out",
+   "say": "The paper translated from English to French. This example sentence is ours.",
+   "term": "Target sentence",
+   "looks": "words",
+   "quote": "English to French translation",
+   "page": 1,
+   "shows": "french"
+  }
+ ],
+ "repeats": {
+  "read": 4,
+  "write": 4
+ },
+ "knobs": [
+  {
+   "key": "back",
+   "name": "Reading order",
+   "hint": "of the English sentence",
+   "options": [
+    [
+     0,
+     "Normal"
+    ],
+    [
+     1,
+     "Backwards"
+    ]
+   ],
+   "why": {
+    "say": "The authors believe it helps because the first words of the sentence then sit close to the first words of the translation, so the link between the two is easier to learn.",
+    "quote": "the first few words in the source language are now very close to the first few words in the target language, so the problem’s minimal time lag is greatly reduced",
+    "page": 4
+   }
+  }
+ ],
+ "start": {
+  "back": 1
+ },
+ "measures": [
+  {
+   "key": "bleu",
+   "name": "Translation score",
+   "unit": "BLEU, up to 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "bleu": 30.59
+   },
+   "where": "Table 1",
+   "quote": "Single reversed LSTM, beam size 12 30.59",
+   "page": 6
+  },
+  {
+   "pick": {
+    "back": 0
+   },
+   "values": {
+    "bleu": 26.17
+   },
+   "where": "Table 1",
+   "quote": "Single forward LSTM, beam size 12 26.17",
+   "page": 6
+  }
+ ],
+ "side": -0.75,
+ "tilt": 0.3
+}

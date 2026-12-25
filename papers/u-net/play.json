@@ -1,0 +1,474 @@
+{
+ "slug": "u-net",
+ "title": "U-Net: Convolutional Networks for Biomedical Image Segmentation",
+ "authors": "Olaf Ronneberger and 2 others",
+ "year": 2015,
+ "arxiv": "1505.04597",
+ "plain": "How AI outlines every cell",
+ "hook": "It shrinks a picture to understand it, then grows it back to answer for every single dot.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A microscope picture goes in",
+   "say": "The question for every single dot: is it part of a cell, or background?",
+   "term": "Input image tile, 572 × 572",
+   "looks": "picture",
+   "shows": "cells",
+   "side": 572,
+   "deep": 1,
+   "quote": "input image tile",
+   "page": 2
+  },
+  {
+   "id": "d1",
+   "name": "Look closely",
+   "say": "Small windows slide over the picture, twice. They catch fine detail, such as the thin edge of a cell.",
+   "term": "Two 3x3 convolutions",
+   "looks": "slab",
+   "side": 568,
+   "deep": 64,
+   "quote": "repeated application of two 3x3 convolutions (unpadded convolutions)",
+   "page": 4,
+   "window": 3
+  },
+  {
+   "id": "d2",
+   "name": "Shrink, then look again",
+   "say": "The picture is halved, so the same small window now covers twice as much of the scene. It sees more, but less sharply.",
+   "term": "Max pooling, then two convolutions",
+   "looks": "slab",
+   "side": 280,
+   "deep": 128,
+   "level": 1,
+   "quote": "a 2x2 max pooling operation with stride 2 for downsampling. At each downsampling step we double the number of feature channels",
+   "page": 4,
+   "window": 3
+  },
+  {
+   "id": "d3",
+   "like": "d2",
+   "side": 136,
+   "deep": 256,
+   "level": 2
+  },
+  {
+   "id": "d4",
+   "like": "d2",
+   "side": 64,
+   "deep": 512,
+   "level": 3
+  },
+  {
+   "id": "d5",
+   "name": "The bottom of the U",
+   "say": "Here it knows best what is in the picture, and worst exactly where. The way back up has to fix that.",
+   "term": "Contracting path, lowest level",
+   "looks": "slab",
+   "side": 28,
+   "deep": 1024,
+   "level": 4,
+   "quote": "The architecture consists of a contracting path to capture context and a symmetric expanding path that enables precise localization",
+   "page": 1,
+   "window": 3
+  },
+  {
+   "id": "u4",
+   "name": "Grow back",
+   "say": "The picture is doubled again, step by step. On its own, this would come back blurry.",
+   "term": "Up-convolution",
+   "looks": "slab",
+   "side": 52,
+   "deep": 512,
+   "level": 3,
+   "quote": "consists of an upsampling of the feature map followed by a 2x2 convolution",
+   "page": 4,
+   "window": 3
+  },
+  {
+   "id": "u3",
+   "like": "u4",
+   "side": 100,
+   "deep": 256,
+   "level": 2
+  },
+  {
+   "id": "u2",
+   "like": "u4",
+   "side": 196,
+   "deep": 128,
+   "level": 1
+  },
+  {
+   "id": "u1",
+   "like": "u4",
+   "side": 388,
+   "deep": 64,
+   "level": 0
+  },
+  {
+   "id": "s1",
+   "name": "The bridges",
+   "say": "Each bridge hands the sharp detail from the way down straight to the way up. Tap any bridge, then take it out.",
+   "term": "Skip connections (copy and crop)",
+   "looks": "bridge",
+   "joins": [
+    [
+     "d1",
+     "u1"
+    ]
+   ],
+   "when": {
+    "s1": [
+     1
+    ]
+   },
+   "off": [
+    "s1",
+    0
+   ],
+   "quote": "high resolution features from the contracting path are combined with the upsampled",
+   "page": 2
+  },
+  {
+   "id": "s2",
+   "like": "s1",
+   "joins": [
+    [
+     "d2",
+     "u2"
+    ]
+   ],
+   "when": {
+    "s2": [
+     1
+    ]
+   },
+   "off": [
+    "s2",
+    0
+   ]
+  },
+  {
+   "id": "s3",
+   "like": "s1",
+   "joins": [
+    [
+     "d3",
+     "u3"
+    ]
+   ],
+   "when": {
+    "s3": [
+     1
+    ]
+   },
+   "off": [
+    "s3",
+    0
+   ]
+  },
+  {
+   "id": "s4",
+   "like": "s1",
+   "joins": [
+    [
+     "d4",
+     "u4"
+    ]
+   ],
+   "when": {
+    "s4": [
+     1
+    ]
+   },
+   "off": [
+    "s4",
+    0
+   ]
+  },
+  {
+   "id": "out",
+   "name": "Every dot gets an answer",
+   "say": "White for cell, black for background. The edge is cut off, because the paper only answers where it can see all around.",
+   "term": "Segmentation map, 388 × 388",
+   "looks": "picture",
+   "shows": "mask",
+   "side": 388,
+   "deep": 2,
+   "quote": "a 1x1 convolution is used to map each 64- component feature vector to the desired number of classes",
+   "page": 4,
+   "window": 1
+  }
+ ],
+ "knobs": [
+  {
+   "key": "s1",
+   "name": "Bridge 1",
+   "hint": "the sharpest",
+   "options": [
+    [
+     0,
+     "Out"
+    ],
+    [
+     1,
+     "In"
+    ]
+   ],
+   "why": {
+    "say": "This bridge carries the rawest view of the picture. The study thinks copying it straight across can clash with what the way up has worked out, so it does not always help.",
+    "quote": "the shallower layer features with less semantic information may harm the final performance through the simple skip connection due to the semantic gap between the shallower level encoder and decoder",
+    "page": 4
+   }
+  },
+  {
+   "key": "s2",
+   "name": "Bridge 2",
+   "hint": "",
+   "options": [
+    [
+     0,
+     "Out"
+    ],
+    [
+     1,
+     "In"
+    ]
+   ],
+   "why": {
+    "say": "The study gives no reason for this bridge alone. Its wider point is that what a bridge copies does not always fit what the way up has built, so some bridges help and others hurt.",
+    "quote": "due to the issue of incompatible feature sets of the encoder and decoder stages, some skip connection negatively influence the segmentation performance",
+    "page": 3
+   }
+  },
+  {
+   "key": "s3",
+   "name": "Bridge 3",
+   "hint": "",
+   "options": [
+    [
+     0,
+     "Out"
+    ],
+    [
+     1,
+     "In"
+    ]
+   ],
+   "why": {
+    "say": "The study says the best mix of bridges depends on the size and look of what is being outlined. On the gland pictures this bridge alone did best of all, which surprised its authors.",
+    "quote": "The optimal combination of skip contributions is different for different datasets, which depends on the scales and appearance of the target lesions.",
+    "page": 3
+   }
+  },
+  {
+   "key": "s4",
+   "name": "Bridge 4",
+   "hint": "the blurriest",
+   "options": [
+    [
+     0,
+     "Out"
+    ],
+    [
+     1,
+     "In"
+    ]
+   ],
+   "why": {
+    "say": "The study found cell nuclei were outlined best with only this bridge taken out. It concludes that the best set of bridges is different for each kind of picture.",
+    "quote": "The model w/o L4 is best on the MoNuSeg dataset, whilst to our surprise, the L3 with only one skip connection performs best on the GlaS dataset. These observations suggest that the optimal combination is different for different datasets",
+    "page": 4
+   }
+  }
+ ],
+ "start": {
+  "s1": 1,
+  "s2": 1,
+  "s3": 1,
+  "s4": 1
+ },
+ "measures": [
+  {
+   "key": "nuclei",
+   "name": "Cell nuclei",
+   "unit": "% overlap",
+   "better": "higher"
+  },
+  {
+   "key": "organs",
+   "name": "Organs",
+   "unit": "% overlap",
+   "better": "higher"
+  },
+  {
+   "key": "glands",
+   "name": "Glands",
+   "unit": "% overlap",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "nuclei": 76.45,
+    "organs": 71.77,
+    "glands": 85.45
+   },
+   "where": "Figure 3",
+   "quote": "71.77 66.55 71.11 70.95 76.53 74.01 72.57 74.06 71.64 70.69 85.45 87.29 85.71 86.34 87.52 86.78 86.56 85.31 85.10 86.64 76.45 64.18 67.50 76.44 74.47 71.76 76.35 72.88 74.99 77.60",
+   "page": 3
+  },
+  {
+   "pick": {
+    "s1": 0,
+    "s2": 0,
+    "s3": 0,
+    "s4": 0
+   },
+   "values": {
+    "nuclei": 64.18,
+    "organs": 66.55,
+    "glands": 87.29
+   },
+   "where": "Figure 3",
+   "quote": "71.77 66.55 71.11 70.95 76.53 74.01 72.57 74.06 71.64 70.69 85.45 87.29 85.71 86.34 87.52 86.78 86.56 85.31 85.10 86.64 76.45 64.18 67.50 76.44 74.47 71.76 76.35 72.88 74.99 77.60",
+   "page": 3
+  },
+  {
+   "pick": {
+    "s2": 0,
+    "s3": 0,
+    "s4": 0
+   },
+   "values": {
+    "nuclei": 67.5,
+    "organs": 71.11,
+    "glands": 85.71
+   },
+   "where": "Figure 3",
+   "quote": "71.77 66.55 71.11 70.95 76.53 74.01 72.57 74.06 71.64 70.69 85.45 87.29 85.71 86.34 87.52 86.78 86.56 85.31 85.10 86.64 76.45 64.18 67.50 76.44 74.47 71.76 76.35 72.88 74.99 77.60",
+   "page": 3
+  },
+  {
+   "pick": {
+    "s1": 0,
+    "s3": 0,
+    "s4": 0
+   },
+   "values": {
+    "nuclei": 76.44,
+    "organs": 70.95,
+    "glands": 86.34
+   },
+   "where": "Figure 3",
+   "quote": "71.77 66.55 71.11 70.95 76.53 74.01 72.57 74.06 71.64 70.69 85.45 87.29 85.71 86.34 87.52 86.78 86.56 85.31 85.10 86.64 76.45 64.18 67.50 76.44 74.47 71.76 76.35 72.88 74.99 77.60",
+   "page": 3
+  },
+  {
+   "pick": {
+    "s1": 0,
+    "s2": 0,
+    "s4": 0
+   },
+   "values": {
+    "nuclei": 74.47,
+    "organs": 76.53,
+    "glands": 87.52
+   },
+   "where": "Figure 3",
+   "quote": "71.77 66.55 71.11 70.95 76.53 74.01 72.57 74.06 71.64 70.69 85.45 87.29 85.71 86.34 87.52 86.78 86.56 85.31 85.10 86.64 76.45 64.18 67.50 76.44 74.47 71.76 76.35 72.88 74.99 77.60",
+   "page": 3
+  },
+  {
+   "pick": {
+    "s1": 0,
+    "s2": 0,
+    "s3": 0
+   },
+   "values": {
+    "nuclei": 71.76,
+    "organs": 74.01,
+    "glands": 86.78
+   },
+   "where": "Figure 3",
+   "quote": "71.77 66.55 71.11 70.95 76.53 74.01 72.57 74.06 71.64 70.69 85.45 87.29 85.71 86.34 87.52 86.78 86.56 85.31 85.10 86.64 76.45 64.18 67.50 76.44 74.47 71.76 76.35 72.88 74.99 77.60",
+   "page": 3
+  },
+  {
+   "pick": {
+    "s1": 0
+   },
+   "values": {
+    "nuclei": 76.35,
+    "organs": 72.57,
+    "glands": 86.56
+   },
+   "where": "Figure 3",
+   "quote": "71.77 66.55 71.11 70.95 76.53 74.01 72.57 74.06 71.64 70.69 85.45 87.29 85.71 86.34 87.52 86.78 86.56 85.31 85.10 86.64 76.45 64.18 67.50 76.44 74.47 71.76 76.35 72.88 74.99 77.60",
+   "page": 3
+  },
+  {
+   "pick": {
+    "s2": 0
+   },
+   "values": {
+    "nuclei": 72.88,
+    "organs": 74.06,
+    "glands": 85.31
+   },
+   "where": "Figure 3",
+   "quote": "71.77 66.55 71.11 70.95 76.53 74.01 72.57 74.06 71.64 70.69 85.45 87.29 85.71 86.34 87.52 86.78 86.56 85.31 85.10 86.64 76.45 64.18 67.50 76.44 74.47 71.76 76.35 72.88 74.99 77.60",
+   "page": 3
+  },
+  {
+   "pick": {
+    "s3": 0
+   },
+   "values": {
+    "nuclei": 74.99,
+    "organs": 71.64,
+    "glands": 85.1
+   },
+   "where": "Figure 3",
+   "quote": "71.77 66.55 71.11 70.95 76.53 74.01 72.57 74.06 71.64 70.69 85.45 87.29 85.71 86.34 87.52 86.78 86.56 85.31 85.10 86.64 76.45 64.18 67.50 76.44 74.47 71.76 76.35 72.88 74.99 77.60",
+   "page": 3
+  },
+  {
+   "pick": {
+    "s4": 0
+   },
+   "values": {
+    "nuclei": 77.6,
+    "organs": 70.69,
+    "glands": 86.64
+   },
+   "where": "Figure 3",
+   "quote": "71.77 66.55 71.11 70.95 76.53 74.01 72.57 74.06 71.64 70.69 85.45 87.29 85.71 86.34 87.52 86.78 86.56 85.31 85.10 86.64 76.45 64.18 67.50 76.44 74.47 71.76 76.35 72.88 74.99 77.60",
+   "page": 3
+  }
+ ],
+ "by": {
+  "note": "This paper never tests its bridges. These numbers come from a later study, on a later U-Net.",
+  "title": "UCTransNet, 2021",
+  "arxiv": "2109.04335"
+ },
+ "live": "unet",
+ "side": -0.42,
+ "tilt": 0.2,
+ "seen": {
+  "rows": [
+   "d1@0",
+   "d2@0",
+   "d3@0",
+   "d4@0",
+   "d5@0",
+   "u4@0",
+   "u3@0",
+   "u2@0",
+   "u1@0"
+  ],
+  "from": "The pictures were recorded from a narrow copy of this network that we trained ourselves, on cells we drew."
+ }
+}

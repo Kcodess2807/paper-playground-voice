@@ -1,0 +1,14 @@
+/** Where the site lives, and where its code is public. Mistakes are reported there, as an issue anyone can read. */
+export const SITE = "https://paperpg.arushk.tech", REPO = "https://github.com/Kcodess2807/paper-playground";
+/** A prepared report about one page. */
+export const report = (path: string) => `${REPO}/issues/new?title=${encodeURIComponent(`Problem on ${path}`)}&body=${encodeURIComponent(`Page: ${SITE}${path}\n\nWhat is wrong? If the paper says otherwise, where?\n`)}`;
+
+/** What every value on the site is marked with. */
+export const LABELS = [
+  ["From the paper", "A result the authors report, with the table it came from."],
+  ["Scaled-down run", "A result from a small version of the model that we trained."],
+  ["Part switched off", "What happened when we disabled a part of a trained model."],
+  ["Calculated", "Worked out from the paper's own equation or rule."],
+  ["Estimate", "A trend drawn between measured points. Never presented as a result."],
+  ["No data", "We have no measurement for these settings, so we show no number."],
+];

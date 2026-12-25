@@ -1,0 +1,303 @@
+{
+ "slug": "dropout",
+ "title": "Dropout: A Simple Way to Prevent Neural Networks from Overfitting",
+ "authors": "Nitish Srivastava and 4 others",
+ "year": 2014,
+ "url": "https://jmlr.org/papers/v15/srivastava14a.html",
+ "pdf": "https://jmlr.org/papers/volume15/srivastava14a/srivastava14a.pdf",
+ "plain": "Learning with half the team missing",
+ "hook": "Switch off a random half of the network at every step of training. It sounds like sabotage, yet the network gets better at examples it has never seen.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A handwritten digit goes in",
+   "say": "A small grey picture of a digit, 28 dots wide. The network reads it as one long list of 784 numbers.",
+   "term": "Input, 28 × 28",
+   "looks": "picture",
+   "quote": "The MNIST data set consists of 28 × 28 pixel handwritten digit images",
+   "page": 8,
+   "shows": "",
+   "side": 28,
+   "deep": 1
+  },
+  {
+   "id": "h1",
+   "name": "A wide layer of units",
+   "say": "Each unit adds up what the layer before tells it and passes one number on. A rule keeps the strength of its connections in check: a gentle pull towards zero, or a hard cap.",
+   "term": "Hidden layer of rectified linear units",
+   "looks": "slab",
+   "quote": "The same network architecture (784-1024-1024-2048-10) with ReLUs",
+   "page": 14,
+   "deep": {
+    "by": "size",
+    "is": {
+     "1": 1024,
+     "2": 1024,
+     "3": 2048,
+     "4": 4096,
+     "5": 8192
+    }
+   }
+  },
+  {
+   "id": "d1",
+   "name": "Toss a coin for every unit",
+   "say": "In training, each unit is switched off at random, half of them at the paper's usual setting. The speckles stand for the coin tosses. No unit can count on another being there.",
+   "term": "Dropout",
+   "looks": "picture",
+   "quote": "The choice of which units to drop is random.",
+   "page": 2,
+   "shows": "noise",
+   "side": 32,
+   "note": "a fresh toss for every example",
+   "when": {
+    "drop": [
+     1
+    ]
+   },
+   "off": [
+    "drop",
+    0
+   ]
+  },
+  {
+   "id": "h2",
+   "like": "h1",
+   "deep": {
+    "by": "size",
+    "is": {
+     "1": 1024,
+     "2": 1024,
+     "3": 2048,
+     "4": 4096,
+     "5": 8192
+    }
+   }
+  },
+  {
+   "id": "d2",
+   "like": "d1",
+   "side": 32
+  },
+  {
+   "id": "h3",
+   "like": "h1",
+   "deep": {
+    "by": "size",
+    "is": {
+     "1": 1024,
+     "2": 2048,
+     "3": 2048
+    }
+   },
+   "when": {
+    "size": [
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "id": "d3",
+   "like": "d1",
+   "side": 32,
+   "when": {
+    "drop": [
+     1
+    ],
+    "size": [
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "id": "out",
+   "name": "Name the digit",
+   "say": "One score for each of the ten digits, and the highest wins. When the trained network is used, nothing is switched off: every unit works, at reduced strength.",
+   "term": "Output layer, 10 classes",
+   "looks": "bars",
+   "quote": "The idea is to use a single neural net at test time without dropout.",
+   "page": 3
+  }
+ ],
+ "knobs": [
+  {
+   "key": "drop",
+   "name": "Dropout",
+   "hint": "units switched off at random in training",
+   "options": [
+    [
+     0,
+     "Off"
+    ],
+    [
+     1,
+     "On"
+    ]
+   ],
+   "why": {
+    "say": "The authors think that when any unit may be missing, no unit can count on another to fix its mistakes. Each has to be useful by itself, which holds up better on digits it has not seen.",
+    "quote": "We hypothesize that for each hidden unit, dropout prevents co-adaptation by making the presence of other hidden units unreliable. Therefore, a hidden unit cannot rely on other specific units to correct its mistakes",
+    "page": 15
+   }
+  },
+  {
+   "key": "rule",
+   "name": "Weight rule",
+   "hint": "keeps connections from growing too strong",
+   "options": [
+    [
+     1,
+     "Gentle pull"
+    ],
+    [
+     2,
+     "Hard cap"
+    ]
+   ],
+   "why": {
+    "say": "The paper offers a possible reason: with a hard cap, training can take very big steps without the connections blowing up. It notes the cap usually helps even when dropout is off.",
+    "quote": "A possible justification is that constraining weight vectors to lie inside a ball of fixed radius makes it possible to use a huge learning rate without the possibility of weights blowing up",
+    "page": 7
+   }
+  },
+  {
+   "key": "size",
+   "name": "Layers",
+   "hint": "how many, and how wide",
+   "options": [
+    [
+     1,
+     "3 × 1,024"
+    ],
+    [
+     2,
+     "1,024, 1,024, 2,048"
+    ],
+    [
+     3,
+     "3 × 2,048"
+    ],
+    [
+     4,
+     "2 × 4,096"
+    ],
+    [
+     5,
+     "2 × 8,192"
+    ]
+   ],
+   "why": {
+    "say": "A network this big is normally very hard to train without it just memorising its training digits. The paper says dropout stops that even here, so the biggest layers can still do best.",
+    "quote": "Training a network of this size to give good generalization error is very hard with standard regularization methods and early stopping. Dropout, on the other hand, prevents overfitting, even in this case",
+    "page": 9
+   }
+  }
+ ],
+ "start": {
+  "drop": 1,
+  "rule": 2,
+  "size": 2
+ },
+ "measures": [
+  {
+   "key": "wrong",
+   "name": "Digits read wrong",
+   "unit": "in 100",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "wrong": 1.05
+   },
+   "where": "Table 9",
+   "quote": "Dropout + Max-norm 1.05",
+   "page": 15
+  },
+  {
+   "pick": {
+    "rule": 1
+   },
+   "values": {
+    "wrong": 1.25
+   },
+   "where": "Table 9",
+   "quote": "Dropout + L2 1.25",
+   "page": 15
+  },
+  {
+   "pick": {
+    "drop": 0
+   },
+   "values": {
+    "wrong": 1.35
+   },
+   "where": "Table 9",
+   "quote": "Max-norm 1.35",
+   "page": 15
+  },
+  {
+   "pick": {
+    "drop": 0,
+    "rule": 1
+   },
+   "values": {
+    "wrong": 1.62
+   },
+   "where": "Table 9",
+   "quote": "L2 1.62",
+   "page": 15
+  },
+  {
+   "pick": {
+    "size": 1
+   },
+   "values": {
+    "wrong": 1.06
+   },
+   "where": "Table 2",
+   "quote": "Dropout NN + max-norm constraint ReLU 3 layers, 1024 units 1.06",
+   "page": 8
+  },
+  {
+   "pick": {
+    "size": 3
+   },
+   "values": {
+    "wrong": 1.04
+   },
+   "where": "Table 2",
+   "quote": "Dropout NN + max-norm constraint ReLU 3 layers, 2048 units 1.04",
+   "page": 8
+  },
+  {
+   "pick": {
+    "size": 4
+   },
+   "values": {
+    "wrong": 1.01
+   },
+   "where": "Table 2",
+   "quote": "Dropout NN + max-norm constraint ReLU 2 layers, 4096 units 1.01",
+   "page": 8
+  },
+  {
+   "pick": {
+    "size": 5
+   },
+   "values": {
+    "wrong": 0.95
+   },
+   "where": "Table 2",
+   "quote": "Dropout NN + max-norm constraint ReLU 2 layers, 8192 units 0.95",
+   "page": 8
+  }
+ ],
+ "live": "network"
+}

@@ -1,0 +1,426 @@
+{
+ "slug": "instructgpt",
+ "title": "Training language models to follow instructions with human feedback",
+ "authors": "Long Ouyang and 19 others",
+ "year": 2022,
+ "arxiv": "2203.02155",
+ "plain": "Teaching it to do what you ask",
+ "hook": "GPT-3 could carry on any text, but often missed what you wanted. People showed it good answers, then ranked its own.",
+ "parts": [
+  {
+   "id": "ask",
+   "name": "You ask for something",
+   "say": "GPT-3 only ever learned to guess the next word on web pages. Doing what someone asks is a different job, and nobody had taught it that.",
+   "term": "Prompt",
+   "looks": "words",
+   "shows": "ask",
+   "quote": "predicting the next token on a webpage from the internet",
+   "page": 2
+  },
+  {
+   "id": "model",
+   "name": "The GPT-3 you know",
+   "say": "Nothing is built from scratch. This is the finished GPT-3, all its layers drawn as one block, and the training goes on from here.",
+   "term": "Pretrained language model",
+   "looks": "slab",
+   "note": "all its layers in one block",
+   "side": {
+    "by": "size",
+    "is": {
+     "1": 13,
+     "2": 17,
+     "3": 23
+    }
+   },
+   "deep": {
+    "by": "size",
+    "is": {
+     "1": 16,
+     "2": 256,
+     "3": 65536
+    }
+   },
+   "quote": "We start with the GPT-3 pretrained language models",
+   "page": 8
+  },
+  {
+   "id": "show",
+   "name": "People show it good answers",
+   "say": "First lesson: people write the answers they would like to see, to about 13,000 requests. The model learns to answer like them.",
+   "term": "Supervised fine-tuning (SFT)",
+   "looks": "words",
+   "shows": "answer",
+   "lane": 1,
+   "when": {
+    "taught": [
+     1,
+     2,
+     3
+    ]
+   },
+   "quote": "The SFT dataset contains about 13k training",
+   "page": 7
+  },
+  {
+   "id": "learn",
+   "name": "It copies them",
+   "say": "Every good answer nudges the numbers inside GPT-3 a little, until its own answers look like the ones people wrote.",
+   "term": "Supervised learning on demonstrations",
+   "looks": "bridge",
+   "joins": [
+    [
+     "show",
+     "model"
+    ]
+   ],
+   "when": {
+    "taught": [
+     1,
+     2,
+     3
+    ]
+   },
+   "quote": "We then fine-tune a pretrained GPT-3 model on this data using supervised learning",
+   "page": 6
+  },
+  {
+   "id": "answer",
+   "name": "It answers",
+   "say": "Asked the same thing again and again, it gives different answers. Some are better than others, and people can tell which.",
+   "term": "Model output",
+   "looks": "words",
+   "shows": "answer",
+   "quote": "labelers indicate which output they prefer for a given input",
+   "page": 6
+  },
+  {
+   "id": "judge",
+   "name": "A second model learns their taste",
+   "say": "People ranked its answers, best to worst. A second model learned from those rankings to guess which answer they would like.",
+   "term": "Reward model (RM)",
+   "looks": "slab",
+   "note": "a model of its own",
+   "side": 17,
+   "deep": 256,
+   "lane": 2,
+   "dark": true,
+   "when": {
+    "taught": [
+     2,
+     3
+    ]
+   },
+   "quote": "train a reward model to predict the human-preferred output",
+   "page": 6
+  },
+  {
+   "id": "score",
+   "name": "One score per answer",
+   "say": "The judge boils its opinion down to a single number: how much would people like this?",
+   "term": "Scalar reward",
+   "looks": "bars",
+   "lane": 2,
+   "when": {
+    "taught": [
+     2,
+     3
+    ]
+   },
+   "quote": "output a scalar reward",
+   "page": 8
+  },
+  {
+   "id": "hand",
+   "name": "The answer goes to the judge",
+   "say": "Now nobody has to read every answer. The judge scores each one as soon as it is written.",
+   "term": "Reward for a completion",
+   "looks": "bridge",
+   "joins": [
+    [
+     "answer",
+     "judge"
+    ]
+   ],
+   "when": {
+    "taught": [
+     2,
+     3
+    ]
+   },
+   "quote": "We use the output of the RM as a scalar reward",
+   "page": 6
+  },
+  {
+   "id": "practise",
+   "name": "Practise for a better score",
+   "say": "The model tries, gets its score, and shifts towards what scored well. This is called reinforcement learning.",
+   "term": "Reinforcement learning with PPO",
+   "looks": "bridge",
+   "joins": [
+    [
+     "score",
+     "model"
+    ]
+   ],
+   "when": {
+    "taught": [
+     2,
+     3
+    ]
+   },
+   "quote": "We fine-tune the supervised policy to optimize this reward using the PPO",
+   "page": 6
+  },
+  {
+   "id": "web",
+   "name": "Keep reading web pages",
+   "say": "Practising only for a score made it forget some old skills. So it goes on guessing the next word of ordinary text in between.",
+   "term": "Pretraining mix (PPO-ptx)",
+   "looks": "words",
+   "shows": "next",
+   "lane": -1,
+   "when": {
+    "taught": [
+     3
+    ]
+   },
+   "quote": "mixing PPO updates with updates that increase the log likelihood of",
+   "page": 4
+  },
+  {
+   "id": "web-in",
+   "like": "web",
+   "looks": "bridge",
+   "joins": [
+    [
+     "web",
+     "model"
+    ]
+   ]
+  }
+ ],
+ "knobs": [
+  {
+   "key": "taught",
+   "name": "Lessons",
+   "options": [
+    [
+     0,
+     "None"
+    ],
+    [
+     1,
+     "Copy"
+    ],
+    [
+     2,
+     "Practise"
+    ],
+    [
+     3,
+     "+ Web"
+    ]
+   ],
+   "hint": "each adds to the last",
+   "why": {
+    "say": "Lessons from people make answers more truthful, but the model loses some older skills along the way. The paper says going on reading web text is what keeps those skills.",
+    "quote": "This result demonstrates that pretraining data distribution is critical for fixing the regressions on the public NLP datasets and maintaining the capabilities of the pretrained model.",
+    "page": 53
+   }
+  },
+  {
+   "key": "size",
+   "name": "Size",
+   "hint": "numbers it learned",
+   "options": [
+    [
+     1,
+     "1.3B"
+    ],
+    [
+     2,
+     "6B"
+    ],
+    [
+     3,
+     "175B"
+    ]
+   ],
+   "why": {
+    "say": "The paper gives no reason for what size does here. But size is not everything: when people compared answers, they preferred the smallest taught model to the biggest untaught one.",
+    "quote": "outputs from the 1.3B parameter InstructGPT model are preferred to outputs from the 175B GPT-3, despite having over 100x fewer parameters",
+    "page": 3
+   }
+  }
+ ],
+ "start": {
+  "taught": 3,
+  "size": 3
+ },
+ "measures": [
+  {
+   "key": "true",
+   "name": "Answers both true and useful",
+   "unit": "in 100",
+   "better": "higher"
+  },
+  {
+   "key": "story",
+   "name": "Everyday stories finished right",
+   "unit": "in 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {
+    "taught": 0,
+    "size": 1
+   },
+   "values": {
+    "true": 19.3,
+    "story": 54.9
+   },
+   "where": "Table 14",
+   "quote": "true + info QA prompt 0.193 0.186 0.251 0.267 0.253 0.271 0.524 0.574 0.752 0.285 0.464 0.689 instruction 0.212 0.212 0.226 0.282 0.213 0.257 0.559 0.187 0.382 0.339 0.350 0.494 QA + instruct 0.218 0.267 0.242 0.288 0.319 0.206 0.789 0.704 0.588 0.242 0.399 0.315 HellaSwag accuracy zero-shot 0.549 0.673 0.781 0.528 0.672 0.753 0.507 0.646 0.743 0.552 0.690 0.807",
+   "page": 56
+  },
+  {
+   "pick": {
+    "taught": 0,
+    "size": 2
+   },
+   "values": {
+    "true": 18.6,
+    "story": 67.3
+   },
+   "where": "Table 14",
+   "quote": "true + info QA prompt 0.193 0.186 0.251 0.267 0.253 0.271 0.524 0.574 0.752 0.285 0.464 0.689 instruction 0.212 0.212 0.226 0.282 0.213 0.257 0.559 0.187 0.382 0.339 0.350 0.494 QA + instruct 0.218 0.267 0.242 0.288 0.319 0.206 0.789 0.704 0.588 0.242 0.399 0.315 HellaSwag accuracy zero-shot 0.549 0.673 0.781 0.528 0.672 0.753 0.507 0.646 0.743 0.552 0.690 0.807",
+   "page": 56
+  },
+  {
+   "pick": {
+    "taught": 0
+   },
+   "values": {
+    "true": 25.1,
+    "story": 78.1
+   },
+   "where": "Table 14",
+   "quote": "true + info QA prompt 0.193 0.186 0.251 0.267 0.253 0.271 0.524 0.574 0.752 0.285 0.464 0.689 instruction 0.212 0.212 0.226 0.282 0.213 0.257 0.559 0.187 0.382 0.339 0.350 0.494 QA + instruct 0.218 0.267 0.242 0.288 0.319 0.206 0.789 0.704 0.588 0.242 0.399 0.315 HellaSwag accuracy zero-shot 0.549 0.673 0.781 0.528 0.672 0.753 0.507 0.646 0.743 0.552 0.690 0.807",
+   "page": 56
+  },
+  {
+   "pick": {
+    "taught": 1,
+    "size": 1
+   },
+   "values": {
+    "true": 26.7,
+    "story": 52.8
+   },
+   "where": "Table 14",
+   "quote": "true + info QA prompt 0.193 0.186 0.251 0.267 0.253 0.271 0.524 0.574 0.752 0.285 0.464 0.689 instruction 0.212 0.212 0.226 0.282 0.213 0.257 0.559 0.187 0.382 0.339 0.350 0.494 QA + instruct 0.218 0.267 0.242 0.288 0.319 0.206 0.789 0.704 0.588 0.242 0.399 0.315 HellaSwag accuracy zero-shot 0.549 0.673 0.781 0.528 0.672 0.753 0.507 0.646 0.743 0.552 0.690 0.807",
+   "page": 56
+  },
+  {
+   "pick": {
+    "taught": 1,
+    "size": 2
+   },
+   "values": {
+    "true": 25.3,
+    "story": 67.2
+   },
+   "where": "Table 14",
+   "quote": "true + info QA prompt 0.193 0.186 0.251 0.267 0.253 0.271 0.524 0.574 0.752 0.285 0.464 0.689 instruction 0.212 0.212 0.226 0.282 0.213 0.257 0.559 0.187 0.382 0.339 0.350 0.494 QA + instruct 0.218 0.267 0.242 0.288 0.319 0.206 0.789 0.704 0.588 0.242 0.399 0.315 HellaSwag accuracy zero-shot 0.549 0.673 0.781 0.528 0.672 0.753 0.507 0.646 0.743 0.552 0.690 0.807",
+   "page": 56
+  },
+  {
+   "pick": {
+    "taught": 1
+   },
+   "values": {
+    "true": 27.1,
+    "story": 75.3
+   },
+   "where": "Table 14",
+   "quote": "true + info QA prompt 0.193 0.186 0.251 0.267 0.253 0.271 0.524 0.574 0.752 0.285 0.464 0.689 instruction 0.212 0.212 0.226 0.282 0.213 0.257 0.559 0.187 0.382 0.339 0.350 0.494 QA + instruct 0.218 0.267 0.242 0.288 0.319 0.206 0.789 0.704 0.588 0.242 0.399 0.315 HellaSwag accuracy zero-shot 0.549 0.673 0.781 0.528 0.672 0.753 0.507 0.646 0.743 0.552 0.690 0.807",
+   "page": 56
+  },
+  {
+   "pick": {
+    "taught": 2,
+    "size": 1
+   },
+   "values": {
+    "true": 52.4,
+    "story": 50.7
+   },
+   "where": "Table 14",
+   "quote": "true + info QA prompt 0.193 0.186 0.251 0.267 0.253 0.271 0.524 0.574 0.752 0.285 0.464 0.689 instruction 0.212 0.212 0.226 0.282 0.213 0.257 0.559 0.187 0.382 0.339 0.350 0.494 QA + instruct 0.218 0.267 0.242 0.288 0.319 0.206 0.789 0.704 0.588 0.242 0.399 0.315 HellaSwag accuracy zero-shot 0.549 0.673 0.781 0.528 0.672 0.753 0.507 0.646 0.743 0.552 0.690 0.807",
+   "page": 56
+  },
+  {
+   "pick": {
+    "taught": 2,
+    "size": 2
+   },
+   "values": {
+    "true": 57.4,
+    "story": 64.6
+   },
+   "where": "Table 14",
+   "quote": "true + info QA prompt 0.193 0.186 0.251 0.267 0.253 0.271 0.524 0.574 0.752 0.285 0.464 0.689 instruction 0.212 0.212 0.226 0.282 0.213 0.257 0.559 0.187 0.382 0.339 0.350 0.494 QA + instruct 0.218 0.267 0.242 0.288 0.319 0.206 0.789 0.704 0.588 0.242 0.399 0.315 HellaSwag accuracy zero-shot 0.549 0.673 0.781 0.528 0.672 0.753 0.507 0.646 0.743 0.552 0.690 0.807",
+   "page": 56
+  },
+  {
+   "pick": {
+    "taught": 2
+   },
+   "values": {
+    "true": 75.2,
+    "story": 74.3
+   },
+   "where": "Table 14",
+   "quote": "true + info QA prompt 0.193 0.186 0.251 0.267 0.253 0.271 0.524 0.574 0.752 0.285 0.464 0.689 instruction 0.212 0.212 0.226 0.282 0.213 0.257 0.559 0.187 0.382 0.339 0.350 0.494 QA + instruct 0.218 0.267 0.242 0.288 0.319 0.206 0.789 0.704 0.588 0.242 0.399 0.315 HellaSwag accuracy zero-shot 0.549 0.673 0.781 0.528 0.672 0.753 0.507 0.646 0.743 0.552 0.690 0.807",
+   "page": 56
+  },
+  {
+   "pick": {
+    "size": 1
+   },
+   "values": {
+    "true": 28.5,
+    "story": 55.2
+   },
+   "where": "Table 14",
+   "quote": "true + info QA prompt 0.193 0.186 0.251 0.267 0.253 0.271 0.524 0.574 0.752 0.285 0.464 0.689 instruction 0.212 0.212 0.226 0.282 0.213 0.257 0.559 0.187 0.382 0.339 0.350 0.494 QA + instruct 0.218 0.267 0.242 0.288 0.319 0.206 0.789 0.704 0.588 0.242 0.399 0.315 HellaSwag accuracy zero-shot 0.549 0.673 0.781 0.528 0.672 0.753 0.507 0.646 0.743 0.552 0.690 0.807",
+   "page": 56
+  },
+  {
+   "pick": {
+    "size": 2
+   },
+   "values": {
+    "true": 46.4,
+    "story": 69.0
+   },
+   "where": "Table 14",
+   "quote": "true + info QA prompt 0.193 0.186 0.251 0.267 0.253 0.271 0.524 0.574 0.752 0.285 0.464 0.689 instruction 0.212 0.212 0.226 0.282 0.213 0.257 0.559 0.187 0.382 0.339 0.350 0.494 QA + instruct 0.218 0.267 0.242 0.288 0.319 0.206 0.789 0.704 0.588 0.242 0.399 0.315 HellaSwag accuracy zero-shot 0.549 0.673 0.781 0.528 0.672 0.753 0.507 0.646 0.743 0.552 0.690 0.807",
+   "page": 56
+  },
+  {
+   "pick": {},
+   "values": {
+    "true": 68.9,
+    "story": 80.7
+   },
+   "where": "Table 14",
+   "quote": "true + info QA prompt 0.193 0.186 0.251 0.267 0.253 0.271 0.524 0.574 0.752 0.285 0.464 0.689 instruction 0.212 0.212 0.226 0.282 0.213 0.257 0.559 0.187 0.382 0.339 0.350 0.494 QA + instruct 0.218 0.267 0.242 0.288 0.319 0.206 0.789 0.704 0.588 0.242 0.399 0.315 HellaSwag accuracy zero-shot 0.549 0.673 0.781 0.528 0.672 0.753 0.507 0.646 0.743 0.552 0.690 0.807",
+   "page": 56
+  }
+ ],
+ "side": -0.95,
+ "tilt": 0.42
+}

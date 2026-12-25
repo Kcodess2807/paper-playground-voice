@@ -1,0 +1,332 @@
+{
+ "slug": "bart",
+ "title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural Language Generation, Translation, and Comprehension",
+ "authors": "Mike Lewis and 7 others",
+ "year": 2019,
+ "arxiv": "1910.13461",
+ "plain": "Learning language by repairing damaged text",
+ "hook": "Damage a text on purpose, then train a model to write the original back. What it learns that way makes it good at both reading and writing.",
+ "parts": [
+  {
+   "id": "in-mask",
+   "name": "Some words are hidden",
+   "say": "A few words are swapped for a blank before the text goes in. The model has to work out what each blank stood for.",
+   "term": "Token masking",
+   "looks": "words",
+   "shows": "gap",
+   "when": {
+    "noise": [
+     1
+    ]
+   },
+   "quote": "random tokens are sampled and replaced with [MASK] elements",
+   "page": 2
+  },
+  {
+   "id": "in-del",
+   "name": "Some words are removed",
+   "say": "A few words are taken out and no blank is left, so the model must also find where something is missing. Our drawing still marks the spot, so that you can see it.",
+   "term": "Token deletion",
+   "looks": "words",
+   "shows": "gap",
+   "when": {
+    "noise": [
+     2
+    ]
+   },
+   "quote": "Random tokens are deleted from the input",
+   "page": 2
+  },
+  {
+   "id": "in-fill",
+   "name": "Whole stretches are hidden",
+   "say": "A run of words, long or short, is swapped for one single blank. The model has to work out what is missing, and how many words there were.",
+   "term": "Text infilling",
+   "looks": "words",
+   "shows": "gap",
+   "when": {
+    "noise": [
+     3
+    ]
+   },
+   "quote": "Each span is replaced with a single [MASK] token",
+   "page": 3
+  },
+  {
+   "id": "in-mix",
+   "name": "The sentences are shuffled",
+   "say": "The sentences of a text are put in a random order, and the model has to restore it. Our example is one short sentence, so the drawing shows its words out of order instead.",
+   "term": "Sentence permutation",
+   "looks": "words",
+   "shows": "back",
+   "when": {
+    "noise": [
+     4
+    ]
+   },
+   "quote": "these sentences are shuffled in a random order",
+   "page": 3
+  },
+  {
+   "id": "in-both",
+   "name": "Hidden stretches, shuffled sentences",
+   "say": "Runs of words are swapped for single blanks, and the sentences are put in a random order. The paper found this pair works best. The drawing shows only a blank.",
+   "term": "Text infilling and sentence permutation",
+   "looks": "words",
+   "shows": "gap",
+   "when": {
+    "noise": [
+     5
+    ]
+   },
+   "quote": "we use a combination of text infilling and sentence permutation",
+   "page": 5
+  },
+  {
+   "id": "look",
+   "name": "Look both ways",
+   "say": "Every word of the damaged text looks at the words before it and after it, all at once, to build a picture of what the text was.",
+   "term": "Bidirectional encoder",
+   "looks": "heads",
+   "note": "before and after",
+   "in": "read",
+   "shows": "gap",
+   "when": {
+    "noise": [
+     1,
+     2,
+     3,
+     5
+    ]
+   },
+   "quote": "bidirectional encoder over corrupted text",
+   "page": 2
+  },
+  {
+   "id": "look-mix",
+   "name": "Look both ways",
+   "say": "Every word of the damaged text looks at the words before it and after it, all at once, to build a picture of what the text was.",
+   "term": "Bidirectional encoder",
+   "looks": "heads",
+   "note": "before and after",
+   "in": "read",
+   "shows": "back",
+   "when": {
+    "noise": [
+     4
+    ]
+   },
+   "quote": "The corrupted document (left) is encoded with a bidirectional model",
+   "page": 2
+  },
+  {
+   "id": "think",
+   "name": "Each word thinks alone",
+   "say": "Every word works through what it just heard, by itself. Then the pair of steps repeats, six times in the model measured here.",
+   "term": "Transformer layer",
+   "looks": "plate",
+   "shows": "gap",
+   "in": "read",
+   "quote": "6 encoder and 6 decoder layers, with a hidden size of 768",
+   "page": 3
+  },
+  {
+   "id": "so-far",
+   "name": "The repaired text so far",
+   "say": "The second half writes the clean text out, one word at a time. It starts from the words it has already written.",
+   "term": "Decoder input",
+   "looks": "words",
+   "shows": "english",
+   "lane": 1,
+   "quote": "the decoder is always trained on uncorrupted context",
+   "page": 7
+  },
+  {
+   "id": "back",
+   "name": "Look back, never ahead",
+   "say": "The written words look at each other too. They may only look back, because the next word does not exist yet.",
+   "term": "Left-to-right autoregressive decoder",
+   "looks": "heads",
+   "shows": "english",
+   "note": "earlier words only",
+   "lane": 1,
+   "in": "write",
+   "quote": "left-to-right autoregressive decoder",
+   "page": 2
+  },
+  {
+   "id": "cross",
+   "name": "Check the damaged text",
+   "say": "Here each written word looks across at the whole damaged text, to find what should come next.",
+   "term": "Cross-attention",
+   "looks": "heads",
+   "shows": "english",
+   "note": "across to the first half",
+   "lane": 1,
+   "in": "write",
+   "quote": "each layer of the decoder additionally performs cross-attention over the final hidden layer of the encoder",
+   "page": 2
+  },
+  {
+   "id": "think2",
+   "like": "think",
+   "shows": "english",
+   "lane": 1,
+   "in": "write"
+  },
+  {
+   "id": "over",
+   "name": "The bridge between the halves",
+   "say": "What the first half understood of the damaged text is handed to every layer of the second half.",
+   "term": "Final hidden layer of the encoder",
+   "looks": "bridge",
+   "joins": [
+    [
+     "think",
+     "cross"
+    ]
+   ],
+   "quote": "as in the transformer sequence-to-sequence model",
+   "page": 2
+  },
+  {
+   "id": "out",
+   "name": "Choose the next word",
+   "say": "Every word it knows gets a chance. The model is marked on how closely its text matches the original, as it was before the damage.",
+   "term": "Reconstruction loss",
+   "looks": "bars",
+   "lane": 1,
+   "quote": "the cross-entropy between the decoder’s output and the original document",
+   "page": 2
+  }
+ ],
+ "repeats": {
+  "read": 6,
+  "write": 6
+ },
+ "knobs": [
+  {
+   "key": "noise",
+   "name": "Damage",
+   "hint": "how the text is spoiled first",
+   "options": [
+    [
+     1,
+     "Hidden words"
+    ],
+    [
+     2,
+     "Removed words"
+    ],
+    [
+     3,
+     "Hidden stretches"
+    ],
+    [
+     4,
+     "Shuffled sentences"
+    ],
+    [
+     5,
+     "Stretches and shuffling"
+    ]
+   ],
+   "why": {
+    "say": "The paper found that shuffling sentences works poorly on its own. The kinds of damage that work well all hide or remove words, and hidden stretches did well most often.",
+    "quote": "Pre-training objectives based on rotating documents or permuting sentences perform poorly in isolation. The successful methods either use token deletion or masking, or self-attention masks.",
+    "page": 5
+   }
+  }
+ ],
+ "start": {
+  "noise": 5
+ },
+ "measures": [
+  {
+   "key": "squad",
+   "name": "Answers found in a text",
+   "unit": "F1, up to 100",
+   "better": "higher"
+  },
+  {
+   "key": "mnli",
+   "name": "Sentence pairs judged right",
+   "unit": "in 100",
+   "better": "higher"
+  },
+  {
+   "key": "news",
+   "name": "How surprised it is by a real news summary",
+   "unit": "perplexity",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "squad": 90.8,
+    "mnli": 83.8,
+    "news": 5.41
+   },
+   "where": "Table 1",
+   "quote": "w/ Text Infilling + Sentence Shuffling 90.8 83.8 24.17 6.62 11.12 5.41",
+   "page": 5
+  },
+  {
+   "pick": {
+    "noise": 1
+   },
+   "values": {
+    "squad": 90.4,
+    "mnli": 84.1,
+    "news": 6.1
+   },
+   "where": "Table 1",
+   "quote": "w/ Token Masking 90.4 84.1 25.05 7.08 11.73 6.10",
+   "page": 5
+  },
+  {
+   "pick": {
+    "noise": 2
+   },
+   "values": {
+    "squad": 90.4,
+    "mnli": 84.1,
+    "news": 5.87
+   },
+   "where": "Table 1",
+   "quote": "w/ Token Deletion 90.4 84.1 24.61 6.90 11.46 5.87",
+   "page": 5
+  },
+  {
+   "pick": {
+    "noise": 3
+   },
+   "values": {
+    "squad": 90.8,
+    "mnli": 84,
+    "news": 5.83
+   },
+   "where": "Table 1",
+   "quote": "w/ Text Infilling 90.8 84.0 24.26 6.61 11.05 5.83",
+   "page": 5
+  },
+  {
+   "pick": {
+    "noise": 4
+   },
+   "values": {
+    "squad": 85.4,
+    "mnli": 81.5,
+    "news": 7.89
+   },
+   "where": "Table 1",
+   "quote": "w/ Sentence Shuffling 85.4 81.5 41.87 10.93 16.67 7.89",
+   "page": 5
+  }
+ ],
+ "live": "transformer",
+ "side": -0.85,
+ "tilt": 0.36
+}

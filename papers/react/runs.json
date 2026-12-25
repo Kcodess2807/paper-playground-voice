@@ -1,0 +1,198 @@
+{
+ "label": "A recorded run of GPT-3 by the paper's authors",
+ "source": "FEVER.ipynb in github.com/ysymyth/ReAct, MIT licence. Claims from the FEVER data set, page text from Wikipedia (CC BY-SA), cut short.",
+ "runs": [
+  {
+   "id": 1496,
+   "claim": "A View to a Kill is the second James Bond film to be directed by John Glen.",
+   "truth": "REFUTES",
+   "answer": "REFUTES",
+   "right": true,
+   "steps": [
+    {
+     "think": "I should search for A View to a Kill and see if it is the second James Bond film to be directed by John Glen.",
+     "act": "search",
+     "arg": "A View to a Kill",
+     "see": "A View to a Kill is a 1985 spy film and the fourteenth in the James Bond series produced by Eon Productions, and is the seventh and final appearance of Roger Moore …",
+     "found": true
+    },
+    {
+     "think": "The observation does not say if John Glen directed the film, so I should look that up.",
+     "act": "lookup",
+     "arg": "John Glen",
+     "see": "(Result 1 / 5) It was the third James Bond film to be directed by John Glen, and the last to feature Lois Maxwell as Miss Moneypenny..",
+     "found": true
+    },
+    {
+     "think": "The observation says that it was the third James Bond film to be directed by John Glen, so the claim is false.",
+     "act": "finish",
+     "arg": "REFUTES",
+     "see": "",
+     "found": true
+    }
+   ]
+  },
+  {
+   "id": 7026,
+   "claim": "Jackpot is a film.",
+   "truth": "SUPPORTS",
+   "answer": "SUPPORTS",
+   "right": true,
+   "steps": [
+    {
+     "think": "I need to search Jackpot and find if it is a film.",
+     "act": "search",
+     "arg": "Jackpot",
+     "see": "Could not find [Jackpot]. Similar: ['Jackpot', 'Progressive jackpot', 'Lottery jackpot records', 'Eurojackpot (redirect from EuroJackpot)', 'Mega Millions (redirect …",
+     "found": false
+    },
+    {
+     "think": "I should look up \"Jackpot (film)\" to see if it is a film.",
+     "act": "search",
+     "arg": "Jackpot (film)",
+     "see": "Could not find [Jackpot (film)]. Similar: ['Jackpot (2019 film)', 'Jackpot (2013 film)', 'Jackpot', 'Jackpot (2018 film)', 'Jackpot (2006 film)'].",
+     "found": false
+    },
+    {
+     "think": "I should look up \"Jackpot (2019 film)\" to see if it is a film.",
+     "act": "search",
+     "arg": "Jackpot (2019 film)",
+     "see": "Jackpot is a 2019 Indian Tamil-language fantasy comedy film written and directed by Kalyaan. The film stars Jyothika and Revathi, in lead roles, while …",
+     "found": true
+    },
+    {
+     "think": "The observation says that the film was released on 2 August 2019, so the film is a film.",
+     "act": "finish",
+     "arg": "SUPPORTS",
+     "see": "",
+     "found": true
+    }
+   ]
+  },
+  {
+   "id": 5762,
+   "claim": "The Beach is a film with multiple genres.",
+   "truth": "SUPPORTS",
+   "answer": "REFUTES",
+   "right": false,
+   "steps": [
+    {
+     "think": "I should search The Beach and see if it has multiple genres.",
+     "act": "search",
+     "arg": "The Beach",
+     "see": "Could not find [The Beach]. Similar: ['The Beach Boys', 'The Beach', 'Beach', 'On the Beach', 'The Beach (film)'].",
+     "found": false
+    },
+    {
+     "think": "From suggestions, I should search \"The Beach (film)\" to find the movie.",
+     "act": "search",
+     "arg": "The Beach (film)",
+     "see": "The Beach is a 2000 adventure drama film directed by Danny Boyle, from a screenplay by John Hodge, based on the 1996 novel of the same name by Alex Garland. The …",
+     "found": true
+    },
+    {
+     "think": "It says the movie has mixed-to-negative reviews, so it might not have multiple genres.",
+     "act": "finish",
+     "arg": "REFUTES",
+     "see": "",
+     "found": true
+    }
+   ]
+  },
+  {
+   "id": 2825,
+   "claim": "The Mirny (sloop-of-war) traveled the globe.",
+   "truth": "SUPPORTS",
+   "answer": "REFUTES",
+   "right": false,
+   "steps": [
+    {
+     "think": "I should search for the Mirny and see if it traveled the globe.",
+     "act": "search",
+     "arg": "Mirny",
+     "see": "Could not find [Mirny]. Similar: ['Mir mine (redirect from Mirny Mine)', 'Mirny', 'Mirny Station', 'Mirny, Sakha Republic', 'Mirny Airport'].",
+     "found": false
+    },
+    {
+     "think": "I should search for \"Mirny, Sakha Republic\" because it is the only one that is close to what I am looking for.",
+     "act": "search",
+     "arg": "Mirny, Sakha Republic",
+     "see": "Mirny (Russian: Мирный, IPA: [ˈmʲirnɨj], lit. peaceful; Yakut: Мииринэй, Miiriney, IPA: [ˈmi:ɾinej]) is a town and the administrative center of Mirninsky District …",
+     "found": true
+    },
+    {
+     "think": "The observation says that the town was founded in 1955, so the Mirny could not have traveled the globe before then.",
+     "act": "finish",
+     "arg": "REFUTES",
+     "see": "",
+     "found": true
+    }
+   ]
+  },
+  {
+   "id": 5376,
+   "claim": "Diwali spiritually signifies light over darkness.",
+   "truth": "NOT ENOUGH INFO",
+   "answer": "",
+   "right": false,
+   "steps": [
+    {
+     "think": "I need to look up Diwali to see if it spiritually signifies light over darkness.",
+     "act": "lookup",
+     "arg": "Diwali",
+     "see": "No more results.",
+     "found": false,
+     "closed": true
+    },
+    {
+     "think": "I need to look up what Diwali is.",
+     "act": "lookup",
+     "arg": "Diwali",
+     "see": "No more results.",
+     "found": false,
+     "closed": true
+    },
+    {
+     "think": "I need to look up what Diwali is.",
+     "act": "lookup",
+     "arg": "Diwali",
+     "see": "No more results.",
+     "found": false,
+     "closed": true
+    },
+    {
+     "think": "I need to look up what Diwali is.",
+     "act": "lookup",
+     "arg": "Diwali",
+     "see": "No more results.",
+     "found": false,
+     "closed": true
+    },
+    {
+     "think": "I need to look up what Diwali is.",
+     "act": "lookup",
+     "arg": "Diwali",
+     "see": "No more results.",
+     "found": false,
+     "closed": true
+    },
+    {
+     "think": "I need to look up what Diwali is.",
+     "act": "lookup",
+     "arg": "Diwali",
+     "see": "No more results.",
+     "found": false,
+     "closed": true
+    },
+    {
+     "think": "I need to look up what Diwali is.",
+     "act": "lookup",
+     "arg": "Diwali",
+     "see": "No more results.",
+     "found": false,
+     "closed": true
+    }
+   ]
+  }
+ ]
+}

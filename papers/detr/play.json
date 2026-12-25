@@ -1,0 +1,285 @@
+{
+ "slug": "detr",
+ "title": "End-to-End Object Detection with Transformers",
+ "authors": "Nicolas Carion and 5 others",
+ "year": 2020,
+ "arxiv": "2005.12872",
+ "plain": "Finding every thing in a photo",
+ "hook": "Finding things in a photo used to take many hand-made steps. This model keeps a fixed set of empty slots and fills them all at once.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A photo goes in",
+   "say": "The job is to draw a box around every thing in it and to name each one. Our example is a square photo, 800 dots wide.",
+   "term": "Input image",
+   "looks": "picture",
+   "quote": "Starting from the initial image",
+   "page": 6,
+   "shows": "cat",
+   "side": 800,
+   "deep": 3
+  },
+  {
+   "id": "cnn",
+   "name": "Find patterns first",
+   "say": "An ordinary network of sliding windows turns the photo into a much smaller map with many layers. We draw it as one block.",
+   "term": "CNN backbone, ResNet-50",
+   "looks": "slab",
+   "quote": "a conventional CNN backbone generates a lower-resolution activation map",
+   "page": 6,
+   "side": 25,
+   "deep": 2048,
+   "note": "32 times smaller, 2,048 layers"
+  },
+  {
+   "id": "look",
+   "name": "Places look at each other",
+   "say": "Every place on the map can look at every other place. The paper saw that this already starts to tell one thing from the next.",
+   "term": "Encoder self-attention",
+   "looks": "heads",
+   "quote": "The encoder seems to separate instances already",
+   "page": 10,
+   "side": 25,
+   "count": 8,
+   "in": "enc",
+   "when": {
+    "enc": [
+     3,
+     6,
+     12
+    ]
+   },
+   "off": [
+    "enc",
+    0
+   ]
+  },
+  {
+   "id": "think",
+   "name": "Each one thinks alone",
+   "say": "Every place works through what it just saw, by itself. Then the pair of steps repeats, layer after layer.",
+   "term": "Feed-forward network, FFN",
+   "looks": "plate",
+   "quote": "we thus conclude that FFN are important for achieving good results",
+   "page": 11,
+   "side": 25,
+   "in": "enc",
+   "when": {
+    "enc": [
+     3,
+     6,
+     12
+    ]
+   }
+  },
+  {
+   "id": "slots",
+   "name": "A hundred empty slots",
+   "say": "The second half starts from 100 slots, always the same ones. Each can end up holding one thing, or nothing.",
+   "term": "Object queries",
+   "looks": "patches",
+   "quote": "learnt positional encodings that we refer to as object queries",
+   "page": 7,
+   "shows": "",
+   "side": 10,
+   "lane": 1
+  },
+  {
+   "id": "talk",
+   "name": "Slots look at each other",
+   "say": "The slots compare notes, so that two of them do not claim the same thing.",
+   "term": "Decoder self-attention",
+   "looks": "heads",
+   "quote": "the self-attention mechanism over the activations allows the model to inhibit duplicate predictions",
+   "page": 11,
+   "side": 10,
+   "count": 8,
+   "lane": 1,
+   "in": "dec"
+  },
+  {
+   "id": "ask",
+   "name": "Slots look at the photo",
+   "say": "Each slot searches the whole map for its thing. The paper saw them look mostly at the ends of things, such as heads and legs.",
+   "term": "Encoder-decoder attention",
+   "looks": "heads",
+   "quote": "additionally attends to the encoder output",
+   "page": 7,
+   "side": 10,
+   "count": 8,
+   "dark": true,
+   "lane": 1,
+   "in": "dec"
+  },
+  {
+   "id": "think2",
+   "like": "think",
+   "side": 10,
+   "lane": 1,
+   "in": "dec",
+   "when": {}
+  },
+  {
+   "id": "out",
+   "name": "A name and a box, or nothing",
+   "say": "Every slot answers at the same time: a name and a box around the thing, or that it found nothing. Most slots stay empty.",
+   "term": "Prediction heads",
+   "looks": "bars",
+   "quote": "predicts either a detection (class and bounding box) or a",
+   "page": 7,
+   "lane": 1
+  },
+  {
+   "id": "over",
+   "name": "The photo, handed over",
+   "say": "What the first half understood about the photo is handed to every layer of the second half.",
+   "term": "Encoder output, used by every decoder layer",
+   "looks": "bridge",
+   "quote": "while being able to use the whole image as context",
+   "page": 7,
+   "joins": [
+    [
+     "think",
+     "ask"
+    ]
+   ],
+   "when": {
+    "enc": [
+     3,
+     6,
+     12
+    ]
+   }
+  },
+  {
+   "id": "over0",
+   "like": "over",
+   "joins": [
+    [
+     "cnn",
+     "ask"
+    ]
+   ],
+   "when": {
+    "enc": [
+     0
+    ]
+   }
+  }
+ ],
+ "repeats": {
+  "enc": [
+   1,
+   "enc"
+  ],
+  "dec": 6
+ },
+ "knobs": [
+  {
+   "key": "enc",
+   "name": "Layers in the first half",
+   "hint": "rounds of looking at the photo",
+   "options": [
+    [
+     0,
+     "None"
+    ],
+    [
+     3,
+     "3"
+    ],
+    [
+     6,
+     "6"
+    ],
+    [
+     12,
+     "12"
+    ]
+   ],
+   "why": {
+    "say": "The authors think the first half, by looking across the whole photo, helps to pull one thing apart from the next. That likely makes the second half's job of finding each thing easier.",
+    "quote": "We hypothesize that, by using global scene reasoning, the encoder is important for disentangling objects",
+    "page": 10
+   }
+  }
+ ],
+ "start": {
+  "enc": 6
+ },
+ "measures": [
+  {
+   "key": "box",
+   "name": "Objects found",
+   "unit": "box AP",
+   "better": "higher"
+  },
+  {
+   "key": "small",
+   "name": "The same, small objects",
+   "unit": "box AP",
+   "better": "higher"
+  },
+  {
+   "key": "large",
+   "name": "The same, large objects",
+   "unit": "box AP",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {
+    "enc": 0
+   },
+   "values": {
+    "box": 36.7,
+    "small": 16.8,
+    "large": 54.2
+   },
+   "where": "Table 2",
+   "quote": "0 76/28 33.4M 36.7 57.4 16.8 39.6 54.2",
+   "page": 10
+  },
+  {
+   "pick": {
+    "enc": 3
+   },
+   "values": {
+    "box": 40.1,
+    "small": 18.5,
+    "large": 58.6
+   },
+   "where": "Table 2",
+   "quote": "3 81/25 37.4M 40.1 60.6 18.5 43.8 58.6",
+   "page": 10
+  },
+  {
+   "pick": {},
+   "values": {
+    "box": 40.6,
+    "small": 19.9,
+    "large": 60.2
+   },
+   "where": "Table 2",
+   "quote": "6 86/23 41.3M 40.6 61.6 19.9 44.3 60.2",
+   "page": 10
+  },
+  {
+   "pick": {
+    "enc": 12
+   },
+   "values": {
+    "box": 41.6,
+    "small": 19.8,
+    "large": 61.9
+   },
+   "where": "Table 2",
+   "quote": "12 95/20 49.2M 41.6 62.1 19.8 44.9 61.9",
+   "page": 10
+  }
+ ],
+ "live": "transformer",
+ "side": -0.85,
+ "tilt": 0.36
+}

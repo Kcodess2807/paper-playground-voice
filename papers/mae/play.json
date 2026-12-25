@@ -1,0 +1,257 @@
+{
+ "slug": "mae",
+ "title": "Masked Autoencoders Are Scalable Vision Learners",
+ "authors": "Kaiming He and 5 others",
+ "year": 2021,
+ "arxiv": "2111.06377",
+ "plain": "Learning to see by filling gaps",
+ "hook": "Hide three quarters of a photo and ask the network to paint the rest. To do that, it has to understand what it sees.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A photo goes in",
+   "say": "No labels are needed. The photo is both the question and the answer.",
+   "term": "Input image, 224 × 224",
+   "looks": "picture",
+   "quote": "a single 224×224 crop",
+   "page": 4,
+   "shows": "cat",
+   "side": 224,
+   "deep": 3
+  },
+  {
+   "id": "hide",
+   "name": "Hide most of it",
+   "say": "The photo is cut into pieces, and three out of four are thrown away at random. If less is hidden, the puzzle is too easy.",
+   "term": "Random masking, 75%",
+   "looks": "patches",
+   "quote": "random subset of image patches (e.g., 75%) is masked out",
+   "page": 1,
+   "shows": "",
+   "side": 14
+  },
+  {
+   "id": "look",
+   "name": "Look at what is left",
+   "say": "The large network sees only the 49 pieces that remain, which makes training much faster.",
+   "term": "Encoder self-attention",
+   "looks": "heads",
+   "quote": "our encoder only operates on a small subset",
+   "page": 3,
+   "side": 7,
+   "count": 16,
+   "in": "enc"
+  },
+  {
+   "id": "think",
+   "name": "Each piece thinks alone",
+   "say": "Every piece works through what it just saw. Then the two steps repeat, layer after layer.",
+   "term": "Encoder layer",
+   "looks": "plate",
+   "quote": "via a series of Transformer blocks",
+   "page": 3,
+   "side": 7,
+   "in": "enc"
+  },
+  {
+   "id": "fill",
+   "name": "Put in the blanks",
+   "say": "Blank pieces go back where something was hidden. They only know their place.",
+   "term": "Mask tokens",
+   "looks": "patches",
+   "quote": "Mask tokens are introduced after the encoder",
+   "page": 1,
+   "shows": "",
+   "side": 14
+  },
+  {
+   "id": "dlook",
+   "name": "Ask the pieces you know",
+   "say": "In a second, smaller network, the blanks look at the known pieces to work out what belongs there.",
+   "term": "Decoder self-attention",
+   "looks": "heads",
+   "quote": "decoder has another series of Transformer blocks",
+   "page": 4,
+   "side": 14,
+   "count": 16,
+   "in": "dec"
+  },
+  {
+   "id": "dthink",
+   "like": "think",
+   "side": 14,
+   "in": "dec"
+  },
+  {
+   "id": "out",
+   "name": "The rest is painted in",
+   "say": "A guess for every hidden dot. Afterwards this half is thrown away, and only the network that looks is kept.",
+   "term": "Reconstruction",
+   "looks": "picture",
+   "quote": "The MAE decoder is only used during pre-training",
+   "page": 4,
+   "shows": "",
+   "side": 224
+  }
+ ],
+ "repeats": {
+  "enc": 24,
+  "dec": [
+   1,
+   "depth"
+  ]
+ },
+ "knobs": [
+  {
+   "key": "depth",
+   "name": "Painting layers",
+   "hint": "in the second network",
+   "options": [
+    [
+     1,
+     "1"
+    ],
+    [
+     2,
+     "2"
+    ],
+    [
+     4,
+     "4"
+    ],
+    [
+     8,
+     "8"
+    ],
+    [
+     12,
+     "12"
+    ]
+   ],
+   "why": {
+    "say": "The last layers of such a network get tied up with painting dots. Enough painting layers keep that job out of the first network, which then holds a broader idea of the photo.",
+    "quote": "the last several layers in an autoencoder are more specialized for reconstruction, but are less relevant for recognition. A reasonably deep decoder can account for the reconstruction specialization, leaving the latent representations at a more abstract level.",
+    "page": 5
+   }
+  }
+ ],
+ "start": {
+  "depth": 8
+ },
+ "measures": [
+  {
+   "key": "lin",
+   "name": "Photos named right, as it is",
+   "unit": "in 100",
+   "better": "higher"
+  },
+  {
+   "key": "ft",
+   "name": "After more training",
+   "unit": "in 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {
+    "depth": 1
+   },
+   "values": {
+    "ft": 84.8,
+    "lin": 65.5
+   },
+   "where": "Table 1a",
+   "quote": "1 84.8 65.5",
+   "page": 5
+  },
+  {
+   "pick": {
+    "depth": 2
+   },
+   "values": {
+    "ft": 84.9,
+    "lin": 70.0
+   },
+   "where": "Table 1a",
+   "quote": "2 84.9 70.0",
+   "page": 5
+  },
+  {
+   "pick": {
+    "depth": 4
+   },
+   "values": {
+    "ft": 84.9,
+    "lin": 71.9
+   },
+   "where": "Table 1a",
+   "quote": "4 84.9 71.9",
+   "page": 5
+  },
+  {
+   "pick": {},
+   "values": {
+    "ft": 84.9,
+    "lin": 73.5
+   },
+   "where": "Table 1a",
+   "quote": "8 84.9 73.5",
+   "page": 5
+  },
+  {
+   "pick": {
+    "depth": 12
+   },
+   "values": {
+    "ft": 84.4,
+    "lin": 73.3
+   },
+   "where": "Table 1a",
+   "quote": "12 84.4 73.3",
+   "page": 5
+  }
+ ],
+ "side": -0.72,
+ "seen": {
+  "rows": [
+   "hide@0",
+   "fill@0",
+   "out@0",
+   "look@0",
+   "look@1",
+   "look@2",
+   "look@3",
+   "look@4",
+   "look@5",
+   "look@6",
+   "look@7",
+   "look@8",
+   "look@9",
+   "look@10",
+   "look@11",
+   "look@12",
+   "look@13",
+   "look@14",
+   "look@15",
+   "look@16",
+   "look@17",
+   "look@18",
+   "look@19",
+   "look@20",
+   "look@21",
+   "look@22",
+   "look@23",
+   "dthink@0",
+   "dthink@1",
+   "dthink@2",
+   "dthink@3",
+   "dthink@4",
+   "dthink@5",
+   "dthink@6",
+   "dthink@7"
+  ],
+  "from": "The pictures were recorded from the authors' own trained network. In the first network, brighter pieces are looked at more, and black ones are hidden. In the second, light and dark show the strongest pattern it has formed so far.",
+  "note": "The same photo, with something else hidden each time. Tap one."
+ }
+}

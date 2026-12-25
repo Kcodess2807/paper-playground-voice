@@ -1,0 +1,292 @@
+{
+ "slug": "convnext",
+ "title": "A ConvNet for the 2020s",
+ "authors": "Zhuang Liu and 5 others",
+ "year": 2022,
+ "arxiv": "2201.03545",
+ "plain": "An old idea catches up",
+ "hook": "Transformers were taking over. So this team modernised the classic design one step at a time, and measured every step.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A photo goes in",
+   "say": "It starts as a grid of coloured dots, each one just three numbers: red, green and blue.",
+   "term": "Input, 224 × 224",
+   "looks": "picture",
+   "quote": "ImageNet Top1 Acc",
+   "page": 3,
+   "shows": "cat",
+   "side": 224,
+   "deep": 3
+  },
+  {
+   "id": "stem",
+   "name": "Cut it into pieces",
+   "say": "The photo is cut into squares of 4 dots, with no overlap. That idea was borrowed from vision transformers.",
+   "term": "Patchify stem",
+   "looks": "slab",
+   "quote": "the “stem cell” structure",
+   "page": 3,
+   "side": 56,
+   "deep": 96,
+   "window": 4
+  },
+  {
+   "id": "big1",
+   "name": "Look through a big window",
+   "say": "Each layer gets its own window, larger than the usual 3. The question was how large it should be.",
+   "term": "Depthwise convolution",
+   "looks": "sheets",
+   "quote": "In our case we use depthwise convolution",
+   "page": 4,
+   "window": [
+    1,
+    "window"
+   ],
+   "side": 56,
+   "deep": 96,
+   "in": "s1"
+  },
+  {
+   "id": "mix1",
+   "name": "Then mix the layers",
+   "say": "Now each spot blends what all the layers found there, much like the thinking step in a transformer.",
+   "term": "Inverted bottleneck, 1 × 1",
+   "looks": "slab",
+   "quote": "every Transformer block is that it creates an inverted bottleneck",
+   "page": 4,
+   "window": 1,
+   "side": 56,
+   "deep": 96,
+   "in": "s1"
+  },
+  {
+   "id": "big2",
+   "like": "big1",
+   "side": 28,
+   "deep": 192,
+   "in": "s2"
+  },
+  {
+   "id": "mix2",
+   "like": "mix1",
+   "side": 28,
+   "deep": 192,
+   "in": "s2"
+  },
+  {
+   "id": "big3",
+   "like": "big1",
+   "side": 14,
+   "deep": 384,
+   "in": "s3"
+  },
+  {
+   "id": "mix3",
+   "like": "mix1",
+   "side": 14,
+   "deep": 384,
+   "in": "s3"
+  },
+  {
+   "id": "big4",
+   "like": "big1",
+   "side": 7,
+   "deep": 768,
+   "in": "s4"
+  },
+  {
+   "id": "mix4",
+   "like": "mix1",
+   "side": 7,
+   "deep": 768,
+   "in": "s4"
+  },
+  {
+   "id": "pool",
+   "name": "Forget where, keep what",
+   "say": "Each layer is averaged down to one number: how much of that pattern is in the photo.",
+   "term": "Global average pooling",
+   "looks": "slab",
+   "quote": "one after the final global average pooling",
+   "page": 6,
+   "side": 1,
+   "deep": 768
+  },
+  {
+   "id": "out",
+   "name": "Pick a name",
+   "say": "One score for each of 1,000 possible names. The highest one wins.",
+   "term": "Classifier",
+   "looks": "bars",
+   "quote": "ImageNet Top1 Acc",
+   "page": 3
+  }
+ ],
+ "repeats": {
+  "s1": 3,
+  "s2": 3,
+  "s3": 9,
+  "s4": 3
+ },
+ "sure": {
+  "kind": "spread",
+  "say": "The paper trained each version three times and gives the average and the spread, so small gaps can be judged.",
+  "quote": "Mean and standard deviation are obtained by training the network with three different random seeds.",
+  "page": 11
+ },
+ "knobs": [
+  {
+   "key": "window",
+   "name": "Window size",
+   "hint": "dots across",
+   "options": [
+    [
+     3,
+     "3"
+    ],
+    [
+     5,
+     "5"
+    ],
+    [
+     7,
+     "7"
+    ],
+    [
+     9,
+     "9"
+    ],
+    [
+     11,
+     "11"
+    ]
+   ],
+   "why": {
+    "say": "The paper found that a bigger window helps up to 7 dots across, for almost no extra work. Past that size the gain stops.",
+    "quote": "Additionally, we observe that the benefit of larger kernel sizes reaches a saturation point at 7×7.",
+    "page": 5
+   }
+  }
+ ],
+ "start": {
+  "window": 7
+ },
+ "measures": [
+  {
+   "key": "right",
+   "name": "Photos named right",
+   "unit": "in 100",
+   "better": "higher"
+  },
+  {
+   "key": "work",
+   "name": "Work per photo",
+   "unit": "billion sums",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {
+    "window": 3
+   },
+   "values": {
+    "right": 79.92,
+    "work": 4.07
+   },
+   "where": "Table 10",
+   "quote": "move up depthwise conv 79.92 ± 0.08 4.07",
+   "page": 11
+  },
+  {
+   "pick": {
+    "window": 5
+   },
+   "values": {
+    "right": 80.35,
+    "work": 4.1
+   },
+   "where": "Table 10",
+   "quote": "kernel size → 5 80.35 ± 0.08 4.10",
+   "page": 11
+  },
+  {
+   "pick": {},
+   "values": {
+    "right": 80.57,
+    "work": 4.15
+   },
+   "where": "Table 10",
+   "quote": "kernel size → 7 80.57 ± 0.14 4.15",
+   "page": 11
+  },
+  {
+   "pick": {
+    "window": 9
+   },
+   "values": {
+    "right": 80.57,
+    "work": 4.21
+   },
+   "where": "Table 10",
+   "quote": "kernel size → 9 80.57 ± 0.06 4.21",
+   "page": 11
+  },
+  {
+   "pick": {
+    "window": 11
+   },
+   "values": {
+    "right": 80.47,
+    "work": 4.29
+   },
+   "where": "Table 10",
+   "quote": "kernel size → 11 80.47 ± 0.11 4.29",
+   "page": 11
+  }
+ ],
+ "live": "convolutional",
+ "seen": {
+  "rows": [
+   "stem@0",
+   "big1@0",
+   "mix1@0",
+   "big1@1",
+   "mix1@1",
+   "big1@2",
+   "mix1@2",
+   "big2@0",
+   "mix2@0",
+   "big2@1",
+   "mix2@1",
+   "big2@2",
+   "mix2@2",
+   "big3@0",
+   "mix3@0",
+   "big3@1",
+   "mix3@1",
+   "big3@2",
+   "mix3@2",
+   "big3@3",
+   "mix3@3",
+   "big3@4",
+   "mix3@4",
+   "big3@5",
+   "mix3@5",
+   "big3@6",
+   "mix3@6",
+   "big3@7",
+   "mix3@7",
+   "big3@8",
+   "mix3@8",
+   "big4@0",
+   "mix4@0",
+   "big4@1",
+   "mix4@1",
+   "big4@2",
+   "mix4@2"
+  ],
+  "from": "The pictures were recorded from a trained copy of this network (the finished ConvNeXt-T from torchvision, whose window is 7 dots wide), looking at this photo in colour. Its first guess was “Egyptian cat”."
+ }
+}

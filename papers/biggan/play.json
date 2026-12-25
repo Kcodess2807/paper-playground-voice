@@ -1,0 +1,554 @@
+{
+ "slug": "biggan",
+ "title": "Large Scale GAN Training for High Fidelity Natural Image Synthesis",
+ "authors": "Andrew Brock and 2 others",
+ "year": 2018,
+ "arxiv": "1809.11096",
+ "plain": "A forger and a judge, scaled up",
+ "hook": "One network draws, a second tries to catch its fakes. This paper showed that the same contest, made much bigger, gives far better pictures.",
+ "parts": [
+  {
+   "id": "z",
+   "name": "Random numbers go in",
+   "say": "Every picture starts as a list of random numbers. A different list gives a different picture.",
+   "term": "Latent vector z",
+   "looks": "slab",
+   "quote": "map random noise to samples",
+   "page": 2,
+   "deep": 120,
+   "note": "120 numbers in the full model"
+  },
+  {
+   "id": "label",
+   "name": "And the name of a thing",
+   "say": "Dog, mushroom, castle: the name of what to draw becomes a list of numbers too. One shared list serves every layer, and each reads it in its own way.",
+   "term": "Shared class embedding",
+   "looks": "slab",
+   "quote": "we opt to use a shared embedding, which is linearly projected to each layer’s gains and biases",
+   "page": 4,
+   "deep": 128,
+   "beside": true,
+   "note": "128 numbers",
+   "when": {
+    "extras": [
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "id": "label0",
+   "name": "And the name of a thing",
+   "say": "The name of what to draw becomes a list of numbers too. Here every layer keeps a separate list of its own, as earlier models did. That is a lot more to learn.",
+   "term": "Separate class embeddings",
+   "looks": "slab",
+   "quote": "Instead of having a separate layer for each embedding",
+   "page": 4,
+   "deep": 128,
+   "beside": true,
+   "note": "one list for each layer",
+   "when": {
+    "extras": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "seed",
+   "name": "Start tiny, then double",
+   "say": "The numbers become a sketch just 4 dots wide. Each block after it doubles the size and adds detail, with fewer layers as the picture grows.",
+   "term": "Linear layer, then residual blocks that upsample",
+   "looks": "slab",
+   "quote": "Linear (20 + 128) → 4 × 4 × 16ch",
+   "page": 19,
+   "side": 4,
+   "deep": [
+    16,
+    "ch"
+   ]
+  },
+  {
+   "id": "up1",
+   "like": "seed",
+   "side": 8,
+   "deep": [
+    16,
+    "ch"
+   ]
+  },
+  {
+   "id": "up2",
+   "like": "seed",
+   "side": 16,
+   "deep": [
+    8,
+    "ch"
+   ]
+  },
+  {
+   "id": "up3",
+   "like": "seed",
+   "side": 32,
+   "deep": [
+    4,
+    "ch"
+   ]
+  },
+  {
+   "id": "up4",
+   "like": "seed",
+   "side": 64,
+   "deep": [
+    2,
+    "ch"
+   ]
+  },
+  {
+   "id": "far",
+   "name": "Far-apart spots compare notes",
+   "say": "Once the sketch is 64 dots wide, every spot may look at every other spot. An ear on the left can match the ear on the right.",
+   "term": "Non-local block (self-attention)",
+   "looks": "heads",
+   "quote": "Non-Local Block (64 × 64)",
+   "page": 19,
+   "side": 64,
+   "note": "64 × 64 dots"
+  },
+  {
+   "id": "up5",
+   "like": "seed",
+   "side": 128,
+   "deep": [
+    1,
+    "ch"
+   ]
+  },
+  {
+   "id": "tag",
+   "name": "Told what to draw, at every layer",
+   "say": "The name reaches every block of the drawer, not just the start. Each size of detail knows what the picture should show.",
+   "term": "Class-conditional BatchNorm",
+   "looks": "bridge",
+   "quote": "We provide class information to G with class-conditional BatchNorm",
+   "page": 3,
+   "joins": [
+    [
+     "label",
+     "up1"
+    ],
+    [
+     "label",
+     "up2"
+    ],
+    [
+     "label",
+     "up3"
+    ],
+    [
+     "label",
+     "up4"
+    ],
+    [
+     "label",
+     "up5"
+    ],
+    [
+     "label0",
+     "up1"
+    ],
+    [
+     "label0",
+     "up2"
+    ],
+    [
+     "label0",
+     "up3"
+    ],
+    [
+     "label0",
+     "up4"
+    ],
+    [
+     "label0",
+     "up5"
+    ]
+   ],
+   "when": {
+    "extras": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "tag2",
+   "name": "A slice of chance for every layer",
+   "say": "Now a slice of the random numbers rides along with the name to every block. Chance can shape the large forms and the small details directly.",
+   "term": "Skip-z",
+   "looks": "bridge",
+   "quote": "add direct skip connections (skip-z) from the noise vector z to multiple layers of G rather than just the initial layer",
+   "page": 4,
+   "joins": [
+    [
+     "label",
+     "up1"
+    ],
+    [
+     "label",
+     "up2"
+    ],
+    [
+     "label",
+     "up3"
+    ],
+    [
+     "label",
+     "up4"
+    ],
+    [
+     "label",
+     "up5"
+    ]
+   ],
+   "when": {
+    "extras": [
+     2,
+     3
+    ]
+   },
+   "off": [
+    "extras",
+    1
+   ]
+  },
+  {
+   "id": "pic",
+   "name": "A picture nobody took",
+   "say": "128 dots wide, made from nothing but the numbers. The paper's last addition is a rule that keeps the drawer's pattern-finders unlike each other. It helps when you later trade variety for quality.",
+   "term": "Generated sample, 128 × 128",
+   "looks": "picture",
+   "quote": "When trained on ImageNet at 128×128 resolution",
+   "page": 1,
+   "shows": "",
+   "side": 128,
+   "deep": 3
+  },
+  {
+   "id": "pass",
+   "name": "Off to the judge",
+   "say": "Made pictures are handed to a second network, mixed in with real photos, many at a time. The paper found that larger batches alone gave much better pictures.",
+   "term": "Batch of real and generated samples",
+   "looks": "bridge",
+   "quote": "simply increasing the batch size by a factor of 8 improves the state-of-the-art IS by 46%",
+   "page": 3,
+   "joins": [
+    [
+     "pic",
+     "dn1"
+    ]
+   ]
+  },
+  {
+   "id": "dn1",
+   "name": "The judge shrinks and looks",
+   "say": "The second network runs the other way. It halves the picture again and again, looking for anything that gives a fake away.",
+   "term": "Discriminator, residual blocks that downsample",
+   "looks": "slab",
+   "quote": "ResBlock down ch → 2ch",
+   "page": 19,
+   "side": 64,
+   "deep": [
+    2,
+    "ch"
+   ],
+   "lane": 1,
+   "dark": true
+  },
+  {
+   "id": "far3",
+   "like": "far",
+   "side": 64,
+   "lane": 1
+  },
+  {
+   "id": "dn2",
+   "like": "dn1",
+   "side": 32,
+   "deep": [
+    4,
+    "ch"
+   ]
+  },
+  {
+   "id": "dn3",
+   "like": "dn1",
+   "side": 16,
+   "deep": [
+    8,
+    "ch"
+   ]
+  },
+  {
+   "id": "dn4",
+   "like": "dn1",
+   "side": 8,
+   "deep": [
+    16,
+    "ch"
+   ]
+  },
+  {
+   "id": "dn5",
+   "like": "dn1",
+   "side": 4,
+   "deep": [
+    16,
+    "ch"
+   ]
+  },
+  {
+   "id": "dn6",
+   "like": "dn1",
+   "side": 4,
+   "deep": [
+    16,
+    "ch"
+   ]
+  },
+  {
+   "id": "verdict",
+   "name": "Real or made?",
+   "say": "Everything is boiled down to one number: how real the picture looks for the thing it claims to be. The drawer is trained to push that number up.",
+   "term": "Discriminator output",
+   "looks": "slab",
+   "quote": "discriminate real and generated samples",
+   "page": 2,
+   "side": 1,
+   "lane": 1,
+   "dark": true,
+   "note": "one number"
+  }
+ ],
+ "sure": {
+  "kind": "spread",
+  "say": "Most rows are from 8 training runs and come with a spread. The paper says the first four rows of the table are not.",
+  "quote": "Other than rows 1-4, results are computed across 8 random initializations.",
+  "page": 3
+ },
+ "knobs": [
+  {
+   "key": "batch",
+   "name": "Batch",
+   "hint": "pictures per training step",
+   "options": [
+    [
+     256,
+     "256"
+    ],
+    [
+     512,
+     "512"
+    ],
+    [
+     1024,
+     "1,024"
+    ],
+    [
+     2048,
+     "2,048"
+    ]
+   ],
+   "why": {
+    "say": "The authors think a bigger batch shows both networks more kinds of picture at once, so each training step gives them better pointers on how to improve.",
+    "quote": "We conjecture that this is a result of each batch covering more modes, providing better gradients for both networks.",
+    "page": 3
+   }
+  },
+  {
+   "key": "ch",
+   "name": "Width",
+   "hint": "units in each layer",
+   "options": [
+    [
+     64,
+     "As before"
+    ],
+    [
+     96,
+     "Half as much again"
+    ]
+   ],
+   "why": {
+    "say": "The authors put this down to the wider model having more room to learn, measured against how varied and hard the set of photos is.",
+    "quote": "which we posit is due to the increased capacity of the model relative to the complexity of the dataset",
+    "page": 3
+   }
+  },
+  {
+   "key": "extras",
+   "name": "Additions",
+   "hint": "the paper's changes, one on top of another",
+   "options": [
+    [
+     0,
+     "None"
+    ],
+    [
+     1,
+     "Shared name"
+    ],
+    [
+     2,
+     "+ chance at every layer"
+    ],
+    [
+     3,
+     "+ tidiness rule"
+    ]
+   ],
+   "why": {
+    "say": "The paper explains only one of these. Its idea is that sending chance to every layer lets it shape the picture directly at each size, from large forms to fine detail.",
+    "quote": "The intuition behind this design is to allow G to use the latent space to directly influence features at different resolutions and levels of hierarchy.",
+    "page": 4
+   }
+  }
+ ],
+ "start": {
+  "batch": 2048,
+  "ch": 96,
+  "extras": 3
+ },
+ "measures": [
+  {
+   "key": "fid",
+   "name": "How far its pictures are from real ones",
+   "unit": "FID",
+   "better": "lower"
+  },
+  {
+   "key": "is",
+   "name": "How recognisable its pictures are",
+   "unit": "Inception score",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "fid": 8.51,
+    "is": 99.31
+   },
+   "where": "Table 1",
+   "quote": "2048 96 158.3 3 3 3 165(±13) 8.51(±0.32) 99.31(±2.10)",
+   "page": 3
+  },
+  {
+   "pick": {
+    "ch": 64
+   },
+   "values": {
+    "fid": 10.48,
+    "is": 86.9
+   },
+   "where": "Table 1",
+   "quote": "2048 64 71.3 3 3 3 371(±7) 10.48(±0.10) 86.90(±0.61)",
+   "page": 3
+  },
+  {
+   "pick": {
+    "extras": 2
+   },
+   "values": {
+    "fid": 8.73,
+    "is": 98.76
+   },
+   "where": "Table 1",
+   "quote": "2048 96 158.3 3 3 7 152(±7) 8.73(±0.45) 98.76(±2.84)",
+   "page": 3
+  },
+  {
+   "pick": {
+    "extras": 1
+   },
+   "values": {
+    "fid": 9.18,
+    "is": 94.94
+   },
+   "where": "Table 1",
+   "quote": "2048 96 160.6 3 7 7 185(±11) 9.18(±0.13) 94.94(±1.32)",
+   "page": 3
+  },
+  {
+   "pick": {
+    "extras": 0
+   },
+   "values": {
+    "fid": 9.54,
+    "is": 92.98
+   },
+   "where": "Table 1",
+   "quote": "2048 96 173.5 7 7 7 295(±18) 9.54(±0.62) 92.98(±4.27)",
+   "page": 3
+  },
+  {
+   "pick": {
+    "ch": 64,
+    "extras": 0
+   },
+   "values": {
+    "fid": 12.39,
+    "is": 76.85
+   },
+   "where": "Table 1",
+   "quote": "2048 64 81.5 7 7 7 732 12.39 76.85(±3.83)",
+   "page": 3
+  },
+  {
+   "pick": {
+    "batch": 1024,
+    "ch": 64,
+    "extras": 0
+   },
+   "values": {
+    "fid": 14.88,
+    "is": 63.03
+   },
+   "where": "Table 1",
+   "quote": "1024 64 81.5 7 7 7 1000 14.88 63.03(±1.42)",
+   "page": 3
+  },
+  {
+   "pick": {
+    "batch": 512,
+    "ch": 64,
+    "extras": 0
+   },
+   "values": {
+    "fid": 15.3,
+    "is": 58.77
+   },
+   "where": "Table 1",
+   "quote": "512 64 81.5 7 7 7 1000 15.30 58.77(±1.18)",
+   "page": 3
+  },
+  {
+   "pick": {
+    "batch": 256,
+    "ch": 64,
+    "extras": 0
+   },
+   "values": {
+    "fid": 18.65,
+    "is": 52.52
+   },
+   "where": "Table 1",
+   "quote": "256 64 81.5 SA-GAN Baseline 1000 18.65 52.52",
+   "page": 3
+  }
+ ],
+ "live": "gan",
+ "side": -0.7,
+ "tilt": 0.45
+}

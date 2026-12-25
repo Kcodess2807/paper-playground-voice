@@ -1,0 +1,47 @@
+{
+ "equation": "<mrow><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>=</mo><msqrt><msub><mi>α</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub></msqrt><msub><mover><mi>x</mi><mo>^</mo></mover><mn>0</mn></msub><mo>+</mo><msqrt><mrow><mn>1</mn><mo>−</mo><msub><mi>α</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow></msqrt><msub><mi>ε</mi><mi>θ</mi></msub><mrow><mo>(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>)</mo></mrow></mrow>",
+ "say": "The next, cleaner picture is a mix of two things: the clean picture the network expects, and the noise it guessed. No fresh noise is added.",
+ "origin": "Equation 12, page 5 of the paper, with the fresh noise set to zero, which is the case the paper names DDIM. We write x̂₀ for the part the paper labels “predicted x0”, and leave out a small (t) that the paper writes above ε.",
+ "symbols": [
+  [
+   "xₜ",
+   "the noisy picture now"
+  ],
+  [
+   "xₜ₋₁",
+   "the cleaner picture after this step"
+  ],
+  [
+   "x̂₀",
+   "the clean picture the network expects, worked out from its noise guess"
+  ],
+  [
+   "ε_θ",
+   "the network’s guess at the noise in xₜ"
+  ],
+  [
+   "αₜ₋₁",
+   "how much picture there should be after this step: 1 is all picture, 0 is all noise"
+  ]
+ ],
+ "shows": "With 50 steps instead of 1000, the walk still lands on the right number, and without fresh noise it keeps a little more of the spread. Without fresh noise, the same start also gives the same end every time. It is a toy: the noise guess is an exact formula, not a trained network, and the paper measured a clearer gap, on real pictures.",
+ "prints": "1000 steps, with fresh noise: mean 2.99, spread 0.50\n50 steps, with fresh noise: mean 3.00, spread 0.44\n50 steps, no fresh noise: mean 2.99, spread 0.47\nsame start twice: ends 0.00 apart, with fresh noise 0.51",
+ "later": [
+  {
+   "say": "DDIM was not the last word on speed. A later method makes good pictures in as few as 10 steps, and is much faster than DDIM on a large set of photos.",
+   "title": "DPM-Solver: A Fast ODE Solver for Diffusion Probabilistic Model Sampling in Around 10 Steps",
+   "arxiv": "2206.00927",
+   "year": 2022,
+   "quote": "DPM-Solver can generate high-quality samples with as few as 10 function evaluations and is much faster than DDIM on the ImageNet 256x256 dataset",
+   "page": 2
+  },
+  {
+   "say": "DDIM’s walk can be taught to a second model, which then needs only half as many steps and loses little quality.",
+   "title": "Progressive Distillation for Fast Sampling of Diffusion Models",
+   "arxiv": "2202.00512",
+   "year": 2022,
+   "quote": "distill the behavior of a N-step DDIM sampler (Song et al., 2021a) for a pretrained diffusion model into a new model with N/2 steps, with little degradation in sample quality",
+   "page": 1
+  }
+ ]
+}

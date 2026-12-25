@@ -1,0 +1,43 @@
+{
+ "equation": "<mrow><mn>3</mn><mrow><mo>(</mo><msup><mn>3</mn><mn>2</mn></msup><msup><mi>C</mi><mn>2</mn></msup><mo>)</mo></mrow><mo>=</mo><mn>27</mn><msup><mi>C</mi><mn>2</mn></msup><mo>&lt;</mo><msup><mn>7</mn><mn>2</mn></msup><msup><mi>C</mi><mn>2</mn></msup><mo>=</mo><mn>49</mn><msup><mi>C</mi><mn>2</mn></msup></mrow>",
+ "say": "Three small windows in a row see as much as one big window, and need far fewer numbers to do it.",
+ "origin": "Page 3 of the paper, in the text. The paper has no numbered equations: it gives the two counts in one sentence, and the < between them is ours.",
+ "symbols": [
+  [
+   "C",
+   "how many pattern maps go in and come out (the paper calls them channels)"
+  ],
+  [
+   "3²",
+   "one small window, 3 dots by 3"
+  ],
+  [
+   "3 ( … )",
+   "three small windows in a row"
+  ],
+  [
+   "7²",
+   "one big window, 7 dots by 7"
+  ]
+ ],
+ "shows": "One lit dot spreads just as far through three small windows as through one big window, so both see the same 7 by 7 area. The big window needs 81 in 100 more numbers, as the paper says. The program only counts: it does not test the paper’s other finding, that the stack of small windows also made fewer mistakes on photos.",
+ "prints": "three 3 x 3 windows in a row cover 49 dots\none 7 x 7 window covers 49 dots\nnumbers to learn: 110592 against 200704, 81% more",
+ "later": [
+  {
+   "say": "Going deeper has a limit. A year later, the ResNet paper reported that plain stacks like this one stop getting better as layers are added, and then get worse.",
+   "title": "Deep Residual Learning for Image Recognition",
+   "arxiv": "1512.03385",
+   "year": 2015,
+   "quote": "with the network depth increasing, accuracy gets saturated (which might be unsurprising) and then degrades rapidly",
+   "page": 1
+  },
+  {
+   "say": "Big windows came back. Eight years later, a paper built a network around a few very large windows and argued that this could work better than stacking small ones.",
+   "title": "Scaling Up Your Kernels to 31x31: Revisiting Large Kernel Design in CNNs",
+   "arxiv": "2203.06717",
+   "year": 2022,
+   "quote": "using a few large convolutional kernels instead of a stack of small kernels could be a more powerful paradigm",
+   "page": 1
+  }
+ ]
+}

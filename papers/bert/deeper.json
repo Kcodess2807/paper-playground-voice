@@ -1,0 +1,31 @@
+{
+ "equation": "<mrow><mtext>loss</mtext><mo>=</mo><mo>−</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>M</mi></mrow></munder><mi>log</mi><mspace width=\"0.17em\"></mspace><mi>p</mi><mrow><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>|</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo></mrow></mrow>",
+ "say": "For every question, the model names its chances. The less it believed in the right word, the higher the loss.",
+ "origin": "Our shorthand. The paper describes this in words, on page 4.",
+ "symbols": [
+  [
+   "M",
+   "the places that became questions"
+  ],
+  [
+   "xᵢ",
+   "the word that really stood there"
+  ],
+  [
+   "x̃",
+   "the sentence with those places hidden"
+  ]
+ ],
+ "shows": "About 15 in 100 words become questions. Most are hidden, a few are swapped for a random word, and a few are left alone, so the model can never be sure which words to trust.",
+ "prints": "questions: 15114 of 100000\nhidden: 12120  swapped: 1553  left alone: 1441",
+ "later": [
+  {
+   "say": "BERT was better than anyone knew. The same design, trained longer and on more text, caught up with every model that came after it.",
+   "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+   "arxiv": "1907.11692",
+   "year": 2019,
+   "quote": "BERT was significantly undertrained, and can match or exceed the performance of every model published after it",
+   "page": 1
+  }
+ ]
+}

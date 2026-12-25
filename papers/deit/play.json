@@ -1,0 +1,396 @@
+{
+ "slug": "deit",
+ "title": "Training data-efficient image transformers & distillation through attention",
+ "authors": "Hugo Touvron and 5 others",
+ "year": 2020,
+ "arxiv": "2012.12877",
+ "plain": "A photo reader with a teacher",
+ "hook": "Reading a photo piece by piece used to need hundreds of millions of photos to learn. With good training and an older network as teacher, far fewer are enough.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A photo goes in",
+   "say": "It starts as a grid of coloured dots, each one just three numbers: red, green and blue.",
+   "term": "Input image, 224 × 224",
+   "looks": "picture",
+   "quote": "The throughput is measured for images at resolution 224×224",
+   "page": 9,
+   "shows": "cat",
+   "side": 224,
+   "deep": 3
+  },
+  {
+   "id": "cut",
+   "name": "Cut it into pieces",
+   "say": "The photo becomes 14 × 14 small squares. Each one is turned into a list of numbers, with a note of where it came from.",
+   "term": "Patch tokens, 16 × 16 pixels each",
+   "looks": "patches",
+   "quote": "image is decomposed into a batch of N patches of a fixed size of 16 × 16 pixels",
+   "page": 5,
+   "side": 14,
+   "deep": {
+    "by": "size",
+    "is": {
+     "1": 192,
+     "2": 384,
+     "3": 768
+    }
+   }
+  },
+  {
+   "id": "look",
+   "name": "Pieces look at each other",
+   "say": "Every piece can look at every other piece, even across the whole photo. A bigger model has more heads looking at once.",
+   "term": "Multi-head self-attention",
+   "looks": "heads",
+   "quote": "Multi-head self-attention layer (MSA) is defined by considering h attention",
+   "page": 5,
+   "side": 14,
+   "count": {
+    "by": "size",
+    "is": {
+     "1": 3,
+     "2": 6,
+     "3": 12
+    }
+   },
+   "in": "layer",
+   "deep": {
+    "by": "size",
+    "is": {
+     "1": 192,
+     "2": 384,
+     "3": 768
+    }
+   }
+  },
+  {
+   "id": "think",
+   "name": "Each piece thinks alone",
+   "say": "Every piece works through what it just saw. Then the two steps repeat, twelve times in all.",
+   "term": "Feed-forward network",
+   "looks": "plate",
+   "quote": "This FFN is composed of two linear layers separated by a GeLu activation",
+   "page": 5,
+   "side": 14,
+   "in": "layer",
+   "deep": {
+    "by": "size",
+    "is": {
+     "1": 192,
+     "2": 384,
+     "3": 768
+    }
+   }
+  },
+  {
+   "id": "tin",
+   "like": "in",
+   "side": 224,
+   "deep": 3,
+   "lane": 1,
+   "when": {
+    "teach": [
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "id": "teacher",
+   "name": "A teacher names it too",
+   "say": "An older kind of network, built from sliding windows and trained beforehand, names the same photo. We draw it as one block.",
+   "term": "Teacher, a RegNetY-16GF convnet",
+   "looks": "sheets",
+   "quote": "the default teacher is a RegNetY-16GF [40] (84M parameters)",
+   "page": 9,
+   "side": 28,
+   "deep": 256,
+   "note": "a model of its own",
+   "lane": 1,
+   "when": {
+    "teach": [
+     1,
+     2,
+     3
+    ]
+   },
+   "off": [
+    "teach",
+    0
+   ]
+  },
+  {
+   "id": "dist",
+   "name": "A piece that listens to the teacher",
+   "say": "One extra piece travels through every layer with the others. Its guess is marked against the teacher's answer, not the true name.",
+   "term": "Distillation token",
+   "looks": "bars",
+   "quote": "its objective is to reproduce the (hard) label predicted by the teacher, instead of true label",
+   "page": 7,
+   "when": {
+    "teach": [
+     3
+    ]
+   },
+   "off": [
+    "teach",
+    2
+   ]
+  },
+  {
+   "id": "out",
+   "name": "Pick a name",
+   "say": "Another extra piece has been collecting the answer all along. It scores every name. If a second guess stands before it, the two are added.",
+   "term": "Class token and classifier",
+   "looks": "bars",
+   "quote": "The class token is a trainable vector, appended to the patch tokens before the first layer",
+   "page": 5
+  },
+  {
+   "id": "learn",
+   "name": "The teacher's answer",
+   "say": "In training, the student is marked against what the teacher said. Showing it only the teacher's first choice worked better than showing every score.",
+   "term": "Distillation, soft or hard",
+   "looks": "bridge",
+   "quote": "the student learns from the teacher through attention",
+   "page": 1,
+   "joins": [
+    [
+     "teacher",
+     "dist"
+    ]
+   ],
+   "when": {
+    "teach": [
+     3
+    ]
+   }
+  },
+  {
+   "id": "learn2",
+   "like": "learn",
+   "joins": [
+    [
+     "teacher",
+     "out"
+    ]
+   ],
+   "when": {
+    "teach": [
+     1,
+     2
+    ]
+   }
+  }
+ ],
+ "repeats": {
+  "layer": 12
+ },
+ "knobs": [
+  {
+   "key": "size",
+   "name": "Size",
+   "hint": "of the student",
+   "options": [
+    [
+     1,
+     "Tiny"
+    ],
+    [
+     2,
+     "Small"
+    ],
+    [
+     3,
+     "Base"
+    ]
+   ],
+   "why": {
+    "say": "The paper gives no reason for the lower score. It notes what a smaller student buys instead: fewer numbers to store, and more photos handled each second.",
+    "quote": "Smaller models have a lower parameter count, and a faster throughput.",
+    "page": 9
+   }
+  },
+  {
+   "key": "teach",
+   "name": "Teacher",
+   "hint": "what the student is shown",
+   "options": [
+    [
+     0,
+     "None"
+    ],
+    [
+     1,
+     "Every score"
+    ],
+    [
+     2,
+     "First choice"
+    ],
+    [
+     3,
+     "First choice, extra piece"
+    ]
+   ],
+   "why": {
+    "say": "Marking the student against only the teacher's first choice helped, while every score did not. The extra piece adds a little more, as it and the usual piece learn different useful things.",
+    "quote": "Our distillation strategy from Section 4 further improves the performance, showing that the two tokens provide complementary information useful for classification",
+    "page": 10
+   }
+  }
+ ],
+ "start": {
+  "size": 3,
+  "teach": 3
+ },
+ "measures": [
+  {
+   "key": "right",
+   "name": "Photos named right",
+   "unit": "in 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "right": 83.4
+   },
+   "where": "Table 3",
+   "quote": "class+distillation 3 hard 74.5 81.2 83.4 84.5",
+   "page": 10
+  },
+  {
+   "pick": {
+    "size": 2
+   },
+   "values": {
+    "right": 81.2
+   },
+   "where": "Table 3",
+   "quote": "class+distillation 3 hard 74.5 81.2 83.4 84.5",
+   "page": 10
+  },
+  {
+   "pick": {
+    "size": 1
+   },
+   "values": {
+    "right": 74.5
+   },
+   "where": "Table 3",
+   "quote": "class+distillation 3 hard 74.5 81.2 83.4 84.5",
+   "page": 10
+  },
+  {
+   "pick": {
+    "teach": 2
+   },
+   "values": {
+    "right": 83.0
+   },
+   "where": "Table 3",
+   "quote": "hard distillation 7 hard 74.3 80.9 83.0 84.0",
+   "page": 10
+  },
+  {
+   "pick": {
+    "size": 2,
+    "teach": 2
+   },
+   "values": {
+    "right": 80.9
+   },
+   "where": "Table 3",
+   "quote": "hard distillation 7 hard 74.3 80.9 83.0 84.0",
+   "page": 10
+  },
+  {
+   "pick": {
+    "size": 1,
+    "teach": 2
+   },
+   "values": {
+    "right": 74.3
+   },
+   "where": "Table 3",
+   "quote": "hard distillation 7 hard 74.3 80.9 83.0 84.0",
+   "page": 10
+  },
+  {
+   "pick": {
+    "teach": 1
+   },
+   "values": {
+    "right": 81.8
+   },
+   "where": "Table 3",
+   "quote": "usual distillation 7 soft 72.2 79.8 81.8 83.2",
+   "page": 10
+  },
+  {
+   "pick": {
+    "size": 2,
+    "teach": 1
+   },
+   "values": {
+    "right": 79.8
+   },
+   "where": "Table 3",
+   "quote": "usual distillation 7 soft 72.2 79.8 81.8 83.2",
+   "page": 10
+  },
+  {
+   "pick": {
+    "size": 1,
+    "teach": 1
+   },
+   "values": {
+    "right": 72.2
+   },
+   "where": "Table 3",
+   "quote": "usual distillation 7 soft 72.2 79.8 81.8 83.2",
+   "page": 10
+  },
+  {
+   "pick": {
+    "teach": 0
+   },
+   "values": {
+    "right": 81.8
+   },
+   "where": "Table 3",
+   "quote": "no distillation 3 7 72.2 79.8 81.8 83.1",
+   "page": 10
+  },
+  {
+   "pick": {
+    "size": 2,
+    "teach": 0
+   },
+   "values": {
+    "right": 79.8
+   },
+   "where": "Table 3",
+   "quote": "no distillation 3 7 72.2 79.8 81.8 83.1",
+   "page": 10
+  },
+  {
+   "pick": {
+    "size": 1,
+    "teach": 0
+   },
+   "values": {
+    "right": 72.2
+   },
+   "where": "Table 3",
+   "quote": "no distillation 3 7 72.2 79.8 81.8 83.1",
+   "page": 10
+  }
+ ],
+ "live": "transformer"
+}

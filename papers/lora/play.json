@@ -1,0 +1,188 @@
+{
+ "slug": "lora",
+ "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+ "authors": "Edward J. Hu and 7 others",
+ "year": 2021,
+ "arxiv": "2106.09685",
+ "plain": "Teach a big model with a small add-on",
+ "hook": "Leave the large model exactly as it is. Train only a sliver beside each layer, and it learns the new job.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "Words go in",
+   "say": "The model already knows language. Now it should learn one new job: turning facts about a restaurant into a sentence.",
+   "term": "Input",
+   "looks": "words",
+   "quote": "E2E NLG Challenge",
+   "page": 26,
+   "shows": "english"
+  },
+  {
+   "id": "look",
+   "name": "The big part stays frozen",
+   "say": "These layers were trained once, at great cost. Nothing in them changes here.",
+   "term": "Frozen pre-trained attention",
+   "looks": "heads",
+   "quote": "freezes the pre-trained model weights",
+   "page": 1,
+   "shows": "english",
+   "count": 16,
+   "in": "layer"
+  },
+  {
+   "id": "add",
+   "name": "The small add-on",
+   "say": "Only this sliver learns. Its two thin tables multiply into a change for the whole layer. Swap it, and the model has another job.",
+   "term": "Low-rank matrices A and B",
+   "looks": "slab",
+   "quote": "only apply LoRA to Wq and Wv in most experiments",
+   "page": 6,
+   "deep": [
+    1,
+    "rank"
+   ],
+   "side": 6,
+   "beside": true,
+   "dark": true,
+   "in": "layer"
+  },
+  {
+   "id": "think",
+   "name": "Frozen as well",
+   "say": "The other half of each layer is left alone too. That keeps the training small and simple.",
+   "term": "Frozen MLP",
+   "looks": "plate",
+   "quote": "freeze the MLP modules",
+   "page": 5,
+   "shows": "english",
+   "in": "layer"
+  },
+  {
+   "id": "out",
+   "name": "Guess the next word",
+   "say": "Every word it knows gets a chance, now with the new job in mind.",
+   "term": "Next-word prediction",
+   "looks": "bars",
+   "quote": "Validation loss and test set metrics on E2E NLG Challenge",
+   "page": 26
+  }
+ ],
+ "repeats": {
+  "layer": 24
+ },
+ "knobs": [
+  {
+   "key": "rank",
+   "name": "Size of the add-on",
+   "hint": "rank",
+   "options": [
+    [
+     1,
+     "1"
+    ],
+    [
+     4,
+     "4"
+    ],
+    [
+     16,
+     "16"
+    ],
+    [
+     64,
+     "64"
+    ],
+    [
+     256,
+     "256"
+    ],
+    [
+     1024,
+     "1,024"
+    ]
+   ],
+   "why": {
+    "say": "The paper argues that the change a model needs for a new job is a simple one, so a small add-on is enough to hold it, and that a bigger add-on captures nothing more useful.",
+    "quote": "We argue that increasing r does not cover a more meaningful subspace, which suggests that a low-rank adaptation matrix is sufficient.",
+    "page": 10
+   }
+  }
+ ],
+ "start": {
+  "rank": 4
+ },
+ "measures": [
+  {
+   "key": "bleu",
+   "name": "Sentence quality",
+   "unit": "BLEU, up to 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {
+    "rank": 1
+   },
+   "values": {
+    "bleu": 68.72
+   },
+   "where": "Table 18",
+   "quote": "1 1.23 68.72 8.7215",
+   "page": 26
+  },
+  {
+   "pick": {},
+   "values": {
+    "bleu": 70.38
+   },
+   "where": "Table 18",
+   "quote": "4 1.18 70.38 8.8439",
+   "page": 26
+  },
+  {
+   "pick": {
+    "rank": 16
+   },
+   "values": {
+    "bleu": 69.61
+   },
+   "where": "Table 18",
+   "quote": "16 1.16 69.61 8.7483",
+   "page": 26
+  },
+  {
+   "pick": {
+    "rank": 64
+   },
+   "values": {
+    "bleu": 69.24
+   },
+   "where": "Table 18",
+   "quote": "64 1.16 69.24 8.7174",
+   "page": 26
+  },
+  {
+   "pick": {
+    "rank": 256
+   },
+   "values": {
+    "bleu": 68.92
+   },
+   "where": "Table 18",
+   "quote": "256 1.16 68.92 8.6982",
+   "page": 26
+  },
+  {
+   "pick": {
+    "rank": 1024
+   },
+   "values": {
+    "bleu": 69.37
+   },
+   "where": "Table 18",
+   "quote": "1024 1.17 69.37 8.7495",
+   "page": 26
+  }
+ ]
+}

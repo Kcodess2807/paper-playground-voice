@@ -1,0 +1,452 @@
+{
+ "slug": "faster-r-cnn",
+ "title": "Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks",
+ "authors": "Shaoqing Ren and 3 others",
+ "year": 2015,
+ "arxiv": "1506.01497",
+ "plain": "Finding things in a photo, fast",
+ "hook": "Guessing where things might be was the slow part of finding them in a photo. Here the network makes those guesses itself, almost for free.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A photo goes in",
+   "say": "It may hold several things, anywhere and at any size. The network has to say what each one is and draw a box around it.",
+   "term": "Input image, shorter side 600 pixels",
+   "looks": "picture",
+   "shows": "cat",
+   "side": 600,
+   "deep": 3,
+   "note": "shorter side 600 dots",
+   "quote": "We re-scale the images such that their shorter side is s = 600 pixels",
+   "page": 6
+  },
+  {
+   "id": "shared",
+   "name": "Look through 13 layers",
+   "say": "A network built for naming photos does the looking. Its 13 layers turn the photo into a small, deep block of patterns.",
+   "term": "Shared convolutional layers of VGG-16",
+   "looks": "slab",
+   "side": 40,
+   "deep": 512,
+   "note": "13 layers drawn as one block",
+   "quote": "the Simonyan and Zisserman model [3] (VGG-16), which has 13 shareable convolutional layers",
+   "page": 3
+  },
+  {
+   "id": "ss",
+   "name": "An older program looks too",
+   "say": "A separate program groups dots that look alike into about 2,000 boxes. It works on the photo by itself and shares nothing with the network.",
+   "term": "Selective Search (SS)",
+   "looks": "picture",
+   "shows": "cat",
+   "side": 600,
+   "deep": 3,
+   "lane": 1,
+   "note": "the same photo",
+   "when": {
+    "props": [
+     0
+    ]
+   },
+   "quote": "Selective Search [4], one of the most popular methods, greedily merges superpixels based on engineered low-level features",
+   "page": 1
+  },
+  {
+   "id": "win",
+   "name": "Slide a small window over it",
+   "say": "A small extra network visits every spot in the block of patterns. This is the paper's new part, and it adds only about a hundredth of a second.",
+   "term": "Region Proposal Network: 3 × 3 sliding window",
+   "looks": "slab",
+   "side": 40,
+   "deep": 512,
+   "window": 3,
+   "when": {
+    "props": [
+     1
+    ]
+   },
+   "off": [
+    "props",
+    0
+   ],
+   "quote": "we slide a small network over the convolutional feature map output by the last shared convolutional layer",
+   "page": 3
+  },
+  {
+   "id": "a9",
+   "name": "Try nine boxes at every spot",
+   "say": "Three sizes, each in three shapes. For each box it says how likely the box holds something, and how to nudge it to fit. Only the 300 most promising go on.",
+   "term": "Anchors, k = 9, with cls and reg layers",
+   "looks": "slab",
+   "side": 40,
+   "deep": 54,
+   "window": 1,
+   "when": {
+    "props": [
+     1
+    ],
+    "sizes": [
+     3
+    ],
+    "shapes": [
+     3
+    ]
+   },
+   "quote": "By default we use 3 scales and 3 aspect ratios, yielding k = 9 anchors at each sliding position",
+   "page": 4
+  },
+  {
+   "id": "a3s",
+   "name": "Try three boxes at every spot",
+   "say": "Three sizes, all of them square. For each box it says how likely the box holds something, and how to nudge it to fit. Only the 300 most promising go on.",
+   "term": "Anchors: 3 scales, 1 aspect ratio",
+   "looks": "slab",
+   "side": 40,
+   "deep": 18,
+   "window": 1,
+   "when": {
+    "props": [
+     1
+    ],
+    "sizes": [
+     3
+    ],
+    "shapes": [
+     1
+    ]
+   },
+   "quote": "Using just 3 scales with 1 aspect ratio (69.8%) is as good as using 3 scales with 3 aspect ratios on this dataset",
+   "page": 9
+  },
+  {
+   "id": "a3r",
+   "name": "Try three boxes at every spot",
+   "say": "One size in three shapes: square, tall and wide. For each box it says how likely the box holds something, and how to nudge it to fit. Only the 300 most promising go on.",
+   "term": "Anchors: 1 scale, 3 aspect ratios",
+   "looks": "slab",
+   "side": 40,
+   "deep": 18,
+   "window": 1,
+   "when": {
+    "props": [
+     1
+    ],
+    "sizes": [
+     1,
+     2
+    ],
+    "shapes": [
+     3
+    ]
+   },
+   "quote": "The mAP is higher if using 3 scales (with 1 aspect ratio) or 3 aspect ratios (with 1 scale)",
+   "page": 9
+  },
+  {
+   "id": "a1",
+   "name": "Try one box at every spot",
+   "say": "A single square box, in one size only. For that box it says how likely the box holds something, and how to nudge it to fit. Only the 300 most promising go on.",
+   "term": "Anchors: 1 scale, 1 aspect ratio",
+   "looks": "slab",
+   "side": 40,
+   "deep": 6,
+   "window": 1,
+   "when": {
+    "props": [
+     1
+    ],
+    "sizes": [
+     1,
+     2
+    ],
+    "shapes": [
+     1
+    ]
+   },
+   "quote": "If using just one anchor at each position, the mAP drops by a considerable margin of 3-4%",
+   "page": 9
+  },
+  {
+   "id": "roi",
+   "name": "Cut out each suggested box",
+   "say": "Each suggested box is cut out of the block of patterns and brought to the same small size, ready to be judged.",
+   "term": "RoI pooling",
+   "looks": "slab",
+   "side": 7,
+   "deep": 512,
+   "note": "one small cut-out for each box",
+   "quote": "The RoI pooling layer [2] in Fast R-CNN accepts the convolutional features and also the predicted bounding boxes as input",
+   "page": 6
+  },
+  {
+   "id": "share",
+   "name": "Use the same layers twice",
+   "say": "The cut-outs come from the very block of patterns that suggested the boxes. Sharing that work is why the suggestions cost almost nothing.",
+   "term": "Shared convolutional features",
+   "looks": "bridge",
+   "joins": [
+    [
+     "shared",
+     "roi"
+    ]
+   ],
+   "when": {
+    "props": [
+     1
+    ]
+   },
+   "quote": "shares full-image convolutional features with the detection network, thus enabling nearly cost-free region proposals",
+   "page": 1
+  },
+  {
+   "id": "hand",
+   "name": "Hand over the boxes",
+   "say": "The older program's boxes arrive from outside. Finding them takes about a second and a half for each photo, far longer than everything else here.",
+   "term": "Selective Search proposals",
+   "looks": "bridge",
+   "joins": [
+    [
+     "ss",
+     "roi"
+    ]
+   ],
+   "when": {
+    "props": [
+     0
+    ]
+   },
+   "quote": "SS takes 1-2 seconds depending on content (on average about 1.5s)",
+   "page": 9
+  },
+  {
+   "id": "out",
+   "name": "Name what is in each box",
+   "say": "Every cut-out gets a score for each of 20 kinds of thing, such as cat or car, and its edges are adjusted once more.",
+   "term": "Fast R-CNN detector: classifier and box regression",
+   "looks": "bars",
+   "quote": "the second module is the Fast R-CNN detector [2] that uses the proposed regions",
+   "page": 3
+  }
+ ],
+ "knobs": [
+  {
+   "key": "props",
+   "name": "Box suggestions",
+   "hint": "who says where to look",
+   "options": [
+    [
+     0,
+     "Older program"
+    ],
+    [
+     1,
+     "The network"
+    ]
+   ],
+   "why": {
+    "say": "The older program works by fixed rules. The network learns to suggest boxes in training, and the paper says its suggestions come out more accurate when it has its full set of trial boxes.",
+    "quote": "this is because the proposals generated by RPN+VGG are more accurate than SS. Unlike SS that is pre-defined, the RPN is actively trained and benefits from better networks",
+    "page": 8
+   }
+  },
+  {
+   "key": "sizes",
+   "name": "Box sizes",
+   "hint": "how big the trial boxes are",
+   "options": [
+    [
+     1,
+     "Small only"
+    ],
+    [
+     2,
+     "Medium only"
+    ],
+    [
+     3,
+     "All three"
+    ]
+   ],
+   "why": {
+    "say": "The network draws its suggestions by adjusting these trial boxes. The paper found that giving it several sizes to start from works better than giving it only one.",
+    "quote": "The mAP is higher if using 3 scales (with 1 aspect ratio) or 3 aspect ratios (with 1 scale), demonstrating that using anchors of multiple sizes as the regression references is an effective solution",
+    "page": 9
+   }
+  },
+  {
+   "key": "shapes",
+   "name": "Box shapes",
+   "hint": "square, tall or wide",
+   "options": [
+    [
+     1,
+     "Square only"
+    ],
+    [
+     3,
+     "All three"
+    ]
+   ],
+   "why": {
+    "say": "With only one size of box, the extra shapes help a lot. With all three sizes they add almost nothing. The paper suggests size and shape are not two separate things for this job.",
+    "quote": "Using just 3 scales with 1 aspect ratio (69.8%) is as good as using 3 scales with 3 aspect ratios on this dataset, suggesting that scales and aspect ratios are not disentangled dimensions for the detection accuracy",
+    "page": 9
+   }
+  }
+ ],
+ "start": {
+  "props": 1,
+  "sizes": 3,
+  "shapes": 3
+ },
+ "measures": [
+  {
+   "key": "found",
+   "name": "Objects found",
+   "unit": "mAP, up to 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "found": 69.9
+   },
+   "where": "Table 8",
+   "quote": "3 scales, 3 ratios {1282, 2562, 5122} {2:1, 1:1, 1:2} 69.9",
+   "page": 9
+  },
+  {
+   "pick": {
+    "shapes": 1
+   },
+   "values": {
+    "found": 69.8
+   },
+   "where": "Table 8",
+   "quote": "3 scales, 1 ratio {1282, 2562, 5122} 1:1 69.8",
+   "page": 9
+  },
+  {
+   "pick": {
+    "sizes": 1
+   },
+   "values": {
+    "found": 68.8
+   },
+   "where": "Table 8",
+   "quote": "1 scale, 3 ratios 1282 {2:1, 1:1, 1:2} 68.8 2562 {2:1, 1:1, 1:2} 67.9",
+   "page": 9
+  },
+  {
+   "pick": {
+    "sizes": 2
+   },
+   "values": {
+    "found": 67.9
+   },
+   "where": "Table 8",
+   "quote": "1 scale, 3 ratios 1282 {2:1, 1:1, 1:2} 68.8 2562 {2:1, 1:1, 1:2} 67.9",
+   "page": 9
+  },
+  {
+   "pick": {
+    "sizes": 1,
+    "shapes": 1
+   },
+   "values": {
+    "found": 65.8
+   },
+   "where": "Table 8",
+   "quote": "1 scale, 1 ratio 1282 1:1 65.8 2562 1:1 66.7",
+   "page": 9
+  },
+  {
+   "pick": {
+    "sizes": 2,
+    "shapes": 1
+   },
+   "values": {
+    "found": 66.7
+   },
+   "where": "Table 8",
+   "quote": "1 scale, 1 ratio 1282 1:1 65.8 2562 1:1 66.7",
+   "page": 9
+  },
+  {
+   "pick": {
+    "props": 0
+   },
+   "values": {
+    "found": 68.1
+   },
+   "where": "Table 3, note",
+   "quote": "this number was reported in [2]; using the repository provided by this paper, this result is higher (68.1)",
+   "page": 8
+  },
+  {
+   "pick": {
+    "props": 0,
+    "sizes": 1
+   },
+   "values": {
+    "found": 68.1
+   },
+   "where": "Table 3, note",
+   "quote": "this number was reported in [2]; using the repository provided by this paper, this result is higher (68.1)",
+   "page": 8
+  },
+  {
+   "pick": {
+    "props": 0,
+    "sizes": 2
+   },
+   "values": {
+    "found": 68.1
+   },
+   "where": "Table 3, note",
+   "quote": "this number was reported in [2]; using the repository provided by this paper, this result is higher (68.1)",
+   "page": 8
+  },
+  {
+   "pick": {
+    "props": 0,
+    "shapes": 1
+   },
+   "values": {
+    "found": 68.1
+   },
+   "where": "Table 3, note",
+   "quote": "this number was reported in [2]; using the repository provided by this paper, this result is higher (68.1)",
+   "page": 8
+  },
+  {
+   "pick": {
+    "props": 0,
+    "sizes": 1,
+    "shapes": 1
+   },
+   "values": {
+    "found": 68.1
+   },
+   "where": "Table 3, note",
+   "quote": "this number was reported in [2]; using the repository provided by this paper, this result is higher (68.1)",
+   "page": 8
+  },
+  {
+   "pick": {
+    "props": 0,
+    "sizes": 2,
+    "shapes": 1
+   },
+   "values": {
+    "found": 68.1
+   },
+   "where": "Table 3, note",
+   "quote": "this number was reported in [2]; using the repository provided by this paper, this result is higher (68.1)",
+   "page": 8
+  }
+ ],
+ "live": "convolutional"
+}

@@ -1,0 +1,35 @@
+{
+ "equation": "<mrow><mi>p</mi><mrow><mo>(</mo><msub><mi>y</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>y</mi><mi>T</mi></msub><mo>|</mo><mi>x</mi><mo>)</mo></mrow><mo>=</mo><munderover><mo>∏</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>p</mi><mrow><mo>(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>|</mo><mi>v</mi><mo>,</mo><msub><mi>y</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>y</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>)</mo></mrow></mrow>",
+ "say": "The chance of a whole translation is the chance of each word, one after another, given the squeezed sentence and the words already written.",
+ "origin": "From page 3 of the paper.",
+ "symbols": [
+  [
+   "x",
+   "the sentence to translate"
+  ],
+  [
+   "y",
+   "the translation, word by word"
+  ],
+  [
+   "v",
+   "the whole sentence as one list of numbers"
+  ],
+  [
+   "∏",
+   "multiply all of these together"
+  ]
+ ],
+ "shows": "However long the sentence, the memory stays 64 numbers, and the first word fades from it. That fits the paper’s own reason why reading backwards helped. This is a plain, untrained network, not the paper’s LSTM.",
+ "prints": " 5 words: first word counts 0.920\n10 words: first word counts 0.344\n20 words: first word counts 0.070\n40 words: first word counts 0.003",
+ "later": [
+  {
+   "say": "Another team, in the same month, suspected that one fixed list was the weak spot. They let the model look back at the original words. That idea was called attention.",
+   "title": "Neural Machine Translation by Jointly Learning to Align and Translate",
+   "arxiv": "1409.0473",
+   "year": 2014,
+   "quote": "we conjecture that the use of a fixed-length vector is a bottleneck",
+   "page": 1
+  }
+ ]
+}

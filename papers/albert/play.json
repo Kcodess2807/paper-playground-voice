@@ -1,0 +1,370 @@
+{
+ "slug": "albert",
+ "title": "ALBERT: A Lite BERT for Self-supervised Learning of Language Representations",
+ "authors": "Zhenzhong Lan and 5 others",
+ "year": 2019,
+ "arxiv": "1909.11942",
+ "plain": "One layer, used again and again",
+ "hook": "Let every layer share the same numbers, and keep the list for each word short. The model shrinks to a fraction of its size and loses only a little.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "A sentence with a gap",
+   "say": "Some words are hidden and the model has to guess them. It is the same game the earlier, much larger model played.",
+   "term": "Masked language modelling",
+   "looks": "words",
+   "shows": "gap",
+   "quote": "We generate masked inputs for the MLM targets using n-gram masking",
+   "page": 6
+  },
+  {
+   "id": "small",
+   "name": "A short list for every word",
+   "say": "Each of the 30,000 word pieces it knows has its own list of numbers. Keeping that list short saves a great deal of room.",
+   "term": "Vocabulary embedding of size E",
+   "looks": "slab",
+   "deep": [
+    1,
+    "embed"
+   ],
+   "quote": "we first project them into a lower dimensional embedding space of size E",
+   "page": 4
+  },
+  {
+   "id": "grow",
+   "name": "Stretch it to full size",
+   "say": "One small table stretches every short list to the 768 numbers the layers work with. The older design stored the long list for every word instead.",
+   "term": "Projection to the hidden space",
+   "looks": "slab",
+   "deep": 768,
+   "when": {
+    "embed": [
+     64,
+     128,
+     256
+    ]
+   },
+   "quote": "and then project it to the hidden space",
+   "page": 4
+  },
+  {
+   "id": "look",
+   "name": "Words look at each other",
+   "say": "Every word looks at all the others, 12 heads at a time. Here each of the 12 layers has its own numbers for looking, as in the older design.",
+   "term": "Attention, not shared across layers",
+   "looks": "heads",
+   "shows": "gap",
+   "count": 12,
+   "in": "layer",
+   "when": {
+    "share": [
+     0,
+     2
+    ]
+   },
+   "quote": "the not-shared strategy (BERT-style)",
+   "page": 7
+  },
+  {
+   "id": "lookS",
+   "name": "The same looking, every time",
+   "say": "All 12 layers use one and the same set of numbers for looking. The words still pass through 12 times, but only one layer's worth is stored. Drawn darker.",
+   "term": "Attention parameters shared across layers",
+   "looks": "heads",
+   "shows": "gap",
+   "count": 12,
+   "dark": true,
+   "note": "12 heads, the same in every layer",
+   "in": "layer",
+   "when": {
+    "share": [
+     1,
+     3
+    ]
+   },
+   "quote": "The default decision for ALBERT is to share all parameters across layers",
+   "page": 4
+  },
+  {
+   "id": "think",
+   "name": "Each word thinks alone",
+   "say": "Every word works through what it just heard. Here each layer has its own numbers for thinking, as in the older design.",
+   "term": "Feed-forward network, not shared across layers",
+   "looks": "plate",
+   "shows": "gap",
+   "in": "layer",
+   "when": {
+    "share": [
+     0,
+     1
+    ]
+   },
+   "quote": "we set the feed-forward/filter size to be 4H",
+   "page": 3
+  },
+  {
+   "id": "thinkS",
+   "name": "The same thinking, every time",
+   "say": "The thinking step is shared too: one set of numbers, used in all 12 layers. The paper found that sharing this step costs the most skill.",
+   "term": "Feed-forward parameters shared across layers",
+   "looks": "plate",
+   "shows": "gap",
+   "note": "the same in every layer",
+   "in": "layer",
+   "when": {
+    "share": [
+     2,
+     3
+    ]
+   },
+   "quote": "only sharing feed-forward network (FFN) parameters across layers",
+   "page": 4
+  },
+  {
+   "id": "out",
+   "name": "Fill the gap",
+   "say": "Every word piece it knows gets a chance. During practice it also has to tell whether two stretches of text came in the right order.",
+   "term": "Masked word prediction, with sentence-order prediction",
+   "looks": "bars",
+   "quote": "for ALBERT, we use a sentence-order prediction (SOP) loss",
+   "page": 5
+  }
+ ],
+ "repeats": {
+  "layer": 12
+ },
+ "sure": {
+  "kind": "best",
+  "say": "The paper stopped each training early using the same development sets it reports scores on. It does not say how many runs each number rests on.",
+  "quote": "we perform early stopping on the development sets, on which we report all comparisons except for our final comparisons based on the task leaderboards",
+  "page": 6
+ },
+ "knobs": [
+  {
+   "key": "share",
+   "name": "Shared steps",
+   "hint": "same numbers in every layer",
+   "options": [
+    [
+     0,
+     "None"
+    ],
+    [
+     1,
+     "Looking"
+    ],
+    [
+     2,
+     "Thinking"
+    ],
+    [
+     3,
+     "Both"
+    ]
+   ],
+   "why": {
+    "say": "The paper found that most of the lost skill comes from sharing the thinking step. Sharing the looking step costs little or nothing.",
+    "quote": "most of the performance drop appears to come from sharing the FFN-layer parameters, while sharing the attention parameters results in no drop when E = 128",
+    "page": 7
+   }
+  },
+  {
+   "key": "embed",
+   "name": "List per word",
+   "hint": "how many numbers",
+   "options": [
+    [
+     64,
+     "64"
+    ],
+    [
+     128,
+     "128"
+    ],
+    [
+     256,
+     "256"
+    ],
+    [
+     768,
+     "768"
+    ]
+   ],
+   "why": {
+    "say": "A word's own list only holds what the word means by itself. The paper says the model's power comes from the layers, where words use their neighbours, so the list need not be as long.",
+    "quote": "WordPiece embeddings are meant to learn context-independent representations, whereas hidden-layer embeddings are meant to learn context-dependent representations",
+    "page": 3
+   }
+  }
+ ],
+ "start": {
+  "share": 3,
+  "embed": 128
+ },
+ "measures": [
+  {
+   "key": "avg",
+   "name": "Average score on five language tests",
+   "unit": "points, up to 100",
+   "better": "higher"
+  },
+  {
+   "key": "size",
+   "name": "Numbers inside the model",
+   "unit": "million",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "avg": 80.1,
+    "size": 12
+   },
+   "where": "Table 4",
+   "quote": "all-shared 12M 89.3/82.3 80.0/77.1 82.0 90.3 64.0 80.1",
+   "page": 7
+  },
+  {
+   "pick": {
+    "share": 1
+   },
+   "values": {
+    "avg": 81.7,
+    "size": 64
+   },
+   "where": "Table 4",
+   "quote": "shared-attention 64M 89.9/82.8 80.7/77.9 83.4 91.9 67.6 81.7",
+   "page": 7
+  },
+  {
+   "pick": {
+    "share": 2
+   },
+   "values": {
+    "avg": 80.2,
+    "size": 38
+   },
+   "where": "Table 4",
+   "quote": "shared-FFN 38M 88.9/81.6 78.6/75.6 82.3 91.7 64.4 80.2",
+   "page": 7
+  },
+  {
+   "pick": {
+    "share": 0
+   },
+   "values": {
+    "avg": 81.6,
+    "size": 89
+   },
+   "where": "Table 4",
+   "quote": "not-shared 89M 89.9/82.8 80.3/77.3 83.2 91.5 67.9 81.6",
+   "page": 7
+  },
+  {
+   "pick": {
+    "embed": 768
+   },
+   "values": {
+    "avg": 79.8,
+    "size": 31
+   },
+   "where": "Table 4",
+   "quote": "all-shared 31M 88.6/81.5 79.2/76.6 82.0 90.6 63.3 79.8",
+   "page": 7
+  },
+  {
+   "pick": {
+    "share": 1,
+    "embed": 768
+   },
+   "values": {
+    "avg": 81.6,
+    "size": 83
+   },
+   "where": "Table 4",
+   "quote": "shared-attention 83M 89.9/82.7 80.0/77.2 84.0 91.4 67.7 81.6",
+   "page": 7
+  },
+  {
+   "pick": {
+    "share": 2,
+    "embed": 768
+   },
+   "values": {
+    "avg": 79.5,
+    "size": 57
+   },
+   "where": "Table 4",
+   "quote": "shared-FFN 57M 89.2/82.1 78.2/75.4 81.5 90.8 62.6 79.5",
+   "page": 7
+  },
+  {
+   "pick": {
+    "share": 0,
+    "embed": 768
+   },
+   "values": {
+    "avg": 82.3,
+    "size": 108
+   },
+   "where": "Table 4",
+   "quote": "not-shared 108M 90.4/83.2 80.4/77.6 84.5 92.8 68.2 82.3",
+   "page": 7
+  },
+  {
+   "pick": {
+    "embed": 64
+   },
+   "values": {
+    "avg": 79,
+    "size": 10
+   },
+   "where": "Table 3",
+   "quote": "64 10M 88.7/81.4 77.5/74.8 80.8 89.4 63.5 79.0",
+   "page": 7
+  },
+  {
+   "pick": {
+    "embed": 256
+   },
+   "values": {
+    "avg": 79.6,
+    "size": 16
+   },
+   "where": "Table 3",
+   "quote": "256 16M 88.8/81.5 79.1/76.3 81.5 90.3 63.4 79.6",
+   "page": 7
+  },
+  {
+   "pick": {
+    "share": 0,
+    "embed": 64
+   },
+   "values": {
+    "avg": 81.3,
+    "size": 87
+   },
+   "where": "Table 3",
+   "quote": "64 87M 89.9/82.9 80.1/77.8 82.9 91.5 66.7 81.3",
+   "page": 7
+  },
+  {
+   "pick": {
+    "share": 0,
+    "embed": 256
+   },
+   "values": {
+    "avg": 81.8,
+    "size": 93
+   },
+   "where": "Table 3",
+   "quote": "256 93M 90.2/83.2 80.3/77.4 84.1 91.9 67.3 81.8",
+   "page": 7
+  }
+ ],
+ "live": "transformer",
+ "side": -0.75,
+ "tilt": 0.34
+}

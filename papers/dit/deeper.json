@@ -1,0 +1,39 @@
+{
+ "equation": "<mrow><mi>T</mi><mo>=</mo><msup><mrow><mo>(</mo><mfrac><mi>I</mi><mi>p</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup></mrow>",
+ "say": "Cut the picture into squares, and their size fixes how many pieces there are. Halve the squares and there are four times as many pieces.",
+ "origin": "The paper has no numbered equations. This one is in the caption of Figure 4, on page 4.",
+ "symbols": [
+  [
+   "T",
+   "how many pieces the network has to handle"
+  ],
+  [
+   "I",
+   "how many dots wide the squeezed picture is, 32 here"
+  ],
+  [
+   "p",
+   "how many dots wide one square is"
+  ]
+ ],
+ "shows": "The same squeezed picture is cut three ways, and nothing is lost by cutting. Halving the squares gives four times the pieces and sixteen times the pairs that look at each other. The program only counts work: that more work gives better pictures is the paper’s finding, and it takes real training to see.",
+ "prints": "squares 8 wide: 16 pieces of 256 numbers, 256 pairs to compare\nsquares 4 wide: 64 pieces of 64 numbers, 4096 pairs to compare\nsquares 2 wide: 256 pieces of 16 numbers, 65536 pairs to compare",
+ "later": [
+  {
+   "say": "The network is not the whole story. A later model beat DiT at every size while using exactly the same network and the same amount of work.",
+   "title": "SiT: Exploring Flow and Diffusion-based Generative Models with Scalable Interpolant Transformers",
+   "arxiv": "2401.08740",
+   "year": 2024,
+   "quote": "SiT surpasses DiT uniformly across model sizes on the conditional ImageNet 256 × 256 and 512 × 512 benchmark using the exact same model structure, number of parameters, and GFLOPs",
+   "page": 1
+  },
+  {
+   "say": "The design caught on. A later model that makes pictures from written descriptions was built on top of DiT.",
+   "title": "Scaling Rectified Flow Transformers for High-Resolution Image Synthesis",
+   "arxiv": "2403.03206",
+   "year": 2024,
+   "quote": "Our architecture builds upon the DiT (Peebles & Xie, 2023) architecture",
+   "page": 4
+  }
+ ]
+}
