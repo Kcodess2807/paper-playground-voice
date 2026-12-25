@@ -12,6 +12,7 @@ import { pack, unpack } from "../lib/share";
 import { arxivPages } from "../lib/pdf";
 import { Hear } from "./Hear";
 import { Ask } from "./Ask";
+import { Back } from "./Back";
 import { open } from "./Voice";
 import { Levels } from "./Bar";
 import { Choose } from "./Bench";
@@ -219,7 +220,7 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
           {part.off && pick[part.off[0]] !== part.off[1] && <button className="button quiet" onClick={() => change({ ...pick, [part.off![0]]: part.off![1] })}>Take it out</button>}
           <div className="go"><button className="link" disabled={here < 1} onClick={() => visit(trip[here - 1])}>Back</button><button className="button" onClick={() => (here < trip.length - 1 ? visit(trip[here + 1]) : (setMode("change"), setAt("")))}>{here < trip.length - 1 ? "Next" : "Now change it"}</button><span>{here + 1} of {trip.length}</span></div>
           <Hear paper={play.slug} part={explains(play, at)} next={here < trip.length - 1 ? explains(play, trip[here + 1]) : undefined} onward={here < trip.length - 1 ? () => visit(trip[here + 1]) : undefined} />
-          {here === trip.length - 1 && <details className="says recall"><summary>Check yourself</summary><p>Say what each step does, then open it to compare.</p>{trip.map((id) => { const p = whole(play, id); return <details key={id} name="recall"><summary>{p.name}</summary><p>{p.say}</p></details>; })}</details>}
+          {here === trip.length - 1 && <Back paper={play.slug} steps={trip.map((id) => { const p = whole(play, id); return { id, name: p.name ?? id, say: p.say ?? "" }; })} onVisit={visit} />}
           {here === trip.length - 1 && onward}
           <details className="says" key={at}><summary>What the paper calls it</summary><p><b>{part.term}</b></p>{part.quote && <blockquote>{part.quote}<cite>Page {part.page}</cite></blockquote>}{pictures >= 0 && <p>{play.seen!.from}{!play.seen!.note && " We picked six pictures that differ from each other."}{play.parts[0].shows === "cat" && " Photo: Chelsea, by Stefan van der Walt (CC0)."}</p>}{part.window && <p>Small windows are drawn larger than they are, so you can see them.</p>}</details>
         </>}

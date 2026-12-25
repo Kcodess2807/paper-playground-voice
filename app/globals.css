@@ -1216,6 +1216,12 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 .recall details { border-top: 1px solid var(--line); padding: 0.45rem 0; }
 .recall details summary { color: var(--fg); font-weight: 500; }
 .recall details p { margin-top: 0.3rem; }
+.back > .button { justify-self: start; }
+.back .told { font-size: 1.1rem; color: var(--fg); }
+.back audio { width: 100%; }
+.back summary b { display: inline-block; margin-inline-start: 0.75rem; font-weight: 400; font-size: 0.85rem; color: var(--charcoal); }
+.back [data-hit="false"] summary b { font-weight: 600; color: var(--fg); }
+.back .find input { font-size: 1rem; }
 .deeper .copy { justify-self: start; font-size: 0.95rem; padding-block: 0.45rem; }
 
 /* Every path, and the pages about the site itself. */

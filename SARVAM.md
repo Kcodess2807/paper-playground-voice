@@ -9,8 +9,8 @@ For reviewers and for anyone building on the same APIs. Written 25 December 2026
 | Product | Model | Endpoint | Our function | Why we need it |
 |---|---|---|---|---|
 | Saaras, speech to text | `saaras:v4` | `POST /speech-to-text` | `listen` | A learner asks in the language they think in. Saaras turns that into text and tells us which language it was |
-| Sarvam 105B, language model, on Token Factory | `sarvam-105b` | `POST /v2/chat/completions` | `think` | Matches the question to the paper's own sentences, or to one action from a fixed list. It also put the site's own menus, buttons and headings into the ten languages, once |
-| Mayura, translation | `mayura:v1` | `POST /translate` | `translate` | The paper is in English. The sentence that answers best is also shown in the learner's language |
+| Sarvam 105B, language model, on Token Factory | `sarvam-105b` | `POST /v2/chat/completions` | `think` | Matches the question to the paper's own sentences, or to one action from a fixed list, and marks an explanation step by step. It also put the site's own menus, buttons and headings into the ten languages, once |
+| Mayura, translation | `mayura:v1` | `POST /translate` | `translate` | The paper is in English. The sentence that answers best is also shown in the learner's language. It also puts a learner's own explanation into English before it is marked |
 | Language Identification | none to choose | `POST /text-lid` | `identify` | Hindi and Marathi are written in the same letters. For a typed question in those letters, this says which of the two it is |
 | Bulbul, text to speech | `bulbul:v4-flash` | `POST /text-to-speech` and `/text-to-speech/stream` | `speak`, `speakStream` | Reads the answer aloud in the language of the question |
 
@@ -189,6 +189,24 @@ The question before, and the answer it got, are sent with a new question so that
 | BLEU score kitna aaya English to German par? | aur French par? | Right | Right, same sentence of the paper |
 
 So it changed one answer of three for the better and none for the worse. Three pairs is a small trial.
+
+## Explaining a paper back, tried on 26 December 2026
+
+At the end of a walk the learner holds a button and says what the model does, in their own words. Saaras hears it. If it is not in English, Mayura puts it into English (`translate` with the spoken language as the source and `en-IN` as the target). Sarvam 105B gets the walk's steps, numbered, and the explanation, and answers one line a step: the number, then yes or no. The server counts the yes lines and writes the reply itself ("You covered 3 of 8 steps"), so the reply cannot say anything about the paper that we did not write. Mayura puts that sentence into the learner's language and Bulbul reads it. The result is kept in the learner's browser and nowhere else.
+
+This is the one call where Sarvam 105B reasons before it answers (`reasoning_effort: "low"`, `max_tokens: 4096`). We tried three ways on the same 17 typed explanations, each with the marks we judged fair. Ten were written by hand for "Attention Is All You Need" (full, partial, wrong, off the subject, step names only, and three that Mayura had put into English from Hindi and Tamil); seven were built from four other papers' step names and step text:
+
+| Way | Marked exactly right | Steps wrongly credited | Steps missed | Time a call |
+|---|---|---|---|---|
+| Yes or no, reasoning off | 4 of 17 | 8 | 8 | 0.2 s |
+| Must quote the learner's own words, reasoning off | 14 of 17 | 0 | 5 | 0.2 s |
+| Yes or no, reasoning low | 16 of 17 | 2 | 0 | 4.0 s |
+
+Then the third way on 53 explanations across 13 papers (those 17, and for twelve papers our own text for every step, our text for the first and last step only, and a sentence about biryani and cricket): 52 of 53 marked exactly right, one step wrongly credited, none missed of 143, no call failed. A call took 3.1 seconds on average and 10.4 at the slowest. On the page, a typed explanation got its result in 5.1 seconds in English, 7.0 in Hindi and 6.3 in Malayalam, each tried once.
+
+Two things we learned. With reasoning off, the same explanation was marked more harshly in Hindi, Tamil and Bengali than in English, which is why Mayura puts it into English first. And reasoning together with the quoting format spent all 4,096 tokens thinking and returned nothing on 5 of 17 calls, so we did not use that.
+
+What it does not do: it does not check the explanation against the paper itself, only against our explanation of each step, and nobody has compared its marks with a teacher's on real learners' answers. The page says a language model did the marking and that it can miss a point.
 
 ## How often the right line is chosen, tried on 25 December 2026
 

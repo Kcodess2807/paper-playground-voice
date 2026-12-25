@@ -1,0 +1,32 @@
+import { expect, test } from "vitest";
+import { back } from "../lib/back";
+import { stops } from "../lib/play";
+import { PLAYS } from "../lib/plays";
+
+const play = PLAYS.find((p) => p.slug === "attention-is-all-you-need")!, steps = stops(play, play.start), n = steps.length;
+const ai = (reply: string, put = async (t: string) => `हिंदी में: ${t}`) => ({ listen: async () => ({ text: "शब्द एक दूसरे को देखते हैं", language: "hi-IN" as string | null }), think: async (m: { content: string }[], careful?: boolean) => { asked.push(m[1].content, String(careful)); return reply; }, put, english: async () => "The words look at each other." });
+const asked: string[] = [];
+
+test("an explanation said back is marked step by step, and the reply is written from the count alone", async () => {
+  // Spoken in Hindi: two steps right, and the reply is in Hindi with its numbers intact.
+  const some = await back(new Blob(["sound"]), play.slug, steps, ai("1 yes\n2 no\n3. yes\n4 no"));
+  expect(some.got).toEqual([0, 2]); expect(some.of).toBe(n); expect(some.language).toBe("hi-IN"); expect(some.reply).toContain(`2 of ${n}`); expect(some.say).toMatch(/^\/api\/say\?/);
+  // What was said in Hindi is put into English before it is marked, and the model is asked to reason.
+  expect(asked[0]).toMatch(/What they said: The words look at each other\.$/); expect(asked[1]).toBe("true"); expect(some.heard).toBe("शब्द एक दूसरे को देखते हैं");
+  // A number that is no step, a repeat, a zero and a no are dropped, so the count is never more than what was walked.
+  expect((await back(new Blob(["sound"]), play.slug, steps, ai(`3 yes\n99 yes\n0 yes\n3 yes\n1: Yes\n2 no, not yes\n${n + 1} yes`))).got).toEqual([0, 2]);
+  // A translation that changes a number is not used: the reply is said in English.
+  const wrong = await back(new Blob(["sound"]), play.slug, steps, ai("1 yes\n3 yes", async () => `आपने ${n} में से 3 चरण बताए`));
+  expect(wrong.language).toBe("en-IN"); expect(wrong.reply).toMatch(/^You covered 2 of/);
+  // Typed words are not sent to be heard, and English is not sent to be translated.
+  const deaf = { listen: async () => { throw new Error("typed words were sent to be heard"); }, think: async () => "1 no\n2 no", put: async () => { throw new Error("English was sent to be translated"); }, english: async () => { throw new Error("English was sent to be translated"); } };
+  const none = await back("It is a kind of database.", play.slug, steps, deaf);
+  expect(none.got).toEqual([]); expect(none.reply).toMatch(/did not match any/);
+  expect((await back("all of it", play.slug, steps, { ...deaf, think: async () => steps.map((_, i) => `${i + 1} yes`).join("\n") })).reply).toMatch(/^You covered all/);
+  // If Mayura fails, the explanation is marked as it was said.
+  expect((await back(new Blob(["sound"]), play.slug, steps, { ...ai("2 yes"), english: async () => { throw new Error("down"); } })).got).toEqual([1]);
+  // Steps this paper does not have are not checked, and a paper we do not have is refused.
+  expect((await back("x", play.slug, [steps[0], "not-a-step"], { ...deaf, think: async () => "1 yes\n2 yes" })).of).toBe(1);
+  await expect(back("x", "no-such-paper", steps, deaf)).rejects.toThrow("No such paper.");
+  await expect(back("   ", play.slug, steps, deaf)).rejects.toThrow("No question was heard.");
+});

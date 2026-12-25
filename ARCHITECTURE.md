@@ -133,6 +133,7 @@ The page then does the one thing: it moves with the router, so the reply keeps p
 | `app/api/ask`, `app/api/say` | The two server routes the page calls: one answers, one speaks |
 | `components/Ask.tsx` | The "Ask this paper" panel on `/your-paper` |
 | `lib/go.ts`, `app/api/go` | Talking to the site: the list of what can be done, the choice, and the reply |
+| `lib/back.ts`, `app/api/back`, `components/Back.tsx` | Explaining a paper back at the end of its walk: the learner's words, the yes or no for each step, and the reply written from the count |
 | `components/Voice.tsx`, `components/Talk.tsx` | The "Talk to the site" button on every page, and the hold-to-talk recorder it shares with the Ask panel |
 | `scripts/try-sarvam.ts`, `scripts/try-ask.ts` | Real calls to Sarvam from the command line |
 | `scripts/check-key.mjs` | The check that keeps the API key out of the repository |
@@ -152,7 +153,7 @@ Nothing is switched without being asked. A visitor who has not chosen is offered
 
 `/llms.txt` is a plain note for AI agents and other programs that read the site: where things are, and how to use every voice feature by typing. It is built from the same lists as the pages, so its counts cannot go stale, and it asks its reader to conclude nothing.
 
-`npm test` runs 158 tests with Vitest. `node scripts/check-pages.mjs <site address>` opens every paper's 3D page in a real browser, because a paper file can pass every test and still break the page that draws it. 140 cover the paper files, the playgrounds, the paths and the small models. One plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone. Sixteen cover asking a paper, hearing a step, the site's languages and talking to the site (a spoken command can only do what is in the list, and a setting changed by voice is answered with the paper's own number): splitting it into sentences, reading the model's reply so it can only quote sentences and name parts that exist, telling a typed question's language from its letters, the signed voice links, the limit on use, which language a visitor is offered, and that no translated piece of the site changes a number.
+`npm test` runs 159 tests with Vitest. `node scripts/check-pages.mjs <site address>` opens every paper's 3D page in a real browser, because a paper file can pass every test and still break the page that draws it. 140 cover the paper files, the playgrounds, the paths and the small models. One plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone. Sixteen cover asking a paper, hearing a step, the site's languages and talking to the site (a spoken command can only do what is in the list, and a setting changed by voice is answered with the paper's own number): splitting it into sentences, reading the model's reply so it can only quote sentences and name parts that exist, telling a typed question's language from its letters, the signed voice links, the limit on use, which language a visitor is offered, and that no translated piece of the site changes a number.
 
 The Sarvam calls themselves are not in the test run, because they cost credit. `npm run try-sarvam` and `npm run try-ask` exercise them on demand.
 

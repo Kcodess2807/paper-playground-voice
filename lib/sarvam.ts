@@ -58,12 +58,12 @@ export async function identify(text: string) {
 }
 
 /** Sarvam 105B, the language model. Returns its reply as text. */
-export async function think(messages: Message[]) {
+export async function think(messages: Message[], /** Let the model reason before it answers. Slower by seconds, so only where a quick answer was measured to be wrong too often. */ careful = false) {
   // Reasoning is off. The token limit also covers reasoning, and with it on, a one-sentence
   // translation spent all 2,048 tokens thinking and returned nothing. Off, it answers in a second.
   const r = await (await call(
     "/v2/chat/completions",
-    json({ model: "sarvam-105b", messages, temperature: 0, max_tokens: 1024, reasoning_effort: "none" }),
+    json({ model: "sarvam-105b", messages, temperature: 0, max_tokens: careful ? 4096 : 1024, reasoning_effort: careful ? "low" : "none" }),
   )).json();
   const { message, finish_reason } = r.choices[0];
   const text = ((message.content ?? "") as string).trim();
@@ -76,9 +76,9 @@ export async function think(messages: Message[]) {
  * In the "code-mixed" style it keeps technical words such as attention and query in English, the way
  * students say them. The "formal" style turned attention into the everyday Hindi word for paying attention.
  */
-export async function translate(text: string, to: Language) {
+export async function translate(text: string, to: Language, /** The language the text is in, when it is not English. */ from: Language = "en-IN") {
   // It usually takes a second or two. It only adds to an answer that is already found, so it gets less time than the other calls.
-  const r = await (await call("/translate", json({ input: text, source_language_code: "en-IN", target_language_code: to, model: "mayura:v1", mode: "code-mixed" }), 8_000)).json();
+  const r = await (await call("/translate", json({ input: text, source_language_code: from, target_language_code: to, model: "mayura:v1", mode: to === "en-IN" ? "formal" : "code-mixed" }), 8_000)).json();
   return r.translated_text as string;
 }
 

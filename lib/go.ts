@@ -94,7 +94,7 @@ export function picked(reply: string, list: { say: string }[]) {
 const NOTHING = "I did not catch a place or an action. You can say: open the Transformer paper, show the paths, or next step.";
 /** Names Saaras should expect to hear. */
 const NAMES = ["Transformer", "ResNet", "BERT", "GPT", "LoRA", "diffusion", "paper", "path", "glossary", "next step"];
-const numbers = (s: string) => (s.match(/\d+(?:\.\d+)?/g) ?? []).sort().join(" ");
+export const numbers = (s: string) => (s.match(/\d+(?:\.\d+)?/g) ?? []).sort().join(" ");
 
 /** Hears what someone said to the site, chooses the one thing it can do for them, and says it back in their language. */
 /** What was said, or the same thing typed: a misheard command can be corrected by hand, and nobody has to speak to use the site this way. Typed words skip the listening model, and their language is told from their letters. */

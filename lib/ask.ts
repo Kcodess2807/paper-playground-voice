@@ -28,7 +28,7 @@ export async function typedIn(text: string, ask = identify): Promise<Language> {
   return (await ask(text).then((r) => r.language, () => null)) === "mr-IN" ? "mr-IN" : "hi-IN";
 }
 /** Words Saaras is told to expect, because technical words are the likeliest to be misheard. */
-const TERMS = ["attention", "transformer", "encoder", "decoder", "embedding", "layer", "gradient", "dataset", "training", "model"];
+export const TERMS = ["attention", "transformer", "encoder", "decoder", "embedding", "layer", "gradient", "dataset", "training", "model"];
 
 /** The paper's sentences in reading order, without the reference list. Fragments, formulas, table rows and the authors' names and addresses are left out. A section heading stays with the sentence after it. */
 const SENTENCE = /(?<=[.?!])\s+(?=[A-Z]|\d+(?:\.\d+)* [A-Z])/, SHORTENED = /\b(?:e\.g|i\.e|al|vs|cf|etc|Fig|Eq|resp)\.$/;
