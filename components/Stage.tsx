@@ -68,35 +68,46 @@ function Blocks({ tiles, values, beat, still }: { tiles: Tile[]; values: Float32
     tiles.forEach((t, n) => {
       const s = t.w / t.cols, late = wave.current - t.stage * 0.13, k = still ? 1 : late < 0 ? 0 : 1 - Math.exp(-9 * Math.min(dt, 0.05)), glow = still ? 0 : 0.35 * Math.exp(-(((late - 0.12) * 7) ** 2)), v = values[n];
       for (let c = 0; c < t.cols * t.rows; c++, i++) {
-        now[i] += ((v?.[c] ?? 0) - now[i]) * k; const a = now[i], up = 0.05 + a * 0.42 * Math.min(1, t.w);
-        spot.position.set(t.x + ((c % t.cols) - (t.cols - 1) / 2) * s, t.y - (Math.floor(c / t.cols) - (t.rows - 1) / 2) * s, up / 2); spot.scale.set(s * 0.9, s * 0.9, up); spot.rotation.set(0, 0, 0); spot.updateMatrix(); mesh.current.setMatrixAt(i, spot.matrix);
+        now[i] += ((v?.[c] ?? 0) - now[i]) * k; const a = now[i], up = 0.04 + a * 0.3 * Math.min(1, t.w);
+        spot.position.set(t.x + ((c % t.cols) - (t.cols - 1) / 2) * s, t.y - (Math.floor(c / t.cols) - (t.rows - 1) / 2) * s, up / 2); spot.scale.set(s * 0.93, s * 0.93, up); spot.rotation.set(0, 0, 0); spot.updateMatrix(); mesh.current.setMatrixAt(i, spot.matrix);
         mesh.current.setColorAt(i, inked(a + glow * (0.3 + a)));
       }
     });
     mesh.current.instanceMatrix.needsUpdate = true; if (mesh.current.instanceColor) mesh.current.instanceColor.needsUpdate = true;
   });
-  return <instancedMesh ref={mesh} args={[undefined, undefined, total]} frustumCulled={false} raycast={() => null}><boxGeometry /><meshBasicMaterial toneMapped={false} /></instancedMesh>;
+  return <instancedMesh ref={mesh} args={[undefined, undefined, total]} frustumCulled={false} raycast={() => null}><boxGeometry /><meshLambertMaterial toneMapped={false} /></instancedMesh>;
 }
-const MOST = 420;
+const MOST = 420, BENDS = 24, at: [number, number] = [0, 0], next: [number, number] = [0, 0];
+/** Where a link is, a share t of the way along. It leaves and arrives along the way the machine flows, so links fan out in curves and do not all cross in one knot. */
+export const bend = (l: Link, tall: boolean): [number, number, number, number] => { const dx = l.to[0] - l.from[0], dy = l.to[1] - l.from[1]; return tall ? [l.from[0], l.from[1] + dy / 2, l.to[0], l.to[1] - dy / 2] : [l.from[0] + dx / 2, l.from[1], l.to[0] - dx / 2, l.to[1]]; };
+/** Which way the machine flows. Layers sit a fixed step apart along the flow, so that is the direction in which the links differ least. */
+export const flows = (links: Link[]) => { const wide = (k: 0 | 1) => { let lo = Infinity, hi = -Infinity; for (const l of links) { const d = l.to[k] - l.from[k]; lo = Math.min(lo, d); hi = Math.max(hi, d); } return hi - lo; }; return wide(1) <= wide(0); };
+const along = (l: Link, tall: boolean, t: number, out: [number, number]) => { const [ax, ay, bx, by] = bend(l, tall), u = 1 - t, p = u * u * u, q = 3 * u * u * t, r = 3 * u * t * t, s = t * t * t; out[0] = p * l.from[0] + q * ax + r * bx + s * l.to[0]; out[1] = p * l.from[1] + q * ay + r * by + s * l.to[1]; return out; };
 function Wires({ links, still }: { links: Link[]; still: boolean }) {
   const lines = useRef<THREE.InstancedMesh>(null!), sparks = useRef<THREE.InstancedMesh>(null!), time = useRef(0);
+  const tall = useMemo(() => flows(links), [links]);
   useLayoutEffect(() => {
     links.slice(0, MOST).forEach((l, i) => {
-      const dx = l.to[0] - l.from[0], dy = l.to[1] - l.from[1], thick = 0.012 + l.weight * 0.075;
-      spot.position.set((l.from[0] + l.to[0]) / 2, (l.from[1] + l.to[1]) / 2, -0.06); spot.rotation.set(0, 0, Math.atan2(dy, dx)); spot.scale.set(Math.hypot(dx, dy), thick, thick); spot.updateMatrix();
-      lines.current.setMatrixAt(i, spot.matrix); lines.current.setColorAt(i, inked(0.05 + l.weight * 0.75, sand));
+      // A strong link is thicker, darker and lies over the weak ones.
+      const thick = 0.01 + l.weight * 0.05;
+      for (let b = 0; b < BENDS; b++) {
+        along(l, tall, b / BENDS, at); along(l, tall, (b + 1) / BENDS, next); const dx = next[0] - at[0], dy = next[1] - at[1];
+        spot.position.set((at[0] + next[0]) / 2, (at[1] + next[1]) / 2, -0.07 + l.weight * 0.02); spot.rotation.set(0, 0, Math.atan2(dy, dx)); spot.scale.set(Math.hypot(dx, dy) + thick * 0.6, thick, thick / 2); spot.updateMatrix();
+        lines.current.setMatrixAt(i * BENDS + b, spot.matrix); lines.current.setColorAt(i * BENDS + b, inked(0.04 + l.weight * 0.8, sand));
+      }
     });
-    lines.current.count = sparks.current.count = Math.min(MOST, links.length); lines.current.instanceMatrix.needsUpdate = true; if (lines.current.instanceColor) lines.current.instanceColor.needsUpdate = true;
-  }, [links]);
+    lines.current.count = Math.min(MOST, links.length) * BENDS; sparks.current.count = Math.min(MOST, links.length); lines.current.instanceMatrix.needsUpdate = true; if (lines.current.instanceColor) lines.current.instanceColor.needsUpdate = true;
+  }, [links, tall]);
   useFrame((_, dt) => {
     time.current += still ? 0 : Math.min(dt, 0.05);
-    links.slice(0, MOST).forEach((l, i) => { const t = (time.current * 0.55 + ((i * 0.618) % 1)) % 1, r = still || l.weight < 0.25 ? 0 : 0.05 + l.weight * 0.05; spot.position.set(l.from[0] + (l.to[0] - l.from[0]) * t, l.from[1] + (l.to[1] - l.from[1]) * t, 0); spot.rotation.set(0, 0, 0); spot.scale.setScalar(r); spot.updateMatrix(); sparks.current.setMatrixAt(i, spot.matrix); });
+    // A spark grows as it leaves and shrinks as it arrives, so none pops in or out.
+    links.slice(0, MOST).forEach((l, i) => { const t = (time.current * 0.4 + ((i * 0.618) % 1)) % 1, r = still || l.weight < 0.25 ? 0 : (0.03 + l.weight * 0.035) * Math.sqrt(Math.sin(Math.PI * t)); along(l, tall, t, at); spot.position.set(at[0], at[1], 0); spot.rotation.set(0, 0, 0); spot.scale.setScalar(Math.max(r, 1e-4)); spot.updateMatrix(); sparks.current.setMatrixAt(i, spot.matrix); });
     sparks.current.instanceMatrix.needsUpdate = true;
   });
   return (
     <>
-      <instancedMesh ref={lines} args={[undefined, undefined, MOST]} frustumCulled={false} raycast={() => null}><boxGeometry /><meshBasicMaterial toneMapped={false} /></instancedMesh>
-      <instancedMesh ref={sparks} args={[undefined, undefined, MOST]} frustumCulled={false} raycast={() => null}><sphereGeometry args={[1, 8, 8]} /><meshBasicMaterial color={DARK} toneMapped={false} /></instancedMesh>
+      <instancedMesh ref={lines} args={[undefined, undefined, MOST * BENDS]} frustumCulled={false} raycast={() => null}><boxGeometry /><meshBasicMaterial toneMapped={false} /></instancedMesh>
+      <instancedMesh ref={sparks} args={[undefined, undefined, MOST]} frustumCulled={false} raycast={() => null}><sphereGeometry args={[1, 16, 12]} /><meshBasicMaterial color={DARK} toneMapped={false} /></instancedMesh>
     </>
   );
 }
@@ -117,6 +128,7 @@ export function MachineView({ machine, beat, still, picked, off, onTap }: { mach
   const { tiles, values, links, signs, bars } = machine, shape = tiles.map((t) => [t.id, t.x, t.y, t.cols].join()).join("|");
   return (
     <>
+      <ambientLight intensity={Math.PI * 0.62} /><directionalLight position={[-0.45, 0.6, 1]} intensity={Math.PI * 0.475} />
       <Wires links={links} still={still} />
       {tiles.map((t) => { const h = (t.w / t.cols) * t.rows, edge = t.id === picked; return (
         <mesh key={t.id} position={[t.x, t.y, -0.05]} onClick={(e) => { if (tapped(e)) { e.stopPropagation(); onTap(t.id); } }} onPointerOver={() => { document.body.style.cursor = "pointer"; }} onPointerOut={() => { document.body.style.cursor = ""; }}>
@@ -138,7 +150,8 @@ export function Flat({ size: [l, b, r, t], room, label, draw, onTap }: { size: [
 export const shade = (v: number) => `#${inked(v).getHexString()}`;
 export function write(c: CanvasRenderingContext2D, s: Sign) { const p = text([s.text], s.size, { x: 0, y: 0, z: 0 }, { faint: s.look === "faint", box: s.look === "box" || s.look === "lit", lit: s.look === "lit" }); c.save(); c.translate(s.x, s.y); c.scale(1, -1); c.drawImage(p.canvas, -p.w / 2, -p.h / 2, p.w, p.h); c.restore(); }
 export function drawMachine(c: CanvasRenderingContext2D, m: Machine, picked?: number) {
-  for (const l of m.links) { c.strokeStyle = shade(l.weight * 0.8); c.lineWidth = 0.012 + l.weight * 0.075; c.beginPath(); c.moveTo(...l.from); c.lineTo(...l.to); c.stroke(); }
+  const tall = flows(m.links);
+  for (const l of m.links) { c.strokeStyle = shade(l.weight * 0.8); c.lineWidth = 0.01 + l.weight * 0.05; c.beginPath(); c.moveTo(...l.from); c.bezierCurveTo(...bend(l, tall), ...l.to); c.stroke(); }
   m.tiles.forEach((t, n) => { const s = t.w / t.cols, h = s * t.rows; c.fillStyle = t.id === picked ? DARK : SAND; const e = t.id === picked ? 0.08 : 0.02; c.fillRect(t.x - t.w / 2 - e, t.y - h / 2 - e, t.w + 2 * e, h + 2 * e); for (let i = 0; i < t.cols * t.rows; i++) { c.fillStyle = shade(m.values[n][i]); c.fillRect(t.x - t.w / 2 + (i % t.cols) * s, t.y + h / 2 - (Math.floor(i / t.cols) + 1) * s, s * 0.92, s * 0.92); } });
   m.signs.forEach((s) => write(c, s));
   for (const b of m.bars) { c.fillStyle = PALE; c.fillRect(b.x, b.y - 0.1, b.w, 0.2); c.fillStyle = DARK; c.fillRect(b.x, b.y - 0.1, Math.max(0.03, b.value * b.w), 0.2); }
