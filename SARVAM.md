@@ -33,8 +33,9 @@ We read `transcript` and `language_code` from the reply.
 | `messages` | A system instruction and the learner's question | |
 | `temperature` | `0` | The same question should get the same choice |
 | `max_tokens` | `1024` | A choice is short; the limit also covers reasoning tokens |
+| `reasoning_effort` | `none` | With reasoning on, a one-sentence translation spent every token thinking and returned no text |
 
-We read `choices[0].message.content`.
+We read `choices[0].message.content`, and treat an empty reply as an error.
 
 **Bulbul** (`speak`), as JSON:
 
@@ -43,6 +44,7 @@ We read `choices[0].message.content`.
 | `text` | The reply, up to 2,500 characters | |
 | `language_code` | `en-IN` or `hi-IN` | Matches the language Saaras detected |
 | `model` | `bulbul:v4-flash` | The model Sarvam recommends for new work |
+| `speaker` | Optional, such as `ritu_hi_edtech` | Left out, Bulbul picks its default voice |
 
 We decode `audios[0]` from base64 into a WAV file.
 
@@ -107,3 +109,5 @@ Small things we noticed while integrating. Each is from one day of use.
 - The round trip from Bulbul to Saaras returned the exact sentence in both English and Hindi, punctuation included.
 - Saaras detected `en-IN` and `hi-IN` correctly with `language_code` set to `unknown`.
 - Sarvam 105B's one-word reply began with a line break, so we trim replies before using them.
+- Sarvam 105B returned empty `content` with `finish_reason: length` when asked to translate one sentence, at the default reasoning effort and again at `low` with 2,048 tokens. With `reasoning_effort: none` it answered in about a second. A note in the docs that short tasks may need reasoning turned off would have saved us time.
+- Bulbul v4 Flash voice names carry the language and style, such as `ritu_hi_edtech`. We found the list in the error reply for a wrong name, not in the docs page we read.

@@ -60,7 +60,7 @@ All three share one `call` helper. It adds the key, turns any failed call into a
 
 ## The site underneath
 
-Everything below was built before the hackathon and came in with the first commit. **Built.**
+The pages a visitor sees. **Built.**
 
 | Part | Path | What it does |
 |---|---|---|

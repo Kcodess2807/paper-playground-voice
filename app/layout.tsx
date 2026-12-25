@@ -3,6 +3,7 @@ import "@fontsource-variable/stix-two-text";
 import "@fontsource-variable/instrument-sans";
 import "./globals.css";
 import { Visits } from "../components/Visits";
+import { Egg } from "../components/Egg";
 import { SITE } from "../lib/site";
 
 export const metadata: Metadata = {
@@ -17,7 +18,7 @@ export const viewport: Viewport = { themeColor: "#F3EEE4" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}<Visits /></body>
+      <body>{children}<Egg /><Visits /></body>
     </html>
   );
 }

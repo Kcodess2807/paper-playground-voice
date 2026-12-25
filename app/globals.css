@@ -1244,3 +1244,7 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 @media (max-width: 520px) { .rack ul, .own .rack ul { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem 0.8rem; } .rack li b { font-size: 1.05rem; } }
 .outline.figures li { grid-template-columns: 5.2rem minmax(0, 1fr) auto; }
 .outline.figures b { font-weight: 400; }
+
+/* The note that shows when someone types "sarvam". */
+.egg { position: fixed; left: 50%; bottom: 1.5rem; translate: -50% 0; z-index: 9; width: max-content; max-width: calc(100vw - 2rem); margin: 0; padding: 0.75rem 1.4rem; border-radius: 999px; background: var(--ink); color: var(--bone); font-size: 0.95rem; text-align: center; }
+.egg:empty { display: none; }

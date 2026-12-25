@@ -40,18 +40,23 @@ export async function listen(audio: Blob, keyterms: string[] = []) {
 
 /** Sarvam 105B, the language model. Returns its reply as text. */
 export async function think(messages: Message[]) {
+  // Reasoning is off. The token limit also covers reasoning, and with it on, a one-sentence
+  // translation spent all 2,048 tokens thinking and returned nothing. Off, it answers in a second.
   const r = await call(
     "/v2/chat/completions",
-    json({ model: "sarvam-105b", messages, temperature: 0, max_tokens: 1024 }),
+    json({ model: "sarvam-105b", messages, temperature: 0, max_tokens: 1024, reasoning_effort: "none" }),
   );
-  return ((r.choices[0].message.content ?? "") as string).trim();
+  const { message, finish_reason } = r.choices[0];
+  const text = ((message.content ?? "") as string).trim();
+  if (!text) throw new Error(`Sarvam 105B returned no text (finish_reason: ${finish_reason}).`);
+  return text;
 }
 
-/** Bulbul, text to speech. Takes up to 2,500 characters and returns a WAV file. */
-export async function speak(text: string, language: Language) {
+/** Bulbul, text to speech. Takes up to 2,500 characters and returns a WAV file. A speaker is optional. */
+export async function speak(text: string, language: Language, speaker?: string) {
   const r = await call(
     "/text-to-speech",
-    json({ text, language_code: language, model: "bulbul:v4-flash" }),
+    json({ text, language_code: language, model: "bulbul:v4-flash", speaker }),
   );
   return Buffer.from(r.audios[0] as string, "base64");
 }

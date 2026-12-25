@@ -1,3 +1,4 @@
+<!-- You read the source. नमस्ते. This was built for the Sarvam Year-End Hackathon, December 2026. Now open the site and type "sarvam". -->
 # Paper Playground Voice
 
 Ask a research paper a question out loud, in Hindi or English, and hear the answer in the paper's own words.
@@ -8,7 +9,7 @@ An entry in the Sarvam Year-End Hackathon, 25 to 30 December 2026, in the track 
 
 Research papers are how new ideas in AI are shared, and most people cannot read them. The writing is dense, it is in formal English, and a beginner who gets stuck has nobody to ask.
 
-Paper Playground already lets a beginner open a paper, walk inside its model in 3D, change a part and see what the paper measured. This entry adds the missing piece: a voice. You ask in your own language, and the paper answers.
+Paper Playground Voice lets a beginner open a paper, walk inside its model in 3D, change a part and see what the paper measured. Then it adds the missing piece: a voice. You ask in your own language, and the paper answers.
 
 ## What it does
 
