@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" role="img" aria-label="The browser sends the question and the paper's text to our server. The server asks Saaras, Sarvam 105B and Bulbul, and holds the API key. The browser never talks to Sarvam.">
+<style>
+text { font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", "Nirmala UI", "Noto Sans Devanagari", sans-serif; fill: #1B1A18; }
+.name { font-size: 21px; font-weight: 600; text-anchor: middle; }
+.role { font-size: 15px; fill: #6F6B64; text-anchor: middle; }
+.small { font-size: 14px; fill: #6F6B64; }
+.mid { text-anchor: middle; }
+
+.col { fill: none; stroke: #D2C9B8; stroke-width: 2; }
+.title { font-family: Georgia, "Times New Roman", serif; font-size: 24px; text-anchor: middle; }
+.box { fill: #FAF7F1; stroke: #1B1A18; stroke-width: 1.5; }
+.lit { animation: lit 18s infinite; }
+.littext { animation: littext 18s infinite; }
+.item { font-size: 17px; font-weight: 600; text-anchor: middle; }
+.sub { font-size: 13.5px; fill: #6F6B64; text-anchor: middle; }
+.wire { fill: none; stroke: #D2C9B8; stroke-width: 2.5; stroke-dasharray: 8 8; animation: wire 18s infinite linear; }
+.back { animation-name: wireback; }
+.cap { font-size: 19px; text-anchor: middle; opacity: 0; animation: cap 18s infinite; }
+.all { font-size: 19px; text-anchor: middle; opacity: 0; }
+@keyframes lit { 0%, 15.670000000000002% { fill: #1B1A18; } 16.67%, 100% { fill: #FAF7F1; } }
+@keyframes littext { 0%, 15.670000000000002% { fill: #F3EEE4; } 16.67%, 100% { fill: #1B1A18; } }
+@keyframes wire { 0% { stroke: #1B1A18; stroke-dashoffset: 0; } 16.67% { stroke: #1B1A18; stroke-dashoffset: -96; } 17.17%, 100% { stroke: #D2C9B8; stroke-dashoffset: -96; } }
+@keyframes wireback { 0% { stroke: #1B1A18; stroke-dashoffset: 0; } 16.67% { stroke: #1B1A18; stroke-dashoffset: 96; } 17.17%, 100% { stroke: #D2C9B8; stroke-dashoffset: 96; } }
+@keyframes cap { 0% { opacity: 0; } 1.5%, 15.170000000000002% { opacity: 1; } 16.67%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } .still { opacity: 1 !important; } .moving { display: none; } }
+</style>
+<rect width="1200" height="600" rx="22" fill="#F3EEE4"/>
+<rect class="col" x="40" y="36" width="290" height="464" rx="18"/><text class="title" x="185" y="80">Your browser</text>
+<rect class="col" x="455" y="36" width="290" height="464" rx="18"/><text class="title" x="600" y="80">Our server</text>
+<rect class="col" x="870" y="36" width="290" height="464" rx="18"/><text class="title" x="1015" y="80">Sarvam</text>
+<rect class="box"   x="60" y="110" width="250" height="62" rx="14"/>
+<text class="item"  x="185" y="137">The paper</text><text class="sub"  x="185" y="157">read on your device</text>
+<rect class="box lit" style="animation-delay: 0s"  x="60" y="206" width="250" height="62" rx="14"/>
+<text class="item littext" style="animation-delay: 0s" x="185" y="233">Ask panel</text><text class="sub littext" style="animation-delay: 0s" x="185" y="253">your voice, or typing</text>
+<rect class="box lit" style="animation-delay: 9s"  x="60" y="302" width="250" height="62" rx="14"/>
+<text class="item littext" style="animation-delay: 9s" x="185" y="329">The paper's sentences</text><text class="sub littext" style="animation-delay: 9s" x="185" y="349">word for word, with pages</text>
+<rect class="box lit" style="animation-delay: 15s"  x="60" y="414" width="250" height="62" rx="14"/>
+<text class="item littext" style="animation-delay: 15s" x="185" y="451">Audio player</text>
+<rect class="box"   x="475" y="110" width="250" height="62" rx="14" stroke-dasharray="5 5"/>
+<text class="item"  x="600" y="137">The API key stays here</text><text class="sub"  x="600" y="157">never sent to the browser</text>
+<rect class="box"   x="475" y="254" width="250" height="62" rx="14"/>
+<text class="item"  x="600" y="281">/api/ask</text><text class="sub"  x="600" y="301">answers one question</text>
+<rect class="box"   x="475" y="414" width="250" height="62" rx="14"/>
+<text class="item"  x="600" y="441">/api/say</text><text class="sub"  x="600" y="461">speaks one signed reply</text>
+<rect class="box lit" style="animation-delay: 3s"  x="890" y="158" width="250" height="62" rx="14"/>
+<text class="item littext" style="animation-delay: 3s" x="1015" y="185">Saaras</text><text class="sub littext" style="animation-delay: 3s" x="1015" y="205">speech to text</text>
+<rect class="box lit" style="animation-delay: 6s"  x="890" y="302" width="250" height="62" rx="14"/>
+<text class="item littext" style="animation-delay: 6s" x="1015" y="329">Sarvam 105B</text><text class="sub littext" style="animation-delay: 6s" x="1015" y="349">picks sentences by number</text>
+<rect class="box lit" style="animation-delay: 12s"  x="890" y="414" width="250" height="62" rx="14"/>
+<text class="item littext" style="animation-delay: 12s" x="1015" y="441">Bulbul</text><text class="sub littext" style="animation-delay: 12s" x="1015" y="461">text to speech, streamed</text>
+<path class="wire still" style="animation-delay: 0s" d="M310 237 H370 V285 H475"/>
+<path class="wire still" style="animation-delay: 3s" d="M725 272 H787 V189 H890"/>
+<path class="wire still" style="animation-delay: 6s" d="M725 298 H787 V333 H890"/>
+<path class="wire still back" style="animation-delay: 9s" d="M310 333 H370 V300 H475"/>
+<path class="wire still" style="animation-delay: 12s" d="M310 432 H475"/>
+<path class="wire still" style="animation-delay: 12s" d="M725 432 H890"/>
+<path class="wire still back" style="animation-delay: 15s" d="M310 458 H475"/>
+<path class="wire still back" style="animation-delay: 15s" d="M725 458 H890"/>
+<text class="cap moving" style="animation-delay: 0s" x="600" y="552">1. You ask. The question and the paper's text go to our server.</text>
+<text class="cap moving" style="animation-delay: 3s" x="600" y="552">2. Saaras turns the speech into words and finds the language.</text>
+<text class="cap moving" style="animation-delay: 6s" x="600" y="552">3. Sarvam 105B reads the numbered sentences and answers with numbers.</text>
+<text class="cap moving" style="animation-delay: 9s" x="600" y="552">4. The page shows those sentences word for word, with their pages.</text>
+<text class="cap moving" style="animation-delay: 12s" x="600" y="552">5. The player asks for the voice, with a link only our server can sign.</text>
+<text class="cap moving" style="animation-delay: 15s" x="600" y="552">6. Bulbul's sound is passed on while it is still being made.</text>
+<text class="all still" x="600" y="552">The browser never talks to Sarvam. Every call goes through our server.</text>
+</svg>

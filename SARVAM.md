@@ -2,6 +2,8 @@
 
 For reviewers and for anyone building on the same APIs. Written 25 December 2026, from Sarvam's documentation as read that day and from our own calls.
 
+![You ask out loud. Saaras hears the question. Sarvam 105B finds the sentence the authors wrote. Bulbul says the answer back.](docs/flow.svg)
+
 ## Products used
 
 | Product | Model | Endpoint | Our function | Why we need it |
@@ -48,6 +50,31 @@ We read `choices[0].message.content`, and treat an empty reply as an error.
 
 We decode `audios[0]` from base64 into a WAV file.
 
+**Bulbul, streaming** (`speakStream`), as JSON to `/text-to-speech/stream`:
+
+| Field | Value | Reason |
+|---|---|---|
+| `text` | The short answer and its page | |
+| `language_code` | `en-IN` or `hi-IN` | Matches the language Saaras detected |
+| `model` | `bulbul:v4-flash` | |
+| `output_audio_bitrate` | `64k` | Speech sounds fine at this rate and the file is half the size |
+
+The reply is MP3, sent in pieces while it is being made. Our `/api/say` route passes the pieces straight to the browser's audio player, so the learner hears the first words in about a second. The site uses this call. The whole-file call above is kept for scripts.
+
+## Asking a paper, measured on 25 December 2026
+
+`npm run try-ask` and a browser test asked the paper "Attention Is All You Need" (15 pages, 168 sentences sent to the model).
+
+| Step | Time |
+|---|---|
+| Saaras, 4 seconds of Hindi speech | 0.9 to 4.9 s |
+| Sarvam 105B, all 168 sentences in one request | 0.9 to 3.8 s |
+| Bulbul, whole file, one sentence | 16 to 30 s, and several calls gave up at 30 or 40 s |
+| Bulbul, streaming, first sound | 0.3 to 3.7 s |
+| Bulbul, streaming, all 10 seconds of speech | 2.3 to 8.0 s |
+
+These are a handful of calls on one afternoon from one home connection, not a benchmark.
+
 ## What we measured on day 1
 
 `npm run try-sarvam` sends a sentence through the full loop: Bulbul speaks it, Saaras transcribes that audio, and Sarvam 105B is asked to pick one of two actions. Run on 25 December 2026:
@@ -68,9 +95,9 @@ Worked out from Sarvam's published pay-as-you-go prices, read on 25 December 202
 | Call | Published price | In one spoken request | Estimated cost |
 |---|---|---|---|
 | Saaras | ₹0.49 a minute, billed by the second | A 10-second question | ₹0.08 |
-| Sarvam 105B | ₹10 per million tokens in, ₹25 per million out | About 1,500 tokens in, 200 out | ₹0.02 |
+| Sarvam 105B | ₹10 per million tokens in, ₹25 per million out | The sentences of a 15-page paper, about 7,000 tokens in, and 100 out. The longest paper we send is about twice that | ₹0.07 |
 | Bulbul v4 Flash | ₹2.00 per 1,000 characters | A 300-character answer | ₹0.60 |
-| **Total** | | | **about ₹0.70** |
+| **Total** | | | **about ₹0.75** |
 
 Speaking the answer is most of the cost, so answers stay short and audio that never changes will be stored and reused.
 
@@ -82,9 +109,9 @@ From Sarvam's documentation, pay-as-you-go plan, read on 25 December 2026.
 |---|---|---|
 | Saaras audio length | 30 seconds a request | Recordings stop at 15 seconds |
 | Bulbul text length | 2,500 characters a request | Replies are a few sentences |
-| Saaras and Bulbul rate | 150 requests a minute each | A cap per visitor and per day sits well below this (planned) |
-| Sarvam 105B rate | 60 requests a minute | The same cap (planned) |
-| Empty credit | Calls return 402 | The page falls back to text and says voice is unavailable (planned) |
+| Saaras and Bulbul rate | 150 requests a minute each | 12 requests a minute for one visitor and 600 a day for the site, well below this |
+| Sarvam 105B rate | 60 requests a minute | The same cap |
+| Empty credit | Calls return 402 | The page says Sarvam did not answer and asks to try again. A message that names the empty credit is planned |
 
 ## The key
 
@@ -111,3 +138,6 @@ Small things we noticed while integrating. Each is from one day of use.
 - Sarvam 105B's one-word reply began with a line break, so we trim replies before using them.
 - Sarvam 105B returned empty `content` with `finish_reason: length` when asked to translate one sentence, at the default reasoning effort and again at `low` with 2,048 tokens. With `reasoning_effort: none` it answered in about a second. A note in the docs that short tasks may need reasoning turned off would have saved us time.
 - Bulbul v4 Flash voice names carry the language and style, such as `ritu_hi_edtech`. We found the list in the error reply for a wrong name, not in the docs page we read.
+- Saaras takes a file of type `audio/webm` but answers 400 "Invalid file type" for `audio/webm;codecs=opus`. That longer label is what a browser's MediaRecorder puts on every recording, so a web app that passes the recording straight on fails. We cut the label at the semicolon. Accepting the codecs part would remove a trap for every browser client.
+- On 25 December the whole-file Bulbul call took 16 to 30 seconds for one sentence and often ran past 30. The reply's headers came in 2 seconds and the body then arrived at about 16 KB a second. The streaming call for the same text finished in 2 to 8 seconds. A line in the REST page pointing voice apps to the streaming endpoint would help.
+- The "Stream speech" docs page shows a Python example that prints `response.json()`, but the reply is raw audio.

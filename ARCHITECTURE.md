@@ -6,29 +6,7 @@ Parts marked **built** exist in this repository today. Parts marked **planned** 
 
 ## The whole thing in one picture
 
-```mermaid
-flowchart LR
-  subgraph Browser
-    mic[Microphone or typed text]
-    page[Paper, 3D model, quote on screen]
-    player[Audio player]
-  end
-  subgraph Server["Our server (Next.js route handlers)"]
-    client["lib/sarvam.ts"]
-  end
-  subgraph Sarvam
-    saaras[Saaras: speech to text]
-    llm[Sarvam 105B: language model]
-    bulbul[Bulbul: text to speech]
-  end
-  mic -->|audio, up to 15 s| client
-  client --> saaras --> client
-  client --> llm --> client
-  client -->|action or chosen sentences| page
-  page -->|reply text| client
-  client --> bulbul --> client
-  client -->|audio| player
-```
+![The browser sends the question and the paper's text to our server. The server asks Saaras, Sarvam 105B and Bulbul, and holds the API key.](docs/architecture.svg)
 
 The browser never talks to Sarvam. Every call goes through our server, which holds the key.
 
@@ -36,13 +14,13 @@ The browser never talks to Sarvam. Every call goes through our server, which hol
 
 | # | Step | Where it runs | State |
 |---|---|---|---|
-| 1 | Record up to 15 seconds, or take typed text | Browser | Planned |
-| 2 | Send the audio to Saaras and get the words and the language back | Server, `listen` | Built |
-| 3 | Ask Sarvam 105B to choose one action from a fixed list, or to pick sentences from the paper | Server, `think` | Built as a plain call; the fixed list is planned |
-| 4 | Run the action and build the reply from the paper's own text or the data files | Browser | Planned |
-| 5 | Send the reply to Bulbul and play the audio | Server, `speak` | Built |
+| 1 | Record up to 20 seconds, or take typed text, and send it with the paper's pages as the browser read them | Browser, `components/Ask.tsx` | Built |
+| 2 | Send the audio to Saaras and get the words and the language back | Server, `/api/ask`, `listen` | Built |
+| 3 | Give Sarvam 105B the paper's numbered sentences. It replies with the numbers of up to three that answer the question, and a one or two sentence answer in the asker's language | Server, `lib/ask.ts`, `think` | Built for questions; choosing an action from a fixed list is planned |
+| 4 | Show the chosen sentences word for word with their page numbers, then the short answer | Browser | Built |
+| 5 | Bulbul reads the short answer aloud. The sound is passed to the browser while it is still being made | Server, `/api/say`, `speakStream` | Built |
 
-Step 4 is the important one. The reply is assembled from text the authors wrote and numbers the paper printed. The language model chooses; it does not compose. That is why the product can say "the paper does not say" when nothing matches.
+Step 3 is the important one. The model only returns sentence numbers, and the server looks those up in the paper, so a quoted sentence is always one the authors wrote and a number that is not in the paper is dropped. That is also why the product can say "I could not find a sentence in this paper that answers that" when nothing matches. The short answer is different: the model writes it from the chosen sentences, so the page labels it as machine-written and not checked by a person.
 
 ## The Sarvam client
 
@@ -76,15 +54,13 @@ The site has no database. Papers, results and the globe are files in the reposit
 
 ## Where voice joins the site
 
-**Planned.**
+| Page | What voice adds | State |
+|---|---|---|
+| `/your-paper` | Ask the uploaded paper a question, spoken or typed; see its own sentences with page numbers and hear a short answer | Built |
+| `/play/attention-is-all-you-need` | "Show me two layers" changes the 3D model and speaks the paper's result | Planned |
+| Any study | Listen to a section read aloud | Planned |
 
-| Page | What voice adds |
-|---|---|
-| `/your-paper` | Ask the uploaded paper a question; hear quoted sentences with page numbers |
-| `/play/attention-is-all-you-need` | "Show me two layers" changes the 3D model and speaks the paper's result |
-| Any study | Listen to a section read aloud |
-
-An uploaded paper is read in the browser today and never leaves the device. Asking it a question by voice sends the relevant passages to Sarvam, so the page will say so before the first question.
+An uploaded paper is read in the browser and the file itself never leaves the device. Asking it a question sends the paper's text, up to about 150,000 characters, to our server and on to Sarvam. The panel says so under the question box. A paper longer than about 60,000 characters of sentences is cut there, and the answer says which pages were looked at.
 
 ## The key and other safety
 
@@ -93,14 +69,29 @@ An uploaded paper is read in the browser today and never leaves the device. Aski
 | The key is committed | `.env` is ignored by git; `scripts/check-key.mjs` scans every file git could commit and fails the build | Built |
 | The key reaches the browser | It has no `NEXT_PUBLIC_` prefix and is read only in `lib/sarvam.ts`, which only server code imports | Built |
 | The key appears in a log | `call` removes it from error text | Built |
-| Someone drains the credit through our server | 15 seconds a recording, 200 characters a typed request, a cap per visitor and per day | Planned, before the first public deployment |
-| A call fails or the microphone is blocked | Everything also works by typing, and the reply is shown as text | Planned |
+| Someone drains the credit through our server | 20 seconds and 3 MB a request, 300 characters a typed question, 12 requests a minute for one visitor and 600 a day for the site | Built. The counts sit in one server's memory, so they need a shared store before the site is busy |
+| Someone uses our key to speak their own text | `/api/say` only speaks links that `/api/ask` signed, and a link stops working after five minutes | Built |
+| A call fails or the microphone is blocked | Every question can be typed, the reply is always shown as text, and each Sarvam call gives up after 30 seconds with a plain message | Built |
+
+## Where the files are
+
+| Path | What it holds |
+|---|---|
+| `lib/sarvam.ts` | The only file that calls Sarvam: `listen`, `think`, `speak` and `speakStream` |
+| `lib/ask.ts` | Turns a paper into numbered sentences, asks Sarvam 105B which ones answer a question, signs voice links and limits use |
+| `app/api/ask`, `app/api/say` | The two server routes the page calls: one answers, one speaks |
+| `components/Ask.tsx` | The "Ask this paper" panel on `/your-paper` |
+| `scripts/try-sarvam.ts`, `scripts/try-ask.ts` | Real calls to Sarvam from the command line |
+| `scripts/check-key.mjs` | The check that keeps the API key out of the repository |
+| `app/`, `components/` | The pages, the 3D models, the playground and the study sheet |
+| `papers/`, `data/` | Each paper's walk, settings and results, the globe of papers and the recorded models |
+| `docs/` | The two animated diagrams and the script that draws them |
 
 ## Tests
 
-`npm test` runs 128 tests with Vitest. 127 came with the site and cover the paper files, the playgrounds, the paths and the small models. One is new: it plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone.
+`npm test` runs 133 tests with Vitest. 127 cover the paper files, the playgrounds, the paths and the small models. One plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone. Five cover asking a paper: splitting it into sentences, reading the model's reply so it can only quote sentences that exist, the signed voice links and the limit on use.
 
-The Sarvam calls themselves are not in the test run, because they cost credit. `npm run try-sarvam` exercises them on demand.
+The Sarvam calls themselves are not in the test run, because they cost credit. `npm run try-sarvam` and `npm run try-ask` exercise them on demand.
 
 ## Technology
 

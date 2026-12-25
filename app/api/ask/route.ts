@@ -1,0 +1,26 @@
+import { z } from "zod";
+import { allowed, answer, lines, sayLink } from "../../../lib/ask";
+
+export const maxDuration = 60;
+const Pages = z.array(z.string().max(40_000)).min(1).max(80);
+const sorry = (problem: string, status: number) => Response.json({ problem }, { status });
+
+/** A learner's question about one paper, spoken or typed, with the paper's pages as the browser read them. Answers with the paper's own sentences. */
+export async function POST(request: Request) {
+  if (+(request.headers.get("content-length") ?? 0) > 3_000_000) return sorry("That is too much to send at once. Ask in under 20 seconds.", 413);
+  if (!allowed(request)) return sorry("That is a lot of questions in a short time. Wait a minute and ask again.", 429);
+  let form: FormData, pages: unknown;
+  try { form = await request.formData(); pages = JSON.parse(String(form.get("pages"))); } catch { return sorry("The question did not arrive whole. Try again.", 400); }
+  const read = Pages.safeParse(pages), audio = form.get("audio"), question = String(form.get("question") ?? "").trim().slice(0, 300);
+  if (!read.success) return sorry("We need the paper's pages to answer from. Open the paper again.", 400);
+  const spoken = audio instanceof Blob && audio.size > 0;
+  if (!spoken && !question) return sorry("Ask a question first.", 400);
+  try {
+    const a = await answer(lines(read.data), spoken ? { audio } : { question });
+    return Response.json({ heard: a.heard.text, quotes: a.quotes, reply: a.reply, language: a.language, through: a.through, say: sayLink(a.spoken, a.language) });
+  } catch (e) {
+    console.error("Could not answer:", e);
+    if ((e as Error).message === "No question was heard.") return sorry("We could not hear a question in that. Try again, a little closer to the microphone.", 400);
+    return sorry("Sarvam's models did not answer in time. Try again in a moment.", 502);
+  }
+}

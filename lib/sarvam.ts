@@ -10,15 +10,17 @@ export type Message = { role: "system" | "user" | "assistant"; content: string }
 async function call(path: string, init: RequestInit) {
   const key = process.env.SARVAM_API_KEY;
   if (!key) throw new Error("SARVAM_API_KEY is not set. Copy .env.example to .env and add your key.");
+  // Sarvam usually answers in a few seconds. Without a limit, one stuck call would leave the learner waiting for ever.
   const res = await fetch(BASE + path, {
     ...init,
+    signal: AbortSignal.timeout(30_000),
     headers: { ...init.headers, "api-subscription-key": key },
   });
   if (!res.ok) {
     const body = (await res.text()).split(key).join("[key]").slice(0, 300);
     throw new Error(`Sarvam ${path} answered ${res.status}: ${body}`);
   }
-  return res.json();
+  return res;
 }
 
 const json = (body: unknown): RequestInit => ({
@@ -30,11 +32,14 @@ const json = (body: unknown): RequestInit => ({
 /** Saaras, speech to text. Takes up to 30 seconds of audio and finds the language itself. */
 export async function listen(audio: Blob, keyterms: string[] = []) {
   const form = new FormData();
-  form.append("file", audio, "speech.wav");
+  // A browser records WebM or MP4, not WAV, and the file name tells Saaras which.
+  // It also refuses the label browsers use, "audio/webm;codecs=opus", but takes plain "audio/webm".
+  const type = audio.type.split(";")[0];
+  form.append("file", new Blob([audio], { type }), `speech.${/webm|mp4|ogg|mpeg/.exec(type)?.[0] ?? "wav"}`);
   form.append("model", "saaras:v4");
   form.append("language_code", "unknown");
   if (keyterms.length) form.append("keyterms", JSON.stringify(keyterms));
-  const r = await call("/speech-to-text", { method: "POST", body: form });
+  const r = await (await call("/speech-to-text", { method: "POST", body: form })).json();
   return { text: r.transcript as string, language: r.language_code as string | null };
 }
 
@@ -42,10 +47,10 @@ export async function listen(audio: Blob, keyterms: string[] = []) {
 export async function think(messages: Message[]) {
   // Reasoning is off. The token limit also covers reasoning, and with it on, a one-sentence
   // translation spent all 2,048 tokens thinking and returned nothing. Off, it answers in a second.
-  const r = await call(
+  const r = await (await call(
     "/v2/chat/completions",
     json({ model: "sarvam-105b", messages, temperature: 0, max_tokens: 1024, reasoning_effort: "none" }),
-  );
+  )).json();
   const { message, finish_reason } = r.choices[0];
   const text = ((message.content ?? "") as string).trim();
   if (!text) throw new Error(`Sarvam 105B returned no text (finish_reason: ${finish_reason}).`);
@@ -54,9 +59,22 @@ export async function think(messages: Message[]) {
 
 /** Bulbul, text to speech. Takes up to 2,500 characters and returns a WAV file. A speaker is optional. */
 export async function speak(text: string, language: Language, speaker?: string) {
-  const r = await call(
+  const r = await (await call(
     "/text-to-speech",
     json({ text, language_code: language, model: "bulbul:v4-flash", speaker }),
-  );
+  )).json();
   return Buffer.from(r.audios[0] as string, "base64");
+}
+
+/**
+ * Bulbul again, but the sound is passed on as MP3 while it is still being made, so a learner hears the
+ * first words in about a second. On 25 December 2026 the whole-file call above took 16 to 30 seconds
+ * for one sentence, and this one finished in 2 to 8.
+ */
+export async function speakStream(text: string, language: Language) {
+  const res = await call(
+    "/text-to-speech/stream",
+    json({ text, language_code: language, model: "bulbul:v4-flash", output_audio_bitrate: "64k" }),
+  );
+  return res.body!;
 }

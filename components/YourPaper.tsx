@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import { type DragEvent, type FormEvent, useEffect, useRef, useState } from "react";
 import { KNOWN, landmarks, type Listed, rank } from "../lib/arxiv";
+import { Ask } from "./Ask";
 import { PLAYS } from "../lib/plays";
 import { type Kind, KIND_NAMES, type Reading, readPaper } from "../lib/read-paper";
 import { unpack } from "../lib/share";
@@ -53,7 +54,7 @@ export default function YourPaper() {
   const [reading, setReading] = useState<Reading>(), [kind, setKind] = useState<Kind>(), [given, setGiven] = useState<Record<string, unknown>>();
   const [busy, setBusy] = useState(""), [problem, setProblem] = useState(""), [over, setOver] = useState(false), [inside, setInside] = useState(false), title = useRef<HTMLHeadingElement>(null), [wide, setWide] = useState(false);
   /** What we could take out of the paper's own text, the papers on our globe that it refers to, and a link that opens the visitor's own file. */
-  const [sheet, setSheet] = useState<Study>(), [refs, setRefs] = useState<{ id: string; short: string; year: number }[]>([]), [pdf, setPdf] = useState("");
+  const [sheet, setSheet] = useState<Study>(), [refs, setRefs] = useState<{ id: string; short: string; year: number }[]>([]), [pdf, setPdf] = useState(""), [text, setText] = useState<string[]>();
   const [q, setQ] = useState(""), [list, setList] = useState<{ asked: string; found: Listed[]; waiting: boolean }>(), [opened, setOpened] = useState<Listed>(), latest = useRef(0);
   useEffect(() => { if (!reading || inside) return; title.current?.focus({ preventScroll: true }); title.current?.scrollIntoView({ block: innerWidth < 960 ? "start" : "nearest" }); }, [reading, inside]);
 
@@ -76,9 +77,9 @@ export default function YourPaper() {
   const show = (r: Reading) => { setGiven(undefined); setKind(r.kind); setReading(r); };
   const open = async (file?: File, name?: string) => {
     if (!file) return;
-    setProblem(""); setReading(undefined); setSheet(undefined); setRefs([]); setBusy("Opening the paper…");
+    setProblem(""); setReading(undefined); setSheet(undefined); setText(undefined); setRefs([]); setBusy("Opening the paper…");
     try {
-      const { pages, title } = await words(file, setBusy); setSheet(study(pages)); setPdf((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(file); }); show(readPaper(pages, name ?? title ?? file.name.replace(/\.pdf$/i, "")));
+      const { pages, title } = await words(file, setBusy); setSheet(study(pages)); setText(pages); setPdf((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(file); }); show(readPaper(pages, name ?? title ?? file.name.replace(/\.pdf$/i, "")));
       // The list of papers on the globe is large, so it is fetched only now.
       import("../data/map.json").then((m) => setRefs(cited(pages, (m.default as unknown as { papers: { id: string; short: string; title: string; year: number }[] }).papers))).catch(() => {});
     }
@@ -123,7 +124,7 @@ export default function YourPaper() {
           </form>
           <label className="drop" data-over={over || undefined} data-busy={!!busy || undefined}>
             <input type="file" accept="application/pdf,.pdf" disabled={!!busy} onChange={(e) => { own(e.target.files?.[0]); e.target.value = ""; }} />
-            <b>{busy && !opened ? busy : "Or upload your own paper (PDF)"}</b><span>{busy && !opened ? "This takes a few seconds." : "It stays on this device"}</span>
+            <b>{busy && !opened ? busy : "Or upload your own paper (PDF)"}</b><span>{busy && !opened ? "This takes a few seconds." : "It is read on this device"}</span>
           </label>
           <p role="alert" className="problem">{problem}</p>
           <div className="papers" data-short={!list || undefined}>
@@ -148,6 +149,7 @@ export default function YourPaper() {
             <h2 ref={title} tabIndex={-1}>{opened?.title ?? reading.title}</h2>
             <p className="aside">{opened && <>{opened.authors}, {opened.year}. </>}{sheet ? `We read ${sheet.pages === 1 ? "one page" : `${sheet.pages} pages`} on this device with fixed rules, not AI, so check each quote against the paper. ` : ""}{opened ? <a href={`https://arxiv.org/abs/${opened.id}`}>Read it on arXiv</a> : pdf && <a href={pdf} target="_blank" rel="noreferrer">Open your PDF</a>}</p>
             {sheet?.abstract && <div><h3>In its own words</h3><blockquote>{sheet.abstract}<cite>The paper&apos;s abstract</cite></blockquote></div>}
+            {text && <Ask key={pdf} pages={text} />}
             <div>
               <h3>{ideas.length ? "Play with its ideas" : "We couldn't tell what kind of model this is"}</h3>
               {ideas.length ? <ul className="plays">{ideas.map((i) => <li key={i.kind}><button onClick={() => { setKind(i.kind); setInside(true); }}><b>{KIND_NAMES[i.kind]}</b><span>{i.times > 1 ? `Named ${i.times} times` : "Named"}{i.quote ? `, as on page ${i.page}: “${i.quote.length > 150 ? `${i.quote.slice(0, i.quote.lastIndexOf(" ", 150))}…` : i.quote}”` : ""}</span><i>Play</i></button></li>)}</ul> : <p>It may not be about one of the kinds of model we know. If you know which one fits, pick it here.</p>}
@@ -163,7 +165,7 @@ export default function YourPaper() {
             {!!sheet?.outline.length && <div><h3>How it is laid out</h3><ol className="outline">{sheet.outline.map((o) => <li key={o.n}><span>{o.n}</span><b>{o.name}</b><span>page {o.page}</span></li>)}</ol></div>}
             {!!sheet?.figures.length && <div><h3>Its figures and tables</h3><p className="aside">The first sentence under each one we could read. Open the paper to see them.</p><ol className="outline figures">{sheet.figures.map((f) => <li key={f.name}><span>{f.name}</span><b>{f.text}</b><span>page {f.page}</span></li>)}</ol></div>}
             {!!refs.length && <div><h3>Papers it builds on</h3><p>{refs.length === 1 ? "One paper in its reference list is" : `${refs.length} papers in its reference list are`} on our globe.</p><ul className="cites">{refs.map((r) => <li key={r.id}><a href={`/papers#${r.id}`}>{r.short}</a> <span>{r.year}</span></li>)}</ul></div>}
-            <div className="go">{sheet && <button className="button quiet" onClick={save}>Save this sheet</button>}<button className="link" onClick={() => { setReading(undefined); setSheet(undefined); setKind(undefined); setOpened(undefined); }}>Try another paper</button></div>
+            <div className="go">{sheet && <button className="button quiet" onClick={save}>Save this sheet</button>}<button className="link" onClick={() => { setReading(undefined); setSheet(undefined); setText(undefined); setKind(undefined); setOpened(undefined); }}>Try another paper</button></div>
           </section>
         )}
       </main>

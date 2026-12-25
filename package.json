@@ -11,7 +11,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "check-key": "node --env-file-if-exists=.env scripts/check-key.mjs",
-    "try-sarvam": "node --env-file=.env scripts/try-sarvam.ts"
+    "try-sarvam": "node --env-file=.env scripts/try-sarvam.ts",
+    "try-ask": "node --env-file=.env scripts/try-ask.ts"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",
