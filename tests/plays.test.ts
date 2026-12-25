@@ -51,3 +51,6 @@ test("every working model has its technical words, and its papers are on the glo
   for (const s of Object.values(SPECS)) { expect(s.terms.length).toBeGreaterThan(1); expect(new Set(s.terms.map((t) => t[0])).size).toBe(s.terms.length); }
   for (const [kind, { n, top }] of Object.entries(opens)) { expect(n).toBe(papers.filter((p) => p.kind === kind).length); for (const [id] of top) expect(papers.find((p) => p.id === id)?.kind).toBe(kind); }
 });
+
+// A long thin model of two rows is folded, so it does not cross the screen as one line. Flamingo was 112 long and 10 deep.
+test("a very long model with two rows is folded", () => { const p = PLAYS.find((x) => x.slug === "flamingo")!, b = build(p, p.start).layout.blocks, span = (lo: number[], hi: number[]) => Math.max(...hi) - Math.min(...lo); expect(span(b.map((q) => q.x - q.w / 2), b.map((q) => q.x + q.w / 2)) / span(b.map((q) => q.z - q.d / 2), b.map((q) => q.z + q.d / 2))).toBeLessThan(4); });

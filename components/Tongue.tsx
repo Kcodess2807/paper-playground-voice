@@ -4,7 +4,8 @@ import { KEPT, TONGUES, type Tongue, choose, chosen, html, said, spoken } from "
 
 type Words = Record<string, string>;
 const loaded = new Map<string, Promise<Words>>();
-const load = (code: Tongue) => loaded.get(code) ?? loaded.set(code, fetch(`/ui/${code}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))).get(code)!;
+// The page's first script has already asked for the chosen language's words, before this code was loaded.
+const load = (code: Tongue) => loaded.get(code) ?? loaded.set(code, (window as { ui?: Record<string, Promise<Words>> }).ui?.[code] ?? fetch(`/ui/${code}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))).get(code)!;
 
 // The pages are written in English. In another language, the menus, buttons and headings are swapped on the page for words Sarvam 105B made
 // when the site was built. What each piece of text said in English is remembered, so it can be put back, and so that a change React makes is seen.
@@ -35,9 +36,8 @@ function swap(root: Element, words: Words | null, code: Tongue) {
   }
 }
 
-/** Longer words may not fit the menu beside the site's name on a phone. Then the menu takes a row of its own. */
-// ponytail: measured when the language changes, not when the window is resized or the phone is turned.
-function fit() { const bar = document.querySelector(".bar.site"), nav = bar?.querySelector("nav"); if (!bar || !nav) return; bar.removeAttribute("data-tight"); bar.toggleAttribute("data-tight", nav.scrollWidth > nav.clientWidth + 1); }
+/** Longer words, or a narrow phone, may not leave room for the menu beside the site's name. Then the menu takes a row of its own. */
+function fit() { const bar = document.querySelector(".bar"), nav = bar?.querySelector("nav"); if (!bar || !nav) return; bar.removeAttribute("data-tight"); bar.toggleAttribute("data-tight", nav.scrollWidth > nav.clientWidth + 1 || nav.getBoundingClientRect().right > bar.getBoundingClientRect().right - parseFloat(getComputedStyle(bar).paddingRight) + 1); }
 
 /** Shows the site in the visitor's language once they choose it, and offers the one their browser or their state suggests. It is never switched for them. */
 export function Site() {
@@ -46,7 +46,8 @@ export function Site() {
     const on = (e: Event) => { setCode((e as CustomEvent<Tongue>).detail); setOffer(undefined); }; addEventListener("tongue", on);
     const kept = chosen(); let live = true;
     if (kept) setCode(kept); else { const theirs = spoken(navigator.languages); if (theirs) setOffer(theirs); else fetch("/api/near").then((r) => r.json()).then((a) => { if (live && a.language in TONGUES) setOffer(a.language); }).catch(() => {}); }
-    return () => { live = false; removeEventListener("tongue", on); };
+    addEventListener("resize", fit);
+    return () => { live = false; removeEventListener("tongue", on); removeEventListener("resize", fit); };
   }, []);
   useEffect(() => {
     const shown = () => document.documentElement.removeAttribute("data-wait");

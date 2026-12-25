@@ -1,5 +1,8 @@
-/* Declared here because the package's own rule limits the font to Latin letters, which breaks square roots in Chrome. */
-@font-face { font-family: "STIX Two Math"; src: url("../node_modules/@fontsource/stix-two-math/files/stix-two-math-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+/* Declared here because the package's own rule limits the font to Latin letters, which breaks square roots in Chrome.
+   The file is the package's font cut down to maths, Greek and Latin characters, 123 KB in place of 394 KB. To make it again:
+   python -m fontTools.subset node_modules/@fontsource/stix-two-math/files/stix-two-math-latin-400-normal.woff2 --layout-features=* --flavor=woff2 --output-file=app/fonts/stix-two-math-used.woff2
+   --unicodes=U+0020-007E,U+00A0-00FF,U+02C6-02DC,U+0300-0338,U+0391-03C9,U+03D1,U+03D5,U+03D6,U+03F1,U+03F5,U+2010-2040,U+20D7,U+2100-214F,U+2190-21FF,U+2200-22FF,U+2308-230B,U+23DC-23E1,U+27E8-27E9,U+1D400-1D4CF,U+1D6A8-1D71B,U+1D7CE-1D7D7 */
+@font-face { font-family: "STIX Two Math"; src: url("./fonts/stix-two-math-used.woff2") format("woff2"); font-display: swap; }
 :root {
   --beige: #F3EEE4; --surface: #FAF7F1; --sand: #E6DFD1; --line: #D2C9B8;
   --ink: #1B1A18; --charcoal: #3A3835; --grey: #6F6B64; --bone: #EDE5D6; --ash: #A8A39A;
@@ -365,7 +368,7 @@ dd { color: var(--charcoal); }
   .flood h2 { font-size: 2.6rem; }
   .flood .stick { padding-top: 5.5rem; }
   .years { top: auto; bottom: 4.7rem; }
-  .source { top: auto; bottom: 0.5rem; right: var(--edge); font-size: 0.8rem; }
+  .source { top: auto; bottom: 0.5rem; right: 6.5rem; font-size: 0.8rem; }
   .method, .method dl > div, .lab-head, .lab-notes { grid-template-columns: 1fr; }
   .easel { gap: 1.2rem 0.8rem; }
   .coach { min-height: 21rem; }
@@ -701,7 +704,8 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 .trial-card .big small { display: block; margin: 0.35rem 0 0; line-height: 1.35; }
 .trial-card .big.none { font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
 .found:has(.none) { min-height: 6.6rem; }
-.go { display: flex; align-items: center; gap: 1.1rem; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.1rem; }
+.go > * { flex: none; max-width: 100%; }
 .go .button { padding: 0.85rem 1.4rem; text-align: center; }
 .go .button:disabled { opacity: 0.45; cursor: default; }
 .go span { color: var(--charcoal); font-size: 0.95rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -966,7 +970,7 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 .zoom button { width: 2.75rem; height: 2.75rem; border: 0; background: none; color: inherit; font: 400 1.35rem/1 var(--sans); cursor: pointer; }
 .zoom button + button { border-top: 1px solid var(--line); }
 .zoom button:disabled { color: var(--ash); cursor: default; }
-.timeline { display: grid; grid-template-columns: auto minmax(0, 1fr) 6.2rem; align-items: end; gap: 1.6rem; padding: 0.6rem var(--edge) 1.6rem 1.5rem; }
+.timeline { grid-row: 2; display: grid; grid-template-columns: auto minmax(0, 1fr) 6.2rem; align-items: end; gap: 1.6rem; padding: 0.6rem var(--edge) 1.6rem 1.5rem; }
 .timeline .button { align-self: end; padding: 0.8rem 1.2rem; white-space: nowrap; min-width: 9.4rem; text-align: center; }
 .yearline { position: relative; }
 /* One tick for every paper. Their height comes from the busiest year, so its whole column fits. */
@@ -1023,7 +1027,7 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 .tl-field svg { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
 .tl-field path { fill: none; stroke: var(--ink); stroke-linecap: round; }
 .tl-field > div { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 0.2rem; padding: 0 1rem; }
-.tl-field [data-w] { position: relative; border: 0; border-radius: 0.5rem; background: var(--surface); color: inherit; font: 400 clamp(1.15rem, 1.65vw, 1.6rem)/1.2 var(--serif); padding: 0.4rem 0.5rem 0.55rem; }
+.tl-field [data-w] { min-width: 1.5rem; position: relative; border: 0; border-radius: 0.5rem; background: var(--surface); color: inherit; font: 400 clamp(1.15rem, 1.65vw, 1.6rem)/1.2 var(--serif); padding: 0.4rem 0.5rem 0.55rem; }
 .tl-field button { cursor: pointer; }
 .tl-field [data-end] { font: 400 0.9rem/1.2 var(--sans); color: var(--faint); align-self: center; }
 .tl-field [aria-pressed="true"] { background: var(--ink); color: var(--bone); }
@@ -1323,7 +1327,8 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 .ask audio { width: 100%; max-width: 26rem; }
 .hear { display: grid; gap: 0.5rem; justify-items: start; }
 .hear audio { width: 100%; max-width: 26rem; height: 2.75rem; }
-html[data-wait] body { opacity: 0; }
+html[data-wait] body { opacity: 0; will-change: opacity; animation: shown 200ms 500ms both !important; }
+@keyframes shown { from { opacity: 0; } to { opacity: 1; } }
 /* The language menu in the header. On a phone the choice is at the foot of the page, where there is room. */
 .tongue-menu { position: relative; }
 .tongue-menu summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1rem; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--rule); font-weight: 500; line-height: 1; white-space: nowrap; }
@@ -1342,7 +1347,7 @@ html[data-wait] body { opacity: 0; }
 .tongue-offer .button { padding: 0.7rem 1.3rem; }
 .tongue-offer .link { min-height: 2.75rem; }
 .tongue-pick { display: grid; gap: 0.5rem; margin-top: 1rem; }
-.tongue-pick select { font: inherit; color: inherit; background: var(--surface); border: 1.5px solid var(--faint); border-radius: 99px; padding: 0.35rem 0.8rem; margin-inline-start: 0.3rem; min-height: 2.75rem; }
+.tongue-pick select { font: inherit; font-size: 1rem; color: inherit; background: var(--surface); border: 1.5px solid var(--faint); border-radius: 99px; padding: 0.35rem 0.8rem; margin-inline-start: 0.3rem; min-height: 2.75rem; }
 .tongue-pick p { color: var(--faint); font-size: 0.875rem; max-width: 46rem; }
 /* Words in other languages are often longer than the English they stand for. A translated line may wrap where the English one does not, and a long word breaks before it pushes the page wider than the screen. */
 [data-put] { overflow-wrap: anywhere; }
@@ -1353,10 +1358,12 @@ h1[data-put], h1:has([data-put]) { letter-spacing: 0; line-height: 1.2; font-siz
 @media (max-width: 760px) {
   h1[data-put], h1:has([data-put]) { font-size: clamp(1.7rem, 8vw, 2.4rem); }
   .bar nav:has([data-put]) { min-width: 0; gap: 0.75rem; overflow-x: auto; scrollbar-width: none; }
-  .bar nav:has([data-put]) > a { flex: none; font-size: 0.85rem; white-space: nowrap; }
+  .bar nav:has([data-put]) > :is(a, button) { flex: none; font-size: 0.85rem; white-space: nowrap; }
   .bar nav:has([data-put]) .button { padding: 0.6rem 0.8rem; }
-  .bar.site[data-tight] { height: auto; flex-wrap: wrap; gap: 0.1rem 1rem; padding-block: 0.6rem 0.35rem; }
-  .bar.site[data-tight] nav { flex: 1 0 100%; justify-content: space-between; }
+  .bar[data-tight] { height: auto; flex-wrap: wrap; gap: 0.1rem 1rem; padding-block: 0.6rem 0.35rem; }
+  .bar[data-tight] nav { flex: 1 0 100%; justify-content: space-between; }
+  .voice > .button[data-put] { font-size: 0.85rem; padding: 0.7rem 1rem; }
+  @media (max-width: 370px) { .bar nav:has([data-put]) { gap: 0.5rem; } .bar nav:has([data-put]) > :is(a, button) { font-size: 0.75rem; } .bar nav:has([data-put]) .button { padding: 0.5rem 0.6rem; } }
   body:has(.bar.site[data-tight]) { padding-top: 2.7rem; }
 }
 .hear select { font: inherit; color: inherit; background: var(--surface); border: 1.5px solid var(--faint); border-radius: 99px; padding: 0.35rem 0.8rem; margin-inline-start: 0.3rem; }

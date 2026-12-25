@@ -23,8 +23,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
-        {/* Someone who chose another language would see English for a moment on every page. The page waits, for a second and a half at most, until its words are in. */}
-        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("hear"),d=document.documentElement;if(t&&t!=="en-IN"){d.setAttribute("data-wait","");setTimeout(function(){d.removeAttribute("data-wait")},1500)}}catch(e){}` }} />
+        {/* Someone who chose another language would see English for a moment on every page. The page waits until its words are in: they are asked for here, before the rest of the code has loaded. The stylesheet shows the page anyway about a second in, so a slow phone is never left with an empty screen. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("hear"),d=document.documentElement;if(/^[a-z]{2}-IN$/.test(t)&&t!=="en-IN"){d.setAttribute("data-wait","");window.ui={};window.ui[t]=fetch("/ui/"+t+".json").then(function(r){return r.ok?r.json():{}}).catch(function(){return {}});setTimeout(function(){d.removeAttribute("data-wait")},1500)}}catch(e){}` }} />
         {children}<Site /><Voice /><Egg /><Visits /></body>
     </html>
   );

@@ -156,7 +156,9 @@ export function build(play: Play, pick: Pick): Scene {
   // The whole model is centred, and a pulse runs along it.
   const left = Math.min(...spots.map((s) => s.at[0] - s.size[0] / 2)), long = Math.max(...spots.map((s) => s.at[0] + s.size[0] / 2)) - left || 1, mid = left + long / 2, along = (v: number) => (v - left) / long;
   // A long single line is folded into rows, each in front of the last and read like text.
-  const plain = flat && order.every(({ p }) => !p.lane), high = Math.max(...spots.map((s) => s.size[1])), rows = plain ? Math.max(1, Math.min(huge ? 6 : 4, Math.round(Math.sqrt(long / (high * 2.1))))) : 1, starts = [left], forth = [0];
+  const plain = flat && order.every(({ p }) => !p.lane), high = Math.max(...spots.map((s) => s.size[1])), across = Math.max(...spots.map((s) => s.size[2] + 2 * Math.abs(s.at[2])));
+  // Models with a second row beside the first are folded only when they are very long and thin, each fold as deep as both rows.
+  const rows = plain ? Math.max(1, Math.min(huge ? 6 : 4, Math.round(Math.sqrt(long / (high * 2.1))))) : flat && long > across * 6 ? Math.min(4, Math.round(Math.sqrt(long / (across * 1.3)))) : 1, starts = [left], forth = [0];
   for (let n = 1; n < rows; n++) { const cut = spots.find((s) => s.at[0] - s.size[0] / 2 >= left + (long * n) / rows)!; starts.push(cut.at[0] - cut.size[0] / 2 - 0.01); }
   const rowOf = (v: number) => Math.max(0, starts.findLastIndex((s) => v >= s)), deep = (n: number) => Math.max(...spots.filter((s) => rowOf(s.at[0]) === n).map((s) => s.size[2] + 2 * Math.abs(s.at[2])));
   for (let n = 1; n < rows; n++) forth.push(forth[n - 1] + deep(n - 1) / 2 + deep(n) / 2 + 1.3);

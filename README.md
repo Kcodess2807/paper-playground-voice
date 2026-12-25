@@ -16,7 +16,7 @@
   <img alt="10 Indian languages" src="https://img.shields.io/badge/Indian_languages-10-1B1A18?style=flat-square">
   <img alt="56 papers to walk through" src="https://img.shields.io/badge/papers_to_walk_through-56-1B1A18?style=flat-square">
   <img alt="581 papers on the map" src="https://img.shields.io/badge/papers_on_the_map-581-1B1A18?style=flat-square">
-  <img alt="157 tests" src="https://img.shields.io/badge/tests-157-1B1A18?style=flat-square">
+  <img alt="158 tests" src="https://img.shields.io/badge/tests-158-1B1A18?style=flat-square">
 </p>
 
 ![The paper "Attention Is All You Need" open as a 3D model. On the left, a question typed in Hindi, the two sentences from page 3 of the paper that answer it, one of them also in Hindi, and a short answer in Hindi.](docs/screen-ask.jpg)
@@ -137,7 +137,7 @@ Sarvam 105B never writes an address, a setting or a quote. For a command it is s
 
 - Next.js, React, TypeScript and three.js. Each paper is one checked file: `papers/<name>/play.json`.
 - A script downloads each paper's PDF and checks every quote and number in that file against the stated page.
-- 157 tests, none of which spend Sarvam credit. The build fails if an API key is in any file git could commit.
+- 158 tests, none of which spend Sarvam credit. The build fails if an API key is in any file git could commit.
 
 [ARCHITECTURE.md](ARCHITECTURE.md) follows one request step by step.
 
@@ -150,7 +150,7 @@ Needs Node 24 or later and a Sarvam API key.
     npm install
     cp .env.example .env     # then paste your key into .env
     npm run dev              # open localhost:3000
-    npm test                 # 157 tests
+    npm test                 # 158 tests
 
     npm run try-ask -- paper.pdf "What is attention?"    # ask a PDF from the terminal
 

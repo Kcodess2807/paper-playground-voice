@@ -223,7 +223,7 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
           {here === trip.length - 1 && onward}
           <details className="says" key={at}><summary>What the paper calls it</summary><p><b>{part.term}</b></p>{part.quote && <blockquote>{part.quote}<cite>Page {part.page}</cite></blockquote>}{pictures >= 0 && <p>{play.seen!.from}{!play.seen!.note && " We picked six pictures that differ from each other."}{play.parts[0].shows === "cat" && " Photo: Chelsea, by Stefan van der Walt (CC0)."}</p>}{part.window && <p>Small windows are drawn larger than they are, so you can see them.</p>}</details>
         </>}
-        {mode === "ask" && <>
+        {mode === "ask" && <><h1 className="sr">{play.plain}</h1>
           {Tabs}
           {/* An answer names the part of the model it is about, and the model turns to show that part. */}
           <Ask pages={paper} asked={asked} starters={["What problem does this paper solve?", `Explain this part: ${whole(play, trip[1] ?? trip[0]).term}`, "इस पेपर का main idea क्या है?"]} parts={trip.map((id) => whole(play, id).term ?? whole(play, id).name ?? id)} onPart={(i) => { setAt(i === undefined ? "" : trip[i]); setNear(0); setShown(0); }}>
@@ -231,7 +231,7 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
           </Ask>
         </>}
         {mode === "change" && <>
-          {Tabs}
+          {Tabs}<h1 className="sr">{play.plain}</h1>
           <div className="try" aria-live="polite">
             {!changed ? <p>This is the paper&apos;s own design. Pick anything below, and guess what it does first.</p>
               : asking ? <><p>{main.name}: higher or lower than the original?</p><div className="chips">{GUESSES.map((g) => <button key={g} onClick={() => setGuessed({ ...guessed, [design]: g })}>{g}</button>)}</div></>
