@@ -31,9 +31,11 @@ Step 3 is the important one. The model only returns sentence numbers, and the se
 |---|---|---|---|
 | `listen(audio, keyterms?)` | Saaras, `saaras:v4` | Up to 30 seconds of audio; optional technical terms to listen for | The words and the language code |
 | `think(messages)` | Sarvam 105B, `sarvam-105b` | A list of chat messages | The model's reply as text |
+| `translate(text, to)` | Mayura, `mayura:v1` | An English sentence of up to 1,000 characters and a language | The sentence in that language, technical words left in English |
+| `identify(text)` | Language Identification, `/text-lid` | A typed question | Its language code and script |
 | `speak(text, language)` | Bulbul, `bulbul:v4-flash` | Up to 2,500 characters and `en-IN` or `hi-IN` | A WAV file |
 
-All four share one `call` helper. It adds the key, turns any failed call into an error that names the endpoint and the status, and removes the key from the error text before it can be logged.
+All of them share one `call` helper. It adds the key, turns any failed call into an error that names the endpoint and the status, and removes the key from the error text before it can be logged.
 
 [SARVAM.md](SARVAM.md) lists the exact fields each call sends.
 
@@ -61,13 +63,14 @@ Nobody picks a language from a menu. One language code is settled at the start o
 |---|---|---|
 | Spoken | Saaras | We send `language_code: unknown`, and Saaras returns the code with the words |
 | Typed in an Indian script | Our server | `written()` in `lib/ask.ts` reads the script of the letters |
+| Typed in Devanagari | Sarvam Language Identification | Hindi and Marathi share these letters, so `typedIn()` asks Sarvam which it is. It takes about half a second, and Hindi stands if Sarvam does not answer |
 | Typed in Latin letters | Our server | English, unless `hinglish()` finds everyday Hindi words, and then the reply is Hinglish |
 
 That one code then tells Sarvam 105B which language to write the short answer in, tells Mayura which language to put the best sentence into (skipped for English), and is the `language_code` Bulbul speaks in.
 
 The ten Indian languages and English are one list, `LANGUAGES` in `lib/sarvam.ts`. Adding a language is one line there and its script's range in `lib/ask.ts`.
 
-Two limits. A language outside the list is answered in English. Typed Marathi is answered in Hindi, because the two share a script and the letters alone cannot tell them apart; spoken Marathi is recognised correctly.
+Two limits. A language outside the list is answered in English. Language Identification is asked only about Devanagari, because it misreads very short English: the one word "transformer" came back as Malayalam.
 
 ## Where voice joins the site
 
@@ -107,7 +110,7 @@ An uploaded paper is read in the browser and the file itself never leaves the de
 
 ## Tests
 
-`npm test` runs 135 tests with Vitest. 127 cover the paper files, the playgrounds, the paths and the small models. One plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone. Seven cover asking a paper: splitting it into sentences, reading the model's reply so it can only quote sentences and name parts that exist, telling a typed question's language from its letters, the signed voice links and the limit on use.
+`npm test` runs 136 tests with Vitest. 127 cover the paper files, the playgrounds, the paths and the small models. One plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone. Eight cover asking a paper: splitting it into sentences, reading the model's reply so it can only quote sentences and name parts that exist, telling a typed question's language from its letters, the signed voice links and the limit on use.
 
 The Sarvam calls themselves are not in the test run, because they cost credit. `npm run try-sarvam` and `npm run try-ask` exercise them on demand.
 

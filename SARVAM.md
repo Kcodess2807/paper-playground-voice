@@ -11,6 +11,7 @@ For reviewers and for anyone building on the same APIs. Written 25 December 2026
 | Saaras, speech to text | `saaras:v4` | `POST /speech-to-text` | `listen` | A learner asks in the language they think in. Saaras turns that into text and tells us which language it was |
 | Sarvam 105B, language model | `sarvam-105b` | `POST /v2/chat/completions` | `think` | Matches the question to the paper's own sentences, or to one action from a fixed list |
 | Mayura, translation | `mayura:v1` | `POST /translate` | `translate` | The paper is in English. The sentence that answers best is also shown in the learner's language |
+| Language Identification | none to choose | `POST /text-lid` | `identify` | Hindi and Marathi are written in the same letters. For a typed question in those letters, this says which of the two it is |
 | Bulbul, text to speech | `bulbul:v4-flash` | `POST /text-to-speech` and `/text-to-speech/stream` | `speak`, `speakStream` | Reads the answer aloud in the language of the question |
 
 All of these functions are in [`lib/sarvam.ts`](lib/sarvam.ts). No other file calls Sarvam. The base address is `https://api.sarvam.ai` and the key is sent in the `api-subscription-key` header.
@@ -105,8 +106,26 @@ What this does and does not show:
 - Each question had the English word "attention" in it. Saaras wrote it in the language's own letters every time, and the model still understood it.
 - In Malayalam, Saaras heard one word a letter off from what we wrote. The answer was still about attention.
 - Only the Hindi and English replies were read by someone who knows the language. The page labels every short answer as not checked by a person.
-- A typed question is matched to a language by its letters. Marathi and Hindi share letters, so typed Marathi is answered in Hindi. Spoken Marathi is not affected.
+- A typed question is matched to a language by its letters. Marathi and Hindi share letters, so for those Language Identification decides. A typed Marathi question about attention was answered in Marathi on 25 December.
 - The first full run had five failures: four calls ran past our 30 second limit and one connection did not open. All five passed when run again a few minutes later.
+
+## Language Identification, tried on 25 December 2026
+
+We send `{ "input": "<the typed question>" }` to `POST /text-lid` and read `language_code` and `script_code`. Each call took 0.5 to 1.0 seconds.
+
+| Typed | `language_code` | `script_code` | Right? |
+|---|---|---|---|
+| attention म्हणजे काय? | `mr-IN` | `Deva` | Yes |
+| या पेपरचा मुख्य निकाल काय आहे? | `mr-IN` | `Deva` | Yes |
+| attention क्या होता है? | `hi-IN` | `Deva` | Yes |
+| इस पेपर का main idea क्या है? | `hi-IN` | `Deva` | Yes |
+| attention kya hota hai? | `hi-IN` | `Latn` | Yes |
+| attention mhanje kay? | `mr-IN` | `Latn` | Yes |
+| What is attention? | `en-IN` | `Latn` | Yes |
+| Attention என்றால் என்ன? | `ta-IN` | `Taml` | Yes |
+| transformer | `ml-IN` | `Latn` | No, it is English |
+
+Because of the last row we ask it only about Devanagari, where the answer can only be Hindi or Marathi, and keep Hindi if it says anything else.
 
 ## Asking a paper, measured on 25 December 2026
 
@@ -156,7 +175,7 @@ From Sarvam's documentation, pay-as-you-go plan, read on 25 December 2026.
 
 | Limit | Value | What we do |
 |---|---|---|
-| Saaras audio length | 30 seconds a request | Recordings stop at 15 seconds |
+| Saaras audio length | 30 seconds a request | Recordings stop at 20 seconds, or when the speaker pauses for a second and a half |
 | Bulbul text length | 2,500 characters a request | Replies are a few sentences |
 | Saaras and Bulbul rate | 150 requests a minute each | 12 requests a minute for one visitor and 600 a day for the site, well below this |
 | Sarvam 105B rate | 60 requests a minute | The same cap |
@@ -195,3 +214,4 @@ Small things we noticed while integrating. Each is from one day of use.
 - The price page lists "Translate", "Translate, formal" and "Translate, colloquial". The API has `mayura:v1` and `sarvam-translate:v1` with a `mode` field. We could not tell which price goes with which model and mode. All three are the same price today, so it did not matter, but the names should match.
 - For technical text, `formal` is a poor default: it translates the field's own terms. A line in the translate docs pointing technical and classroom uses to `code-mixed` would help.
 - Speed changed a lot within an hour. The same request to Sarvam 105B took 0.4 seconds and 6 seconds, and one Saaras call took 24.
+- Language Identification read the single word "transformer" as Malayalam (`ml-IN`, `Latn`) on 25 December 2026. A confidence value in the reply would let us ignore a guess like that.

@@ -11,7 +11,7 @@ Built for the Sarvam Year-End Hackathon, 25 to 30 December 2026, in the track "L
 
 | | |
 |---|---|
-| Sarvam products | Four: Saaras (speech to text), Sarvam 105B (language model), Mayura (translation), Bulbul (text to speech) |
+| Sarvam products | Five: Saaras (speech to text), Sarvam 105B (language model), Mayura (translation), Bulbul (text to speech), Language Identification (which language a typed question is in) |
 | Indian languages | Ten: Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu. English too |
 | Live site | [pgpaper.arushk.tech](https://pgpaper.arushk.tech) |
 | Videos | [Launch film](https://youtu.be/k4UkX8iFTA0), 57 seconds. [Full walkthrough](https://youtu.be/11eHUolevkc), 2 minutes 17 seconds |
@@ -56,14 +56,14 @@ You never pick a language. Saaras works out which one you spoke, Sarvam 105B ans
 | Gujarati | ગુજરાતી | Yes | Yes | Yes |
 | Kannada | ಕನ್ನಡ | Yes | Yes | Yes |
 | Malayalam | മലയാളം | Yes | Yes | Yes |
-| Marathi | मराठी | Yes | Answered in Hindi | Yes |
+| Marathi | मराठी | Yes | Yes | Yes |
 | Odia | ଓଡ଼ିଆ | Yes | Yes | Yes |
 | Punjabi | ਪੰਜਾਬੀ | Yes | Yes | Yes |
 | Tamil | தமிழ் | Yes | Yes | Yes |
 | Telugu | తెలుగు | Yes | Yes | Yes |
 | English | | Yes | Yes | Yes |
 
-Hinglish typed in Latin letters is answered in Hinglish. Typed Marathi is answered in Hindi for now: a typed question's language is read from its letters, and the two share a script. Spoken Marathi is recognised correctly.
+Hinglish typed in Latin letters is answered in Hinglish. A typed question's language is read from its letters. Hindi and Marathi share their letters, so for those two Sarvam's Language Identification says which it is.
 
 Each of the ten was tested on 25 December with a spoken question about the paper "Attention Is All You Need". All ten were heard in the right language, answered in it and spoken back. The spoken questions were made with Bulbul, not recorded from a person, and only the Hindi and English replies were read by someone who knows the language. [SARVAM.md](SARVAM.md) has what was said and heard.
 
@@ -77,7 +77,7 @@ Needs Node 24 or later and a Sarvam API key.
                              # or localhost:3000/your-paper and upload a PDF
 
     npm run try-ask -- paper.pdf "What is attention?"    # the same, without the website
-    npm test                 # 135 tests; none of them spend Sarvam credit
+    npm test                 # 136 tests; none of them spend Sarvam credit
 
 Each question uses about one rupee of Sarvam credit, by the estimate in [SARVAM.md](SARVAM.md).
 

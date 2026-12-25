@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { chosen, fit, hinglish, lines, prompt, written } from "../lib/ask";
+import { chosen, fit, hinglish, typedIn, lines, prompt, written } from "../lib/ask";
 
 test("a paper becomes sentences with their pages, without fragments or references", () => {
   const got = lines([
@@ -69,4 +69,16 @@ test("one visitor gets twelve asks a minute", async () => {
   expect(got.filter(Boolean).length).toBe(12);
   expect(allowed(from("5.6.7.8"), 5000)).toBe(true);
   expect(allowed(from("1.2.3.4"), 5000 + 61_000)).toBe(true);
+});
+
+test("a typed question in Hindi's letters is Marathi only when Sarvam says so, and no other script asks Sarvam", async () => {
+  const says = (language: string | null) => async () => ({ language, script: "Deva" });
+  expect(await typedIn("attention म्हणजे काय?", says("mr-IN"))).toBe("mr-IN");
+  expect(await typedIn("attention क्या होता है?", says("hi-IN"))).toBe("hi-IN");
+  // A wrong guess, or no answer at all, leaves it Hindi.
+  expect(await typedIn("attention क्या होता है?", says("ml-IN"))).toBe("hi-IN");
+  expect(await typedIn("attention क्या होता है?", async () => { throw new Error("down"); })).toBe("hi-IN");
+  const never = async () => { throw new Error("should not be asked"); };
+  expect(await typedIn("Attention என்றால் என்ன?", never)).toBe("ta-IN");
+  expect(await typedIn("What is attention?", never)).toBe("en-IN");
 });

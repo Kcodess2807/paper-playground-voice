@@ -47,6 +47,16 @@ export async function listen(audio: Blob, keyterms: string[] = []) {
   return { text: r.transcript as string, language: r.language_code as string | null };
 }
 
+/**
+ * Language identification. Says which language a text is written in. It tells Marathi from Hindi, which share
+ * their letters. It is unsure of very short English: the one word "transformer" came back as Malayalam.
+ */
+export async function identify(text: string) {
+  // It answers in about half a second. A question waits for it, so it gets little time.
+  const r = await (await call("/text-lid", json({ input: text }), 4_000)).json();
+  return { language: r.language_code as string | null, script: r.script_code as string | null };
+}
+
 /** Sarvam 105B, the language model. Returns its reply as text. */
 export async function think(messages: Message[]) {
   // Reasoning is off. The token limit also covers reasoning, and with it on, a one-sentence

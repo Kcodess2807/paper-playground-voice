@@ -1,6 +1,6 @@
 import { clean } from "./read-paper.ts";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { LANGUAGES, listen, think, translate, type Language, type Message } from "./sarvam.ts";
+import { identify, LANGUAGES, listen, think, translate, type Language, type Message } from "./sarvam.ts";
 
 /** One sentence of a paper and the page it is on. */
 export type Line = { page: number; text: string; /** The same sentence in the asker's language, when they did not ask in English. Machine-made. */ translated?: string };
@@ -18,9 +18,15 @@ const NONE: Partial<Record<Language, string>> = { "en-IN": "I could not find a s
 /** Added to what is read aloud. In the other languages the page is only shown on screen. */
 const PAGE: Partial<Record<Language, (page: number) => string>> = { "en-IN": (n) => ` This is on page ${n}.`, "hi-IN": (n) => ` यह पेज ${n} पर लिखा है।` };
 const SCRIPTS: [RegExp, Language][] = [[/[\u0980-\u09FF]/, "bn-IN"], [/[\u0A00-\u0A7F]/, "pa-IN"], [/[\u0A80-\u0AFF]/, "gu-IN"], [/[\u0B00-\u0B7F]/, "od-IN"], [/[\u0B80-\u0BFF]/, "ta-IN"], [/[\u0C00-\u0C7F]/, "te-IN"], [/[\u0C80-\u0CFF]/, "kn-IN"], [/[\u0D00-\u0D7F]/, "ml-IN"], [/[\u0900-\u097F]/, "hi-IN"]];
-// ponytail: typed Marathi uses the same letters as Hindi, so it is answered in Hindi. Spoken Marathi is told apart by Saaras. Ask a model which it is if typed Marathi matters.
-/** The language of a typed question, from the letters it is written in. */
+/** The language of a typed question, from the letters it is written in. Hindi and Marathi share their letters, so this says Hindi for both. */
 export const written = (text: string): Language => SCRIPTS.find(([letters]) => letters.test(text))?.[1] ?? "en-IN";
+// ponytail: Sarvam is asked only about Devanagari, because it misreads short English. Ask it about Latin letters too if Hinglish is being missed.
+/** The language of a typed question. The letters settle it, except between Hindi and Marathi: there Sarvam says which, and Hindi stands if it does not answer. */
+export async function typedIn(text: string, ask = identify): Promise<Language> {
+  const letters = written(text);
+  if (letters !== "hi-IN") return letters;
+  return (await ask(text).then((r) => r.language, () => null)) === "mr-IN" ? "mr-IN" : "hi-IN";
+}
 /** Words Saaras is told to expect, because technical words are the likeliest to be misheard. */
 const TERMS = ["attention", "transformer", "encoder", "decoder", "embedding", "layer", "gradient", "dataset", "training", "model"];
 
@@ -61,7 +67,7 @@ export function chosen(reply: string, count: number, parts = 0) {
 /** Hears or reads a question, finds the paper's own sentences that answer it, and writes a short answer in the asker's language. */
 export async function answer(all: Line[], asked: { audio?: Blob; question?: string; parts?: string[] }): Promise<Answer> {
   const times = [Date.now()], lap = <T,>(x: T) => (times.push(Date.now()), x);
-  const heard = lap(asked.audio ? await listen(asked.audio, TERMS) : { text: (asked.question ?? "").trim(), language: written(asked.question ?? "") });
+  const heard = lap(asked.audio ? await listen(asked.audio, TERMS) : { text: (asked.question ?? "").trim(), language: await typedIn(asked.question ?? "") });
   if (!heard.text) throw new Error("No question was heard.");
   // A language Bulbul does not speak is answered in English.
   const language: Language = heard.language && heard.language in LANGUAGES ? (heard.language as Language) : "en-IN";
