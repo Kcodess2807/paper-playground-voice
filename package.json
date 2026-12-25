@@ -1,14 +1,17 @@
 {
-  "name": "paper-playground",
+  "name": "paper-playground-voice",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "npm run check-key",
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check-key": "node --env-file-if-exists=.env scripts/check-key.mjs",
+    "try-sarvam": "node --env-file=.env scripts/try-sarvam.ts"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",

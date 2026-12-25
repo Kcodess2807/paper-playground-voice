@@ -9,7 +9,7 @@ test("every number in the path is one its paper measured", () => {
 });
 
 test("every paper in the path can be read in more depth", () => {
-  for (const slug of DEEPER_PAPERS) { const d = JSON.parse(readFileSync(`papers/${slug}/deeper.json`, "utf8")), code = readFileSync(`papers/${slug}/deeper.py`, "utf8"); expect(d.prints && d.origin && d.symbols.length && d.later.length, slug).toBeTruthy(); for (const l of code.split("\n")) expect(l.length, l).toBeLessThan(96); for (const l of d.later) expect(l.quote && l.page && l.arxiv, slug).toBeTruthy(); }
+  for (const slug of DEEPER_PAPERS) { const d = JSON.parse(readFileSync(`papers/${slug}/deeper.json`, "utf8")), code = readFileSync(`papers/${slug}/deeper.py`, "utf8"); expect(d.prints && d.origin && d.symbols.length && d.later.length, slug).toBeTruthy(); for (const l of code.split(/\r?\n/)) expect(l.length, l).toBeLessThan(96); for (const l of d.later) expect(l.quote && l.page && l.arxiv, slug).toBeTruthy(); }
 });
 
 test("no paper is on two paths, and each path leads somewhere", () => {
