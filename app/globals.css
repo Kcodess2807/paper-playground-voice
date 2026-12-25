@@ -1250,12 +1250,15 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 .egg:empty { display: none; }
 
 /* Ask the paper out loud. */
-.ask > .button { justify-self: start; }
+.ask > .button { justify-self: start; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .ask .button[aria-pressed="true"] { background: none; color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--fg); }
 .ask .find { max-width: 34rem; }
 .ask .label { margin-top: 0.6rem; }
 .ask .label + p { font-size: 1.1rem; max-width: 60ch; }
 .ask audio { width: 100%; max-width: 26rem; }
+.hear { display: grid; gap: 0.5rem; justify-items: start; }
+.hear audio { width: 100%; max-width: 26rem; height: 2.75rem; }
+.hear select { font: inherit; color: inherit; background: var(--surface); border: 1.5px solid var(--faint); border-radius: 99px; padding: 0.35rem 0.8rem; margin-inline-start: 0.3rem; }
 .ask .mic { display: flex; align-items: center; gap: 0.7rem; color: var(--soft); font-variant-numeric: tabular-nums; }
 .ask meter { appearance: none; inline-size: 9rem; block-size: 0.5rem; border: 0; border-radius: 99px; background: var(--sand); }
 .ask meter::-webkit-meter-bar { block-size: 0.5rem; border: 0; border-radius: 99px; background: var(--sand); }

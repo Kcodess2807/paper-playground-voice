@@ -72,6 +72,21 @@ The ten Indian languages and English are one list, `LANGUAGES` in `lib/sarvam.ts
 
 Two limits. A language outside the list is answered in English. Language Identification is asked only about Devanagari, because it misreads very short English: the one word "transformer" came back as Malayalam.
 
+## Speed and cost
+
+A question makes up to four Sarvam calls, one after another, so each saved call or shorter trip is felt.
+
+| What | How | Effect |
+|---|---|---|
+| The server sits next to Sarvam | `vercel.json` runs the server code in Mumbai (`bom1`). It ran in Washington before, so every call crossed the world and back | Takes effect on the next deploy; not yet measured there |
+| A question asked before is not asked of Sarvam again | Typed questions are remembered by paper and wording, in the server's memory, up to 500 | The second tap of a starter question took 0.07 seconds instead of 1.6, on a laptop |
+| A reply spoken once is kept | A reply's voice link is the same all day, so the network keeps the sound and Bulbul is not called again | Set, not yet measured on the live site |
+| A step read aloud is kept | Each step and language has one fixed address, kept for a month | The same |
+| Smaller recordings | The browser records speech at 32 kbit/s | Saaras still heard a Hindi question word for word |
+| Each step is timed | `/api/ask` returns a `Server-Timing` header: hear, find, translate | Shown in the browser's network panel |
+
+What still limits the site: Sarvam 105B takes 60 requests a minute on our plan, about one new question a second for everyone together. Past that the page says many people are asking and to try again in a few seconds. The memory of past answers and the counts that limit use are each held by one server, so they need a shared store once the site runs on several.
+
 ## Where voice joins the site
 
 | Page | What voice adds | State |
@@ -91,7 +106,7 @@ An uploaded paper is read in the browser and the file itself never leaves the de
 | The key reaches the browser | It has no `NEXT_PUBLIC_` prefix and is read only in `lib/sarvam.ts`, which only server code imports | Built |
 | The key appears in a log | `call` removes it from error text | Built |
 | Someone drains the credit through our server | 20 seconds and 3 MB a request, 300 characters a typed question, 12 requests a minute for one visitor and 600 a day for the site | Built. The counts sit in one server's memory, so they need a shared store before the site is busy |
-| Someone uses our key to speak their own text | `/api/say` only speaks links that `/api/ask` signed, and a link stops working after five minutes | Built |
+| Someone uses our key to speak their own text | `/api/say` only speaks links that `/api/ask` signed, and a link stops working at the end of the next day | Built |
 | A call fails or the microphone is blocked | Every question can be typed, the reply is always shown as text, and each Sarvam call gives up after 30 seconds with a plain message | Built |
 
 ## Where the files are
@@ -110,7 +125,7 @@ An uploaded paper is read in the browser and the file itself never leaves the de
 
 ## Tests
 
-`npm test` runs 136 tests with Vitest. 127 cover the paper files, the playgrounds, the paths and the small models. One plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone. Eight cover asking a paper: splitting it into sentences, reading the model's reply so it can only quote sentences and name parts that exist, telling a typed question's language from its letters, the signed voice links and the limit on use.
+`npm test` runs 138 tests with Vitest. 127 cover the paper files, the playgrounds, the paths and the small models. One plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone. Ten cover asking a paper and hearing a step: splitting it into sentences, reading the model's reply so it can only quote sentences and name parts that exist, telling a typed question's language from its letters, the signed voice links and the limit on use.
 
 The Sarvam calls themselves are not in the test run, because they cost credit. `npm run try-sarvam` and `npm run try-ask` exercise them on demand.
 

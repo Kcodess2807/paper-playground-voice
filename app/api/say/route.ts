@@ -10,6 +10,6 @@ export async function GET(request: Request) {
   if (!allowed(request)) return new Response("Too many requests. Wait a minute.", { status: 429 });
   try {
     // The sound is passed on while Bulbul is still making it, so it starts playing in about a second.
-    return new Response(await speakStream(asked.text, asked.language), { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "private, max-age=300" } });
+    return new Response(await speakStream(asked.text, asked.language), { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=3600, s-maxage=86400" } });
   } catch (e) { console.error("Could not speak:", e); return new Response("The voice did not answer. The written reply is above.", { status: 502 }); }
 }

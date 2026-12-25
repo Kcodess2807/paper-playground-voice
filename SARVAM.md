@@ -127,6 +127,19 @@ We send `{ "input": "<the typed question>" }` to `POST /text-lid` and read `lang
 
 Because of the last row we ask it only about Devanagari, where the answer can only be Hindi or Marathi, and keep Hindi if it says anything else.
 
+## Reading a step aloud, tried on 25 December 2026
+
+`GET /api/hear` takes a paper, a step and a language. The server looks the step's words up itself, sends them to Mayura in the `code-mixed` style unless the language is English, and passes Bulbul's stream on. For one step of 137 characters, from a laptop in India:
+
+| Language | First sound after | Whole sound after | Saaras heard it back as |
+|---|---|---|---|
+| English | 0.7 s | 1.6 s | `en-IN`, word for word |
+| Hindi | 1.1 s | 2.2 s | `hi-IN` |
+| Tamil | 1.0 s | 2.1 s | `ta-IN` |
+| Marathi | 1.0 s | 2.3 s | `mr-IN` |
+
+Nobody who speaks Tamil or Marathi has checked those two. The `classic-colloquial` style used more everyday words but turned "attention" into the word for paying attention, so we kept `code-mixed`.
+
 ## Asking a paper, measured on 25 December 2026
 
 `npm run try-ask` and a browser test asked the paper "Attention Is All You Need" (15 pages, 168 sentences sent to the model).
@@ -175,7 +188,7 @@ From Sarvam's documentation, pay-as-you-go plan, read on 25 December 2026.
 
 | Limit | Value | What we do |
 |---|---|---|
-| Saaras audio length | 30 seconds a request | Recordings stop at 20 seconds, or when the speaker pauses for a second and a half |
+| Saaras audio length | 30 seconds a request | The button is held while speaking, and a recording stops at 20 seconds |
 | Bulbul text length | 2,500 characters a request | Replies are a few sentences |
 | Saaras and Bulbul rate | 150 requests a minute each | 12 requests a minute for one visitor and 600 a day for the site, well below this |
 | Sarvam 105B rate | 60 requests a minute | The same cap |
@@ -195,7 +208,6 @@ From Sarvam's documentation, pay-as-you-go plan, read on 25 December 2026.
 | Choosing one action from a fixed list | Sarvam 105B with `tools` or a `json_schema` response format, so the reply can only be a valid action |
 | Hearing technical words correctly | Saaras `keyterms`, filled from the open paper's own vocabulary |
 | Sentences that mix Hindi and English | Saaras `mode`, comparing `transcribe` with `codemix` on recorded speech |
-| Reading a section aloud | Bulbul, in pieces of up to 2,500 characters |
 
 ## Notes for the Sarvam team
 

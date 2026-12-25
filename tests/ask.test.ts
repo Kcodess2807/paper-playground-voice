@@ -1,4 +1,6 @@
 import { expect, test } from "vitest";
+import { TONGUES } from "../components/Hear";
+import { LANGUAGES } from "../lib/sarvam";
 import { chosen, fit, hinglish, typedIn, lines, prompt, written } from "../lib/ask";
 
 test("a paper becomes sentences with their pages, without fragments or references", () => {
@@ -53,11 +55,12 @@ test("a long paper is cut to what fits, and the prompt numbers sentences from 1"
   expect(prompt("What is it?", long.slice(0, 2), "hi-IN")[1].content).toContain("\n1. xxx");
 });
 
-test("a say link speaks only the text we signed, and only for five minutes", async () => {
+test("a say link speaks only the text we signed, is the same all day, and stops working after the next day", async () => {
   const { sayLink, sayRequest } = await import("../lib/ask");
   const link = new URL(sayLink("यह पेज 3 पर लिखा है।", "hi-IN", 1000), "http://x").searchParams;
   expect(sayRequest(link, 2000)).toEqual({ text: "यह पेज 3 पर लिखा है।", language: "hi-IN" });
-  expect(sayRequest(link, 1000 + 300_001)).toBeUndefined();
+  expect(sayLink("a", "hi-IN", 1000)).toBe(sayLink("a", "hi-IN", 80_000_000));
+  expect(sayRequest(link, 2 * 864e5 + 1)).toBeUndefined();
   const changed = new URLSearchParams(link); changed.set("text", "Say something else");
   expect(sayRequest(changed, 2000)).toBeUndefined();
 });
@@ -81,4 +84,20 @@ test("a typed question in Hindi's letters is Marathi only when Sarvam says so, a
   const never = async () => { throw new Error("should not be asked"); };
   expect(await typedIn("Attention என்றால் என்ன?", never)).toBe("ta-IN");
   expect(await typedIn("What is attention?", never)).toBe("en-IN");
+});
+
+test("a step can be heard in exactly the languages Bulbul speaks", () => {
+  expect(Object.keys(TONGUES).sort()).toEqual(Object.keys(LANGUAGES).sort());
+});
+
+test("a typed question asked twice of the same paper calls Sarvam once", async () => {
+  const { answer } = await import("../lib/ask");
+  let calls = 0;
+  const ai = { identify: async () => ({ language: "hi-IN", script: "Deva" }), listen: async () => ({ text: "", language: null }), think: async () => (calls++, "SENTENCES: 1\nANSWER: It maps a query to an output."), translate: async () => "x" };
+  const paper = [{ page: 3, text: "An attention function can be described as mapping a query and a set of key-value pairs to an output." }];
+  const first = await answer(paper, { question: "What is attention, exactly?" }, ai), again = await answer(paper, { question: " what is attention, exactly? " }, ai);
+  expect([calls, again.reply, again.quotes[0].page]).toEqual([1, first.reply, 3]);
+  // Another paper, or the same words spoken, is a new question.
+  await answer([{ ...paper[0], text: paper[0].text + " It has more to say here." }], { question: "What is attention, exactly?" }, ai);
+  expect(calls).toBe(2);
 });

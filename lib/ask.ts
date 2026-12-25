@@ -1,5 +1,5 @@
 import { clean } from "./read-paper.ts";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { identify, LANGUAGES, listen, think, translate, type Language, type Message } from "./sarvam.ts";
 
 /** One sentence of a paper and the page it is on. */
@@ -64,27 +64,40 @@ export function chosen(reply: string, count: number, parts = 0) {
   return { picks, said, part: named >= 0 && named < parts ? named : undefined };
 }
 
+// ponytail: answers are remembered in one server's memory, so each server learns them again. Use a shared store when the site runs on many.
+/** Answers to typed questions already asked of the same paper. Many learners tap the same starter question, and the second one costs no Sarvam call. */
+const kept = new Map<string, Answer>(), KEPT = 500;
+
 /** Hears or reads a question, finds the paper's own sentences that answer it, and writes a short answer in the asker's language. */
-export async function answer(all: Line[], asked: { audio?: Blob; question?: string; parts?: string[] }): Promise<Answer> {
+export async function answer(all: Line[], asked: { audio?: Blob; question?: string; parts?: string[] }, ai = { identify, listen, think, translate }): Promise<Answer> {
   const times = [Date.now()], lap = <T,>(x: T) => (times.push(Date.now()), x);
-  const heard = lap(asked.audio ? await listen(asked.audio, TERMS) : { text: (asked.question ?? "").trim(), language: await typedIn(asked.question ?? "") });
+  const key = asked.audio ? "" : createHash("sha256").update(JSON.stringify([(asked.question ?? "").trim().toLowerCase(), asked.parts ?? [], fit(all).map((l) => l.text)])).digest("base64");
+  const before = kept.get(key);
+  if (before) return { ...before, took: [0, 0, 0] };
+  const heard = lap(asked.audio ? await ai.listen(asked.audio, TERMS) : { text: (asked.question ?? "").trim(), language: await typedIn(asked.question ?? "", ai.identify) });
   if (!heard.text) throw new Error("No question was heard.");
   // A language Bulbul does not speak is answered in English.
   const language: Language = heard.language && heard.language in LANGUAGES ? (heard.language as Language) : "en-IN";
-  const sent = fit(all), parts = asked.parts ?? [], { picks, said, part } = chosen(lap(await think(prompt(heard.text, sent, language, parts))), sent.length, parts.length);
+  const sent = fit(all), parts = asked.parts ?? [], { picks, said, part } = chosen(lap(await ai.think(prompt(heard.text, sent, language, parts))), sent.length, parts.length);
   const found = picks.length > 0 && said.length > 0;
   // The paper is in English. For a learner who asked in another language, the sentence that answers best is also put into theirs. If that fails or is slow, it is shown without.
   // ponytail: only the first sentence, because translation costs as much per character as the voice and three would double the price of a question. Translate the others when one is tapped if learners want them.
-  const quotes = lap(await Promise.all(picks.map(async (i, k) => (found && language !== "en-IN" && k === 0 ? { ...sent[i], translated: await translate(sent[i].text, language).catch(() => undefined) } : sent[i]))));
+  const quotes = lap(await Promise.all(picks.map(async (i, k) => (found && language !== "en-IN" && k === 0 ? { ...sent[i], translated: await ai.translate(sent[i].text, language).catch(() => undefined) } : sent[i]))));
   const reply = found ? said : NONE[language] ?? (said || NONE["en-IN"]!);
   const where = found ? PAGE[language]?.(quotes[0].page) ?? "" : "";
-  return { heard, quotes: found ? quotes : [], reply, language, spoken: reply + where, took: times.slice(1).map((t, i) => (t - times[i]) / 1000), part: found ? part : undefined, through: sent.length < all.length ? sent.at(-1)?.page : undefined };
+  const made: Answer = { heard, quotes: found ? quotes : [], reply, language, spoken: reply + where, took: times.slice(1).map((t, i) => (t - times[i]) / 1000), part: found ? part : undefined, through: sent.length < all.length ? sent.at(-1)?.page : undefined };
+  // Only a whole answer is remembered: one whose translation failed should get another try.
+  if (key && found && (language === "en-IN" || quotes[0].translated)) { if (kept.size >= KEPT) kept.delete(kept.keys().next().value!); kept.set(key, made); }
+  return made;
 }
 
 const mark = (s: string) => createHmac("sha256", process.env.SARVAM_API_KEY ?? "").update(s).digest("base64url");
-/** The address that speaks one reply. It is signed, so nobody can make our key speak a text of their own, and it stops working after five minutes. */
+/**
+ * The address that speaks one reply. It is signed, so nobody can make our key speak a text of their own.
+ * It is the same address all day and stops working at the end of the next day, so a reply that was spoken once is kept and costs nothing to hear again.
+ */
 export function sayLink(text: string, language: Language, now = Date.now()) {
-  const q = new URLSearchParams({ text, language, until: String(now + 300_000) });
+  const q = new URLSearchParams({ text, language, until: String((Math.floor(now / 864e5) + 2) * 864e5) });
   return `/api/say?${q}&mark=${mark(q.toString())}`;
 }
 /** What a say link asks for, or nothing if it was changed or is too old. */

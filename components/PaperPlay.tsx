@@ -10,6 +10,7 @@ import { mark, onPath } from "../lib/path";
 import { report } from "../lib/site";
 import { pack, unpack } from "../lib/share";
 import { arxivPages } from "../lib/pdf";
+import { Hear } from "./Hear";
 import { Ask } from "./Ask";
 import { Levels } from "./Bar";
 import { Choose } from "./Bench";
@@ -121,7 +122,7 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
   const visit = (id: string, copy = 0) => { setAt(id); setShown(0); setOver(-1); setNear(copy); setMode("walk"); };
   const change = (p: Pick) => { setPick(p); setMode("change"); setAt(""); };
   useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (mode !== "walk" || (e.target as HTMLElement).closest?.("input, select, textarea")) return; const to = trip[here + ({ ArrowRight: 1, ArrowLeft: -1 }[e.key] ?? 0)]; if (to && to !== trip[here]) { e.preventDefault(); visit(to); } };
+    const key = (e: KeyboardEvent) => { if (mode !== "walk" || (e.target as HTMLElement).closest?.("input, select, textarea, audio")) return; const to = trip[here + ({ ArrowRight: 1, ArrowLeft: -1 }[e.key] ?? 0)]; if (to && to !== trip[here]) { e.preventDefault(); visit(to); } };
     addEventListener("keydown", key); return () => removeEventListener("keydown", key);
   });
   const share = async () => {
@@ -204,6 +205,7 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
           {pictures >= 0 && <div className="seen" role="group" aria-label="Recorded pictures of this part">{Array.from({ length: ACROSS }, (_, i) => <button key={i} aria-pressed={shown === i} aria-label={`Picture ${i + 1}`} onClick={() => setShown(i)} style={{ backgroundImage: `url(/seen/${play.slug}.webp)`, backgroundPosition: `${(i / (ACROSS - 1)) * 100}% ${(pictures / Math.max(1, play.seen!.rows.length - 1)) * 100}%`, backgroundSize: `${ACROSS * 100}% ${play.seen!.rows.length * 100}%` }} />)}<p>{play.seen!.note ?? (part.looks === "heads" ? "Who looks at whom, in six of its heads. Brighter is more. Tap one." : "What it really made of the picture. Tap one.")}</p></div>}
           {part.off && pick[part.off[0]] !== part.off[1] && <button className="button quiet" onClick={() => change({ ...pick, [part.off![0]]: part.off![1] })}>Take it out</button>}
           <div className="go"><button className="link" disabled={here < 1} onClick={() => visit(trip[here - 1])}>Back</button><button className="button" onClick={() => (here < trip.length - 1 ? visit(trip[here + 1]) : (setMode("change"), setAt("")))}>{here < trip.length - 1 ? "Next" : "Now change it"}</button><span>{here + 1} of {trip.length}</span></div>
+          <Hear paper={play.slug} part={explains(play, at)} />
           {here === trip.length - 1 && <details className="says recall"><summary>Check yourself</summary><p>Say what each step does, then open it to compare.</p>{trip.map((id) => { const p = whole(play, id); return <details key={id} name="recall"><summary>{p.name}</summary><p>{p.say}</p></details>; })}</details>}
           {here === trip.length - 1 && onward}
           <details className="says" key={at}><summary>What the paper calls it</summary><p><b>{part.term}</b></p>{part.quote && <blockquote>{part.quote}<cite>Page {part.page}</cite></blockquote>}{pictures >= 0 && <p>{play.seen!.from}{!play.seen!.note && " We picked six pictures that differ from each other."}{play.parts[0].shows === "cat" && " Photo: Chelsea, by Stefan van der Walt (CC0)."}</p>}{part.window && <p>Small windows are drawn larger than they are, so you can see them.</p>}</details>

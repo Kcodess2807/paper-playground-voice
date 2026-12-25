@@ -4,16 +4,15 @@ import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "rea
 type Reply = { heard: string; quotes: { page: number; text: string; translated?: string }[]; reply: string; /** Such as ta-IN, and its name, Tamil. */ language: string; named: string; through?: number; say: string };
 /** Seconds of speech in one question, and how much of a paper goes with it. The server reads about half of this much, so more would only slow the upload. */
 const LONGEST = 20, MOST = 150_000;
-// ponytail: one fixed loudness counts as talking. In a noisy room the pause is never heard, and the button or the time limit sends the question instead. Measure the room first if that happens often.
-/** How loud counts as talking, from 0 to 1, and how many milliseconds of quiet after it send the question. */
-const TALKING = 0.04, PAUSE = 1500;
+/** A press shorter than this many milliseconds is a tap, not a question. */
+const SHORTEST = 500, HOLD = "Hold the button while you speak, and let go to send.";
 /** Questions to tap, so nobody starts from an empty box. The last shows that any language works. */
 const STARTERS = ["What problem does this paper solve?", "What is the main result?", "इस पेपर का main idea क्या है?"];
 
 /** Ask the open paper a question, out loud or typed. The answer is the paper's own sentences, then a short reply spoken in the asker's language. */
 export function Ask({ pages, parts, onPart, starters = STARTERS, children }: { starters?: string[]; /** The paper's pages, or how to get them when they are first needed. */ pages: string[] | (() => Promise<string[]>); /** The parts of the 3D model beside the panel, if there is one. */ parts?: string[]; /** Told which of those parts an answer is about, or none. */ onPart?: (i?: number) => void; /** Shown under the answer. */ children?: ReactNode }) {
   const [state, setState] = useState<"idle" | "listening" | "fetching" | "thinking">("idle"), busy = state === "fetching" || state === "thinking", [got, setGot] = useState<Reply>(), [problem, setProblem] = useState(""), [typed, setTyped] = useState(""), [silent, setSilent] = useState(false), [tries, setTries] = useState(0), [mic, setMic] = useState({ level: 0, seconds: 0 });
-  const recorder = useRef<MediaRecorder>(undefined), limit = useRef(0), deaf = useRef<() => void>(undefined);
+  const recorder = useRef<MediaRecorder>(undefined), limit = useRef(0), deaf = useRef<() => void>(undefined), held = useRef(false);
   // A paper that has to be fetched is started as soon as the panel opens, so the first answer is not kept waiting for it.
   useEffect(() => { if (typeof pages === "function") pages().catch(() => {}); }, [pages]);
   useEffect(() => () => { clearTimeout(limit.current); deaf.current?.(); recorder.current?.stream.getTracks().forEach((t) => t.stop()); }, []);
@@ -38,31 +37,32 @@ export function Ask({ pages, parts, onPart, starters = STARTERS, children }: { s
     } catch { setProblem("We could not reach the server. Check your connection and try again."); }
     setState("idle");
   };
-  const listen = async () => {
-    if (state === "listening") { if (recorder.current?.state === "recording") recorder.current.stop(); return; }
-    setProblem("");
+  // The button is held while speaking and let go to send, as on a walkie-talkie, so nothing is sent by a pause or a noisy room.
+  const release = () => { held.current = false; if (recorder.current?.state === "recording") recorder.current.stop(); };
+  const press = async () => {
+    if (held.current || state !== "idle") return;
+    held.current = true; setProblem("");
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true }), rec = new MediaRecorder(stream), parts: Blob[] = [];
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true }), /* A voice needs far less than the browser's usual sound quality, and a smaller file reaches the server sooner on a slow phone. */ rec = new MediaRecorder(stream, { audioBitsPerSecond: 32_000 }), parts: Blob[] = [];
+      // The first time, the browser asks for the microphone and the finger comes up to answer it. A quick tap ends the same way.
+      if (!held.current) { stream.getTracks().forEach((t) => t.stop()); setProblem(HOLD); return; }
       rec.ondataavailable = (e) => parts.push(e.data);
-      rec.onstop = () => { clearTimeout(limit.current); deaf.current?.(); stream.getTracks().forEach((t) => t.stop()); send({ audio: new Blob(parts, { type: rec.mimeType }) }); };
+      rec.onstop = () => { clearTimeout(limit.current); deaf.current?.(); stream.getTracks().forEach((t) => t.stop()); held.current = false; if (Date.now() - began < SHORTEST) { setState("idle"); setProblem(HOLD); } else send({ audio: new Blob(parts, { type: rec.mimeType }) }); };
       const end = () => { if (rec.state === "recording") rec.stop(); }, began = Date.now();
       recorder.current = rec; rec.start(); setMic({ level: 0, seconds: 0 }); setState("listening");
       limit.current = window.setTimeout(end, LONGEST * 1000);
-      // The learner sees that they are heard, and the question goes when they stop talking. If the browser will not measure the sound, the button still sends it.
+      // The learner sees that they are heard. If the browser will not measure the sound, the question is still recorded.
       try {
         const sound = new AudioContext(), ear = sound.createAnalyser(), wave = new Uint8Array(ear.fftSize);
         sound.createMediaStreamSource(stream).connect(ear);
-        let spoke = 0;
         const tick = window.setInterval(() => {
           ear.getByteTimeDomainData(wave);
           const level = Math.sqrt(wave.reduce((sum, v) => sum + ((v - 128) / 128) ** 2, 0) / wave.length), now = Date.now();
-          if (level > TALKING) spoke = now;
           setMic({ level, seconds: Math.floor((now - began) / 1000) });
-          if (spoke && now - spoke > PAUSE) end();
         }, 100);
         deaf.current = () => { clearInterval(tick); sound.close(); deaf.current = undefined; };
-      } catch { /* No meter and no sending on a pause. */ }
-    } catch { setProblem("Your browser did not let us use the microphone. Type your question instead."); }
+      } catch { /* No meter. */ }
+    } catch { held.current = false; setProblem("Your browser did not let us use the microphone. Type your question instead."); }
   };
   // Browsers know Odia as "or".
   const lang = got?.language.slice(0, 2).replace("od", "or") ?? "en";
@@ -71,14 +71,15 @@ export function Ask({ pages, parts, onPart, starters = STARTERS, children }: { s
     <div className="ask">
       <h3>Ask this paper</h3>
       <p>Ask out loud or type, in English, Hindi, Tamil or eight more Indian languages. You get the paper&apos;s own sentences with their pages, then a short answer read aloud in your language.</p>
-      <button className="button" aria-pressed={state === "listening"} disabled={busy} onClick={listen}>{state === "listening" ? "Stop and send" : "Ask out loud"}</button>
+      <button className="button" aria-pressed={state === "listening"} disabled={busy} onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); press(); }} onPointerUp={release} onPointerCancel={release} onBlur={release} onContextMenu={(e) => e.preventDefault()}
+        onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) press(); } }} onKeyUp={(e) => { if (e.key === " " || e.key === "Enter") release(); }}>{state === "listening" ? "Let go to send" : "Hold to talk"}</button>
       {state === "listening" && <p className="mic"><meter min={0} max={0.25} value={Math.min(mic.level, 0.25)} aria-label="How loud the microphone hears you" /><span>0:{String(mic.seconds).padStart(2, "0")} of 0:{LONGEST}</span></p>}
       <form className="find" onSubmit={(e: FormEvent) => { e.preventDefault(); if (typed.trim() && state === "idle") send({ question: typed }); }}>
         <input type="text" name="question" value={typed} maxLength={300} aria-label="Type a question about this paper" placeholder="What is attention?" autoComplete="off" enterKeyHint="send" onChange={(e) => setTyped(e.target.value)} />
         <button className="button quiet" disabled={state !== "idle"}>Ask</button>
       </form>
       <div className="chips" role="group" aria-label="Questions to start with">{starters.map((q) => <button key={q} lang={/[\u0900-\u097F]/.test(q) ? "hi" : undefined} disabled={state !== "idle"} onClick={() => send({ question: q })}>{q}</button>)}</div>
-      <p role="status">{state === "listening" ? "Listening. Your question is sent when you stop talking." : state === "fetching" ? "Getting the paper from arXiv…" : state === "thinking" ? "Finding the answer in the paper…" : problem}</p>
+      <p role="status">{state === "listening" ? "Listening. Let go to send." : state === "fetching" ? "Getting the paper from arXiv…" : state === "thinking" ? "Finding the answer in the paper…" : problem}</p>
       {got && !busy && (
         <>
           <p className="label">You asked</p>

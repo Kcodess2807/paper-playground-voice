@@ -44,6 +44,7 @@ Here you open a paper, walk inside its model in 3D, change a part and see what t
 - The short spoken answer is written by the model from those sentences. It and the translation are labelled as not checked by a person.
 - If nothing in the paper answers the question, it says so.
 - On a paper's 3D page, the answer also names the part of the model it is about, and the model turns to show that part.
+- Every step of a paper's walk can be read aloud in any of the same languages. Mayura puts the step into your language and Bulbul reads it.
 
 ## Languages
 
@@ -77,7 +78,7 @@ Needs Node 24 or later and a Sarvam API key.
                              # or localhost:3000/your-paper and upload a PDF
 
     npm run try-ask -- paper.pdf "What is attention?"    # the same, without the website
-    npm test                 # 136 tests; none of them spend Sarvam credit
+    npm test                 # 138 tests; none of them spend Sarvam credit
 
 Each question uses about one rupee of Sarvam credit, by the estimate in [SARVAM.md](SARVAM.md).
 
