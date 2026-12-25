@@ -42,7 +42,7 @@ export function Ask({ pages, parts, onPart, asked, starters = STARTERS, children
     setState("idle");
   };
   // A browser without a microphone can still type.
-  const talk = useTalk((audio) => send({ audio }), state === "idle", (p) => setProblem(p === NO_MIC ? `${p} Type your question instead.` : p)), free = state === "idle" && !talk.listening;
+  const talk = useTalk((audio) => send({ audio }), state === "idle", (p) => setProblem(p === NO_MIC ? `${p} Type your question instead.` : p), "/api/ask"), free = state === "idle" && !talk.listening;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (asked && asked !== last) { last = asked; send({ question: asked.q }); } }, [asked]);
   // Browsers know Odia as "or".

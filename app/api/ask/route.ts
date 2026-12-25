@@ -7,6 +7,9 @@ const Pages = z.array(z.string().max(40_000)).min(1).max(80), Parts = z.array(z.
 const sorry = (problem: string, status: number) => Response.json({ problem }, { status });
 
 /** A learner's question about one paper, spoken or typed, with the paper's pages as the browser read them. Answers with the paper's own sentences. */
+/** Asked for when the talk button is first pressed, so the server is awake by the time the speaker lets go. */
+export const GET = () => new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+
 export async function POST(request: Request) {
   if (+(request.headers.get("content-length") ?? 0) > 3_000_000) return sorry("That is too much to send at once. Ask in under 20 seconds.", 413);
   if (!allowed(request)) return sorry("That is a lot of questions in a short time. Wait a minute and ask again.", 429);

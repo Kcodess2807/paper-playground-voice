@@ -190,6 +190,21 @@ The question before, and the answer it got, are sent with a new question so that
 
 So it changed one answer of three for the better and none for the worse. Three pairs is a small trial.
 
+## Where the time goes, measured on 25 December 2026
+
+Each call was timed three times from a laptop in India, with a two-second spoken command.
+
+| Call | Time |
+|---|---|
+| Saaras hears the command | 435 to 603 ms |
+| Sarvam 105B picks one line from a list of 80 | 205 to 247 ms |
+| Mayura puts one sentence into Hindi | 674 to 795 ms |
+| Bulbul's first sound of one sentence | 129 to 157 ms |
+
+Translating the reply is the slowest step, so the site no longer waits for it. When the reply needs translating, the server answers in two lines: what to do, as soon as Sarvam 105B has chosen, and then the reply. On the local build a Hindi "open the Transformer paper" acted after 0.93 s and its reply came at 1.62 s; "show the paths" acted at 0.66 s with the reply at 1.37 s.
+
+Three more things cut the wait. The talk button wakes the server when it is pressed, not when it is let go. While one step of a walk is being read, the next step's sound is fetched. And a paper's picture is on screen while its 3D model is being built.
+
 ## What we measured on day 1
 
 `npm run try-sarvam` sends a sentence through the full loop: Bulbul speaks it, Saaras transcribes that audio, and Sarvam 105B is asked to pick one of two actions. Run on 25 December 2026:

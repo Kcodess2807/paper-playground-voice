@@ -103,7 +103,7 @@ function Slide({ to, still, children }: { to: [number, number, number]; still: b
 type Mode = "start" | "walk" | "change" | "ask";
 const GUESSES = ["Higher", "Lower", "The same"];
 export default function PaperPlay({ play, more }: { play: Play; /** Everything else we have for this paper. */ more: Level[] }) {
-  const card = useRef<HTMLElement>(null), room = useRoom(card), device = useDevice();
+  const card = useRef<HTMLElement>(null), room = useRoom(card), device = useDevice(), [drawn, setDrawn] = useState(false);
   const [mode, setMode] = useState<Mode>("start"), [pick, setPick] = useState<Pick>(play.start), [at, setAt] = useState(""), [near, setNear] = useState(0), [copied, setCopied] = useState(""), [guessed, setGuessed] = useState<Record<string, string>>({}), [sent, setSent] = useState(false);
   const scene = useMemo(() => build(play, pick), [play, pick]), trip = stops(play, pick), here = trip.indexOf(explains(play, at || trip[0])), part = (mode === "walk" || mode === "ask") && at ? whole(play, at) : undefined;
   // Asking needs the paper's own text, which comes from arXiv to this device the first time the tab is opened.
@@ -185,8 +185,10 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
   const Tabs = <div className="modes" role="group" aria-label="What to do"><button aria-pressed={mode === "walk"} onClick={() => visit(at || trip[0])}>Look inside</button><button aria-pressed={mode === "change"} onClick={() => { setMode("change"); setAt(""); }}>Change it</button>{play.arxiv && <button aria-pressed={mode === "ask"} onClick={() => { if (mode !== "ask") setAt(""); setMode("ask"); }}>Ask it</button>}</div>;
   return (
     <main className="walk playing toy" id="main">
+      {/* The 3D model takes seconds to build on a slow phone. Its picture is in the page from the start and steps aside when the model has drawn. */}
+      {!drawn && device?.gl !== false && <img className="walk-first" src={`/cards/${play.slug}.webp`} alt="" fetchPriority="high" style={room && { left: room.x, top: room.y, width: room.w, height: room.h }} />}
       {device && (device.gl ? (
-        <><Stage shadows size={view.size} side={now3 >= 0 ? -0.78 : (play.side ?? -0.7)} tilt={now3 >= 0 ? 0.24 : (play.tilt ?? 0.4)} room={room} still={device.still} label={spoken}>
+        <><Stage shadows size={view.size} side={now3 >= 0 ? -0.78 : (play.side ?? -0.7)} tilt={now3 >= 0 ? 0.24 : (play.tilt ?? 0.4)} room={room} still={device.still} label={spoken} onDrawn={() => setDrawn(true)}>
           <Light span={Math.max(14, view.size[3] * 2)} />
           <Slide to={view.to} still={device.still}>
             <Model layout={view.layout} still={device.still} lit={false} />
@@ -216,7 +218,7 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
           {pictures >= 0 && <div className="seen" role="group" aria-label="Recorded pictures of this part">{Array.from({ length: ACROSS }, (_, i) => <button key={i} aria-pressed={shown === i} aria-label={`Picture ${i + 1}`} onClick={() => setShown(i)} style={{ backgroundImage: `url(/seen/${play.slug}.webp)`, backgroundPosition: `${(i / (ACROSS - 1)) * 100}% ${(pictures / Math.max(1, play.seen!.rows.length - 1)) * 100}%`, backgroundSize: `${ACROSS * 100}% ${play.seen!.rows.length * 100}%` }} />)}<p>{play.seen!.note ?? (part.looks === "heads" ? "Who looks at whom, in six of its heads. Brighter is more. Tap one." : "What it really made of the picture. Tap one.")}</p></div>}
           {part.off && pick[part.off[0]] !== part.off[1] && <button className="button quiet" onClick={() => change({ ...pick, [part.off![0]]: part.off![1] })}>Take it out</button>}
           <div className="go"><button className="link" disabled={here < 1} onClick={() => visit(trip[here - 1])}>Back</button><button className="button" onClick={() => (here < trip.length - 1 ? visit(trip[here + 1]) : (setMode("change"), setAt("")))}>{here < trip.length - 1 ? "Next" : "Now change it"}</button><span>{here + 1} of {trip.length}</span></div>
-          <Hear paper={play.slug} part={explains(play, at)} onward={here < trip.length - 1 ? () => visit(trip[here + 1]) : undefined} />
+          <Hear paper={play.slug} part={explains(play, at)} next={here < trip.length - 1 ? explains(play, trip[here + 1]) : undefined} onward={here < trip.length - 1 ? () => visit(trip[here + 1]) : undefined} />
           {here === trip.length - 1 && <details className="says recall"><summary>Check yourself</summary><p>Say what each step does, then open it to compare.</p>{trip.map((id) => { const p = whole(play, id); return <details key={id} name="recall"><summary>{p.name}</summary><p>{p.say}</p></details>; })}</details>}
           {here === trip.length - 1 && onward}
           <details className="says" key={at}><summary>What the paper calls it</summary><p><b>{part.term}</b></p>{part.quote && <blockquote>{part.quote}<cite>Page {part.page}</cite></blockquote>}{pictures >= 0 && <p>{play.seen!.from}{!play.seen!.note && " We picked six pictures that differ from each other."}{play.parts[0].shows === "cat" && " Photo: Chelsea, by Stefan van der Walt (CC0)."}</p>}{part.window && <p>Small windows are drawn larger than they are, so you can see them.</p>}</details>

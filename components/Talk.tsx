@@ -12,7 +12,8 @@ const HOLD = "Hold the button while you speak, and let go to send.";
  * Hold to talk. The button is held while speaking and let go to send, as on a walkie-talkie, so nothing is sent by a pause or a noisy room.
  * Gives back what to spread on the button, whether it is listening, and how loud the microphone hears.
  */
-export function useTalk(heard: (audio: Blob) => void, free: boolean, tell: (problem: string) => void) {
+const woken: Record<string, number> = {};
+export function useTalk(heard: (audio: Blob) => void, free: boolean, tell: (problem: string) => void, /** The address the recording will be sent to. It is asked for when the button goes down, so a sleeping server wakes while the speaker is still talking. */ wake?: string) {
   const [listening, setListening] = useState(false), [mic, setMic] = useState({ level: 0, seconds: 0 });
   const recorder = useRef<MediaRecorder>(undefined), limit = useRef(0), deaf = useRef<() => void>(undefined), held = useRef(false);
   useEffect(() => () => { clearTimeout(limit.current); deaf.current?.(); recorder.current?.stream.getTracks().forEach((t) => t.stop()); }, []);
@@ -21,6 +22,7 @@ export function useTalk(heard: (audio: Blob) => void, free: boolean, tell: (prob
   const press = async () => {
     if (held.current || !free || listening) return;
     held.current = true; tell("");
+    if (wake && Date.now() - (woken[wake] ?? 0) > 60_000) { woken[wake] = Date.now(); fetch(wake, { cache: "no-store" }).catch(() => {}); }
     // Whatever is being read aloud stops, so the microphone does not hear it and the speaker is not talked over.
     document.querySelectorAll("audio").forEach((a) => a.pause());
     try {

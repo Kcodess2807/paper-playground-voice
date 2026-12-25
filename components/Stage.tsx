@@ -46,13 +46,13 @@ export function useInside(box: RefObject<HTMLElement | null>) {
   return room;
 }
 /** The 3D window. Drag to look around, scroll to come closer. */
-export function Stage({ size, side, tilt, room, still, label, page, shadows, children }: { size: [number, number, number, number, number, number]; side: number; tilt: number; room?: Room; still: boolean; label: string; /** Sits inside a page that scrolls, so the wheel is left alone. */ page?: boolean; shadows?: boolean; children: ReactNode }) {
+export function Stage({ size, side, tilt, room, still, label, page, shadows, onDrawn, children }: { /** Called when the first picture of the scene is on screen. */ onDrawn?: () => void; size: [number, number, number, number, number, number]; side: number; tilt: number; room?: Room; still: boolean; label: string; /** Sits inside a page that scrolls, so the wheel is left alone. */ page?: boolean; shadows?: boolean; children: ReactNode }) {
   const turn = useRef<[number, number, number]>([0, 0, 1]), key = size.join();
   const corners = useMemo(() => { const [l, b, n, r, t, f] = key.split(",").map(Number); return [l, r].flatMap((x) => [b, t].flatMap((y) => [n, f].map((z) => new THREE.Vector3(x, y, z)))); }, [key]);
   return (
     <div className="play-scene" role="img" aria-label={label} onWheel={(e) => { if (!page) turn.current[2] = Math.min(3, Math.max(0.7, turn.current[2] * Math.exp(-e.deltaY * 0.001))); }}
       onPointerMove={(e) => { if (e.buttons === 1) { turn.current[0] = Math.max(-0.9, Math.min(0.9, turn.current[0] - e.movementX * 0.005)); turn.current[1] = Math.max(-0.5, Math.min(0.6, turn.current[1] + e.movementY * 0.004)); } }}>
-      {room && <Canvas flat shadows={shadows} dpr={[1, 1.75]} camera={{ fov: FOV, near: 0.1, far: 200 }}><Rig {...{ corners, room, side, tilt, turn, still }} />{children}</Canvas>}
+      {room && <Canvas flat shadows={shadows} dpr={[1, 1.75]} camera={{ fov: FOV, near: 0.1, far: 200 }} onCreated={() => requestAnimationFrame(() => requestAnimationFrame(() => onDrawn?.()))}><Rig {...{ corners, room, side, tilt, turn, still }} />{children}</Canvas>}
     </div>
   );
 }

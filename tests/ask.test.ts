@@ -179,6 +179,11 @@ test("what is said to the site can only open a place that is in the list, and th
   // Asking for a language is answered in that language, whatever was spoken.
   const tamil = await command(VOICE, { page: "/about" }, told(line(/menus and buttons in Tamil/), { text: "switch to Tamil", language: "en-IN" }));
   expect(tamil.act).toEqual({ tongue: "ta-IN" }); expect(tamil.language).toBe("ta-IN");
+  // What to do is told before the reply has been put into the speaker's language, so the page need not wait for it. An English reply needs no such head start.
+  const order: string[] = [], ai = told(line(/menus and buttons in Tamil/), { text: "switch to Tamil", language: "en-IN" });
+  await command(VOICE, { page: "/about" }, { ...ai, put: async (t: string, l) => { order.push("put"); return ai.put(t, l); } }, (first) => { order.push("act"); expect(first).toEqual({ heard: "switch to Tamil", act: { tongue: "ta-IN" }, language: "ta-IN" }); });
+  expect(order).toEqual(["act", "put"]);
+  await command(VOICE, { page: "/" }, told(line(/Attention Is All You Need/), { text: "open the Transformer paper", language: "en-IN" }), () => order.push("early in English")); expect(order).toHaveLength(2);
   await expect(command(VOICE, { page: "/" }, told("1", { text: " ", language: null }))).rejects.toThrow("No question was heard.");
 });
 

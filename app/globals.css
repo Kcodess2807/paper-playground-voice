@@ -579,6 +579,9 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 }
 /* The playground: a working model, and one card to change it with. */
 .play-scene { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+/* Where the model will be, before the page knows its own size: beside the text on a wide screen, above it on a tall one. */
+.walk-first { position: absolute; left: 40%; top: 96px; width: 54.5%; height: calc(100% - 152px); object-fit: contain; pointer-events: none; }
+@media (max-aspect-ratio: 105/100) { .walk-first { left: 18px; top: 68px; width: calc(100% - 36px); height: 38svh; } }
 .play-scene:active { cursor: grabbing; }
 .play-flat { position: absolute; }
 .playing .which { max-width: 32vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--faint); font-size: 0.95rem; }

@@ -90,7 +90,7 @@ const numbers = (s: string) => (s.match(/\d+(?:\.\d+)?/g) ?? []).sort().join(" "
 
 /** Hears what someone said to the site, chooses the one thing it can do for them, and says it back in their language. */
 /** What was said, or the same thing typed: a misheard command can be corrected by hand, and nobody has to speak to use the site this way. Typed words skip the listening model, and their language is told from their letters. */
-export async function command(said: Blob | string, here: Here, ai = { listen, think, put }) {
+export async function command(said: Blob | string, here: Here, ai = { listen, think, put }, /** Told what to do before the reply has been put into the speaker's language, which is the slowest step. */ early?: (first: { heard: string; act: Act; language: Language }) => void) {
   const heard = typeof said === "string" ? { text: said, language: written(said) as string | null } : await ai.listen(said, NAMES);
   if (!heard.text?.trim()) throw new Error("No question was heard.");
   const list = can(here), open = PLAYS.find((p) => here.page.replace(/\/$/, "") === `/play/${p.slug}`);
@@ -101,6 +101,7 @@ export async function command(said: Blob | string, here: Here, ai = { listen, th
   // The paper's own answer and its own language reply to a question, so nothing is said here.
   if (did?.act.ask) return { heard: heard.text, act: { ask: heard.text }, reply: "", language: spoke };
   const english = did?.reply ?? NOTHING;
+  if (spoke !== "en-IN") early?.({ heard: heard.text, act: did?.act ?? {}, language: spoke });
   // ponytail: a translation that drops or changes a number, or spells it out in words, is not used and the reply is said in English. Have the numbers read by rule in each language if English replies turn out to be common.
   const reply = await ai.put(english, spoke).then((t) => (numbers(t) === numbers(english) ? t : english), () => english), language: Language = reply === english ? "en-IN" : spoke;
   return { heard: heard.text, act: did?.act ?? {}, reply, language, say: sayLink(reply, language) };
