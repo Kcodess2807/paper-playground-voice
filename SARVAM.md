@@ -190,6 +190,12 @@ The question before, and the answer it got, are sent with a new question so that
 
 So it changed one answer of three for the better and none for the worse. Three pairs is a small trial.
 
+## How often the right line is chosen, tried on 25 December 2026
+
+26 typed commands, each sent three times to Sarvam 105B with the real list of about 100 lines: 73 of 78 chose the right line. The five misses were "show the paths" and "show me the learning paths" opening the list of all papers (four times), and "switch to Hindi" opening a path (once). The same command can be right on one try and wrong on the next, with the temperature at 0.
+
+Two things came out of the trial. "Open the GPT-3 paper" opened the wrong paper every time, because "GPT-3" is nowhere in the title "Language Models are Few-Shot Learners"; each paper's line now carries its short name, and it opens the right one. And the model sometimes copies only part of a line, or gives it the wrong number; if the words it copied are a run of exactly one line, that line is taken.
+
 ## Where the time goes, measured on 25 December 2026
 
 Each call was timed three times from a laptop in India, with a two-second spoken command.

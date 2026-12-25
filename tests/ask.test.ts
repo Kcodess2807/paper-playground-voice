@@ -159,7 +159,10 @@ test("what is said to the site can only open a place that is in the list, and th
   const list = can({ page: "/" });
   for (const go of ["/papers", "/path", "/your-paper", "/about", ...PLAYS.map((p) => `/play/${p.slug}`), ...PATHS.map((w) => `/path/${w.slug}`)]) expect(list.some((c) => c.act.go === go), go).toBe(true);
   // Away from a paper there is nothing to step through, set or ask.
-  expect(list.every((c) => c.act.go || c.act.tongue || /^Help/.test(c.say))).toBe(true);
+  expect(list.every((c) => c.act.go || c.act.tongue || /^(Help|Namaste)/.test(c.say))).toBe(true);
+  // A greeting is answered by naming the four models, and does nothing else.
+  const hello = await command("namaste", { page: "/" }, told(line(/Namaste:/)));
+  expect(hello.act).toEqual({}); for (const model of ["Saaras", "Sarvam 105B", "Mayura", "Bulbul"]) expect(hello.reply).toContain(model);
 
   // The same thing typed is not sent to the listening model, and its language is told from its letters.
   const deaf = { ...told(line(/Attention Is All You Need/)), listen: async () => { throw new Error("typed words were sent to be heard"); } };
@@ -174,6 +177,8 @@ test("what is said to the site can only open a place that is in the list, and th
   // A number that is not in the list, an address, or words in place of a number: nothing happens, and the speaker is told what they can say.
   for (const reply of ["0", "9999", "https://example.com", "Open /admin"]) { const none = await command(VOICE, { page: "/" }, told(reply)); expect(none.act, reply).toEqual({}); expect(none.reply).toContain("You can say"); }
   // The model copies the line beside its number. When the two disagree, the copied line is the one meant.
+  // Part of one line, under the wrong number, is still that line. A paper is listed with its model's short name, since that is what people say.
+  const gpt = list.findIndex((c) => c.act.go === "/play/gpt-3"); expect(list[gpt].say).toContain("known as gpt-3"); expect(picked(`2. ${list[gpt].say.split('" ')[1]}`, list)).toBe(gpt);
   expect(picked("2", list)).toBe(1); expect(picked(`7. ${list[4].say}`, list)).toBe(4); expect(picked(`${list[4].say}`, list)).toBe(4); expect(picked("9999", list)).toBe(-1); expect(picked("3. Delete everything", list)).toBe(-1); expect(picked("3. पाथ: the paths", list)).toBe(2);
 
   // Asking for a language is answered in that language, whatever was spoken.

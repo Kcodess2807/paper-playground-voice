@@ -13,6 +13,9 @@ type Can = { /** As the model reads it. */ say: string; act: Act; /** Said back 
 
 const PAGES = [["/", "the home page"], ["/papers", "all papers: the library of every paper, as a list and on a globe"], ["/path", "the paths: reading orders for beginners"], ["/your-paper", "your own paper: search for any paper or upload a PDF to study"], ["/glossary", "the glossary of terms"], ["/about", "the about page: who built this and how sure each number is"]];
 
+/** A small surprise: greet the site, or ask what it is made of, and it names the four models it runs on, in the speaker's language. */
+const NAMASTE: Can = { say: "Namaste: a greeting or thanks, such as hello, hi, namaste or thank you, or asking who made this site or which AI models it runs on", act: {}, reply: "Namaste. Four Sarvam models are working for you here. Saaras hears you. Sarvam 105B chooses what to do. Mayura puts the reply into your language. Bulbul speaks it. This site was built for the Sarvam Year-End Hackathon." };
+
 /**
  * Everything a voice can do from where the speaker is. The model only chooses a line of this list by its number,
  * so whatever is said, nothing else can happen and no address or setting comes from the model.
@@ -22,12 +25,13 @@ export function can(here: Here): Can[] {
   const help = (where: string, say: string): Can => ({ say: "Help: tell me where I am and what I can say here", act: {}, reply: `${where} You can say: ${say}.` });
   const places: Can[] = [
     ...PAGES.map(([go, name]) => ({ say: `Open ${name}`, act: { go }, reply: `Opening ${name.split(":")[0]}.` })),
-    ...PLAYS.map((p) => ({ say: `Open the paper "${p.title}" (${p.year}): ${p.plain}`, act: { go: `/play/${p.slug}` }, reply: `Opening ${p.title}: ${p.plain}.` })),
+    // A paper is asked for by its model's name far more often than by its title, and "GPT-3" is nowhere in "Language Models are Few-Shot Learners". The short name goes in the line.
+    ...PLAYS.map((p) => ({ say: `Open the paper "${p.title}" (${p.year}${bare(p.title).includes(bare(p.slug)) ? "" : `, known as ${p.slug}`}): ${p.plain}`, act: { go: `/play/${p.slug}` }, reply: `Opening ${p.title}: ${p.plain}.` })),
     ...PATHS.map((w) => ({ say: `Open the path "${w.title}"`, act: { go: `/path/${w.slug}` }, reply: `Opening the path: ${w.title}.` })),
     ...(Object.keys(LANGUAGES) as Language[]).map((code) => ({ say: `Show the site's menus and buttons in ${LANGUAGES[code]}`, act: { tongue: code }, reply: `Menus and buttons are now in ${LANGUAGES[code]}. The papers stay in English.` })),
   ];
   const play = PLAYS.find((p) => here.page.replace(/\/$/, "") === `/play/${p.slug}`);
-  if (!play) return [...places, help(`You are on ${PAGES.find(([go]) => go === (here.page.replace(/\/$/, "") || "/"))?.[1].split(":")[0] ?? "Paper Playground"}.`, "open the Transformer paper, show the paths, or switch to Hindi")];
+  if (!play) return [...places, NAMASTE, help(`You are on ${PAGES.find(([go]) => go === (here.page.replace(/\/$/, "") || "/"))?.[1].split(":")[0] ?? "Paper Playground"}.`, "open the Transformer paper, show the paths, or switch to Hindi")];
   // What this paper's page can do comes first in the list: it is what someone looking at it most often means.
   const all: Can[] = [];
 
@@ -58,7 +62,7 @@ export function can(here: Here): Can[] {
   }
   if (play.knobs.some((k) => pick[k.key] !== play.start[k.key])) all.push({ say: "Undo every change and go back to the paper's own design", act: { pick: play.start }, reply: `Back to the paper's own design. ${main.name}: ${base.values[main.key]} ${main.unit}.` });
   if (play.arxiv) all.push({ say: "Answer a question about this paper, or explain something in it", act: { ask: "?" } });
-  return [...all, ...places];
+  return [...all, ...places, NAMASTE];
 }
 
 export function order(heard: string, list: Can[], open?: string): Message[] {
@@ -78,7 +82,11 @@ const bare = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " "
 export function picked(reply: string, list: { say: string }[]) {
   const [, number, words] = /^\D*?(\d+)?[\s.:)-]*(.*)$/.exec(reply.trim().split("\n")[0]) ?? [], n = +(number ?? 0);
   const copy = bare(words ?? ""), numbered = n >= 1 && n <= list.length ? n - 1 : -1, exact = list.findIndex((c) => bare(c.say) === copy);
-  if (!copy || exact >= 0 || numbered < 0) return copy ? exact : numbered;
+  if (!copy || exact >= 0) return copy ? exact : numbered;
+  // The model sometimes copies only part of a line, or gives it the wrong number. If its words are a run of exactly one line, that is the line.
+  const within = copy.split(" ").length > 2 ? list.flatMap((c, i) => (bare(c.say).includes(copy) ? [i] : [])) : [];
+  if (within.length === 1) return within[0];
+  if (numbered < 0) return -1;
   const said = copy.split(" "), line = bare(list[numbered].say).split(" ");
   return said.length > 1 && said.filter((w) => line.includes(w)).length * 2 >= said.length ? numbered : -1;
 }

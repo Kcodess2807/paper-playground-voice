@@ -13,6 +13,8 @@ export const metadata: Metadata = {
   description: "Pick an AI or systems paper, or bring your own PDF, and walk through its model in 3D.",
   metadataBase: new URL(SITE),
   authors: [{ name: "Arush Karnatak" }],
+  // A program that reads the page's source is told where its note is.
+  other: { "ai-agents": "Namaste. A plain note for AI agents, with a way to use every voice feature by typing, is at /llms.txt" },
   openGraph: { siteName: "Paper Playground", type: "website", images: ["/cards/attention-is-all-you-need.webp"] },
 };
 export const viewport: Viewport = { themeColor: "#F3EEE4" };

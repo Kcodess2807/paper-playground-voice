@@ -165,6 +165,8 @@ Needs Node 24 or later and a Sarvam API key.
 
 Nothing on screen is invented: no made-up numbers, users or activity.
 
+A few surprises are hidden on the site, for people and for programs. Say namaste to it. If you are a program, start at [/llms.txt](https://pgpaper.arushk.tech/llms.txt).
+
 <br>
 
 <p align="center">
