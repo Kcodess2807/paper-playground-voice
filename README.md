@@ -1,22 +1,47 @@
 <!-- You read the source. नमस्ते. This was built for the Sarvam Year-End Hackathon, December 2026. Now open the site and type "sarvam". -->
-# Paper Playground Voice
+<h1 align="center">Paper Playground Voice</h1>
 
-Ask a research paper a question out loud, in any of ten Indian languages or English, and hear the answer in your language with the paper's own words beside it.
+<p align="center">
+  <b>Open an AI research paper, walk inside its model in 3D, and ask it anything out loud<br>in Hindi, Tamil, Bengali or eight more languages. It answers with the paper's own sentences.</b>
+</p>
 
-![You ask out loud. Saaras hears the question. Sarvam 105B finds the sentence the authors wrote. Mayura puts that sentence into your language. Bulbul says the answer back.](docs/flow.svg)
+<p align="center">
+  <a href="https://pgpaper.arushk.tech"><b>Open the live site</b></a> ·
+  <a href="https://youtu.be/k4UkX8iFTA0">Launch film, 57 s</a> ·
+  <a href="https://youtu.be/11eHUolevkc">Full walkthrough, 2 min 17 s</a>
+</p>
 
-**Live:** [pgpaper.arushk.tech](https://pgpaper.arushk.tech)
+<p align="center">
+  <img alt="6 Sarvam products" src="https://img.shields.io/badge/Sarvam_products-6-1B1A18?style=flat-square">
+  <img alt="10 Indian languages" src="https://img.shields.io/badge/Indian_languages-10-1B1A18?style=flat-square">
+  <img alt="56 papers to walk through" src="https://img.shields.io/badge/papers_to_walk_through-56-1B1A18?style=flat-square">
+  <img alt="581 papers on the map" src="https://img.shields.io/badge/papers_on_the_map-581-1B1A18?style=flat-square">
+  <img alt="157 tests" src="https://img.shields.io/badge/tests-157-1B1A18?style=flat-square">
+</p>
+
+![The paper "Attention Is All You Need" open as a 3D model. On the left, a question typed in Hindi, the two sentences from page 3 of the paper that answer it, one of them also in Hindi, and a short answer in Hindi.](docs/screen-ask.jpg)
+
+<p align="center"><sub>A real screen. The question was asked in Hindi. The quoted sentences are the authors' own, from page 3, and the model has turned to the part the answer is about.</sub></p>
 
 Built for the Sarvam Year-End Hackathon, 25 to 30 December 2026, in the track "Learn a new skill".
 
-| | |
-|---|---|
-| Sarvam products | Six: Saaras (speech to text), Sarvam 105B (language model), Token Factory (the service Sarvam 105B is called through), Mayura (translation), Bulbul (text to speech), Language Identification (which language a typed question is in) |
-| Indian languages | Ten: Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu. English too |
-| Live site | [pgpaper.arushk.tech](https://pgpaper.arushk.tech) |
-| Videos | [Launch film](https://youtu.be/k4UkX8iFTA0), 57 seconds. [Full walkthrough](https://youtu.be/11eHUolevkc), 2 minutes 17 seconds |
+<br>
 
-## Watch
+## Try it in one minute
+
+Nothing to install. Open [pgpaper.arushk.tech](https://pgpaper.arushk.tech) on a phone or a laptop and allow the microphone.
+
+1. Hold **Talk to the site** and say "Open the Transformer paper". Say it in Hindi if you like: "ट्रांसफॉर्मर वाला पेपर खोलो".
+2. Say "Walk me through this paper". Every step is shown on the 3D model and read aloud.
+3. Say "Use only one head". The model is rebuilt, and you hear what the paper measured for that design.
+4. Say "Why do they use many heads?" The paper answers with its own sentences and their page.
+5. Say "Switch to Tamil". The menus and buttons change.
+
+No microphone? Tap the button once, choose "Type it instead", and type the same things. Every button also works without the voice.
+
+<br>
+
+## Watch it
 
 <table>
   <tr>
@@ -24,92 +49,124 @@ Built for the Sarvam Year-End Hackathon, 25 to 30 December 2026, in the track "L
     <td width="50%"><a href="https://youtu.be/11eHUolevkc"><img src="docs/video-tour.jpg" alt="Play the full walkthrough on YouTube, 2 minutes 17 seconds. The frame shows the Transformer as a 3D model with its parts labelled."></a></td>
   </tr>
   <tr>
-    <td valign="top"><b><a href="https://youtu.be/k4UkX8iFTA0">Launch film</a></b><br>The problem, and the idea: a student asks a paper a question in Hindi and hears the answer back.</td>
-    <td valign="top"><b><a href="https://youtu.be/11eHUolevkc">Full walkthrough</a></b><br>The real site in a real browser: the library of 581 papers, a 3D model walked and changed, then questions in Hindi and Tamil, with each Sarvam model named as it works.</td>
+    <td valign="top"><b><a href="https://youtu.be/k4UkX8iFTA0">Launch film</a></b>, 57 seconds. The problem and the idea.</td>
+    <td valign="top"><b><a href="https://youtu.be/11eHUolevkc">Full walkthrough</a></b>, 2 minutes 17 seconds. The real site, with each Sarvam model named as it works.</td>
   </tr>
 </table>
 
-## Why
+<br>
 
-Research papers are how new ideas in AI are shared, and most people cannot read them. The writing is dense, it is in formal English, and a beginner who gets stuck has nobody to ask.
+## The resolution: "This year I will understand how AI works"
 
-Here you open a paper, walk inside its model in 3D, change a part and see what the paper measured. And when you are stuck, you ask it, in your own language.
+Research papers are where new ideas in AI are written down, and most people cannot read them. The writing is dense, it is in formal English, and a beginner who gets stuck has nobody to ask.
 
-## How an answer is made
+So the skill to learn is reading a paper, and the site is built for someone starting from nothing:
 
-![The browser sends the question and the paper's text to our server. The server asks Saaras, Sarvam 105B, Mayura and Bulbul, and holds the API key.](docs/architecture.svg)
+- **See it.** 56 landmark papers, each as a 3D model you walk through step by step.
+- **Change it.** Pick a different design and see the result the paper itself measured, with the table and page it came from.
+- **Ask it.** When you are stuck, ask in your own language. You get the authors' sentences first, then a short spoken answer.
+- **Follow a path.** "Understand ChatGPT in six papers" puts them in order, with a guess to make before each one.
+- **Bring your own.** Search for any paper or upload a PDF, and ask it questions the same way.
 
-- The quoted sentences are the authors' own. Sarvam 105B only returns sentence numbers, and the server looks them up in the paper.
-- If you did not ask in English, the sentence that answers best is also shown in your language. Mayura translates it and leaves words such as attention and query in English, the way students say them.
-- The short spoken answer is written by the model from those sentences. It and the translation are labelled as not checked by a person.
-- If nothing in the paper answers the question, it says so.
-- A follow-up is understood. After "How many layers does the encoder have?", asking "And the decoder?" is answered about the decoder's layers. The question before goes along only to make the new one clear; the answer still comes from the paper's sentences.
-- On a paper's 3D page, the answer also names the part of the model it is about, and the model turns to show that part.
-- Every step of a paper's walk can be read aloud in any of the same languages. Mayura puts the step into your language and Bulbul reads it. "Read every step from here" keeps going: when one step has been heard, the next is shown and read.
-- The site's own menus, buttons and headings can be shown in any of the ten languages. Sarvam 105B put those words into each language once, and the result is kept in the repository. A visitor is offered the language their browser is set to, or else the one most spoken in their state, and nothing changes until they choose it. The papers themselves stay in English and are read aloud.
+<br>
 
-## Languages
+## Sarvam is the whole conversation, not one call
 
-You never pick a language. Saaras works out which one you spoke, Sarvam 105B answers in it, Mayura puts the paper's sentence into it, and Bulbul reads the answer aloud in it.
+Six Sarvam products, and every spoken or typed exchange runs through several of them.
 
-| Language | In its own script | Ask out loud | Type | Spoken reply |
-|---|---|---|---|---|
-| Hindi | हिन्दी | Yes | Yes | Yes |
-| Bengali | বাংলা | Yes | Yes | Yes |
-| Gujarati | ગુજરાતી | Yes | Yes | Yes |
-| Kannada | ಕನ್ನಡ | Yes | Yes | Yes |
-| Malayalam | മലയാളം | Yes | Yes | Yes |
-| Marathi | मराठी | Yes | Yes | Yes |
-| Odia | ଓଡ଼ିଆ | Yes | Yes | Yes |
-| Punjabi | ਪੰਜਾਬੀ | Yes | Yes | Yes |
-| Tamil | தமிழ் | Yes | Yes | Yes |
-| Telugu | తెలుగు | Yes | Yes | Yes |
-| English | | Yes | Yes | Yes |
+![You ask out loud. Saaras hears the question. Sarvam 105B finds the sentence the authors wrote. Mayura puts that sentence into your language. Bulbul says the answer back.](docs/flow.svg)
 
-Hinglish typed in Latin letters is answered in Hinglish. A typed question's language is read from its letters. Hindi and Marathi share their letters, so for those two Sarvam's Language Identification says which it is.
+| What you do | What runs, in order |
+|---|---|
+| Say a command on any page | Saaras hears it → Sarvam 105B picks the action → Mayura puts the reply into your language → Bulbul says it |
+| Ask a paper out loud | Saaras → Sarvam 105B finds the sentences that answer → Mayura translates the best one → Bulbul reads the answer |
+| Type a question | Language Identification tells Hindi from Marathi → Sarvam 105B → Mayura → Bulbul |
+| Hear a step of a walk | Mayura puts the step into your language → Bulbul reads it |
+| Read the menus in your language | Sarvam 105B put every label into ten languages once; the result is kept in this repository |
 
-Each of the ten was tested on 25 December with a spoken question about the paper "Attention Is All You Need". All ten were heard in the right language, answered in it and spoken back. The spoken questions were made with Bulbul, not recorded from a person, and only the Hindi and English replies were read by someone who knows the language. [SARVAM.md](SARVAM.md) has what was said and heard.
+Sarvam 105B is called through Token Factory. Without Sarvam the 3D models still open, but the site cannot hear, answer, translate or speak.
+
+**Ten Indian languages, each heard, answered and spoken:** हिन्दी, বাংলা, ગુજરાતી, ಕನ್ನಡ, മലയാളം, मराठी, ଓଡ଼ିଆ, ਪੰਜਾਬੀ, தமிழ், తెలుగు. English too, and Hinglish typed in Latin letters is answered in Hinglish. You never pick a language: Saaras works out which one you spoke.
+
+**How fast.** On the live site on 25 December, a spoken English command was acted on in 0.7 seconds and a Hindi one in 1.3, each measured once. Per call from our laptop: Saaras about 0.5 s, Sarvam 105B about 0.2 s, Mayura about 0.7 s, Bulbul's first sound about 0.15 s.
+
+[SARVAM.md](SARVAM.md) has the exact fields each call sends, every trial we ran, what a question costs (about one rupee), and notes for the Sarvam team.
+
+<br>
+
+## What is new here
+
+We looked for other sites that do these things and found none. If you know one, tell us.
+
+| | What we found elsewhere | Here |
+|---|---|---|
+| The model | A diagram, or a chat about the PDF | A 3D model you walk through, for 56 papers |
+| Changing a part | Not possible, or a toy model's output | The paper's own measured number for that design, with its table and page |
+| Answers | Written by a model, hard to check | The authors' sentences first, with the page; the model only picks which sentences |
+| Voice | Reads text aloud | Drives the site: opens papers, moves through a walk, changes the model, switches language |
+| Language | English | Ask and hear in ten Indian languages; menus in all ten |
+
+Sarvam 105B never writes an address, a setting or a quote. For a command it is shown a numbered list of what can be done from where you are and picks one line. For a question it returns sentence numbers, and the server looks those sentences up in the paper. So it cannot send you somewhere that does not exist or put words in the authors' mouths.
+
+<br>
 
 ## Talk to the site
 
-Every page has one button, "Talk to the site". Hold it, speak in any of the same languages, and let go.
-
 | You say | What happens |
 |---|---|
-| "Open the Transformer paper", "ट्रांसफॉर्मर वाला पेपर खोलो" | The paper opens, and the site says so in the language you spoke |
+| "Open the Transformer paper" | The paper opens, and the site says so in the language you spoke |
 | "Show the path to understand ChatGPT" | The reading order of six papers opens |
 | "Next step", "go back", "read it again" | The 3D model moves to that step, and the step is read aloud |
 | "Walk me through this paper" | Every step is shown and read aloud, one after another, until you close it |
-| "Where am I? What can I say?" | The site names the paper and the step you are at, and a few things you can say from there |
-| Misheard, or you would rather not speak | Open "Not what you said? Correct it" under the reply, fix the words or type a new command, and send it. Typed words skip the listening model |
-| "Use only one head" | The model is rebuilt with one head, and you hear the paper's own measured result for that design |
-| "Why do they use many heads?" | The question goes to the open paper, which answers with its own sentences |
+| "Use only one head" | The model is rebuilt, and you hear the paper's measured result for that design |
+| "Why do they use many heads?" then "And the decoder?" | The open paper answers, and the follow-up is understood |
+| "Where am I? What can I say?" | The site names the paper and the step, and a few things you can say from there |
 | "Switch to Bengali" | Menus and buttons change to Bengali |
+| Misheard | Open "Not what you said? Correct it" under the reply, fix the words and send |
 
-Sarvam 105B never writes an address or a setting. It is shown a numbered list of what can be done from where you are, and it picks one line. Anything else you say does nothing, and the site tells you what you can say. Every button still works without the voice.
+<br>
 
-## Try it
+## How it is built
+
+![The browser sends the question and the paper's text to our server. The server asks Saaras, Sarvam 105B, Mayura and Bulbul, and holds the API key.](docs/architecture.svg)
+
+    browser ──→ our server (Mumbai) ──→ Saaras ──→ Sarvam 105B ──→ Mayura ──→ Bulbul ──→ browser
+       │              │
+       │              └─ holds the API key; the browser never sees it
+       └─ 3D models, walks and settings run on your device
+
+- Next.js, React, TypeScript and three.js. Each paper is one checked file: `papers/<name>/play.json`.
+- A script downloads each paper's PDF and checks every quote and number in that file against the stated page.
+- 157 tests, none of which spend Sarvam credit. The build fails if an API key is in any file git could commit.
+
+[ARCHITECTURE.md](ARCHITECTURE.md) follows one request step by step.
+
+<br>
+
+## Run it yourself
 
 Needs Node 24 or later and a Sarvam API key.
 
     npm install
     cp .env.example .env     # then paste your key into .env
-    npm run dev              # open localhost:3000 and choose "Ask a paper out loud",
-                             # or localhost:3000/your-paper and upload a PDF
+    npm run dev              # open localhost:3000
+    npm test                 # 157 tests
 
-    npm run try-ask -- paper.pdf "What is attention?"    # the same, without the website
-    npm test                 # 157 tests; none of them spend Sarvam credit
+    npm run try-ask -- paper.pdf "What is attention?"    # ask a PDF from the terminal
 
-Each question uses about one rupee of Sarvam credit, by the estimate in [SARVAM.md](SARVAM.md).
+<br>
 
-## More
+## What it does not do yet
 
-- [ARCHITECTURE.md](ARCHITECTURE.md): each step of a request, where the files are, and how the key is kept safe.
-- [SARVAM.md](SARVAM.md): the exact fields each Sarvam call sends, what we measured, what it costs, and notes for the Sarvam team.
+- No expert has reviewed our explanations of the papers. Every paper page says so, and has a link to report a mistake.
+- The ten languages were tested with questions spoken by Bulbul, not by people, and only the Hindi and English replies were read by someone who knows the language.
+- The papers' own text stays in English. It is read aloud and answered in your language, not rewritten.
+- Short answers, translations and menu labels are written by Sarvam's models and are labelled as not checked by a person.
 
-## Rules the entry keeps
+Nothing on screen is invented: no made-up numbers, users or activity.
 
-- Every answer shows where it came from: the paper's page, or the paper's own table.
-- Machine-written explanations, answers and translations that no person has checked are labelled as such.
-- Nothing on screen is invented: no made-up numbers, users or activity.
-- The API key is read only on the server, and the build fails if a key is in any file git could commit.
+<br>
+
+<p align="center">
+  <a href="https://pgpaper.arushk.tech">Live site</a> · <a href="SARVAM.md">Sarvam notes</a> · <a href="ARCHITECTURE.md">Architecture</a> · <a href="https://youtu.be/k4UkX8iFTA0">Launch film</a> · <a href="https://youtu.be/11eHUolevkc">Walkthrough</a>
+</p>
