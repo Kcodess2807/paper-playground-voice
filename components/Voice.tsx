@@ -49,7 +49,7 @@ export function Voice() {
           {!talk.listening && !busy && <button className="link" onClick={() => { setGot(undefined); setProblem(""); }}>Close</button>}
         </div>
       )}
-      <button className="button" disabled={busy} {...talk.hold}>{talk.listening ? "Let go to send" : "Talk to the site"}</button>
+      <button className="button" disabled={busy} aria-label={talk.listening ? undefined : "Talk to the site"} {...talk.hold}>{talk.listening ? "Let go to send" : <>{/* A phone has room for one word: in Malayalam the whole label is three quarters of the screen. */}<span className="wide">Talk to the site</span><span className="narrow">Talk</span></>}</button>
     </aside>
   );
 }
