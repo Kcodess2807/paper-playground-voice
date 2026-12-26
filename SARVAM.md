@@ -239,6 +239,16 @@ Eight questions about papers were said aloud by Bulbul, not by people, holding 1
 
 The site now sends a question to Dictate with the names the paper uses more than once. What it does not show: real voices, accents, noise, or a phone's microphone.
 
+## A one-minute explanation, tried on 26 December 2026
+
+Twenty seconds was too short to explain a model with eight steps. Sarvam's limit is on the clip, not on us: a 28 second clip was heard by both Dictate and Saaras in about a second, and clips of 45 and 56 seconds were refused by both with status 400 ("Audio is longer than the 30 s limit for a clip").
+
+So the browser records a long explanation as pieces (`components/Talk.tsx`). After 20 seconds it waits for a pause, three tenths of a second of quiet, and starts a new piece there, so no word is cut in two. If the speaker never pauses, the cut falls at 27 seconds. The next piece starts before the last one closes. The server sends every piece to Dictate at the same time and joins the text in order (`together` in `lib/back.ts`).
+
+Tried in a real browser with a 56 second explanation spoken by Bulbul as the microphone: three pieces were sent, every one of the 153 words came back in order, all 8 steps were marked covered, and the result was on screen 10 seconds after the button was let go. A first try, which cut at any tenth of a second of quiet, split "the sentence is complete" between two pieces and Dictate wrote "the sentence. Since is complete"; that is why a cut now waits for a longer pause.
+
+What it does not show: a person's voice, a noisy room where there is no quiet to cut at, or a phone.
+
 ## How often the right line is chosen, tried on 25 December 2026
 
 26 typed commands, each sent three times to Sarvam 105B with the real list of about 100 lines: 73 of 78 chose the right line. The five misses were "show the paths" and "show me the learning paths" opening the list of all papers (four times), and "switch to Hindi" opening a path (once). The same command can be right on one try and wrong on the next, with the temperature at 0.
@@ -293,7 +303,7 @@ From Sarvam's documentation, pay-as-you-go plan, read on 25 December 2026.
 
 | Limit | Value | What we do |
 |---|---|---|
-| Saaras audio length | 30 seconds a request | The button is held while speaking, and a recording stops at 20 seconds |
+| Dictate and Saaras audio length | 30 seconds a clip | The button is held while speaking. A question or a command stops at 20 seconds. An explanation may run for a minute: the browser cuts it into pieces of under 30 seconds, and the pieces are heard at the same time and joined (see below) |
 | Bulbul text length | 2,500 characters a request | Replies are a few sentences |
 | Saaras and Bulbul rate | 150 requests a minute each | 12 requests a minute for one visitor and 600 a day for the site, well below this |
 | Sarvam 105B rate | 60 requests a minute | The same cap |

@@ -47,3 +47,13 @@ test("Prism marks the steps it is sure of, and Sarvam 105B is asked only when it
   expect(await mark("T", parts, "x", { decide: down, think: async () => "1 no\n2 yes\n3 yes" })).toEqual([1, 2]);
   await expect(mark("T", parts, "x", { decide: down, think: down })).rejects.toThrow("down");
 });
+
+test("a long explanation comes in pieces, which are joined in the order they were said", async () => {
+  const said: string[] = [], pieces = ["First the words become numbers.", "", "Then every word looks at the others."].map((t) => new Blob([t]));
+  const hear = { ...ai("1 yes"), listen: async (clip: Blob) => { const text = await clip.text(); if (text.startsWith("Then")) await new Promise((r) => setTimeout(r, 5)); said.push(text); return { text, language: "en-IN" as string | null }; } };
+  // The piece with no words in it is left out, and a piece that is heard later still keeps its place.
+  expect((await back([pieces[2], pieces[1], pieces[0]], play.slug, steps, hear)).heard).toBe("Then every word looks at the others. First the words become numbers.");
+  expect(said.at(-1)).toMatch(/^Then/);
+  // When no piece could be heard, the reason is passed on.
+  await expect(back(pieces.slice(0, 2), play.slug, steps, { ...hear, listen: async () => { throw new Error("Sarvam answered 402"); } })).rejects.toThrow("402");
+});

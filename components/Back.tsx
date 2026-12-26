@@ -3,6 +3,9 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { BACKS as KEY, backs as kept, said as again, studied } from "../lib/path";
 import { Heard, NO_MIC, useTalk, Keyed } from "./Talk";
 
+/** Seconds to explain a whole model in. A question gets 20; eight steps need more. */
+const MINUTE = 60;
+
 type Got = { heard: string; got: number[]; of: number; reply: string; language: string; say: string };
 
 /** At the end of a walk, the learner says the model back in their own words and sees which steps they covered. Without a try, it is the list of steps to check oneself against. */
@@ -11,10 +14,10 @@ export function Back({ paper, steps, onVisit }: { paper: string; steps: { id: st
   const shown = useRef<HTMLParagraphElement>(null);
   useEffect(() => setBest(kept()[paper]), [paper]);
   useEffect(() => { if (got) shown.current?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [got]);
-  const send = async (said: Blob | string) => {
+  const send = async (said: Blob | string, more: Blob[] = []) => {
     setProblem(""); setSilent(false); setBusy(true);
     const form = new FormData(); form.set("paper", paper); form.set("steps", JSON.stringify(steps.map((s) => s.id)));
-    if (typeof said === "string") form.set("text", said); else form.set("audio", said);
+    if (typeof said === "string") form.set("text", said); else [said, ...more].forEach((clip) => form.append("audio", clip));
     try {
       const r = await fetch("/api/back", { method: "POST", body: form }), a = await r.json();
       if (!r.ok) setProblem(a.problem ?? "Something went wrong. Try again.");
@@ -27,19 +30,19 @@ export function Back({ paper, steps, onVisit }: { paper: string; steps: { id: st
     } catch { setProblem("We could not reach the server. Check your connection and try again."); }
     setBusy(false);
   };
-  const talk = useTalk(send, !busy, (p) => setProblem(p === NO_MIC ? `${p} Type it instead.` : p), "/api/back", true);
+  const talk = useTalk(send, !busy, (p) => setProblem(p === NO_MIC ? `${p} Type it instead.` : p), "/api/back", true, MINUTE);
   // Browsers know Odia as "or".
   const lang = got?.language.slice(0, 2).replace("od", "or") ?? "en";
   return (
     <details className="says recall back" open>
       <summary>Explain it in your own words</summary>
-      <p>Hold the button and say what this model does. English, Hindi, Tamil or eight more Indian languages. You have 20 seconds.</p>
+      <p>Hold the button and say what this model does. English, Hindi, Tamil or eight more Indian languages. You have one minute.</p>
       <button className="button" disabled={busy} {...talk.hold}>{talk.listening ? "Let go to send" : "Hold and explain"}</button>
       <Keyed />
-      {talk.listening && <Heard mic={talk.mic} />}
+      {talk.listening && <Heard mic={talk.mic} of={MINUTE} />}
       <details><summary>Type it instead</summary>
         <form className="find" onSubmit={(e: FormEvent) => { e.preventDefault(); if (typed.trim() && !busy) send(typed); }}>
-          <input type="text" value={typed} maxLength={600} aria-label="Your explanation of this model" autoComplete="off" enterKeyHint="send" onChange={(e) => setTyped(e.target.value)} />
+          <input type="text" value={typed} maxLength={1500} aria-label="Your explanation of this model" autoComplete="off" enterKeyHint="send" onChange={(e) => setTyped(e.target.value)} />
           <button className="button quiet" disabled={busy}>Check</button>
         </form>
       </details>

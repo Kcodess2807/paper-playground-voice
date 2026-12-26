@@ -11,12 +11,22 @@ import { LANGUAGES, decide, dictate, type listen, think, translate, type Languag
  * Sarvam Prism, with Sarvam 105B for the steps it is unsure of, is asked one thing only, step by step: does the explanation give this step's main idea?
  * What is said back is written here from those numbers, so the reply cannot say anything about the paper that we did not write.
  */
-export async function back(said: Blob | string, paper: string, steps: string[], ai: { listen: typeof listen; think: typeof think; put: typeof put; english: (text: string, from: Language) => Promise<string>; decide?: typeof decide } = { listen: dictate, think, decide, put, /** Mayura, the other way round: an explanation into English. */ english: (text: string, from: Language) => translate(text.slice(0, 1000), "en-IN", from) }) {
+/**
+ * A long explanation arrives as pieces of under 30 seconds, the longest clip Sarvam hears. They are heard at the same time and
+ * joined in order. A piece with no words in it, such as a last fraction of a second, is left out.
+ */
+async function together(pieces: Promise<{ text: string; language: string | null }>[]) {
+  const heard = await Promise.allSettled(pieces), whole = heard.flatMap((p) => (p.status === "fulfilled" && p.value.text?.trim() ? [p.value] : []));
+  if (!whole.length) { const failed = heard.find((p) => p.status === "rejected"); throw failed ? failed.reason : new Error("No question was heard."); }
+  return { text: whole.map((p) => p.text.trim()).join(" "), language: whole[0].language };
+}
+
+export async function back(said: Blob | Blob[] | string, paper: string, steps: string[], ai: { listen: typeof listen; think: typeof think; put: typeof put; english: (text: string, from: Language) => Promise<string>; decide?: typeof decide } = { listen: dictate, think, decide, put, /** Mayura, the other way round: an explanation into English. */ english: (text: string, from: Language) => translate(text.slice(0, 2000), "en-IN", from) }) {
   const play = PLAYS.find((p) => p.slug === paper);
   // Only steps this paper really has are checked, in the order they were walked.
   const parts = (play ? steps.filter((id) => play.parts.some((p) => p.id === id)).map((id) => whole(play, id)).filter((p) => p.name && p.say) : []).slice(0, 20);
   if (!play || !parts.length) throw new Error("No such paper.");
-  const heard = typeof said === "string" ? { text: said, language: written(said) as string | null } : await ai.listen(said, [...TERMS, ...parts.flatMap((p) => (p.term ? [p.term] : [])), ...names(parts.map((p) => `${p.name} ${p.say} ${p.term ?? ""}`), 40).filter((w) => !parts.some((p) => p.term === w))]);
+  const heard = typeof said === "string" ? { text: said, language: written(said) as string | null } : await together([said].flat().map((clip) => ai.listen(clip, [...TERMS, ...parts.flatMap((p) => (p.term ? [p.term] : [])), ...names(parts.map((p) => `${p.name} ${p.say} ${p.term ?? ""}`), 40).filter((w) => !parts.some((p) => p.term === w))])));
   if (!heard.text?.trim()) throw new Error("No question was heard.");
   const spoke: Language = heard.language && heard.language in LANGUAGES ? (heard.language as Language) : "en-IN";
   // Sarvam 105B marked the same explanation more harshly in Hindi, Tamil and Bengali than in English, so it is put into English first, by Sarvam Translate (see translate in lib/sarvam.ts). If that fails it is marked as it was said.

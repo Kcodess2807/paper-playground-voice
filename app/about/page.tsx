@@ -79,6 +79,7 @@ export default function Page() {
         <section id="changes"><h2>What changed</h2>
           <div>
             <dl className="named">
+              <div><dt>27 December 2026</dt><dd>An explanation can run for a minute. It stopped at 20 seconds before, which was too short for a model with eight steps.</dd></div>
               <div><dt>26 December 2026</dt><dd>Explain a paper back at the end of its walk, and see which steps you covered. A progress page and a dated plan, kept in your own browser. Links to the authors&apos; own code. A path through four papers on India&apos;s languages. Dictate hears a question with the paper&apos;s own names. Sarvam Prism and Sarvam 105B mark an explanation together. Every paper says how it was checked.</dd></div>
               <div><dt>25 December 2026</dt><dd>Ask a paper out loud and hear the answer from its own sentences, in ten Indian languages. The site&apos;s own text in those ten languages. A walk that reads itself aloud. Talk to the site from any page. Paths grew from 3 to 22. Twelve more papers to walk.</dd></div>
             </dl>
