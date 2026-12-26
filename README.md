@@ -73,7 +73,7 @@ So the skill to learn is reading a paper, and the site is built for someone star
 
 ## Sarvam is the whole conversation, not one call
 
-Eight Sarvam products, and every spoken or typed exchange runs through several of them.
+Eight Sarvam products: **Dictate, Saaras, Sarvam 105B, Sarvam Prism, Token Factory, Mayura, Language Identification and Bulbul**. Every spoken or typed exchange runs through several of them.
 
 ![You ask out loud. Dictate hears the question. Sarvam 105B finds the sentence the authors wrote. Mayura puts that sentence into your language. Bulbul says the answer back.](docs/flow.svg)
 
