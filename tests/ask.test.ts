@@ -233,3 +233,11 @@ test("a sentence that differs only in its numbers borrows the known translation"
   expect(worded(words, "Layer 2 of 4")).toBeUndefined();
   expect(worded(words, "Close 2")).toBeUndefined();
 });
+
+test("the names a listener could not spell are found in a paper, commonest first", async () => {
+  const { names } = await import("../lib/ask");
+  const found = names(["We compare IndicBERT with MuRIL. The model uses wav2vec features.", "IndicBERT beats MuRIL on chrF++ and BLEU. IndicBERT is small. HiFi-GAN and HiFi-GAN again, with chrF++, BLEU and wav2vec. Once: FastPitch."]);
+  expect(found[0]).toBe("IndicBERT"); expect(found).toEqual(expect.arrayContaining(["MuRIL", "wav2vec", "chrF++", "BLEU", "HiFi-GAN"]));
+  // Plain words, a word that opens a sentence, and a name used once are left out.
+  expect(found).not.toContain("The"); expect(found).not.toContain("model"); expect(found).not.toContain("FastPitch");
+});

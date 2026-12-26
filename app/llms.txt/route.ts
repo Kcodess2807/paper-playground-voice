@@ -41,7 +41,8 @@ ${first.map((p) => `  - ${SITE}/play/${p.slug} : ${p.title}`).join("\n")}
 ## Where Sarvam's models run
 
 - A spoken command: Saaras hears it, Sarvam 105B picks one action from a fixed list, Mayura puts the reply into the speaker's language, Bulbul says it.
-- A question to a paper: Saaras, then Sarvam 105B picks the sentences of the paper that answer, Mayura translates the best one, Bulbul reads the answer.
+- A question to a paper: Dictate hears it, given the paper's own names so it spells them the paper's way, then Sarvam 105B picks the sentences of the paper that answer, Mayura translates the best one, Bulbul reads the answer.
+- A paper explained back: Dictate hears it, Mayura puts it into English, Sarvam Prism marks each step covered or left out, and Sarvam 105B takes a second look at the steps Prism is unsure of.
 - A typed question: Language Identification tells Hindi from Marathi, then the same.
 - A step of a walk read aloud: Mayura, then Bulbul.
 - Menus and buttons in ten languages: written once by Sarvam 105B and kept in the repository.

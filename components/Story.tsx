@@ -356,7 +356,7 @@ export default function Story({ children }: { children: ReactNode }) {
             <p>Research papers are written for experts. Here anyone can open one as a 3D model, change its parts, and ask it questions out loud.</p>
             <ul className="doors" onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(null)}>
               <li><a href="/play/attention-is-all-you-need#ask=true"><b>Ask a paper out loud</b><span>In ten Indian languages, or English</span><i>Ask it</i></a></li>
-              {resume ? <li><a href={resume.href}><b>{resume.name}</b><span>{resume.note}</span><i>Carry on</i></a></li> : <li><a href="/path/chatgpt"><b>Understand ChatGPT</b><span>Six papers, one after another</span><i>Start here</i></a></li>}
+              {resume ? <li><a href={resume.href}><b>{resume.name}</b><span>{resume.note}</span><i>Carry on</i></a></li> : <li><a href="/progress?path=chatgpt#mine-plan"><b>Make AI your 2027 resolution</b><span>Six papers to understand ChatGPT, on dates you pick</span><i>Make a plan</i></a></li>}
               {DOORS.map((d, i) => (
                 <li key={d.walk} data-state={i === reel ? (running ? "run" : "on") : undefined}>
                   <a href={d.walk} onPointerEnter={(e) => e.pointerType === "mouse" && peek(i)} onFocus={() => peek(i)}><b>{d.name}</b><span>{d.paper}, {STOPS[d.walk]}&nbsp;steps</span><i>Walk inside</i></a>

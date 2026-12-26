@@ -420,6 +420,11 @@ dd { color: var(--charcoal); }
 /* Walking through a model: the scene fills the window, words sit on top. */
 .walk { position: fixed; inset: 0; background: var(--bg); color: var(--fg); overflow: hidden; }
 .walk-wait { position: absolute; inset: 0; display: grid; place-content: center; color: var(--soft); }
+/* A walk in words, for a browser with scripts off. It covers the model that cannot be drawn. */
+.plain { position: fixed; inset: 0; z-index: 5; overflow: auto; background: var(--bg); padding: 2.5rem var(--edge); display: grid; gap: 1.1rem; align-content: start; }
+.plain > * { max-width: 44rem; }
+.plain h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; }
+.plain ol { display: grid; gap: 0.8rem; padding-left: 1.4rem; }
 .walk-scene { position: absolute; inset: 0; cursor: grab; touch-action: none; }
 .walk-scene:active { cursor: grabbing; }
 .walk-card { position: absolute; left: var(--edge); top: 50%; transform: translateY(-50%); width: min(27vw, 25rem); display: grid; gap: 1rem; pointer-events: none; }

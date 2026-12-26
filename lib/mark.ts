@@ -1,0 +1,36 @@
+import { decide, think } from "./sarvam.ts";
+
+/** How sure Prism must be, either way, for its mark to stand without a second look. In our trial (scripts/try-back.ts) every mark this sure was right. */
+export const SURE = 0.75;
+/** How long 105B gets, in milliseconds, before Prism's guess is used. It usually answers in under ten seconds. */
+export const WAIT = 16_000;
+
+/**
+ * Marks an explanation against the steps of a walk, and returns the steps it covers, counted from 0.
+ * Sarvam Prism marks every step at once, in about a third of a second, and says how sure it is. If it is sure of every step, that
+ * is the answer. Otherwise Sarvam 105B reasons through the explanation for some seconds, and its word is taken for the steps Prism
+ * was unsure of. In the trial 105B sometimes gave no answer at all; then, or after WAIT, Prism's better guess stands, so the
+ * learner always gets a mark. Without Prism every step is 105B's, as it was before Prism was added.
+ */
+export async function mark(title: string, parts: { name?: string; say?: string }[], meant: string, ai: { think: typeof think; decide?: typeof decide } = { think, decide }) {
+  const all = parts.map((_, i) => i);
+  const odds = await ai.decide?.(`A beginner explains the research paper "${title}" back in their own words:\n${meant}`, Object.fromEntries(parts.map((p, i) => [`s${i + 1}`, {
+    instructions: `Does the beginner's explanation give the main idea of this step of the model? The step: ${p.name}. ${p.say}`,
+    criteria: { true: "The explanation says what this step does, in any words, even if a detail is left out.", false: "The explanation does not mention this idea, says something wrong about it, or only names it without saying what it does." },
+  }]))).then((o) => all.map((i) => o[`s${i + 1}`]), () => undefined);
+  // A step with no number from Prism is an open one too.
+  const open = all.filter((i) => !odds || !(odds[i] >= SURE || odds[i] <= 1 - SURE)), got = new Set(odds ? all.filter((i) => odds[i] >= SURE) : []);
+  if (open.length) {
+    // This is the one place the model reasons before it answers. Without that it was right on 4 of 17 trial explanations, with it on 16.
+    // 105B sees every step, because it marked a few steps on their own more generously than the same steps in the whole list.
+    const asked = ai.think([
+      { role: "system", content: `A beginner has walked through the research paper "${title}" and now explains it back in their own words, in English or an Indian language. You get the steps of the walk, numbered, and what they said.
+Go through the steps one at a time. For each step write one line: its number, then yes if their explanation gives the main idea of that step, in any words and any language, even if a detail is left out, or no if it does not mention that idea or says something wrong about it. Using the step's name without saying what it does is a no. Write nothing else.` },
+      { role: "user", content: `Steps:\n${parts.map((p, i) => `${i + 1}. ${p.name}: ${p.say}`).join("\n")}\n\nWhat they said: ${meant}` },
+    ], true), late = new Promise<undefined>((done) => setTimeout(done, WAIT)), reply = await (odds ? Promise.race([asked, late]) : asked).catch((e) => { if (!odds) throw e; return undefined; });
+    // Only a line that gives a real step a plain yes counts, so the count can never be more than what was walked.
+    if (reply !== undefined) for (const m of reply.matchAll(/^\D{0,8}(\d+)\D{0,8}\b(yes|no)\b/gim)) { const i = +m[1] - 1; if (m[2].toLowerCase() === "yes" && open.includes(i)) got.add(i); }
+    else for (const i of open) if (odds![i] >= 0.5) got.add(i);
+  }
+  return [...got].sort((x, y) => x - y);
+}

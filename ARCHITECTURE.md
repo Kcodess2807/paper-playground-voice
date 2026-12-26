@@ -6,7 +6,7 @@ Parts marked **built** exist in this repository today. Parts marked **planned** 
 
 ## The whole thing in one picture
 
-![The browser sends the question and the paper's text to our server. The server asks Saaras, Sarvam 105B, Mayura and Bulbul, and holds the API key.](docs/architecture.svg)
+![The browser sends the question and the paper's text to our server. The server asks Dictate, Sarvam 105B, Mayura and Bulbul, and holds the API key.](docs/architecture.svg)
 
 The browser never talks to Sarvam. Every call goes through our server, which holds the key.
 
@@ -15,7 +15,7 @@ The browser never talks to Sarvam. Every call goes through our server, which hol
 | # | Step | Where it runs | State |
 |---|---|---|---|
 | 1 | Record up to 20 seconds, or take typed text, and send it with the paper's pages as the browser read them | Browser, `components/Ask.tsx` | Built |
-| 2 | Send the audio to Saaras and get the words and the language back | Server, `/api/ask`, `listen` | Built |
+| 2 | Send the audio to Dictate, with the names the paper uses more than once (`names` in `lib/ask.ts`), and get the finished words and the language back. If Dictate cannot be reached, Saaras hears the clip | Server, `/api/ask`, `dictate` | Built |
 | 3 | Give Sarvam 105B the paper's numbered sentences. It replies with the numbers of up to three that answer the question, and a one or two sentence answer in the asker's language | Server, `lib/ask.ts`, `think` | Built for questions; choosing an action from a fixed list is planned |
 | 4 | If the question was not in English, Mayura puts the sentence that answers best into the asker's language, leaving technical words in English. If that call fails or takes over 8 seconds, the answer goes on without it | Server, `lib/ask.ts`, `translate` | Built |
 | 5 | Show the chosen sentences word for word with their page numbers, then the short answer | Browser | Built |
@@ -30,7 +30,9 @@ Step 3 is the important one. The model only returns sentence numbers, and the se
 | Function | Product | Takes | Returns |
 |---|---|---|---|
 | `listen(audio, keyterms?)` | Saaras, `saaras:v4` | Up to 30 seconds of audio; optional technical terms to listen for | The words and the language code |
-| `think(messages)` | Sarvam 105B, `sarvam-105b` | A list of chat messages | The model's reply as text |
+| `dictate(audio, names?)` | Dictate, `/v2/dictate` | Up to 30 seconds of audio; the paper's own names as its vocabulary | The finished words, without the "um"s, and the language code. Falls back to `listen` |
+| `decide(state, questions)` | Sarvam Prism, `sarvam-prism`, on Token Factory | One text and yes-or-no questions about it | For each question, how likely the answer is yes, from 0 to 1 |
+| `think(messages)` | Sarvam 105B, `sarvam-105b`, on Token Factory | A list of chat messages | The model's reply as text |
 | `translate(text, to)` | Mayura, `mayura:v1` | An English sentence of up to 1,000 characters and a language | The sentence in that language, technical words left in English |
 | `identify(text)` | Language Identification, `/text-lid` | A typed question | Its language code and script |
 | `speak(text, language)` | Bulbul, `bulbul:v4-flash` | Up to 2,500 characters and `en-IN` or `hi-IN` | A WAV file |
@@ -64,7 +66,7 @@ Nobody picks a language from a menu. One language code is settled at the start o
 
 | The question is | Who decides the language | How |
 |---|---|---|
-| Spoken | Saaras | We send `language_code: unknown`, and Saaras returns the code with the words |
+| Spoken | Dictate, or Saaras for a command | Dictate finds the language by default and returns its code with the words. To Saaras we send `language_code: unknown` |
 | Typed in an Indian script | Our server | `written()` in `lib/ask.ts` reads the script of the letters |
 | Typed in Devanagari | Sarvam Language Identification | Hindi and Marathi share these letters, so `typedIn()` asks Sarvam which it is. It takes about half a second, and Hindi stands if Sarvam does not answer |
 | Typed in Latin letters | Our server | English, unless `hinglish()` finds everyday Hindi words, and then the reply is Hinglish |
@@ -136,7 +138,7 @@ The page then does the one thing: it moves with the router, so the reply keeps p
 | `app/api/ask`, `app/api/say` | The two server routes the page calls: one answers, one speaks |
 | `components/Ask.tsx` | The "Ask this paper" panel on `/your-paper` |
 | `lib/go.ts`, `app/api/go` | Talking to the site: the list of what can be done, the choice, and the reply |
-| `lib/back.ts`, `app/api/back`, `components/Back.tsx` | Explaining a paper back at the end of its walk: the learner's words, the yes or no for each step, and the reply written from the count |
+| `lib/back.ts`, `lib/mark.ts`, `app/api/back`, `components/Back.tsx` | Explaining a paper back at the end of its walk: the learner's words, the yes or no for each step, and the reply written from the count. `mark` asks Sarvam Prism about every step at once. A step it is at least 75% sure of, either way, is settled. If any step is left, Sarvam 105B reasons through the explanation and its word is taken for those steps only. If 105B gives no answer in 16 seconds, Prism's better guess stands. `scripts/try-back.ts` measures all three ways against marks written by hand |
 | `components/Voice.tsx`, `components/Talk.tsx` | The "Talk to the site" button on every page, and the hold-to-talk recorder it shares with the Ask panel. On a keyboard, holding the Space key works as the button for asking a paper and explaining it back; a short tap still scrolls the page |
 | `scripts/try-sarvam.ts`, `scripts/try-ask.ts` | Real calls to Sarvam from the command line |
 | `scripts/check-key.mjs` | The check that keeps the API key out of the repository |
@@ -156,7 +158,7 @@ Nothing is switched without being asked. A visitor who has not chosen is offered
 
 `/llms.txt` is a plain note for AI agents and other programs that read the site: where things are, and how to use every voice feature by typing. It is built from the same lists as the pages, so its counts cannot go stale, and it asks its reader to conclude nothing.
 
-`npm test` runs 169 tests with Vitest. `node scripts/check-pages.mjs <site address>` opens every paper's 3D page in a real browser, because a paper file can pass every test and still break the page that draws it. 150 cover the paper files, the playgrounds, the paths, the study plan and the small models. One plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone. Eighteen cover asking a paper, explaining it back, hearing a step, the site's languages and talking to the site (a spoken command can only do what is in the list, and a setting changed by voice is answered with the paper's own number): splitting it into sentences, reading the model's reply so it can only quote sentences and name parts that exist, telling a typed question's language from its letters, the signed voice links, the limit on use, which language a visitor is offered, and that no translated piece of the site changes a number.
+`npm test` runs 171 tests with Vitest. `node scripts/check-pages.mjs <site address>` opens every paper's 3D page in a real browser, because a paper file can pass every test and still break the page that draws it. 150 cover the paper files, the playgrounds, the paths, the study plan and the small models. One plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone. Twenty cover asking a paper, explaining it back, hearing a step, the site's languages and talking to the site (a spoken command can only do what is in the list, and a setting changed by voice is answered with the paper's own number): splitting it into sentences, reading the model's reply so it can only quote sentences and name parts that exist, telling a typed question's language from its letters, the signed voice links, the limit on use, which language a visitor is offered, and that no translated piece of the site changes a number.
 
 The Sarvam calls themselves are not in the test run, because they cost credit. `npm run try-sarvam` and `npm run try-ask` exercise them on demand.
 
@@ -167,6 +169,6 @@ The Sarvam calls themselves are not in the test run, because they cost credit. `
 | Framework | Next.js 16 (App Router), React 19, TypeScript |
 | 3D | three.js with React Three Fiber |
 | PDF reading | pdf.js, in the browser |
-| Speech and language | Sarvam: Saaras, Sarvam 105B on Token Factory, Mayura, Language Identification, Bulbul |
+| Speech and language | Sarvam: Dictate, Saaras, Sarvam 105B and Sarvam Prism on Token Factory, Mayura, Language Identification, Bulbul |
 | Tests | Vitest |
 | Styling | One plain CSS file |

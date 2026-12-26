@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { back } from "../lib/back";
+import { mark } from "../lib/mark";
 import { stops } from "../lib/play";
 import { PLAYS } from "../lib/plays";
 
@@ -29,4 +30,20 @@ test("an explanation said back is marked step by step, and the reply is written 
   expect((await back("x", play.slug, [steps[0], "not-a-step"], { ...deaf, think: async () => "1 yes\n2 yes" })).of).toBe(1);
   await expect(back("x", "no-such-paper", steps, deaf)).rejects.toThrow("No such paper.");
   await expect(back("   ", play.slug, steps, deaf)).rejects.toThrow("No question was heard.");
+});
+
+test("Prism marks the steps it is sure of, and Sarvam 105B is asked only when it is unsure", async () => {
+  const parts = [{ name: "A", say: "a" }, { name: "B", say: "b" }, { name: "C", say: "c" }];
+  const odds = (...p: number[]) => async () => Object.fromEntries(p.map((v, i) => [`s${i + 1}`, v]));
+  const down = async () => { throw new Error("down"); };
+  // Sure of all three: 105B is not asked.
+  expect(await mark("T", parts, "x", { decide: odds(0.9, 0.1, 0.8), think: async () => { throw new Error("105B was asked"); } })).toEqual([0, 2]);
+  // Unsure of the second: 105B's word counts there, and only there.
+  expect(await mark("T", parts, "x", { decide: odds(0.9, 0.5, 0.1), think: async () => "1 no\n2 yes\n3 yes" })).toEqual([0, 1]);
+  // 105B gives no answer: Prism's better guess stands. A step Prism gave no number for is left out.
+  expect(await mark("T", parts, "x", { decide: odds(0.9, 0.6, 0.4), think: down })).toEqual([0, 1]);
+  expect(await mark("T", parts, "x", { decide: odds(0.9, 0.6), think: down })).toEqual([0, 1]);
+  // Prism is down: every step is 105B's, as before. Both down: no mark is made up.
+  expect(await mark("T", parts, "x", { decide: down, think: async () => "1 no\n2 yes\n3 yes" })).toEqual([1, 2]);
+  await expect(mark("T", parts, "x", { decide: down, think: down })).rejects.toThrow("down");
 });

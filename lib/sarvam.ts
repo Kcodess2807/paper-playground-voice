@@ -48,6 +48,27 @@ export async function listen(audio: Blob, keyterms: string[] = []) {
 }
 
 /**
+ * Dictate, speech to finished text. It is given a paper's own names, and writes them the paper's way: in our trial of spoken
+ * questions it wrote 11 of 14 such names right ("IndicBERT", "chrF++"), where Saaras given the same names wrote 6. It also drops
+ * the "um" and the false start. If Dictate cannot be reached, Saaras hears the clip instead, so a question is never lost.
+ */
+export async function dictate(audio: Blob, names: string[] = []) {
+  const form = new FormData(), type = audio.type.split(";")[0];
+  form.append("file", new Blob([audio], { type }), `speech.${/webm|mp4|ogg|mpeg/.exec(type)?.[0] ?? "wav"}`);
+  if (names.length) form.append("vocabulary", JSON.stringify(names.slice(0, 1000).map((word) => ({ word }))));
+  form.append("context", JSON.stringify({ text: "A learner is asking about, or explaining, a machine learning research paper." }));
+  try {
+    const r = await (await call("/v2/dictate", { method: "POST", body: form })).json();
+    if (!r.text?.trim()) throw new Error("Dictate returned no text.");
+    // Dictate writes Odia as "or-IN", the rest of Sarvam as "od-IN".
+    return { text: r.text as string, language: ((r.language_code as string | null) ?? null)?.replace("or-IN", "od-IN") ?? null };
+  } catch (e) {
+    console.error("Dictate did not answer, so Saaras heard this clip:", (e as Error).message);
+    return listen(audio, names.slice(0, 100));
+  }
+}
+
+/**
  * Language identification. Says which language a text is written in. It tells Marathi from Hindi, which share
  * their letters. It is unsure of very short English: the one word "transformer" came back as Malayalam.
  */
@@ -55,6 +76,16 @@ export async function identify(text: string) {
   // It answers in about half a second. A question waits for it, so it gets little time.
   const r = await (await call("/text-lid", json({ input: text }), 4_000)).json();
   return { language: r.language_code as string | null, script: r.script_code as string | null };
+}
+
+/**
+ * Sarvam Prism, the decision model, through Token Factory. It is asked yes-or-no questions about one text and gives, for each,
+ * how likely the answer is yes, from 0 to 1. It writes nothing, so there is no reply to read wrongly.
+ */
+export async function decide(state: string, questions: Record<string, { instructions: string; criteria?: { true: string; false: string } }>) {
+  const asked = Object.fromEntries(Object.entries(questions).map(([id, q]) => [id, { type: "noul", ...q }]));
+  const r = await (await call("/v2/systemone", json({ model: "sarvam-prism", state, questions: asked }), 20_000)).json();
+  return Object.fromEntries(Object.keys(questions).map((id) => [id, Number(r.answers?.[id]?.noul)])) as Record<string, number>;
 }
 
 /** Sarvam 105B, the language model. Returns its reply as text. */

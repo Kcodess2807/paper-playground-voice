@@ -9,5 +9,17 @@ export const dynamicParams = false;
 export const generateStaticParams = () => Object.keys(TITLES).map((model) => ({ model }));
 export const generateMetadata = async ({ params }: Props) => { const { model } = await params; return { title: `${TITLES[model]} | Paper Playground`, alternates: { canonical: `/inside/${model}` } }; };
 export default async function Page({ params }: Props) {
-  const { model } = await params; return <WalkLoader id={model} more={levels(PAPER[model])} />;
+  const { model } = await params;
+  return (
+    <>
+      <WalkLoader id={model} more={levels(PAPER[model])} />
+      <noscript>
+        <article className="plain">
+          <h1>{TITLES[model]}</h1>
+          <p>This walk is drawn in 3D and needs scripts, which are off in this browser.</p>
+          <p><a href={`https://arxiv.org/abs/${PAPER[model]}`}>Read the paper on arXiv</a>, or see <a href="/papers">all papers</a>.</p>
+        </article>
+      </noscript>
+    </>
+  );
 }

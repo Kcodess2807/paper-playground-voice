@@ -1,6 +1,6 @@
 import { clean } from "./read-paper.ts";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { identify, LANGUAGES, listen, think, translate, type Language, type Message } from "./sarvam.ts";
+import { dictate, identify, LANGUAGES, think, translate, type Language, type Message } from "./sarvam.ts";
 
 /** One sentence of a paper and the page it is on. */
 export type Line = { page: number; text: string; /** The same sentence in the asker's language, when they did not ask in English. Machine-made. */ translated?: string };
@@ -29,6 +29,15 @@ export async function typedIn(text: string, ask = identify): Promise<Language> {
 }
 /** Words Saaras is told to expect, because technical words are the likeliest to be misheard. */
 export const TERMS = ["attention", "transformer", "encoder", "decoder", "embedding", "layer", "gradient", "dataset", "training", "model"];
+/**
+ * The names a paper uses more than once that a listener would not know how to spell: a capital, a digit or a plus sign inside
+ * the word, as in "IndicBERT", "wav2vec", "HiFi-GAN", "chrF++" and "BLEU". The commonest come first. Dictate is given them.
+ */
+export function names(texts: string[], most = 80) {
+  const seen = new Map<string, number>();
+  for (const text of texts) for (const [word] of text.matchAll(/\b[A-Za-z]+[A-Z0-9+][\w+-]*(?<!-)/g)) if (word.length >= 3 && word.length <= 30) seen.set(word, (seen.get(word) ?? 0) + 1);
+  return [...seen].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).slice(0, most).map(([word]) => word);
+}
 
 /** The paper's sentences in reading order, without the reference list. Fragments, formulas, table rows and the authors' names and addresses are left out. A section heading stays with the sentence after it. */
 const SENTENCE = /(?<=[.?!])\s+(?=[A-Z]|\d+(?:\.\d+)* [A-Z])/, SHORTENED = /\b(?:e\.g|i\.e|al|vs|cf|etc|Fig|Eq|resp)\.$/;
@@ -86,12 +95,12 @@ export function chosen(reply: string, count: number, parts = 0) {
 const kept = new Map<string, Answer>(), KEPT = 500;
 
 /** Hears or reads a question, finds the paper's own sentences that answer it, and writes a short answer in the asker's language. */
-export async function answer(all: Line[], asked: { audio?: Blob; question?: string; parts?: string[]; before?: Before }, ai = { identify, listen, think, translate }): Promise<Answer> {
+export async function answer(all: Line[], asked: { audio?: Blob; question?: string; parts?: string[]; before?: Before }, ai = { identify, listen: dictate, think, translate }): Promise<Answer> {
   const times = [Date.now()], lap = <T,>(x: T) => (times.push(Date.now()), x);
   const key = asked.audio ? "" : createHash("sha256").update(JSON.stringify([(asked.question ?? "").trim().toLowerCase(), asked.parts ?? [], asked.before ?? 0, fit(all).map((l) => l.text)])).digest("base64");
   const before = kept.get(key);
   if (before) return { ...before, took: [0, 0, 0] };
-  const heard = lap(asked.audio ? await ai.listen(asked.audio, TERMS) : { text: (asked.question ?? "").trim(), language: await typedIn(asked.question ?? "", ai.identify) });
+  const heard = lap(asked.audio ? await ai.listen(asked.audio, [...TERMS, ...names(all.map((l) => l.text))]) : { text: (asked.question ?? "").trim(), language: await typedIn(asked.question ?? "", ai.identify) });
   if (!heard.text) throw new Error("No question was heard.");
   // A language Bulbul does not speak is answered in English.
   const language: Language = heard.language && heard.language in LANGUAGES ? (heard.language as Language) : "en-IN";

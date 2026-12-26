@@ -38,7 +38,8 @@ export default function Page() {
         </section>
         <section id="device"><h2>What stays on your device</h2>
           <div>
-            <p>A PDF you upload is read in your browser and is not sent to us. The small models, and the translator you can break, run on your device too.</p>
+            <p>A PDF you upload is read in your browser, and the file is never sent to us. The small models, and the translator you can break, run on your device too.</p>
+            <p>Asking and talking are the exception. What you say or type, and the text of the paper you are asking about, including one you uploaded, go through our server to Sarvam, whose models hear, answer and speak. Our server keeps none of it.</p>
             <p>A search goes through our server to arXiv, which finds the papers. We count how often each page is opened. What you search for, and the settings in a link you share, are cut off before that count is made.</p>
             <p>Which papers you have walked is kept in your own browser, and nowhere else.</p>
           </div>

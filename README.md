@@ -12,11 +12,11 @@
 </p>
 
 <p align="center">
-  <img alt="6 Sarvam products" src="https://img.shields.io/badge/Sarvam_products-6-1B1A18?style=flat-square">
+  <img alt="8 Sarvam products" src="https://img.shields.io/badge/Sarvam_products-8-1B1A18?style=flat-square">
   <img alt="10 Indian languages" src="https://img.shields.io/badge/Indian_languages-10-1B1A18?style=flat-square">
   <img alt="60 papers to walk through" src="https://img.shields.io/badge/papers_to_walk_through-60-1B1A18?style=flat-square">
   <img alt="585 papers on the map" src="https://img.shields.io/badge/papers_on_the_map-585-1B1A18?style=flat-square">
-  <img alt="169 tests" src="https://img.shields.io/badge/tests-169-1B1A18?style=flat-square">
+  <img alt="171 tests" src="https://img.shields.io/badge/tests-171-1B1A18?style=flat-square">
 </p>
 
 ![The paper "Attention Is All You Need" open as a 3D model. On the left, a question typed in Hindi, the two sentences from page 3 of the paper that answer it, one of them also in Hindi, and a short answer in Hindi.](docs/screen-ask.jpg)
@@ -73,20 +73,20 @@ So the skill to learn is reading a paper, and the site is built for someone star
 
 ## Sarvam is the whole conversation, not one call
 
-Six Sarvam products, and every spoken or typed exchange runs through several of them.
+Eight Sarvam products, and every spoken or typed exchange runs through several of them.
 
-![You ask out loud. Saaras hears the question. Sarvam 105B finds the sentence the authors wrote. Mayura puts that sentence into your language. Bulbul says the answer back.](docs/flow.svg)
+![You ask out loud. Dictate hears the question. Sarvam 105B finds the sentence the authors wrote. Mayura puts that sentence into your language. Bulbul says the answer back.](docs/flow.svg)
 
 | What you do | What runs, in order |
 |---|---|
 | Say a command on any page | Saaras hears it → Sarvam 105B picks the action → Mayura puts the reply into your language → Bulbul says it |
-| Ask a paper out loud | Saaras → Sarvam 105B finds the sentences that answer → Mayura translates the best one → Bulbul reads the answer |
-| Explain a paper back at the end of its walk | Saaras hears you → Mayura puts it into English → Sarvam 105B marks each step covered or left out → Mayura and Bulbul say the result in your language |
+| Ask a paper out loud | Dictate hears you, and is given the paper's own names so it writes "IndicBERT" and "chrF++" the paper's way → Sarvam 105B finds the sentences that answer → Mayura translates the best one → Bulbul reads the answer |
+| Explain a paper back at the end of its walk | Dictate hears you → Mayura puts it into English → Sarvam Prism marks each step covered or left out, and says how sure it is → Sarvam 105B reasons about the steps Prism was unsure of → Mayura and Bulbul say the result in your language |
 | Type a question | Language Identification tells Hindi from Marathi → Sarvam 105B → Mayura → Bulbul |
 | Hear a step of a walk | Mayura puts the step into your language → Bulbul reads it |
 | Read the menus in your language | Sarvam 105B put every label into ten languages once; the result is kept in this repository |
 
-Sarvam 105B is called through Token Factory. Without Sarvam the 3D models still open, but the site cannot hear, answer, translate or speak.
+Sarvam 105B and Sarvam Prism are called through Token Factory. If Dictate cannot be reached, Saaras hears the clip instead. Without Sarvam the 3D models still open, but the site cannot hear, answer, translate or speak.
 
 **Ten Indian languages, each heard, answered and spoken:** हिन्दी, বাংলা, ગુજરાતી, ಕನ್ನಡ, മലയാളം, मराठी, ଓଡ଼ିଆ, ਪੰਜਾਬੀ, தமிழ், తెలుగు. English too, and Hinglish typed in Latin letters is answered in Hinglish. You never pick a language: Saaras works out which one you spoke.
 
@@ -144,7 +144,7 @@ Sarvam 105B never writes an address, a setting or a quote. For a command it is s
 
 - Next.js, React, TypeScript and three.js. Each paper is one checked file: `papers/<name>/play.json`.
 - A script downloads each paper's PDF and checks every quote and number in that file against the stated page.
-- 169 tests, none of which spend Sarvam credit. The build fails if an API key is in any file git could commit.
+- 171 tests, none of which spend Sarvam credit. The build fails if an API key is in any file git could commit.
 
 [ARCHITECTURE.md](ARCHITECTURE.md) follows one request step by step.
 
@@ -157,7 +157,7 @@ Needs Node 24 or later and a Sarvam API key.
     npm install
     cp .env.example .env     # then paste your key into .env
     npm run dev              # open localhost:3000
-    npm test                 # 169 tests
+    npm test                 # 171 tests
 
     npm run try-ask -- paper.pdf "What is attention?"    # ask a PDF from the terminal
 

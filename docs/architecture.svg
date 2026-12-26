@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" role="img" aria-label="The browser sends the question and the paper's text to our server. The server asks Saaras, Sarvam 105B, Mayura and Bulbul, and holds the API key. The browser never talks to Sarvam.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" role="img" aria-label="The browser sends the question and the paper's text to our server. The server asks Dictate, Sarvam 105B, Mayura and Bulbul, and holds the API key. The browser never talks to Sarvam.">
 <style>
 text { font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", "Nirmala UI", "Noto Sans Devanagari", sans-serif; fill: #1B1A18; }
 .name { font-size: 21px; font-weight: 600; text-anchor: middle; }
@@ -43,7 +43,7 @@ text { font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", "Ni
 <rect class="box"   x="475" y="414" width="250" height="62" rx="14"/>
 <text class="item"  x="600" y="441">/api/say</text><text class="sub"  x="600" y="461">speaks one signed reply</text>
 <rect class="box lit" style="animation-delay: 3s"  x="890" y="110" width="250" height="62" rx="14"/>
-<text class="item littext" style="animation-delay: 3s" x="1015" y="137">Saaras</text><text class="sub littext" style="animation-delay: 3s" x="1015" y="157">speech to text</text>
+<text class="item littext" style="animation-delay: 3s" x="1015" y="137">Dictate</text><text class="sub littext" style="animation-delay: 3s" x="1015" y="157">speech to text</text>
 <rect class="box lit" style="animation-delay: 6s"  x="890" y="206" width="250" height="62" rx="14"/>
 <text class="item littext" style="animation-delay: 6s" x="1015" y="233">Sarvam 105B</text><text class="sub littext" style="animation-delay: 6s" x="1015" y="253">picks sentences by number</text>
 <rect class="box lit" style="animation-delay: 9s"  x="890" y="302" width="250" height="62" rx="14"/>
@@ -60,7 +60,7 @@ text { font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", "Ni
 <path class="wire still back" style="animation-delay: 18s" d="M310 458 H475"/>
 <path class="wire still back" style="animation-delay: 18s" d="M725 458 H890"/>
 <text class="cap moving" style="animation-delay: 0s" x="600" y="552">1. You ask. The question and the paper's text go to our server.</text>
-<text class="cap moving" style="animation-delay: 3s" x="600" y="552">2. Saaras turns the speech into words and finds the language.</text>
+<text class="cap moving" style="animation-delay: 3s" x="600" y="552">2. Dictate turns the speech into words and finds the language.</text>
 <text class="cap moving" style="animation-delay: 6s" x="600" y="552">3. Sarvam 105B reads the numbered sentences and answers with numbers.</text>
 <text class="cap moving" style="animation-delay: 9s" x="600" y="552">4. Mayura puts the best sentence into your language.</text>
 <text class="cap moving" style="animation-delay: 12s" x="600" y="552">5. The page shows those sentences word for word, with their pages.</text>

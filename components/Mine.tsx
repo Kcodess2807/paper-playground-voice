@@ -63,7 +63,8 @@ export default function Mine({ papers, ways }: { papers: Paper[]; ways: Way[] })
       {undo && <p role="status">Your progress was cleared. <button className="link" onClick={() => { undo(); setUndo(undefined); look(); }}>Undo</button></p>}
       <div className="mine-grid">
         <div>
-          {made && planTile}
+          {/* Someone who came to plan a path sees the plan first. */}
+          {(made || asked) && planTile}
           {!(made && next) && <section className="tile" aria-labelledby="mine-now">
             <h2 className="tag" id="mine-now">Where you are</h2>
             {open ? <><p className="mine-head">{open.w.name}</p><p><span>Next</span>: <span lang="en">{open.next!.name}</span></p></>
@@ -71,7 +72,7 @@ export default function Mine({ papers, ways }: { papers: Paper[]; ways: Way[] })
               : <><p className="mine-head">No paper walked yet</p><p>Walk a paper to its last step and it is counted here.</p></>}
             <a className="button" href={open ? `/play/${open.next!.slug}` : "/path"}>{open ? "Carry on" : mine.length ? "Choose another path" : "Choose a path"}</a>
           </section>}
-          {!made && planTile}
+          {!made && !asked && planTile}
             {mine.length > 0 && <section className="tile" aria-labelledby="mine-again">
             <h2 className="tag" id="mine-again">Say it again</h2>
             {ready.length ? <><p>Ready to explain again from memory. The wait gets longer each time.</p>

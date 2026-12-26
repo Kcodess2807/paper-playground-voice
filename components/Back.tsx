@@ -60,7 +60,7 @@ export function Back({ paper, steps, onVisit }: { paper: string; steps: { id: st
           {got && !hit && <button className="link" onClick={() => onVisit(s.id)}>Go to this step</button>}
         </details>
       ); })}
-      <p className="aside">Explaining sends what you say to Sarvam. Sarvam 105B, a language model, checks it against our explanation of each step. No person checks it, and it can miss a point you made.</p>
+      <p className="aside">Explaining sends what you say to Sarvam. Sarvam Prism, a model that only answers yes or no, checks it against our explanation of each step. Where Prism is unsure, Sarvam 105B, a language model, takes a second look. No person checks it, and it can miss a point you made.</p>
     </details>
   );
 }
