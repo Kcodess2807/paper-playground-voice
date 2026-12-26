@@ -85,7 +85,8 @@ h1 span:nth-child(3) { animation-delay: 180ms; }
 
 /* Sections are stacked like slides. One holds still while the page scrolls, then the next takes its place without either of them moving. */
 .scene { position: relative; }
-.scene::after { content: ""; display: block; height: 100svh; }
+/* How long a section holds still. One taller than the window has already scrolled by the extra, so it holds that much less: its top is under the bar by then. */
+.scene::after { content: ""; display: block; height: clamp(25svh, calc(200svh - var(--tall, 100svh)), 100svh); }
 /* The white sheet between the papers and the end follows on without covering any words. */
 .scene + .scene, .rest + .scene { margin-top: -100svh; }
 .scene:has(+ .rest)::after { height: 35svh; }
@@ -1073,7 +1074,6 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 }
 /* Seven doors only fit a phone when each keeps to two lines. */
 @media (max-width: 760px) { .doors a { min-width: 0; } }
-@media (min-width: 761px) and (max-height: 820px) { .doors a { padding: 0.48rem 0; } }
 
 /* The path for beginners. */
 .way main { padding: 7rem var(--edge) 5rem; display: grid; gap: clamp(3rem, 6vw, 6rem); }
@@ -1457,3 +1457,49 @@ h1[data-put], h1:has([data-put]) { letter-spacing: 0; line-height: 1.2; font-siz
 /* The card scrolls, which would cut the focus ring at its edge. */
 .play-card .ask .find { width: auto; margin-inline: 3px; }
 .play-card .ask .shows { color: var(--fg); padding: 0.7rem 0.9rem; border-radius: 0.8rem; background: var(--sand); }
+
+/* A section holds still while the next one arrives, so it has to fit the window. On a wide screen the sizes follow the window's height.
+   A section that still does not fit scrolls to its end first (see .pin), which puts its heading under the bar. */
+@media (min-aspect-ratio: 105/100) and (min-height: 561px) {
+  .hero { padding: 4.9rem var(--edge) 1rem; }
+  .hero h1 { font-size: clamp(2.4rem, min(6.2vw, 17svh - 3.6rem), 6.8rem); }
+  .hero-copy { gap: min(1.4rem, 2svh); }
+  .doors a { padding-block: clamp(0.1rem, 1.9svh - 0.72rem, 0.45rem); }
+  .doors b { font-size: clamp(1.2rem, 2.9svh, 1.5rem); }
+  .doors span { font-size: clamp(0.82rem, 1.9svh, 0.95rem); line-height: 1.35; }
+  .doors i { padding-block: min(0.6rem, 1.2svh); }
+  .stick { padding-top: 4.75rem; padding-bottom: min(2rem, 2svh); }
+  .chapter h2 { font-size: min(clamp(2.3rem, 4.3vw, 4.4rem), 5.6svh); }
+  .chapter .text { gap: clamp(0.5rem, 3.8svh - 1rem, 1.35rem); }
+  .chapter .rig { padding-block: clamp(0.8rem, 2.6svh - 0.4rem, 1.2rem); }
+  #transformer .panel { min-height: min(23rem, 40svh); }
+  [data-guided] .panel { gap: min(0.9rem, 1.5svh); }
+  [data-guided] .help .button { padding-block: min(0.75rem, 1.3svh); }
+  /* Clear of the button for talking to the site, which keeps the corner. */
+  .in-out { top: min(88svh, 100svh - 8.2rem); }
+}
+/* A narrow one (a tablet on its side): the number keeps its place beside its explanation instead of stacking above it. */
+@media (min-aspect-ratio: 105/100) and (min-height: 561px) and (max-width: 1100px) {
+  [data-guided] .readout { grid-template-columns: 8rem 1fr; gap: 0.4rem 1rem; font-size: 0.9rem; line-height: 1.4; }
+}
+/* A short, wide window (a small laptop set to 150% is about 1280 by 600): the result and its settings take less room. */
+@media (min-aspect-ratio: 105/100) and (min-height: 561px) and (max-height: 720px) {
+  .chapter .text header { gap: 0.3rem; }
+  .chapter .big { font-size: min(clamp(2.9rem, 4.4vw, 4.3rem), 7.5svh); }
+  .chapter .readout { min-height: 0; }
+  [data-guided] .readout { grid-template-columns: min(10.5rem, 22svh) 1fr; gap: 0.3rem 1.2rem; font-size: 0.9rem; line-height: 1.4; }
+  .chapter .tag { font-size: 0.875rem; }
+  .chapter legend, .chapter .name { padding-bottom: 0.3rem; }
+  .chapter legend small, .chapter .name small { display: inline; margin-left: 0.5rem; }
+  [data-guided] .controls legend small { display: none; }
+  [data-guided] .choices span { height: 2.3rem; }
+}
+@media (min-aspect-ratio: 105/100) and (min-height: 561px) and (max-height: 660px) {
+  .chapter .lead:not([data-symbol]) { display: none; }
+  .hero { padding-bottom: 0.5rem; }
+  .hero h1 { font-size: 2.4rem; }
+  .hero-copy { gap: 0.5rem; }
+  .hero-copy p { font-size: 1.05rem; }
+  .doors a { padding-block: 0.2rem; }
+  .doors b { font-size: 1.1rem; }
+}

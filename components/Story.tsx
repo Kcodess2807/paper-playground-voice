@@ -138,8 +138,8 @@ export default function Story({ children }: { children: ReactNode }) {
       all.forEach((el) => watch.observe(el));
     };
     follow(); flowing.addEventListener("change", follow);
-    // Content taller than the window scrolls to its end before it holds still.
-    const tall = new ResizeObserver((entries) => entries.forEach(({ target }) => (target as HTMLElement).style.setProperty("--tall", `${(target as HTMLElement).offsetHeight}px`)));
+    // Content taller than the window scrolls to its end before it holds still, and then holds for less. The section carries the height for both rules.
+    const tall = new ResizeObserver((entries) => entries.forEach(({ target }) => target.closest<HTMLElement>(".scene")?.style.setProperty("--tall", `${(target as HTMLElement).offsetHeight}px`)));
     document.querySelectorAll(".pin").forEach((el) => tall.observe(el));
     return () => { watch.disconnect(); tall.disconnect(); flowing.removeEventListener("change", follow); };
   }, [setStep]);
