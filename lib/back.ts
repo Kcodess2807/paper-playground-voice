@@ -19,7 +19,7 @@ export async function back(said: Blob | string, paper: string, steps: string[], 
   const heard = typeof said === "string" ? { text: said, language: written(said) as string | null } : await ai.listen(said, [...TERMS, ...parts.flatMap((p) => (p.term ? [p.term] : [])), ...names(parts.map((p) => `${p.name} ${p.say} ${p.term ?? ""}`), 40).filter((w) => !parts.some((p) => p.term === w))]);
   if (!heard.text?.trim()) throw new Error("No question was heard.");
   const spoke: Language = heard.language && heard.language in LANGUAGES ? (heard.language as Language) : "en-IN";
-  // Sarvam 105B marked the same explanation more harshly in Hindi, Tamil and Bengali than in English, so Mayura puts it into English first. If that fails it is marked as it was said.
+  // Sarvam 105B marked the same explanation more harshly in Hindi, Tamil and Bengali than in English, so it is put into English first, by Sarvam Translate (see translate in lib/sarvam.ts). If that fails it is marked as it was said.
   const meant = spoke === "en-IN" ? heard.text : await ai.english(heard.text, spoke).catch(() => heard.text);
   const got = await mark(play.title, parts, meant, ai), n = parts.length;
   const english = got.length === n ? `You covered all ${n} steps. That is the whole model, in your own words.` : got.length ? `You covered ${got.length} of ${n} steps. The steps to look at again are marked below.` : `That did not match any of the ${n} steps yet. Start with what goes in, then say what happens to it.`;

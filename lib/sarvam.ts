@@ -106,10 +106,13 @@ export async function think(messages: Message[], /** Let the model reason before
  * Mayura, translation. Puts an English sentence of up to 1,000 characters into an Indian language.
  * In the "code-mixed" style it keeps technical words such as attention and query in English, the way
  * students say them. The "formal" style turned attention into the everyday Hindi word for paying attention.
+ * Into English it is Sarvam Translate instead: Mayura dropped a whole sentence of a spoken Hindi explanation, and in our
+ * trial (scripts/try-back.ts hindi) explanations marked from Sarvam Translate's English got 102 of 104 steps right, from
+ * Mayura's 98, and marked in Hindi as they were said 100.
  */
 export async function translate(text: string, to: Language, /** The language the text is in, when it is not English. */ from: Language = "en-IN") {
   // It usually takes a second or two. It only adds to an answer that is already found, so it gets less time than the other calls.
-  const r = await (await call("/translate", json({ input: text, source_language_code: from, target_language_code: to, model: "mayura:v1", mode: to === "en-IN" ? "formal" : "code-mixed" }), 8_000)).json();
+  const r = await (await call("/translate", json({ input: text, source_language_code: from, target_language_code: to, ...(to === "en-IN" ? { model: "sarvam-translate:v1" } : { model: "mayura:v1", mode: "code-mixed" }) }), 8_000)).json();
   return r.translated_text as string;
 }
 

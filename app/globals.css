@@ -1444,10 +1444,10 @@ h1[data-put], h1:has([data-put]) { letter-spacing: 0; line-height: 1.2; font-siz
 }
 .hear select { font: inherit; color: inherit; background: var(--surface); border: 1.5px solid var(--faint); border-radius: 99px; padding: 0.35rem 0.8rem; margin-inline-start: 0.3rem; }
 .ask .mic { display: flex; align-items: center; gap: 0.7rem; color: var(--soft); font-variant-numeric: tabular-nums; }
-.ask meter { appearance: none; inline-size: 9rem; block-size: 0.5rem; border: 0; border-radius: 99px; background: var(--sand); }
-.ask meter::-webkit-meter-bar { block-size: 0.5rem; border: 0; border-radius: 99px; background: var(--sand); }
-.ask meter::-webkit-meter-optimum-value { border-radius: 99px; background: var(--fg); }
-.ask meter::-moz-meter-bar { border-radius: 99px; background: var(--fg); }
+.mic meter { appearance: none; inline-size: 9rem; block-size: 0.5rem; border: 0; border-radius: 99px; background: var(--sand); }
+.mic meter::-webkit-meter-bar { block-size: 0.5rem; border: 0; border-radius: 99px; background: var(--sand); }
+.mic meter::-webkit-meter-optimum-value { border-radius: 99px; background: var(--fg); }
+.mic meter::-moz-meter-bar { border-radius: 99px; background: var(--fg); }
 /* The quoted sentence again, in the asker's language. */
 .ask .theirs { display: block; margin-top: 0.5rem; font-family: var(--sans); color: var(--soft); }
 .ask [role="status"]:empty { display: none; }

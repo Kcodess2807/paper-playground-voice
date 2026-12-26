@@ -75,13 +75,13 @@ So the skill to learn is reading a paper, and the site is built for someone star
 
 Eight Sarvam products: **Dictate, Saaras, Sarvam 105B, Sarvam Prism, Token Factory, Mayura, Language Identification and Bulbul**. Every spoken or typed exchange runs through several of them.
 
-![You ask out loud. Dictate hears the question. Sarvam 105B finds the sentence the authors wrote. Mayura puts that sentence into your language. Bulbul says the answer back.](docs/flow.svg)
+![Two flows, drawn from real output. Asking a paper out loud: Dictate hears the question, Sarvam 105B finds the sentences the authors wrote, Mayura puts one into your language, Bulbul says the answer back. Explaining a paper back: Dictate hears you, Sarvam Translate puts it into English, Sarvam Prism marks all eight steps at once, Sarvam 105B decides the steps Prism was unsure of, Bulbul says the result.](docs/flow.svg)
 
 | What you do | What runs, in order |
 |---|---|
 | Say a command on any page | Saaras hears it → Sarvam 105B picks the action → Mayura puts the reply into your language → Bulbul says it |
 | Ask a paper out loud | Dictate hears you, and is given the paper's own names so it writes "IndicBERT" and "chrF++" the paper's way → Sarvam 105B finds the sentences that answer → Mayura translates the best one → Bulbul reads the answer |
-| Explain a paper back at the end of its walk | Dictate hears you → Mayura puts it into English → Sarvam Prism marks each step covered or left out, and says how sure it is → Sarvam 105B reasons about the steps Prism was unsure of → Mayura and Bulbul say the result in your language |
+| Explain a paper back at the end of its walk | Dictate hears you → Sarvam Translate puts it into English → Sarvam Prism marks each step covered or left out, and says how sure it is → Sarvam 105B reasons about the steps Prism was unsure of → Mayura and Bulbul say the result in your language |
 | Type a question | Language Identification tells Hindi from Marathi → Sarvam 105B → Mayura → Bulbul |
 | Hear a step of a walk | Mayura puts the step into your language → Bulbul reads it |
 | Read the menus in your language | Sarvam 105B put every label into ten languages once; the result is kept in this repository |

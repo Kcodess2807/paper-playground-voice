@@ -33,7 +33,7 @@ Step 3 is the important one. The model only returns sentence numbers, and the se
 | `dictate(audio, names?)` | Dictate, `/v2/dictate` | Up to 30 seconds of audio; the paper's own names as its vocabulary | The finished words, without the "um"s, and the language code. Falls back to `listen` |
 | `decide(state, questions)` | Sarvam Prism, `sarvam-prism`, on Token Factory | One text and yes-or-no questions about it | For each question, how likely the answer is yes, from 0 to 1 |
 | `think(messages)` | Sarvam 105B, `sarvam-105b`, on Token Factory | A list of chat messages | The model's reply as text |
-| `translate(text, to)` | Mayura, `mayura:v1` | An English sentence of up to 1,000 characters and a language | The sentence in that language, technical words left in English |
+| `translate(text, to, from?)` | Mayura, `mayura:v1`; into English, Sarvam Translate, `sarvam-translate:v1` | An English sentence of up to 1,000 characters and a language | The sentence in that language, technical words left in English |
 | `identify(text)` | Language Identification, `/text-lid` | A typed question | Its language code and script |
 | `speak(text, language)` | Bulbul, `bulbul:v4-flash` | Up to 2,500 characters and `en-IN` or `hi-IN` | A WAV file |
 

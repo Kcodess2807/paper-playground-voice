@@ -44,6 +44,23 @@ const decided = async (meant: string) => {
 };
 
 const bars = [0.3, 0.4, 0.5, 0.6, 0.7], right = { reasoned: 0, decided: Object.fromEntries(bars.map((b) => [b, 0])) }, took = { reasoned: 0, decided: 0, both: 0 }; let pairs = 0, failed = 0, both = 0, second = 0;
+// node --env-file=.env scripts/try-back.ts hindi: is an explanation in Hindi marked better as it was said, or put into English first?
+// The English trial explanations are put into Hindi by Mayura, one real spoken one is added, and each is marked three ways.
+if (process.argv[2] === "hindi") {
+  const spoken: [string, number[]] = ["पहले हर शब्द नंबर्स की लिस्ट बन जाता है, फिर हर शब्द बाकी सब शब्दों को एक साथ देखता है और आखिर में model अगला शब्द चुनता है।", [1, 2, 8]];
+  const other = async (text: string) => (await (await fetch("https://api.sarvam.ai/translate", { method: "POST", headers: { "api-subscription-key": process.env.SARVAM_API_KEY!, "Content-Type": "application/json" }, body: JSON.stringify({ input: text, source_language_code: "hi-IN", target_language_code: "en-IN", model: "sarvam-translate:v1" }), signal: AbortSignal.timeout(20_000) })).json()).translated_text as string;
+  const score = { said: 0, mayura: 0, translate: 0 }; let marks = 0, lost = 0;
+  for (const [english, truth] of [...TRIALS.filter(([, , from]) => !from), spoken] as [string, number[]][]) {
+    const hindi = english === spoken[0] ? english : await translate(english, "hi-IN");
+    const ways = { said: hindi, mayura: await translate(hindi, "en-IN", "hi-IN").catch(() => hindi), translate: await other(hindi).catch(() => hindi) };
+    const got = Object.fromEntries(await Promise.all(Object.entries(ways).map(async ([k, text]) => [k, await mark(play.title, parts, text, { decide, think }).catch(() => [] as number[])]))) as Record<keyof typeof score, number[]>;
+    marks += parts.length; for (const k of Object.keys(score) as (keyof typeof score)[]) score[k] += parts.filter((_, i) => got[k].includes(i) === truth.includes(i + 1)).length;
+    if (ways.mayura.length < ways.translate.length * 0.7) lost++;
+    console.log(`truth ${truth.join("") || "-"} | said ${got.said.map((i) => i + 1).join("") || "-"} | Mayura ${got.mayura.map((i) => i + 1).join("") || "-"} | Sarvam Translate ${got.translate.map((i) => i + 1).join("") || "-"}\n  ${hindi.slice(0, 110)}\n  M: ${ways.mayura.slice(0, 110)}\n  T: ${ways.translate.slice(0, 110)}`);
+  }
+  console.log(`\n${marks} step marks right: as said in Hindi ${score.said}, English by Mayura ${score.mayura}, English by Sarvam Translate ${score.translate}. Mayura's English was under 70% of the other's length ${lost} times.`);
+  process.exit(0);
+}
 for (const [said, truth, from] of TRIALS) {
   const meant = from ? await translate(said, "en-IN", from) : said;
   let t = Date.now(); const a = await reasoned(meant).catch((e: Error) => { failed++; console.log(`  105B failed: ${e.message.slice(0, 80)}`); return parts.map(() => -1); }); took.reasoned += Date.now() - t;

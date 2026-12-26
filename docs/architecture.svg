@@ -50,6 +50,7 @@ text { font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", "Ni
 <text class="item littext" style="animation-delay: 9s" x="1015" y="329">Mayura</text><text class="sub littext" style="animation-delay: 9s" x="1015" y="349">translation</text>
 <rect class="box lit" style="animation-delay: 15s"  x="890" y="414" width="250" height="62" rx="14"/>
 <text class="item littext" style="animation-delay: 15s" x="1015" y="441">Bulbul</text><text class="sub littext" style="animation-delay: 15s" x="1015" y="461">text to speech, streamed</text>
+<text class="sub" x="1015" y="386">explaining back adds Sarvam Translate</text><text class="sub" x="1015" y="403">and Sarvam Prism, through /api/back</text>
 <path class="wire still" style="animation-delay: 0s" d="M310 237 H370 V285 H475"/>
 <path class="wire still" style="animation-delay: 3s" d="M725 272 H787 V141 H890"/>
 <path class="wire still" style="animation-delay: 6s" d="M725 285 H787 V237 H890"/>
