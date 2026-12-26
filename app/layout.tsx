@@ -9,8 +9,9 @@ import { Voice } from "../components/Voice";
 import { SITE } from "../lib/site";
 
 export const metadata: Metadata = {
-  title: "Paper Playground: walk inside a research paper",
-  description: "Pick an AI or systems paper, or bring your own PDF, and walk through its model in 3D.",
+  // The action comes first and the name last: on a results page or a shared link, what you can do here is read before who we are.
+  title: "Walk inside an AI research paper | Paper Playground",
+  description: "Walk through an AI paper's model in 3D, change its parts, and ask it out loud in ten Indian languages. It answers with the paper's own sentences and their page numbers.",
   metadataBase: new URL(SITE),
   authors: [{ name: "Arush Karnatak" }],
   // A program that reads the page's source is told where its note is.

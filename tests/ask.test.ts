@@ -89,12 +89,28 @@ test("a say link speaks only the text we signed, is the same all day, and stops 
 });
 
 test("one visitor gets twelve asks a minute", async () => {
-  const { allowed } = await import("../lib/ask");
-  const from = (ip: string) => new Request("http://x", { headers: { "x-forwarded-for": ip } });
-  const got = Array.from({ length: 13 }, () => allowed(from("1.2.3.4"), 5000));
-  expect(got.filter(Boolean).length).toBe(12);
-  expect(allowed(from("5.6.7.8"), 5000)).toBe(true);
-  expect(allowed(from("1.2.3.4"), 5000 + 61_000)).toBe(true);
+  const { refused } = await import("../lib/ask");
+  const got = Array.from({ length: 13 }, () => refused(from("1.2.3.4"), 5000));
+  expect(got.filter((no) => !no).length).toBe(12);
+  expect(got[12]).toMatch(/Wait a minute/);
+  expect(refused(from("5.6.7.8"), 5000)).toBeUndefined();
+  expect(refused(from("1.2.3.4"), 5000 + 61_000)).toBeUndefined();
+});
+const from = (ip: string) => new Request("http://x", { headers: { "x-forwarded-for": ip } });
+
+test("one visitor gets 120 asks a day, the site gets its budget, and a budget of 0 pauses asking", async () => {
+  const { refused } = await import("../lib/ask"), DAY = 864e5;
+  // Two minutes apart, so the limit for one minute never comes into it.
+  const mine = Array.from({ length: 121 }, (_, i) => refused(from("9.9.9.9"), 3 * DAY + i * 120_000));
+  expect(mine.slice(0, 120).every((no) => !no)).toBe(true);
+  expect(mine[120]).toMatch(/You have used today's free questions/);
+  expect(refused(from("8.8.8.8"), 3 * DAY + 5000)).toBeUndefined();
+  expect(refused(from("9.9.9.9"), 4 * DAY)).toBeUndefined();
+  try {
+    process.env.SARVAM_DAY_BUDGET = "2";
+    expect([1, 2, 3].map((n) => refused(from(`7.7.7.${n}`), 5 * DAY))[2]).toMatch(/on this site are used up/);
+    for (const off of ["0", "", "soon"]) { process.env.SARVAM_DAY_BUDGET = off; expect(refused(from("6.6.6.6"), 6 * DAY)).toMatch(/used up/); }
+  } finally { delete process.env.SARVAM_DAY_BUDGET; }
 });
 
 test("a typed question in Hindi's letters is Marathi only when Sarvam says so, and no other script asks Sarvam", async () => {

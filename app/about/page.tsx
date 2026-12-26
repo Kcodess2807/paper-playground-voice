@@ -56,6 +56,7 @@ export default function Page() {
             <p>Asking and talking are the exception. What you say or type, and the text of the paper you are asking about, including one you uploaded, go through our server to Sarvam, whose models hear, answer and speak. Our server keeps none of it.</p>
             <p>A search goes through our server to arXiv, which finds the papers. We count how often each page is opened. What you search for, and the settings in a link you share, are cut off before that count is made.</p>
             <p>Which papers you have walked is kept in your own browser, and nowhere else.</p>
+            <p>Asking is free and needs no account. So that it stays free for everyone, one visitor gets 120 requests a day, about sixty questions with their spoken answers. They come back at 5:30 in the morning, India time.</p>
           </div>
         </section>
         <section id="corrections"><h2>Corrections</h2>

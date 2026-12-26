@@ -1,4 +1,4 @@
-import { allowed } from "../../../lib/ask";
+import { refused } from "../../../lib/ask";
 import { put, step } from "../../../lib/hear";
 import { LANGUAGES, speakStream, type Language } from "../../../lib/sarvam";
 
@@ -13,7 +13,8 @@ const KEEP = { "Cache-Control": "public, max-age=86400, s-maxage=2592000" };
 export async function GET(request: Request) {
   const q = new URL(request.url).searchParams, language = q.get("language") ?? "", english = step(q.get("paper"), q.get("part"));
   if (!english || !(language in LANGUAGES)) return new Response("There is no such step.", { status: 404 });
-  if (!allowed(request)) return new Response("Too many requests. Wait a minute.", { status: 429 });
+  const no = refused(request);
+  if (no) return new Response(no, { status: 429 });
   try {
     const text = await put(english, language as Language);
     // ponytail: a sound that breaks off halfway could be kept too. Check the length before keeping it if learners report cut-off steps.

@@ -150,13 +150,19 @@ export function sayRequest(params: URLSearchParams, now = Date.now()) {
 }
 
 // ponytail: these counts live in one server's memory, so several servers each allow this many. Use a shared store before the site is busy.
-const PER_MINUTE = 12, PER_DAY = 600, seen = new Map<string, number[]>();
+const PER_MINUTE = 12, PER_VISITOR = 120, seen = new Map<string, number[]>(), used = new Map<string, number>();
 let day = 0, today = 0;
-/** Each call costs money, so one visitor gets a dozen a minute and the whole site a few hundred a day. */
-export function allowed(request: Request, now = Date.now()) {
-  if (Math.floor(now / 864e5) !== day) { day = Math.floor(now / 864e5); today = 0; seen.clear(); }
-  const who = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local", recent = (seen.get(who) ?? []).filter((t) => t > now - 60_000);
-  if (recent.length >= PER_MINUTE || today >= PER_DAY) return false;
-  seen.set(who, [...recent, now]); today++;
-  return true;
+const BACK = "They come back at 5:30 in the morning, India time, and every walk still works without them.";
+/**
+ * Each call costs money, so one visitor gets a dozen a minute and 120 a day (about sixty questions with their spoken answers), and the whole site a few hundred a day.
+ * Gives the sentence to show when a call is refused, or nothing when it may go ahead.
+ * SARVAM_DAY_BUDGET is how many calls a server makes in a day. Set it to 0 to stop spending at once: asking pauses and the rest of the site carries on. Anything that is not a number counts as 0.
+ */
+export function refused(request: Request, now = Date.now()) {
+  if (Math.floor(now / 864e5) !== day) { day = Math.floor(now / 864e5); today = 0; seen.clear(); used.clear(); }
+  const who = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local", recent = (seen.get(who) ?? []).filter((t) => t > now - 60_000), mine = used.get(who) ?? 0;
+  if (today >= (+(process.env.SARVAM_DAY_BUDGET ?? 600) || 0)) return `Today's free questions on this site are used up. ${BACK}`;
+  if (mine >= PER_VISITOR) return `You have used today's free questions. ${BACK}`;
+  if (recent.length >= PER_MINUTE) return "That is a lot in a short time. Wait a minute and try again.";
+  seen.set(who, [...recent, now]); used.set(who, mine + 1); today++;
 }

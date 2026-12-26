@@ -6,7 +6,9 @@ type Props = { params: Promise<{ paper: string }> };
 export const dynamicParams = false;
 export const generateStaticParams = () => PLAYS.map(({ slug }) => ({ paper: slug }));
 const find = async ({ params }: Props) => { const { paper } = await params; return PLAYS.find((p) => p.slug === paper)!; };
-export const generateMetadata = async (p: Props) => { const s = await find(p); return { title: `${s.plain} | Paper Playground`, description: s.hook, alternates: { canonical: `/play/${s.slug}` }, openGraph: { images: [`/cards/${s.slug}.webp`] } }; };
+/** The name a paper is known by: what stands before the colon in its title, as in "BERT: Pre-training of…", or else the whole title. Someone looking for a paper types its name, so the page's title says it. */
+const named = (title: string) => { const at = title.indexOf(":"); return at > 0 && at <= 40 ? title.slice(0, at) : title; };
+export const generateMetadata = async (p: Props) => { const s = await find(p); return { title: `${named(s.title)}, explained in 3D | Paper Playground`, description: `${s.plain}${/[.!?]$/.test(s.plain) ? "" : "."} ${s.hook} Walk through it step by step${s.arxiv ? " and ask it out loud in ten Indian languages" : ""}.`, alternates: { canonical: `/play/${s.slug}` }, openGraph: { images: [`/cards/${s.slug}.webp`] } }; };
 export default async function Page(props: Props) {
   const play = await find(props);
   return (

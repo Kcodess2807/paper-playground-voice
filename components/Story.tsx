@@ -353,9 +353,9 @@ export default function Story({ children }: { children: ReactNode }) {
           <div className="hero-copy">
             {/* The headline is one sentence in two lines, which cannot be put into another language half at a time, so it stays as it is. */}
             <h1 data-keep><span>Walk inside</span> <span>a research paper</span></h1>
-            <p>Research papers are written for experts. Here anyone can open one in 3D, change its parts, ask it out loud, and explain it back.</p>
+            <p>Papers are written for experts. Here you open one in 3D, change its parts, ask it out loud in your language, and explain it back.</p>
             <ul className="doors" onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(null)}>
-              <li><a href="/play/attention-is-all-you-need#ask=true"><b>Ask a paper out loud</b><span>In ten Indian languages, or English</span><i>Ask it</i></a></li>
+              <li><a href="/play/attention-is-all-you-need#ask=true"><b>Ask a paper out loud</b><span>Hindi, Tamil, eight more. Answers quote the paper</span><i>Ask it</i></a></li>
               {resume ? <li><a href={resume.href}><b>{resume.name}</b><span>{resume.note}</span><i>Carry on</i></a></li> : <li><a href="/progress?path=chatgpt#mine-plan"><b>Make AI your 2027 resolution</b><span>Six papers to understand ChatGPT, on dates you pick</span><i>Make a plan</i></a></li>}
               {DOORS.map((d, i) => (
                 <li key={d.walk} data-state={i === reel ? (running ? "run" : "on") : undefined}>

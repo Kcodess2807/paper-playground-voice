@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type Answer, allowed, answer, lines, sayLink, trouble } from "../../../lib/ask";
+import { type Answer, refused, answer, lines, sayLink, trouble } from "../../../lib/ask";
 import { LANGUAGES } from "../../../lib/sarvam";
 
 export const maxDuration = 60;
@@ -12,7 +12,8 @@ export const GET = () => new Response(null, { status: 204, headers: { "Cache-Con
 
 export async function POST(request: Request) {
   if (+(request.headers.get("content-length") ?? 0) > 3_000_000) return sorry("That is too much to send at once. Ask in under 20 seconds.", 413);
-  if (!allowed(request)) return sorry("That is a lot of questions in a short time. Wait a minute and ask again.", 429);
+  const no = refused(request);
+  if (no) return sorry(no, 429);
   let form: FormData, pages: unknown;
   try { form = await request.formData(); pages = JSON.parse(String(form.get("pages"))); } catch { return sorry("The question did not arrive whole. Try again.", 400); }
   const read = Pages.safeParse(pages), audio = form.get("audio"), question = String(form.get("question") ?? "").trim().slice(0, 300);
