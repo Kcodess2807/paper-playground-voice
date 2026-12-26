@@ -13,7 +13,7 @@ const HOLD = "Hold the button while you speak, and let go to send.";
  * Gives back what to spread on the button, whether it is listening, and how loud the microphone hears.
  */
 const woken: Record<string, number> = {};
-export function useTalk(heard: (audio: Blob) => void, free: boolean, tell: (problem: string) => void, /** The address the recording will be sent to. It is asked for when the button goes down, so a sleeping server wakes while the speaker is still talking. */ wake?: string) {
+export function useTalk(heard: (audio: Blob) => void, free: boolean, tell: (problem: string) => void, /** The address the recording will be sent to. It is asked for when the button goes down, so a sleeping server wakes while the speaker is still talking. */ wake?: string, /** The Space key works as the button from anywhere on the page, for a laptop where holding a trackpad down is awkward. */ space = false) {
   const [listening, setListening] = useState(false), [mic, setMic] = useState({ level: 0, seconds: 0 });
   const recorder = useRef<MediaRecorder>(undefined), limit = useRef(0), deaf = useRef<() => void>(undefined), held = useRef(false);
   useEffect(() => () => { clearTimeout(limit.current); deaf.current?.(); recorder.current?.stream.getTracks().forEach((t) => t.stop()); }, []);
@@ -46,9 +46,21 @@ export function useTalk(heard: (audio: Blob) => void, free: boolean, tell: (prob
       } catch { /* No meter. */ }
     } catch { held.current = false; tell(NO_MIC); }
   };
+  const go = useRef(press); useEffect(() => { go.current = press; });
+  useEffect(() => {
+    if (!space) return;
+    let wait = 0, down = false;
+    // Space inside a box for typing, or on a button or link, keeps its own meaning. So does Space with another key.
+    const ours = (e: globalThis.KeyboardEvent) => e.key === " " && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !(e.target as Element | null)?.closest?.("input, textarea, select, button, a, summary, [contenteditable], [role=button]");
+    // ponytail: recording starts a fifth of a second into the hold, so that a tap can still move the page down as Space always does. Start at once if first words are ever lost.
+    const on = (e: globalThis.KeyboardEvent) => { if (!ours(e)) return; e.preventDefault(); if (e.repeat || down) return; down = true; wait = window.setTimeout(() => { wait = 0; go.current(); }, 200); };
+    const off = (e: Event) => { if (!down || ("key" in e && e.key !== " ")) return; down = false; if (wait) { clearTimeout(wait); wait = 0; if (e.type === "keyup") scrollBy({ top: innerHeight * 0.85 }); } else release(); };
+    addEventListener("keydown", on); addEventListener("keyup", off); addEventListener("blur", off);
+    return () => { clearTimeout(wait); removeEventListener("keydown", on); removeEventListener("keyup", off); removeEventListener("blur", off); };
+  }, [space]);
   const key = (e: KeyboardEvent) => e.key === " " || e.key === "Enter";
   const hold = {
-    "aria-pressed": listening, onPointerUp: release, onPointerCancel: release, onBlur: release, onContextMenu: (e: MouseEvent) => e.preventDefault(),
+    "aria-pressed": listening, "aria-keyshortcuts": space ? "Space" : undefined, onPointerUp: release, onPointerCancel: release, onBlur: release, onContextMenu: (e: MouseEvent) => e.preventDefault(),
     onPointerDown: (e: PointerEvent<HTMLButtonElement>) => { e.currentTarget.setPointerCapture(e.pointerId); press(); },
     onKeyDown: (e: KeyboardEvent) => { if (key(e)) { e.preventDefault(); if (!e.repeat) press(); } }, onKeyUp: (e: KeyboardEvent) => { if (key(e)) release(); },
   };
@@ -57,3 +69,5 @@ export function useTalk(heard: (audio: Blob) => void, free: boolean, tell: (prob
 
 /** How loud the microphone hears, and how long is left. */
 export const Heard = ({ mic }: { mic: { level: number; seconds: number } }) => <p className="mic"><meter min={0} max={0.25} value={Math.min(mic.level, 0.25)} aria-label="How loud the microphone hears you" /><span>0:{String(mic.seconds).padStart(2, "0")} of 0:{LONGEST}</span></p>;
+/** Shown where a keyboard is likely: the Space key does what the button does. */
+export const Keyed = () => <p className="tag keyed">On a keyboard, hold the Space key instead.</p>;

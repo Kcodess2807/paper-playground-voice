@@ -6,6 +6,11 @@
  "arxiv": "1905.11946",
  "plain": "How to grow a network",
  "hook": "You can afford four times the work. Do you make the network deeper, wider, or give it a sharper photo?",
+ "code": {
+  "url": "https://github.com/tensorflow/tpu/tree/master/models/official/efficientnet",
+  "quote": "Source code is at",
+  "page": 1
+ },
  "parts": [
   {
    "id": "in",

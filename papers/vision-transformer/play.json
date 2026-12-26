@@ -6,6 +6,11 @@
  "arxiv": "2010.11929",
  "plain": "Reading a photo like a sentence",
  "hook": "Cut a photo into small pieces, treat each piece as a word, and let the pieces look at each other.",
+ "code": {
+  "url": "https://github.com/google-research/vision_transformer",
+  "quote": "Fine-tuning code and pre-trained models are available at",
+  "page": 1
+ },
  "parts": [
   {
    "id": "in",

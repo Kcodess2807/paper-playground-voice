@@ -7,6 +7,11 @@
  "pdf": "https://proceedings.neurips.cc/paper_files/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf",
  "plain": "The network that woke AI up",
  "hook": "In 2012 it won the big photo contest by a wide margin, and showed how far learning from examples could go.",
+ "code": {
+  "url": "http://code.google.com/p/cuda-convnet/",
+  "quote": "which we make available publicly",
+  "page": 2
+ },
  "parts": [
   {
    "id": "in",

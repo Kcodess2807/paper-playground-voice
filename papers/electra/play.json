@@ -6,6 +6,11 @@
  "arxiv": "2003.10555",
  "plain": "Spot the swapped word",
  "hook": "Instead of filling gaps, the model checks every word of a sentence: real, or slipped in by a helper? It learns more from the same text.",
+ "code": {
+  "url": "https://github.com/google-research/electra",
+  "quote": "Code and pre-trained weights will be released at",
+  "page": 2
+ },
  "parts": [
   {
    "id": "gin",

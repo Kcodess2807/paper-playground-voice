@@ -6,6 +6,11 @@
  "arxiv": "1803.08494",
  "plain": "Learning from two photos at a time",
  "hook": "The usual way to keep a network's numbers steady breaks down when it sees only a few photos at a time. Working in groups, inside each photo, fixes that.",
+ "code": {
+  "url": "https://github.com/facebookresearch/Detectron/blob/master/projects/GN",
+  "quote": "Code of these results are in",
+  "page": 7
+ },
  "parts": [
   {
    "id": "in",

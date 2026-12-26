@@ -6,6 +6,11 @@
  "arxiv": "1810.00826",
  "plain": "Why adding beats averaging",
  "hook": "To tell two networks apart, every point in them asks its neighbours. Add up what they say and the shape shows. Average it, and the shape can vanish.",
+ "code": {
+  "url": "https://github.com/weihua916/powerful-gnns",
+  "quote": "The code is available at",
+  "page": 8
+ },
  "parts": [
   {
    "id": "in",

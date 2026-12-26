@@ -6,6 +6,11 @@
  "arxiv": "2201.03545",
  "plain": "An old idea catches up",
  "hook": "Transformers were taking over. So this team modernised the classic design one step at a time, and measured every step.",
+ "code": {
+  "url": "https://github.com/facebookresearch/ConvNeXt",
+  "quote": "Code:",
+  "page": 1
+ },
  "parts": [
   {
    "id": "in",

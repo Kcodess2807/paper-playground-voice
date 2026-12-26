@@ -6,6 +6,11 @@
  "arxiv": "2112.10752",
  "plain": "Draw it small, then unpack it",
  "hook": "Cleaning noise out of a full-size picture takes huge computers. Do the same work on a squeezed-down copy, unpack it at the end, and far smaller ones will do.",
+ "code": {
+  "url": "https://github.com/CompVis/latent-diffusion",
+  "quote": "we release pretrained latent diffusion and autoencoding models at",
+  "page": 2
+ },
  "parts": [
   {
    "id": "in",

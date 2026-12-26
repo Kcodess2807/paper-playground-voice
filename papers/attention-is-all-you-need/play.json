@@ -7,6 +7,11 @@
  "plain": "How AI reads a sentence",
  "use": "/try/translator",
  "hook": "The words of a sentence look straight at each other, all at once. Today's chatbots grew out of this design.",
+ "code": {
+  "url": "https://github.com/tensorflow/tensor2tensor",
+  "quote": "The code we used to train and evaluate our models is available at",
+  "page": 10
+ },
  "parts": [
   {
    "id": "in",

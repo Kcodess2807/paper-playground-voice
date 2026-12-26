@@ -51,6 +51,7 @@ export const PlaySchema = z.object({
   /** How many runs the numbers rest on, in our words and theirs. Left out when they do not say. */ sure: z.object({ kind: z.enum(["one", "mean", "spread", "best"]), say: z.string().max(170), ...Quote }).optional(),
   /** The small live model of the same kind. */ live: z.string().optional(),
   /** A page where a real one can be used. */ use: z.string().optional(),
+  /** The authors' own code: the link the paper itself gives, and the paper's words beside it. */ code: z.object({ url: z.string().url(), ...Quote }).optional(),
   side: z.number().optional(), tilt: z.number().optional(),
 });
 export type Play = z.infer<typeof PlaySchema>;
@@ -78,7 +79,8 @@ const LANE = 5.4, LEVEL = 2.5, STEP = 0.62, PITCH = 0.95;
 /** Sizes run from 1 to thousands, so they are drawn by how often they double. */
 export const tall = (side: number) => Math.max(0.34, 0.56 * Math.log2(Math.max(1, side)) - 0.95);
 const thick = (deep: number) => 0.05 + 0.055 * Math.max(0, Math.log2(Math.max(1, deep)) - 2);
-const TOKENS: Record<string, string[]> = { english: ["The", "cat", "sat", "down"], german: ["Die", "Katze", "setzte", "sich"], gap: ["The", "cat", "[?]", "down"], back: ["down", "sat", "cat", "The"], french: ["Le", "chat", "s’est", "assis"], next: ["The", "cat", "sat", "on"], shot: ["Birds", "fly", "Fish", "swim"], ask: ["Explain", "the", "moon", "landing"], answer: ["Some", "people", "went", "to"], caption: ["a", "photo", "of", "a", "cat"] };
+const TOKENS: Record<string, string[]> = { english: ["The", "cat", "sat", "down"], german: ["Die", "Katze", "setzte", "sich"], gap: ["The", "cat", "[?]", "down"], back: ["down", "sat", "cat", "The"], french: ["Le", "chat", "s’est", "assis"], next: ["The", "cat", "sat", "on"], shot: ["Birds", "fly", "Fish", "swim"], ask: ["Explain", "the", "moon", "landing"], answer: ["Some", "people", "went", "to"], caption: ["a", "photo", "of", "a", "cat"],
+  /* "The cat sat down" in Hindi, the same with a gap, and the sounds of one Hindi greeting. */ hindi: ["बिल्ली", "नीचे", "बैठ", "गई"], higap: ["बिल्ली", "नीचे", "[?]", "गई"], namaste: ["न", "म", "स्", "ते"] };
 export const words = (shows?: string) => TOKENS[shows ?? ""] ?? TOKENS.english;
 /** Twelve papers in three topics, for graph networks: where each sits, and which cite each other. Made up by us. */
 const NODES = [[-1.3, 1.1, 0], [-0.6, 1.6, 0], [-0.4, 0.8, 0], [-1.5, 0.3, 0], [0.7, 1.5, 1], [1.4, 1.1, 1], [0.8, 0.6, 1], [1.6, 0.2, 1], [-0.8, -0.9, 2], [0.1, -0.5, 2], [0.6, -1.4, 2], [-0.3, -1.6, 2]];
@@ -198,6 +200,7 @@ export function faults(play: Play, pages: string[], others?: string[]): string[]
   }
   for (const k of play.knobs) { if (!k.options.some(([v]) => v === play.start[k.key])) bad.push(`${k.key}: starts at a value it does not offer`); if (k.why) quoted(`why ${k.key}`, k.why, play.by ? theirs ?? [] : text); }
   if (play.sure) quoted("sure", play.sure, play.by ? theirs ?? [] : text);
+  if (play.code) { quoted("code", play.code); if (play.code.page && !text[play.code.page - 1]?.includes(bare(play.code.url.replace(/^https?:\/\/(www\.)?/, "")))) bad.push(`code: page ${play.code.page} does not give ${play.code.url}`); }
   for (const r of play.results) {
     const what = `result ${JSON.stringify(r.pick)}`; quoted(what, r, play.by ? theirs ?? [] : text);
     // A number must stand in the quote on its own, not as part of a longer one. A paper may print 75.2 in 100 as 0.752.

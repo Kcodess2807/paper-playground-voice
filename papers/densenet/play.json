@@ -6,6 +6,11 @@
  "arxiv": "1608.06993",
  "plain": "Every layer remembers the rest",
  "hook": "Instead of passing its work only to the next layer, each layer hands it to all the layers that follow.",
+ "code": {
+  "url": "https://github.com/liuzhuang13/DenseNet",
+  "quote": "Code and pre-trained models are available at",
+  "page": 1
+ },
  "parts": [
   {
    "id": "in",

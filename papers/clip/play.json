@@ -6,6 +6,11 @@
  "arxiv": "2103.00020",
  "plain": "Matching photos with words",
  "hook": "One network looks at the photo, another reads the caption. They learn to agree, so new things can be named without training.",
+ "code": {
+  "url": "https://github.com/OpenAI/CLIP",
+  "quote": "We release our code and pre-trained model weights at",
+  "page": 1
+ },
  "parts": [
   {
    "id": "in",

@@ -6,6 +6,11 @@
  "arxiv": "2012.12877",
  "plain": "A photo reader with a teacher",
  "hook": "Reading a photo piece by piece used to need hundreds of millions of photos to learn. With good training and an older network as teacher, far fewer are enough.",
+ "code": {
+  "url": "https://github.com/facebookresearch/deit",
+  "quote": "We provide an open-source implementation of our method. It is available at",
+  "page": 18
+ },
  "parts": [
   {
    "id": "in",

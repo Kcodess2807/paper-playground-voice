@@ -17,6 +17,7 @@ export default function Path({ way, years }: { way: Way; years: number[] }) {
           <p className="tag"><a href="/path">All paths</a></p>
           <h1>{way.title}</h1>
           <p className="lead">{way.lead}</p>
+          <p className="tag"><a href={`/progress?path=${way.slug}`}>Make this path a plan</a></p>
           <nav aria-label={`The ${COUNT[n]} papers`}><ol style={{ "--n": n } as React.CSSProperties}>{steps.map((s) => <li key={s.slug} data-done={done.includes(s.slug) || undefined}><a href={`#${s.slug}`}><i aria-hidden="true" />{s.name}{done.includes(s.slug) && <span className="sr">, walked</span>}</a></li>)}</ol></nav>
           {mine > 0 && <p className="tag" aria-live="polite">{next < 0 ? `You have walked all ${COUNT[n]}.` : <>{mine} of {n} walked. <a href={`#${steps[next].slug}`}>Go on with {steps[next].name}</a></>}</p>}
         </div>

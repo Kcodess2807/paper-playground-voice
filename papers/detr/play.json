@@ -6,6 +6,11 @@
  "arxiv": "2005.12872",
  "plain": "Finding every thing in a photo",
  "hook": "Finding things in a photo used to take many hand-made steps. This model keeps a fixed set of empty slots and fills them all at once.",
+ "code": {
+  "url": "https://github.com/facebookresearch/detr",
+  "quote": "Training code and pretrained models are available at",
+  "page": 1
+ },
  "parts": [
   {
    "id": "in",

@@ -6,6 +6,11 @@
  "arxiv": "2302.13971",
  "plain": "Language models trained on public text only",
  "hook": "It learned only from text that anyone can get, and from more of it than usual. One of its smaller versions beats GPT-3 on most tests at a tenth of the size.",
+ "code": {
+  "url": "https://github.com/facebookresearch/llama",
+  "quote": "We release all our models to the research community",
+  "page": 1
+ },
  "parts": [
   {
    "id": "shot",

@@ -6,6 +6,11 @@
  "arxiv": "1801.04381",
  "plain": "Thin, wide, thin again",
  "hook": "A phone network that keeps its notes short, and only spreads them out while it is working on them.",
+ "code": {
+  "url": "https://github.com/tensorflow/models/tree/master/research/slim/nets/mobilenet",
+  "quote": "Mobilenetv2 source code. Available from",
+  "page": 9
+ },
  "parts": [
   {
    "id": "in",

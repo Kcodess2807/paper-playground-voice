@@ -17,6 +17,7 @@ export function levels(key: string): Level[] {
     kind && { href: `/your-paper#play=%22${kind}%22`, name: "Train a small one", say: "A tiny model of the same kind that learns while you watch." },
     study && { href: `/papers/${study.slug}`, name: "Study it", say: "The problem, the maths, the limits and what to believe." },
     play && DEEPER_PAPERS.includes(play.slug) && { href: `/deeper/${play.slug}`, name: "Equation and code", say: "The main equation, a short program, and what later papers found." },
+    play?.code && { href: play.code.url, name: "Get the authors' code", say: `The paper gives this link on page ${play.code.page}. We have not run it.` },
     { href: play?.url ?? study?.url ?? `https://arxiv.org/abs/${arxiv}`, name: "Read the paper", say: "The original, now that you know your way around." },
   ].filter((l): l is Level => !!l);
 }

@@ -6,6 +6,11 @@
  "arxiv": "1909.11942",
  "plain": "One layer, used again and again",
  "hook": "Let every layer share the same numbers, and keep the list for each word short. The model shrinks to a fraction of its size and loses only a little.",
+ "code": {
+  "url": "https://github.com/google-research/ALBERT",
+  "quote": "The code and the pretrained models are available at",
+  "page": 1
+ },
  "parts": [
   {
    "id": "in",

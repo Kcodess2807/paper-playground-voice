@@ -6,6 +6,11 @@
  "arxiv": "1901.02860",
  "plain": "Reading on without forgetting",
  "hook": "Models of its day read a long text in separate chunks and forgot each one. This one keeps notes from the chunk before, so it can look much further back.",
+ "code": {
+  "url": "https://github.com/kimiyoung/transformer-xl",
+  "quote": "Our code, pretrained models, and hyperparameters are available in both Tensorflow and PyTorch",
+  "page": 1
+ },
  "parts": [
   {
    "id": "in",

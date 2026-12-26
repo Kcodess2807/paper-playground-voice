@@ -1,6 +1,6 @@
 "use client";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { Heard, NO_MIC, useTalk } from "./Talk";
+import { Heard, NO_MIC, useTalk, Keyed } from "./Talk";
 
 type Reply = { heard: string; quotes: { page: number; text: string; translated?: string }[]; reply: string; /** Such as ta-IN, and its name, Tamil. */ language: string; named: string; through?: number; say: string };
 /** How much of a paper goes with a question. The server reads about half of this much, so more would only slow the upload. */
@@ -42,7 +42,7 @@ export function Ask({ pages, parts, onPart, asked, starters = STARTERS, children
     setState("idle");
   };
   // A browser without a microphone can still type.
-  const talk = useTalk((audio) => send({ audio }), state === "idle", (p) => setProblem(p === NO_MIC ? `${p} Type your question instead.` : p), "/api/ask"), free = state === "idle" && !talk.listening;
+  const talk = useTalk((audio) => send({ audio }), state === "idle", (p) => setProblem(p === NO_MIC ? `${p} Type your question instead.` : p), "/api/ask", true), free = state === "idle" && !talk.listening;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (asked && asked !== last) { last = asked; send({ question: asked.q }); } }, [asked]);
   // Browsers know Odia as "or".
@@ -53,6 +53,7 @@ export function Ask({ pages, parts, onPart, asked, starters = STARTERS, children
       <h3>Ask this paper</h3>
       <p>Ask out loud or type, in English, Hindi, Tamil or eight more Indian languages. You get the paper&apos;s own sentences with their pages, then a short answer read aloud in your language.</p>
       <button className="button" disabled={busy} {...talk.hold}>{talk.listening ? "Let go to send" : "Hold to talk"}</button>
+      <Keyed />
       {talk.listening && <Heard mic={talk.mic} />}
       <form className="find" onSubmit={(e: FormEvent) => { e.preventDefault(); if (typed.trim() && free) send({ question: typed }); }}>
         <input type="text" name="question" value={typed} maxLength={300} aria-label="Type a question about this paper" placeholder="What is attention?" autoComplete="off" enterKeyHint="send" onChange={(e) => setTyped(e.target.value)} />

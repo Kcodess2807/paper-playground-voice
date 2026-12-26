@@ -152,6 +152,21 @@ const BY = Object.fromEntries([...PATH, ...SEE, ...DRAW, ...MORE].map((s) => [s.
 const walk = (steps: [slug: string, left: string, asks?: string][]): Step[] => steps.map(([slug, left, asks]) => ({ ...BY[slug], left, ...(asks ? { asks } : {}) }));
 
 /** The kinds of path, in the order the list shows them. */
+/** Hearing, reading and translating the languages of India. */
+const INDIA: Step[] = [
+  { slug: "indicwav2vec", name: "IndicWav2Vec", asks: "Can a computer learn to hear 40 languages with almost nothing written down?",
+    guess: { say: "Taught only from written-down Hindi speech, a model got 48 words in 100 wrong. Then it first listened to 17,000 hours nobody wrote down, and got help from a model of written Hindi. And now?", options: ["About 30", "About 20", "About 10"], right: 2, then: "9.5 in 100. Listening alone took it to 16. Knowing which words exist in written Hindi did the rest.", from: [[{ size: 0, help: 0 }, 48.1], [{}, 9.5], [{ help: 0 }, 16]] },
+    idea: "Let the model listen to thousands of hours nobody wrote down. After that, a few dozen written-down hours are enough.", left: "It turns speech into text. It does not know what the words mean." },
+  { slug: "indicbert", name: "IndicBERT v2", asks: "Can one model understand 24 languages it was never taught a task in?",
+    guess: { say: "The model learned to judge sentence pairs from English examples only, and was tested in Indian languages. It got 73 in 100 right. Then machine-made English translations of all its reading were added to its practice. And now?", options: ["About 78", "About 73", "About 70"], right: 2, then: "69.7 in 100. Rough machine translations taught it their mistakes. A smaller set of good translations lifted it to 74.3.", from: [[{}, 73], [{ pairs: 2 }, 69.7], [{ pairs: 1 }, 74.3]] },
+    idea: "Train on Indian languages only, so they need not share the model with a hundred others.", left: "It understands text. It cannot turn one language into another." },
+  { slug: "indictrans2", name: "IndicTrans2", asks: "Can one model translate all 22 scheduled languages?",
+    guess: { say: "The full model has 1.1 billion numbers and scores 56.7 out of 100 from English into Hindi. A copy with 211 million numbers was trained to imitate it. What did the small one score?", options: ["About 45", "About 51", "About 57"], right: 2, then: "56.7, the same. From Hindi into English it lost 1.6 points. A fifth of the size, for places with little computing power.", from: [[{}, 56.7], [{ small: 1 }, 56.7], [{ small: 1 }, 63.8], [{}, 65.4]] },
+    idea: "Gather sentence pairs at huge scale, then finish on a small set that people translated with care.", left: "It writes the translation. It cannot say it aloud." },
+  { slug: "indic-tts", name: "AI4Bharat TTS", asks: "Can a computer speak Hindi and Tamil clearly?",
+    guess: { say: "A listening program checks each voice, and a lower error rate means clearer speech. The paper's chosen design scored 0.095 in Hindi. A newer design goes from text straight to sound in one model. What did that one score?", options: ["Clearer: about 0.05", "The same: about 0.10", "Less clear: about 0.18"], right: 2, then: "0.176. Its sound was closest to the real recording, 7.32 against 7.59, but its words were harder to make out.", from: [[{}, 0.095], [{ model: 3 }, 0.176], [{ model: 3 }, 7.32], [{}, 7.59]] },
+    idea: "Draw a picture of the sound first, with pitch and length worked out, then turn the picture into a wave.", left: "" },
+];
 export const GROUPS = [
   { id: "language", name: "Language", say: "From translating one sentence to an assistant that does what you ask." },
   { id: "seeing", name: "Seeing", say: "Naming what is in a photo, from the first deep network to transformers." },
@@ -164,6 +179,8 @@ export const GROUPS = [
 export type Way = { slug: string; group: (typeof GROUPS)[number]["id"]; title: string; short: string; lead: string; steps: Step[]; /** What stands before a step's last line, when it is a bridge to the next paper and not something missing. */ bridge?: string; /** What the path leaves out, said plainly. */ end?: { title: string; text: string; also?: { href: string; name: string } } };
 export const PATHS: Way[] = [
   { slug: "chatgpt", group: "language", title: "Understand ChatGPT in six papers", short: "Understand ChatGPT", lead: "Each one solves a problem the last one left behind. Guess first, then walk inside.", steps: PATH },
+  { slug: "india", group: "language", title: "AI for India's languages, in four papers", short: "AI for India's languages", lead: "Hearing, reading, translating and speaking the languages a billion people speak. Guess first, then walk inside.", steps: INDIA,
+    end: { title: "What this path leaves out", text: "All four papers have authors at AI4Bharat and IIT Madras. Voices that carry feeling, or that copy one particular speaker, are things the last paper leaves for later." } },
   { slug: "seeing", group: "seeing", title: "How AI learned to see, in five papers", short: "How AI learned to see", lead: "Ten years of naming what is in a photo. Guess first, then walk inside.", steps: SEE,
     end: { title: "So which design won?", text: "Neither, on this test. ConvNeXt is built from windows, and it matched the transformers it was compared with. Accuracy alone does not settle the choice between them." } },
   { slug: "drawing", group: "pictures", title: "How AI draws a picture, in four papers", short: "How AI draws", lead: "From outlining what is in a picture to making a new one. Guess first, then walk inside.", steps: DRAW,
@@ -229,6 +246,28 @@ const DAYS = "days";
 export const day = (at = new Date()) => `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, "0")}-${String(at.getDate()).padStart(2, "0")}`;
 export const days = (): Record<string, number> => { try { const v = JSON.parse(localStorage.getItem(DAYS) ?? "{}"); return v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([d, n]) => /^\d{4}-\d\d-\d\d$/.test(d) && Number.isInteger(n) && (n as number) > 0 && (n as number) < 1000).slice(-400)) as Record<string, number> : {}; } catch { return {}; } };
 export const studied = () => { try { const all = days(), d = day(); localStorage.setItem(DAYS, JSON.stringify({ ...all, [d]: (all[d] ?? 0) + 1 })); } catch { /* A browser may keep nothing. */ } };
-/** Wipes all three lists, and hands back a way to put them back. */
-export const forget = () => { try { const was = [KEY, BACKS, DAYS].map((k) => [k, localStorage.getItem(k)] as const); for (const [k] of was) localStorage.removeItem(k); return () => { try { for (const [k, v] of was) if (v) localStorage.setItem(k, v); } catch { /* A browser may keep nothing. */ } }; } catch { return () => {}; } };
+/** A plan a visitor sets for themselves: a path, how many of its papers a week, the day it began, and the papers that were still to walk that day. Kept in the same browser. */
+const PLAN = "plan";
+export type Plan = { path: string; pace: number; from: string; todo: string[] };
+export const plan = (): Plan | undefined => { try { const v = JSON.parse(localStorage.getItem(PLAN) ?? "null"), way = PATHS.find((p) => p.slug === v?.path); return way && [1, 2, 3].includes(v.pace) && /^\d{4}-\d\d-\d\d$/.test(v.from) && Array.isArray(v.todo) && v.todo.length > 0 && v.todo.every((s: unknown) => way.steps.some((step) => step.slug === s)) ? { path: v.path, pace: v.pace, from: v.from, todo: v.todo } : undefined; } catch { return undefined; } };
+export const setPlan = (p?: Plan) => { try { if (p) localStorage.setItem(PLAN, JSON.stringify(p)); else localStorage.removeItem(PLAN); } catch { /* A browser may keep nothing. */ } };
+/** The day each paper of a plan falls due: so many a week, counted from the day it began and spread evenly through the week. */
+export const due = (count: number, pace: number, from: string) => { const [y, m, d] = from.split("-").map(Number); return Array.from({ length: count }, (_, i) => new Date(y, m - 1, d + Math.ceil(((i + 1) * 7) / pace))); };
+/** A calendar file with one whole-day entry for each paper, which any calendar can open. */
+export function calendar(items: { slug: string; name: string; asks: string; on: Date }[], site: string, path: string, now = new Date()) {
+  const date = (at: Date) => day(at).replace(/-/g, ""), text = (s: string) => s.replace(/([\\,;])/g, "\\$1"), stamp = now.toISOString().replace(/[-:]|\.\d+/g, "");
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Paper Playground//Plan//EN", ...items.flatMap((it) => { const link = `${site}/play/${it.slug}?path=${path}`, next = new Date(it.on.getFullYear(), it.on.getMonth(), it.on.getDate() + 1);
+    return ["BEGIN:VEVENT", `UID:${path}-${it.slug}-${date(it.on)}@paper-playground`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${date(it.on)}`, `DTEND;VALUE=DATE:${date(next)}`, `SUMMARY:${text(`Walk inside ${it.name}`)}`, `DESCRIPTION:${text(`${it.asks} ${link}`)}`, `URL:${link}`, "END:VEVENT"]; }), "END:VCALENDAR"];
+  // ponytail: a line is broken every 60 characters, which stays under the format's 75 bytes for our mostly plain text. Count bytes if names in other scripts are ever written here.
+  return lines.map((l) => l.replace(/(.{60})(?=.)/g, "$1\r\n ")).join("\r\n") + "\r\n";
+}
+/** When each paper was last explained back, and how many times. It comes up again after a wait that grows each time. */
+const AGAIN = "again", WAITS = [1, 3, 7, 14, 30];
+export const agains = (): Record<string, [string, number]> => { try { const v = JSON.parse(localStorage.getItem(AGAIN) ?? "{}"); return v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([s, b]) => /^[a-z0-9-]{1,60}$/.test(s) && Array.isArray(b) && b.length === 2 && /^\d{4}-\d\d-\d\d$/.test(b[0]) && Number.isInteger(b[1]) && b[1] > 0 && b[1] < 1000).slice(-200)) as Record<string, [string, number]> : {}; } catch { return {}; } };
+/** Notes that a paper was explained back today. A second try on the same day does not lengthen the wait. */
+export const said = (slug: string) => { try { const all = agains(), was = all[slug]; if (was?.[0] !== day()) localStorage.setItem(AGAIN, JSON.stringify({ ...all, [slug]: [day(), (was?.[1] ?? 0) + 1] })); } catch { /* A browser may keep nothing. */ } };
+/** The day a paper comes up again. */
+export const again = ([last, times]: [string, number]) => { const [y, m, d] = last.split("-").map(Number); return new Date(y, m - 1, d + WAITS[Math.min(times, WAITS.length) - 1]); };
+/** Wipes all five lists, and hands back a way to put them back. */
+export const forget = () => { try { const was = [KEY, BACKS, DAYS, PLAN, AGAIN].map((k) => [k, localStorage.getItem(k)] as const); for (const [k] of was) localStorage.removeItem(k); return () => { try { for (const [k, v] of was) if (v) localStorage.setItem(k, v); } catch { /* A browser may keep nothing. */ } }; } catch { return () => {}; } };
 export const mark = (slug: string) => { try { const was = walked(); if (was.includes(slug)) return; localStorage.setItem(KEY, JSON.stringify([...was, slug])); studied(); } catch { /* A browser may keep nothing. */ } };

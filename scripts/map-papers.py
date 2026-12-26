@@ -662,7 +662,11 @@ lightgbm|9||LightGBM|Speeds up boosted trees by keeping the most useful rows and
 2210.13438|7|autoencoder|EnCodec|Squeezes audio into short codes as it plays, and rebuilds it at high quality.
 2209.03143|7||AudioLM|Turns audio into a string of symbols and guesses the next one, as a language model does.
 2301.02111|7||VALL-E|Reads text aloud in a new person's voice after hearing three seconds of them speaking.
-2306.05284|7||MusicGen|One language model writes music as audio codes, guided by a description or a tune.""".splitlines():
+2306.05284|7||MusicGen|One language model writes music as audio codes, guided by a description or a tune.
+2111.03945|7||IndicWav2Vec|Learns to hear 40 Indian languages from speech nobody wrote down, then needs little written-down speech.
+2212.05409|1|transformer|IndicBERT v2|One gap-filling model for 24 Indian languages, trained on Indian text only.
+2305.16307|1|transformer|IndicTrans2|Translates between English and all 22 languages listed in India's Constitution.
+2211.09536|7||AI4Bharat TTS|Tries the main ways to build a voice, in Hindi and Tamil, then builds voices for 13 Indian languages.""".splitlines():
     k, t, kind, short, say = l.split("|"); SAY[k] = (int(t), say); SHORT[k] = short
     if kind: KIND[k] = kind
 # Older papers that one of the small models truly fits: the model's own notes name the method (Q-learning for "trying", nearest notes for "search"), or the paper is plainly of that kind.

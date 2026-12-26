@@ -7,6 +7,11 @@
  "pdf": "https://jmlr.org/papers/volume15/srivastava14a/srivastava14a.pdf",
  "plain": "Learning with half the team missing",
  "hook": "Switch off a random half of the network at every step of training. It sounds like sabotage, yet the network gets better at examples it has never seen.",
+ "code": {
+  "url": "http://www.cs.toronto.edu/~nitish/dropout",
+  "quote": "The code for reproducing these results can be obtained from",
+  "page": 25
+ },
  "parts": [
   {
    "id": "in",

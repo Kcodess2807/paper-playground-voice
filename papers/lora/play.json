@@ -6,6 +6,11 @@
  "arxiv": "2106.09685",
  "plain": "Teach a big model with a small add-on",
  "hook": "Leave the large model exactly as it is. Train only a sliver beside each layer, and it learns the new job.",
+ "code": {
+  "url": "https://github.com/microsoft/LoRA",
+  "quote": "We release a package that facilitates the integration of LoRA with PyTorch models and provide our implementations and model checkpoints for RoBERTa, DeBERTa, and GPT-2 at",
+  "page": 1
+ },
  "parts": [
   {
    "id": "in",

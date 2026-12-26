@@ -1,0 +1,322 @@
+{
+ "slug": "indicbert",
+ "title": "Towards Leaving No Indic Language Behind: Building Monolingual Corpora, Benchmark and Models for Indic Languages",
+ "authors": "Sumanth Doddapaneni and 6 others",
+ "year": 2022,
+ "arxiv": "2212.05409",
+ "plain": "One model that reads 24 Indian languages",
+ "hook": "Train a gap-filling model on Indian languages only, so they need not share it with a hundred others. Teach it a task in English, then test it in languages it never saw the task in.",
+ "code": {
+  "url": "https://github.com/AI4Bharat/IndicBERT",
+  "quote": "The data and models are available at",
+  "page": 1
+ },
+ "parts": [
+  {
+   "looks": "slab",
+   "deep": 64,
+   "id": "text",
+   "name": "Read news in 24 languages",
+   "say": "20.9 billion words, mostly news, in 23 Indian languages and Indian English. A person checked each website before it was read.",
+   "term": "IndicCorp v2",
+   "side": 21,
+   "note": "20.9 billion words",
+   "lane": -1,
+   "when": {
+    "text": [
+     2
+    ]
+   },
+   "quote": "IndicCorp v2, the largest collection of texts for Indic languages consisting of 20.9 billion tokens",
+   "page": 5
+  },
+  {
+   "looks": "slab",
+   "deep": 64,
+   "id": "old",
+   "name": "Read the older, smaller collection",
+   "say": "The earlier collection covered 12 languages. The new one is 2.3 times its size.",
+   "term": "IndicCorp v1",
+   "side": 9,
+   "note": "12 languages",
+   "lane": -1,
+   "when": {
+    "text": [
+     1
+    ]
+   },
+   "quote": "compared to IndicCorp v1 (12 languages)",
+   "page": 5
+  },
+  {
+   "looks": "slab",
+   "deep": 64,
+   "id": "pairs",
+   "name": "Add sentences with an English twin",
+   "say": "Pairs of sentences that mean the same, one in English and one in an Indian language. The model fills gaps in one with the other in view.",
+   "term": "Translation Language Modeling, with Samanantar",
+   "side": 4,
+   "note": "good translations, 11 languages",
+   "lane": -1,
+   "when": {
+    "pairs": [
+     1
+    ]
+   },
+   "quote": "we include parallel data from the Samanantar dataset",
+   "page": 6
+  },
+  {
+   "looks": "slab",
+   "deep": 64,
+   "id": "made",
+   "name": "Add machine-made English twins",
+   "say": "A translation model turns all of the reading into English, and those pairs are used. They are rougher than translations gathered with care.",
+   "term": "Back-translated parallel data",
+   "side": 21,
+   "note": "translated by a machine",
+   "lane": -1,
+   "dark": true,
+   "when": {
+    "pairs": [
+     2
+    ]
+   },
+   "quote": "we translate the whole IndicCorp v2 to English using IndicTrans and use it as additional parallel data",
+   "page": 6
+  },
+  {
+   "id": "learn",
+   "name": "Reading first, tasks later",
+   "say": "All of this reading happens once. Afterwards the same model is taught each task, with far fewer examples.",
+   "term": "Pretraining, then fine-tuning",
+   "looks": "bridge",
+   "joins": [
+    [
+     "text",
+     "in"
+    ],
+    [
+     "old",
+     "in"
+    ]
+   ],
+   "quote": "The pre-trained LM is independently fine-tuned for each task in IndicXTREME.",
+   "page": 6
+  },
+  {
+   "looks": "slab",
+   "deep": 64,
+   "id": "one",
+   "name": "Rewrite everything in one script",
+   "say": "India's scripts share an ancestor, so their letters match one to one. Every language is rewritten in Devanagari, the script of Hindi, so related words look alike.",
+   "term": "IndicBERT-SS, the shared-script model",
+   "side": 13,
+   "note": "13 scripts become one",
+   "when": {
+    "script": [
+     1
+    ]
+   },
+   "off": [
+    "script",
+    0
+   ],
+   "quote": "we convert the scripts from Indic languages to Devanagari",
+   "page": 6
+  },
+  {
+   "id": "in",
+   "name": "A sentence with a gap",
+   "say": "One word is hidden and the model has to guess it. A tag in front says which language the sentence is in.",
+   "term": "Masked Language Modeling, with language tags",
+   "looks": "words",
+   "shows": "higap",
+   "quote": "We also add special <lang-id> tokens to the vocabulary",
+   "page": 6
+  },
+  {
+   "id": "look",
+   "name": "Look both ways",
+   "say": "Every word looks at the words before it and after it, 12 heads at a time. The network is the plain BERT design, with nothing new in it.",
+   "term": "BERT-Base encoder",
+   "looks": "heads",
+   "shows": "higap",
+   "count": 12,
+   "in": "layer",
+   "quote": "We use the default hyperparameters of BERT-Base with 12 encoder layers",
+   "page": 14
+  },
+  {
+   "id": "think",
+   "name": "Each word thinks alone",
+   "say": "Every word works through what it just heard. Look and think repeat 12 times. In all, the model has 278 million numbers to learn.",
+   "term": "Encoder layer",
+   "looks": "plate",
+   "shows": "higap",
+   "in": "layer",
+   "quote": "the model has 278 million parameters",
+   "page": 14
+  },
+  {
+   "id": "out",
+   "name": "Fill the gap",
+   "say": "The model chooses among 250,000 word pieces. That many are needed to cover 24 languages written in 13 scripts.",
+   "term": "WordPiece vocabulary",
+   "looks": "bars",
+   "quote": "we use a vocabulary size to 250K tokens",
+   "page": 6
+  }
+ ],
+ "repeats": {
+  "layer": 12
+ },
+ "knobs": [
+  {
+   "key": "text",
+   "name": "Text to read",
+   "hint": "how much, in how many languages",
+   "options": [
+    [
+     1,
+     "Older: 12 languages"
+    ],
+    [
+     2,
+     "New: 24 languages"
+    ]
+   ],
+   "why": {
+    "say": "More text in more languages gave a better model on every task the paper tested.",
+    "quote": "model trained on the much larger v2 corpora performs better than model trained with v1",
+    "page": 7
+   }
+  },
+  {
+   "key": "pairs",
+   "name": "Sentence pairs with English",
+   "hint": "a second way to practise",
+   "options": [
+    [
+     0,
+     "None"
+    ],
+    [
+     1,
+     "Good translations"
+    ],
+    [
+     2,
+     "Machine-made"
+    ]
+   ],
+   "why": {
+    "say": "Good pairs tie each language to English and help a little. Rough machine-made pairs teach the model their mistakes.",
+    "quote": "machine-translated data hurts performance",
+    "page": 7
+   }
+  },
+  {
+   "key": "script",
+   "name": "Script",
+   "hint": "how the languages are written",
+   "options": [
+    [
+     0,
+     "Each in its own"
+    ],
+    [
+     1,
+     "All in Devanagari"
+    ]
+   ],
+   "why": {
+    "say": "One script lets related words look alike across languages. Overall little changed, but small languages already written in Devanagari gained.",
+    "quote": "it does improve the performance of low resource languages written in Devanagari",
+    "page": 8
+   }
+  }
+ ],
+ "start": {
+  "text": 2,
+  "pairs": 0,
+  "script": 0
+ },
+ "measures": [
+  {
+   "key": "nli",
+   "name": "Sentence pairs judged right",
+   "unit": "in 100",
+   "better": "higher"
+  },
+  {
+   "key": "find",
+   "name": "Same sentence found in another language",
+   "unit": "in 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "nli": 73,
+    "find": 69.4
+   },
+   "where": "Table 4, the average over the Indian languages tested",
+   "quote": "IndicBERT v2 88.3 73.0 62.7 56.9 78.8 73.2 56.7 47.7 69.4",
+   "page": 7
+  },
+  {
+   "pick": {
+    "text": 1
+   },
+   "values": {
+    "nli": 66.4,
+    "find": 54.9
+   },
+   "where": "Table 4, the average over the Indian languages tested",
+   "quote": "v1-data 85.7 66.4 52.4 49.6 25.8 58.3 34.4 37.6 54.9",
+   "page": 7
+  },
+  {
+   "pick": {
+    "pairs": 1
+   },
+   "values": {
+    "nli": 74.3,
+    "find": 64.7
+   },
+   "where": "Table 4, the average over the Indian languages tested",
+   "quote": "+Samanantar 88.3 74.3 63.0 57.0 78.8 72.4 57.3 49.2 64.7",
+   "page": 7
+  },
+  {
+   "pick": {
+    "pairs": 2
+   },
+   "values": {
+    "nli": 69.7,
+    "find": 68.6
+   },
+   "where": "Table 4, the average over the Indian languages tested",
+   "quote": "+Back-Trans. 87.5 69.7 53.8 50.7 77.4 71.9 54.6 42.2 68.6",
+   "page": 7
+  },
+  {
+   "pick": {
+    "script": 1
+   },
+   "values": {
+    "nli": 73.9,
+    "find": 71.2
+   },
+   "where": "Table 4, the average over the Indian languages tested",
+   "quote": "IndicBERT-SS 88.1 73.9 64.2 56.4 80.7 66.6 57.3 49.7 71.2",
+   "page": 7
+  }
+ ],
+ "live": "transformer",
+ "side": -0.75,
+ "tilt": 0.34
+}

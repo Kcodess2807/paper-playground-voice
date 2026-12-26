@@ -6,6 +6,11 @@
  "arxiv": "1810.04805",
  "plain": "Learning language by filling gaps",
  "hook": "Hide some words, ask the model to guess them, and repeat with a huge pile of text.",
+ "code": {
+  "url": "https://github.com/google-research/bert",
+  "quote": "The code and pre-trained models are available at",
+  "page": 2
+ },
  "parts": [
   {
    "id": "in",

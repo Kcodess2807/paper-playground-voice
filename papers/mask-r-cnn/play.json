@@ -6,6 +6,11 @@
  "arxiv": "1703.06870",
  "plain": "Tracing the outline of every object",
  "hook": "It finds each thing in a photo, names it and traces its outline, all in one network. A small fix to how each box is cut out made the outlines sharp.",
+ "code": {
+  "url": "https://github.com/facebookresearch/Detectron",
+  "quote": "Code has been made available at:",
+  "page": 1
+ },
  "parts": [
   {
    "id": "in",

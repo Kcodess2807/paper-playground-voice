@@ -18,7 +18,7 @@ export default function Page() {
           <p className="lead">What you have walked and explained back. It is kept in this browser only. There is no account, and none of it is sent to us.</p>
         </div>
         <Mine papers={PLAYS.map((p) => ({ slug: p.slug, name: SHORT.get(p.slug) ?? p.title }))}
-          ways={PATHS.map((p) => ({ slug: p.slug, name: p.title.replace(/, in \w+ papers$/, ""), steps: p.steps.map((s) => ({ slug: s.slug, name: s.name })) }))} />
+          ways={PATHS.map((p) => ({ slug: p.slug, name: p.title.replace(/, in \w+ papers$/, ""), steps: p.steps.map((s) => ({ slug: s.slug, name: s.name, asks: s.asks })) }))} />
       </main>
       <Foot path="/progress" />
     </div>

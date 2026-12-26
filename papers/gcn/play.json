@@ -6,6 +6,11 @@
  "arxiv": "1609.02907",
  "plain": "You are known by your friends",
  "hook": "Which topic is a paper about? Its own words help. The papers it is linked to help a lot more.",
+ "code": {
+  "url": "https://github.com/tkipf/gcn",
+  "quote": "Code to reproduce our experiments is available at",
+  "page": 4
+ },
  "parts": [
   {
    "id": "in",

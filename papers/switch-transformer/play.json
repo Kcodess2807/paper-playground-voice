@@ -6,6 +6,11 @@
  "arxiv": "2101.03961",
  "plain": "Many experts, one for each word",
  "hook": "Most models push every word through the same numbers. This one keeps many experts and sends each word to just one, so it can hold far more without more work per word.",
+ "code": {
+  "url": "https://github.com/google-research/t5x",
+  "quote": "JAX code for Switch Transformer and all model checkpoints are available at",
+  "page": 1
+ },
  "parts": [
   {
    "id": "in",

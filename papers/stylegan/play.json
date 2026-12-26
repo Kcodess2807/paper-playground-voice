@@ -6,6 +6,11 @@
  "arxiv": "1812.04948",
  "plain": "Made-up faces, steered at every layer",
  "hook": "One network draws faces nobody has. This paper rebuilt it so that every layer is handed a style, which lets pose, features and fine detail be steered apart.",
+ "code": {
+  "url": "https://github.com/NVlabs/stylegan",
+  "quote": "We have made this dataset publicly available, along with our source code and pre-trained networks.",
+  "page": 1
+ },
  "parts": [
   {
    "id": "z",

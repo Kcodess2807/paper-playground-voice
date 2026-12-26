@@ -1,7 +1,7 @@
 "use client";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { BACKS as KEY, backs as kept, studied } from "../lib/path";
-import { Heard, NO_MIC, useTalk } from "./Talk";
+import { BACKS as KEY, backs as kept, said as again, studied } from "../lib/path";
+import { Heard, NO_MIC, useTalk, Keyed } from "./Talk";
 
 type Got = { heard: string; got: number[]; of: number; reply: string; language: string; say: string };
 
@@ -19,7 +19,7 @@ export function Back({ paper, steps, onVisit }: { paper: string; steps: { id: st
       const r = await fetch("/api/back", { method: "POST", body: form }), a = await r.json();
       if (!r.ok) setProblem(a.problem ?? "Something went wrong. Try again.");
       else {
-        setGot(a); setTyped(""); studied();
+        setGot(a); setTyped(""); studied(); again(paper);
         // Only a better try replaces the one remembered.
         const all = kept(), was = all[paper];
         if (!was || a.got.length >= was[0]) { try { localStorage.setItem(KEY, JSON.stringify({ ...all, [paper]: [a.got.length, a.of] })); } catch { /* A browser may keep nothing. */ } setBest([a.got.length, a.of]); }
@@ -27,7 +27,7 @@ export function Back({ paper, steps, onVisit }: { paper: string; steps: { id: st
     } catch { setProblem("We could not reach the server. Check your connection and try again."); }
     setBusy(false);
   };
-  const talk = useTalk(send, !busy, (p) => setProblem(p === NO_MIC ? `${p} Type it instead.` : p), "/api/back");
+  const talk = useTalk(send, !busy, (p) => setProblem(p === NO_MIC ? `${p} Type it instead.` : p), "/api/back", true);
   // Browsers know Odia as "or".
   const lang = got?.language.slice(0, 2).replace("od", "or") ?? "en";
   return (
@@ -35,6 +35,7 @@ export function Back({ paper, steps, onVisit }: { paper: string; steps: { id: st
       <summary>Explain it in your own words</summary>
       <p>Hold the button and say what this model does. English, Hindi, Tamil or eight more Indian languages. You have 20 seconds.</p>
       <button className="button" disabled={busy} {...talk.hold}>{talk.listening ? "Let go to send" : "Hold and explain"}</button>
+      <Keyed />
       {talk.listening && <Heard mic={talk.mic} />}
       <details><summary>Type it instead</summary>
         <form className="find" onSubmit={(e: FormEvent) => { e.preventDefault(); if (typed.trim() && !busy) send(typed); }}>

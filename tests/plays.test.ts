@@ -7,7 +7,8 @@ import { PLAYS } from "../lib/plays";
 /** Pages made of the description's own quotes, so its other rules can be checked without the PDF. scripts/check-plays.mjs checks the real thing. */
 const pages = (quotes: { quote?: string; page?: number }[]) => { const out: string[] = Array(20).fill(""); for (const q of quotes) if (q.page) out[q.page - 1] += `${q.quote} `; return out; };
 const said = (p: Play) => [...p.results, ...p.knobs.flatMap((k) => (k.why ? [k.why] : [])), ...(p.sure ? [p.sure] : [])];
-const check = (p: Play, from = p) => faults(p, pages([...from.parts, ...(from.by ? [] : said(from))]), pages(said(from)));
+const code = (p: Play) => (p.code ? [p.code, { quote: p.code.url, page: p.code.page }] : []);
+const check = (p: Play, from = p) => faults(p, pages([...from.parts, ...code(from), ...(from.by ? [] : said(from))]), pages(said(from)));
 const picks = (p: Play) => p.knobs.reduce<Pick[]>((all, k) => all.flatMap((a) => k.options.map(([v]) => ({ ...a, [k.key]: v }))), [{}]);
 
 test.each(PLAYS.map((p) => [p.slug, p] as const))("%s: every design can be built, walked and tapped", (_, p) => {
@@ -54,3 +55,12 @@ test("every working model has its technical words, and its papers are on the glo
 
 // A long thin model of two rows is folded, so it does not cross the screen as one line. Flamingo was 112 long and 10 deep.
 test("a very long model with two rows is folded", () => { const p = PLAYS.find((x) => x.slug === "flamingo")!, b = build(p, p.start).layout.blocks, span = (lo: number[], hi: number[]) => Math.max(...hi) - Math.min(...lo); expect(span(b.map((q) => q.x - q.w / 2), b.map((q) => q.x + q.w / 2)) / span(b.map((q) => q.z - q.d / 2), b.map((q) => q.z + q.d / 2))).toBeLessThan(4); });
+
+test("a link to code must be the one the paper gives, on the page we say", () => {
+  const bert = PLAYS.find((p) => p.slug === "bert")!;
+  expect(bert.code?.url).toBe("https://github.com/google-research/bert");
+  // Another repository, or the right one on the wrong page, is a fault. So is a link with no words from the paper beside it.
+  expect(check({ ...bert, code: { ...bert.code!, url: "https://github.com/someone-else/bert" } }, bert)).toEqual(["code: page 2 does not give https://github.com/someone-else/bert"]);
+  expect(check({ ...bert, code: { ...bert.code!, page: 3 } }, bert)).toHaveLength(2);
+  expect(check({ ...bert, code: { url: bert.code!.url } }, bert)).toEqual(["code: no quote"]);
+});

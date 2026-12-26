@@ -50,7 +50,10 @@ The pages a visitor sees. **Built.**
 | Playground | `components/PaperPlay.tsx`, `lib/play.ts` | A 3D walk through a model, then a panel where you change a setting and see the paper's measured result |
 | Paper files | `papers/<paper>/play.json` | Each paper's stops, settings and results. Every number carries its table, a quote and a page |
 | 3D drawing | `components/Field.tsx`, `components/Walk.tsx`, `lib/scene.ts` | three.js through React Three Fiber, with a flat fallback where 3D is not available |
-| Globe data | `data/map.json`, `scripts/map-papers.py` | 581 papers and the citation links between them |
+| Globe data | `data/map.json`, `scripts/map-papers.py` | 585 papers and the citation links between them |
+| Paths | `lib/path.ts`, `components/Path.tsx`, `app/path` | Reading orders with a guess before each paper. A test checks that every number in a guess is one the paper's file measures |
+| Progress and plan | `lib/path.ts`, `components/Mine.tsx`, `app/progress` | Papers walked, steps explained back and study days. A study plan gives each paper on a path a date and makes a calendar file. A paper explained back comes up again after 1, 3, 7, 14 and 30 days. All of it is kept in the browser's own storage and nothing is sent to the server |
+| Authors' code | `code` in a paper file, `lib/levels.ts` | A link to the authors' code, only where the paper prints it. The paper check finds the link on the stated page and opens it |
 | Live models | `lib/live*.ts`, `lib/translator.ts` | Small real models that run on the visitor's device in a worker |
 
 The site has no database. Papers, results and the globe are files in the repository, so a number on screen can always be traced to the line it came from.
@@ -94,7 +97,7 @@ What still limits the site: Sarvam 105B takes 60 requests a minute on our plan, 
 | `/your-paper` | Ask the uploaded paper a question, spoken or typed; see its own sentences with page numbers and hear a short answer | Built |
 | `/play/<paper>`, the 41 papers with a 3D model and a copy on arXiv | An "Ask it" tab. The browser fetches the paper from arXiv and reads it on the device. The answer names one part of the model by letter, and the model turns to show that part | Built |
 | Every page | A "Talk to the site" button: hold it and say where to go, in any of the eleven languages | Built |
-| `/play/<paper>`, all 56 papers with a 3D model | "Next step" moves the model and reads the step aloud. "Show me two layers" changes the 3D model and speaks the paper's result. A question is handed to the "Ask it" tab | Built |
+| `/play/<paper>`, all 60 papers with a 3D model | "Next step" moves the model and reads the step aloud. "Show me two layers" changes the 3D model and speaks the paper's result. A question is handed to the "Ask it" tab | Built |
 | Any study | Listen to a section read aloud | Planned |
 
 An uploaded paper is read in the browser and the file itself never leaves the device. Asking it a question sends the paper's text, up to about 150,000 characters, to our server and on to Sarvam. The panel says so under the question box. A paper longer than about 60,000 characters of sentences is cut there, and the answer says which pages were looked at.
@@ -134,7 +137,7 @@ The page then does the one thing: it moves with the router, so the reply keeps p
 | `components/Ask.tsx` | The "Ask this paper" panel on `/your-paper` |
 | `lib/go.ts`, `app/api/go` | Talking to the site: the list of what can be done, the choice, and the reply |
 | `lib/back.ts`, `app/api/back`, `components/Back.tsx` | Explaining a paper back at the end of its walk: the learner's words, the yes or no for each step, and the reply written from the count |
-| `components/Voice.tsx`, `components/Talk.tsx` | The "Talk to the site" button on every page, and the hold-to-talk recorder it shares with the Ask panel |
+| `components/Voice.tsx`, `components/Talk.tsx` | The "Talk to the site" button on every page, and the hold-to-talk recorder it shares with the Ask panel. On a keyboard, holding the Space key works as the button for asking a paper and explaining it back; a short tap still scrolls the page |
 | `scripts/try-sarvam.ts`, `scripts/try-ask.ts` | Real calls to Sarvam from the command line |
 | `scripts/check-key.mjs` | The check that keeps the API key out of the repository |
 | `app/`, `components/` | The pages, the 3D models, the playground and the study sheet |
@@ -153,7 +156,7 @@ Nothing is switched without being asked. A visitor who has not chosen is offered
 
 `/llms.txt` is a plain note for AI agents and other programs that read the site: where things are, and how to use every voice feature by typing. It is built from the same lists as the pages, so its counts cannot go stale, and it asks its reader to conclude nothing.
 
-`npm test` runs 162 tests with Vitest. `node scripts/check-pages.mjs <site address>` opens every paper's 3D page in a real browser, because a paper file can pass every test and still break the page that draws it. 140 cover the paper files, the playgrounds, the paths and the small models. One plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone. Sixteen cover asking a paper, hearing a step, the site's languages and talking to the site (a spoken command can only do what is in the list, and a setting changed by voice is answered with the paper's own number): splitting it into sentences, reading the model's reply so it can only quote sentences and name parts that exist, telling a typed question's language from its letters, the signed voice links, the limit on use, which language a visitor is offered, and that no translated piece of the site changes a number.
+`npm test` runs 169 tests with Vitest. `node scripts/check-pages.mjs <site address>` opens every paper's 3D page in a real browser, because a paper file can pass every test and still break the page that draws it. 150 cover the paper files, the playgrounds, the paths, the study plan and the small models. One plants a fake key in a temporary folder and checks that the key check finds it and leaves local `.env` files alone. Eighteen cover asking a paper, explaining it back, hearing a step, the site's languages and talking to the site (a spoken command can only do what is in the list, and a setting changed by voice is answered with the paper's own number): splitting it into sentences, reading the model's reply so it can only quote sentences and name parts that exist, telling a typed question's language from its letters, the signed voice links, the limit on use, which language a visitor is offered, and that no translated piece of the site changes a number.
 
 The Sarvam calls themselves are not in the test run, because they cost credit. `npm run try-sarvam` and `npm run try-ask` exercise them on demand.
 
@@ -164,6 +167,6 @@ The Sarvam calls themselves are not in the test run, because they cost credit. `
 | Framework | Next.js 16 (App Router), React 19, TypeScript |
 | 3D | three.js with React Three Fiber |
 | PDF reading | pdf.js, in the browser |
-| Speech and language | Sarvam: Saaras, Sarvam 105B, Bulbul |
+| Speech and language | Sarvam: Saaras, Sarvam 105B on Token Factory, Mayura, Language Identification, Bulbul |
 | Tests | Vitest |
 | Styling | One plain CSS file |

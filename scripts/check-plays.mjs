@@ -15,6 +15,7 @@ const only = process.argv.slice(2), queue = readdirSync("papers").filter((s) => 
 await Promise.all(Array.from({ length: 6 }, async () => { for (let slug; (slug = queue.shift()); ) {
   const file = `papers/${slug}/play.json`;
   const play = PlaySchema.parse(JSON.parse(readFileSync(file, "utf8"))), found = faults(play, await pages(play.arxiv, play.pdf), play.by && (await pages(play.by.arxiv)));
+  if (play.code && !(await fetch(play.code.url, { headers: { "user-agent": "Mozilla/5.0" } }).catch(() => ({ ok: false }))).ok) found.push(`code: ${play.code.url} does not open`);
   if (existsSync(`papers/${slug}/deeper.json`)) {
     const deep = JSON.parse(readFileSync(`papers/${slug}/deeper.json`, "utf8")), same = (s) => s.replace(/\r/g, "").trimEnd();
     for (const l of deep.later) if (!bare((await pages(l.arxiv))[l.page - 1]).includes(bare(l.quote))) found.push(`${l.arxiv} page ${l.page} does not say “${l.quote.slice(0, 60)}”`);

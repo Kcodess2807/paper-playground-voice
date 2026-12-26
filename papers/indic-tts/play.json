@@ -1,0 +1,464 @@
+{
+ "slug": "indic-tts",
+ "title": "Towards Building Text-To-Speech Systems for the Next Billion Users",
+ "authors": "Gokul Karthik Kumar and 4 others",
+ "year": 2022,
+ "arxiv": "2211.09536",
+ "plain": "Giving 13 Indian languages a voice",
+ "hook": "To speak, a model first draws a picture of the sound, then turns the picture into a wave. This paper tried the main ways of doing both, in Hindi and Tamil, and built voices for 13 languages.",
+ "parts": [
+  {
+   "id": "in",
+   "name": "Text goes in, letter by letter",
+   "say": "The model reads the letters of the language as they are written. Nobody has to spell out the sounds for it first.",
+   "term": "Raw text input",
+   "looks": "words",
+   "shows": "namaste",
+   "quote": "All our acoustic models take in the raw text as input, instead of phonemes.",
+   "page": 3
+  },
+  {
+   "id": "look",
+   "name": "Letters look at each other",
+   "say": "How a letter sounds depends on its neighbours. Each letter looks at the others, one head at a time.",
+   "term": "Encoder self-attention",
+   "looks": "heads",
+   "shows": "namaste",
+   "count": 1,
+   "in": "read",
+   "when": {
+    "model": [
+     1
+    ]
+   },
+   "quote": "The encoder consists of 6 Transformer blocks each with one head, hidden channel dimension of 1024",
+   "page": 8
+  },
+  {
+   "id": "think",
+   "name": "Each letter thinks alone",
+   "say": "Every letter works through what it just saw. Look and think repeat 6 times.",
+   "term": "Transformer block",
+   "looks": "plate",
+   "shows": "namaste",
+   "in": "read",
+   "when": {
+    "model": [
+     1
+    ]
+   },
+   "quote": "The encoder maps the input text into a hidden representation",
+   "page": 8
+  },
+  {
+   "id": "read2",
+   "name": "A Transformer reads the letters",
+   "say": "Glow-TTS and VITS share one reader. It is a Transformer too, changed a little from the usual design.",
+   "term": "Text encoder",
+   "looks": "heads",
+   "shows": "namaste",
+   "note": "a Transformer, slightly changed",
+   "when": {
+    "model": [
+     2,
+     3
+    ]
+   },
+   "quote": "Glow-TTS uses a Transformer based encoder with slight modifications",
+   "page": 2
+  },
+  {
+   "id": "voice",
+   "name": "Choose whose voice",
+   "say": "One model holds two voices, a man's and a woman's. A short list of learned numbers for the chosen speaker is added to every letter.",
+   "term": "Speaker embedding",
+   "looks": "slab",
+   "side": 4,
+   "deep": 64,
+   "note": "a man's or a woman's voice",
+   "quote": "We learn speaker embeddings and perform a point-wise vector addition with the encoder output of the acoustic model.",
+   "page": 3
+  },
+  {
+   "id": "pitch",
+   "name": "Guess how high each letter is said",
+   "say": "A small network guesses the pitch for every letter: where the voice rises and where it falls.",
+   "term": "Pitch predictor",
+   "looks": "sheets",
+   "side": 8,
+   "deep": 16,
+   "note": "small sliding windows",
+   "when": {
+    "model": [
+     1
+    ]
+   },
+   "quote": "used by the pitch predictor and duration predictor to infer the average pitch and duration for every input symbol",
+   "page": 8
+  },
+  {
+   "id": "long",
+   "name": "Guess how long each letter lasts",
+   "say": "A second small network guesses how long each letter is held. Every letter is then repeated to fill its time.",
+   "term": "Duration predictor and upsampling",
+   "looks": "bars",
+   "when": {
+    "model": [
+     1
+    ]
+   },
+   "quote": "the resulting vector is discretely upsampled using the duration information",
+   "page": 8
+  },
+  {
+   "id": "draw",
+   "name": "Draw the whole sound at once",
+   "say": "Six more blocks turn the stretched letters into a picture of the sound. Every moment is drawn together, not one after another, which makes it fast.",
+   "term": "FastPitch decoder, non-autoregressive",
+   "looks": "heads",
+   "shows": "namaste",
+   "count": 1,
+   "in": "write",
+   "when": {
+    "model": [
+     1
+    ]
+   },
+   "quote": "The decoder then operates on the upsampled vector and outputs the generated mel-spectrogram",
+   "page": 8
+  },
+  {
+   "id": "flow",
+   "name": "Reshape noise into the sound picture",
+   "say": "Glow-TTS starts from random numbers and reshapes them, in steps that can be undone, into the picture of the sound. It works out the timing by itself.",
+   "term": "Flow-based decoder",
+   "looks": "sheets",
+   "side": 16,
+   "deep": 12,
+   "note": "steps that can be undone",
+   "dark": true,
+   "when": {
+    "model": [
+     2
+    ]
+   },
+   "quote": "The decoder is composed of a family of invertible flows and transforms a prior distribution into mel-spectrograms.",
+   "page": 2
+  },
+  {
+   "id": "pic",
+   "name": "A picture of the sound",
+   "say": "Time runs across and pitch runs up. Each cell says how loud that pitch is at that moment. It holds everything about the sound except the wave itself.",
+   "term": "Mel-spectrogram",
+   "looks": "patches",
+   "side": 16,
+   "note": "time across, pitch up",
+   "when": {
+    "model": [
+     1,
+     2
+    ]
+   },
+   "quote": "we restrict ourselves to those that use mel-spectrograms as the input representation",
+   "page": 2,
+   "shows": ""
+  },
+  {
+   "id": "gan",
+   "name": "Grow the picture into a wave, in one pass",
+   "say": "HiFi-GAN was trained against critics that try to tell its waves from real recordings. It makes the whole wave in one go.",
+   "term": "HiFi-GAN V1 vocoder",
+   "looks": "sheets",
+   "side": 24,
+   "deep": 8,
+   "note": "one pass",
+   "when": {
+    "model": [
+     1,
+     2
+    ],
+    "wave": [
+     1
+    ]
+   },
+   "quote": "The neural vocoder is based on a generative adversarial network and achieves high computational efficiency and sample quality.",
+   "page": 2
+  },
+  {
+   "id": "bands",
+   "name": "Make the wave in several bands",
+   "say": "Multi-Band MelGAN predicts low and high parts of the sound side by side with the same network, then joins them. That makes it quick.",
+   "term": "Multi-Band MelGAN vocoder",
+   "looks": "sheets",
+   "side": 24,
+   "deep": 4,
+   "note": "several bands at once",
+   "when": {
+    "model": [
+     1,
+     2
+    ],
+    "wave": [
+     2
+    ]
+   },
+   "quote": "by adopting shared parameters for all sub-band signal predictions",
+   "page": 2
+  },
+  {
+   "id": "grad",
+   "name": "Start from hiss and clean it up",
+   "say": "WaveGrad begins with pure noise and removes a little at each step, guided by the picture, until a voice is left. It is the slow, careful way.",
+   "term": "WaveGrad vocoder, diffusion-based",
+   "looks": "picture",
+   "shows": "noise",
+   "side": 32,
+   "note": "starts from pure noise",
+   "when": {
+    "model": [
+     1,
+     2
+    ],
+    "wave": [
+     3
+    ]
+   },
+   "quote": "iteratively transforms white Gaussian noise into high-quality audio waveforms",
+   "page": 2
+  },
+  {
+   "id": "direct",
+   "name": "Straight to the wave, no picture",
+   "say": "VITS skips the picture. One network goes from the letters to the wave, with a wave maker built like HiFi-GAN inside it.",
+   "term": "End-to-end synthesis",
+   "looks": "sheets",
+   "side": 24,
+   "deep": 8,
+   "note": "text to wave in one model",
+   "dark": true,
+   "when": {
+    "model": [
+     3
+    ]
+   },
+   "quote": "a decoder based on HiFiGAN-V1",
+   "page": 2
+  },
+  {
+   "id": "out",
+   "name": "A voice comes out",
+   "say": "The result is a sound wave, 22,050 numbers for every second, ready for a speaker. The Hindi letters shown stand for its sounds.",
+   "term": "Speech waveform, 22.05 kHz",
+   "looks": "words",
+   "shows": "namaste",
+   "quote": "All audio samples are downsampled to a sampling rate of 22.05KHz",
+   "page": 3
+  }
+ ],
+ "repeats": {
+  "read": 6,
+  "write": 6
+ },
+ "knobs": [
+  {
+   "key": "model",
+   "name": "How the sound is drawn",
+   "hint": "from letters to a picture of the sound",
+   "options": [
+    [
+     1,
+     "FastPitch: all at once"
+    ],
+    [
+     2,
+     "Glow-TTS: reshape noise"
+    ],
+    [
+     3,
+     "VITS: straight to the wave"
+    ]
+   ],
+   "why": {
+    "say": "Working out pitch and length first, then drawing everything at once, gave the clearest speech. VITS came closest to the recording but was harder to make out.",
+    "quote": "FastPitch consistently outperforms Glow-TTS across all three metrics for both the languages",
+    "page": 4
+   }
+  },
+  {
+   "key": "wave",
+   "name": "How the wave is made",
+   "hint": "from the picture to sound",
+   "options": [
+    [
+     1,
+     "HiFi-GAN: one pass"
+    ],
+    [
+     2,
+     "Multi-Band MelGAN: in bands"
+    ],
+    [
+     3,
+     "WaveGrad: clean up noise"
+    ]
+   ],
+   "why": {
+    "say": "HiFi-GAN did best on most measures. WaveGrad was a little better only on pitch, in a few cases.",
+    "quote": "we observe a general trend of HiFi-GAN performing better in terms of acoustic metrics",
+    "page": 4
+   }
+  }
+ ],
+ "start": {
+  "model": 1,
+  "wave": 1
+ },
+ "measures": [
+  {
+   "key": "hi",
+   "name": "Hindi: letters a listening program got wrong",
+   "unit": "error rate",
+   "better": "lower"
+  },
+  {
+   "key": "ta",
+   "name": "Tamil: letters a listening program got wrong",
+   "unit": "error rate",
+   "better": "lower"
+  },
+  {
+   "key": "far",
+   "name": "Hindi: distance from the real recording's sound",
+   "unit": "MCD",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "hi": 0.095,
+    "ta": 0.103,
+    "far": 7.59
+   },
+   "where": "Table 2, one model with a man's and a woman's voice",
+   "quote": "FastPitch HiFiGAN V1 11.19 0.30 0.103 7.59 0.21 0.095",
+   "page": 4
+  },
+  {
+   "pick": {
+    "wave": 2
+   },
+   "values": {
+    "hi": 0.105,
+    "ta": 0.135,
+    "far": 7.79
+   },
+   "where": "Table 2, one model with a man's and a woman's voice",
+   "quote": "MB MelGAN 12.00 0.32 0.135 7.79 0.24 0.105",
+   "page": 4
+  },
+  {
+   "pick": {
+    "wave": 3
+   },
+   "values": {
+    "hi": 0.106,
+    "ta": 0.114,
+    "far": 9.74
+   },
+   "where": "Table 2, one model with a man's and a woman's voice",
+   "quote": "WaveGrad 16.00 0.30 0.114 9.74 0.20 0.106",
+   "page": 4
+  },
+  {
+   "pick": {
+    "model": 2
+   },
+   "values": {
+    "hi": 0.198,
+    "ta": 0.204,
+    "far": 8.36
+   },
+   "where": "Table 2, one model with a man's and a woman's voice",
+   "quote": "Glow-TTS HiFiGAN V1 11.73 0.33 0.204 8.36 0.24 0.198",
+   "page": 4
+  },
+  {
+   "pick": {
+    "model": 2,
+    "wave": 2
+   },
+   "values": {
+    "hi": 0.216,
+    "far": 8.44
+   },
+   "where": "Table 2, one model with a man's and a woman's voice",
+   "quote": "MB MelGAN 12.00 0.32 0.135 8.44 0.27 0.216",
+   "page": 4
+  },
+  {
+   "pick": {
+    "model": 2,
+    "wave": 3
+   },
+   "values": {
+    "hi": 0.191,
+    "ta": 0.243,
+    "far": 10.3
+   },
+   "where": "Table 2, one model with a man's and a woman's voice",
+   "quote": "WaveGrad 16.90 0.31 0.243 10.30 0.24 0.191",
+   "page": 4
+  },
+  {
+   "pick": {
+    "model": 3
+   },
+   "values": {
+    "hi": 0.176,
+    "ta": 0.295,
+    "far": 7.32
+   },
+   "where": "Table 2. VITS makes the wave itself, so the wave maker setting changes nothing here",
+   "quote": "VITS - 10.87 0.37 0.295 7.32 0.26 0.176",
+   "page": 4
+  },
+  {
+   "pick": {
+    "model": 3,
+    "wave": 2
+   },
+   "values": {
+    "hi": 0.176,
+    "ta": 0.295,
+    "far": 7.32
+   },
+   "where": "Table 2. VITS makes the wave itself, so the wave maker setting changes nothing here",
+   "quote": "VITS - 10.87 0.37 0.295 7.32 0.26 0.176",
+   "page": 4
+  },
+  {
+   "pick": {
+    "model": 3,
+    "wave": 3
+   },
+   "values": {
+    "hi": 0.176,
+    "ta": 0.295,
+    "far": 7.32
+   },
+   "where": "Table 2. VITS makes the wave itself, so the wave maker setting changes nothing here",
+   "quote": "VITS - 10.87 0.37 0.295 7.32 0.26 0.176",
+   "page": 4
+  }
+ ],
+ "sure": {
+  "kind": "one",
+  "say": "Each number comes from one trained model, tested on 30 sentences it had not seen. A small gap may be chance.",
+  "quote": "on a validation set of 30 utterances unseen during training",
+  "page": 3
+ },
+ "side": -0.8,
+ "tilt": 0.36
+}

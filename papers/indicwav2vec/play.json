@@ -1,0 +1,336 @@
+{
+ "slug": "indicwav2vec",
+ "title": "Towards Building ASR Systems for the Next Billion Users",
+ "authors": "Tahir Javed and 7 others",
+ "year": 2021,
+ "arxiv": "2111.03945",
+ "plain": "Teaching a computer to hear India's languages",
+ "hook": "Let a model listen to 17,000 hours of speech in 40 Indian languages that nobody wrote down. After that, a few dozen written-down hours are enough to teach it to type what it hears.",
+ "parts": [
+  {
+   "looks": "slab",
+   "deep": 64,
+   "id": "heard",
+   "name": "17,000 hours nobody wrote down",
+   "say": "Radio news and online videos in 40 Indian languages, 17,314 hours in all. Nobody has typed out what is said in them.",
+   "term": "Raw audio data for pretraining",
+   "side": 170,
+   "note": "17,314 hours of speech",
+   "lane": -1,
+   "when": {
+    "size": [
+     1,
+     2
+    ]
+   },
+   "quote": "We curate 17,314 hours of raw audio data for pretraining across 40 languages from 4 language families",
+   "page": 2
+  },
+  {
+   "id": "learn",
+   "name": "Listening practice comes first",
+   "say": "The model hides stretches of this speech from itself and practises telling the real missing sound from wrong ones. No written words are needed for that.",
+   "term": "Self-supervised pretraining with a contrastive loss",
+   "looks": "bridge",
+   "joins": [
+    [
+     "heard",
+     "in"
+    ]
+   ],
+   "when": {
+    "size": [
+     1,
+     2
+    ]
+   },
+   "quote": "maximizing the similarity of the context network’s output to the quantized representation for masked input at time t",
+   "page": 4
+  },
+  {
+   "id": "in",
+   "name": "Someone speaks",
+   "say": "The model gets the raw sound wave, 16,000 numbers for every second. The Hindi word shown here stands for its sounds: the model sees no letters.",
+   "term": "Raw audio signal, sampled at 16 kHz",
+   "looks": "words",
+   "shows": "namaste",
+   "quote": "the data which was originally sampled at a frequency lesser (greater) than 16 kHz",
+   "page": 3
+  },
+  {
+   "id": "frames",
+   "name": "Cut the sound into snapshots",
+   "say": "Seven layers of small sliding windows turn the long wave into a row of short snapshots, each one a list of numbers.",
+   "term": "Feature encoder",
+   "looks": "sheets",
+   "side": 16,
+   "deep": 512,
+   "quote": "model contains 7 convolutional layers each with 512 channels",
+   "page": 5,
+   "note": "7 layers of sliding windows"
+  },
+  {
+   "id": "look",
+   "name": "Snapshots listen to each other",
+   "say": "Each snapshot looks at the others to work out which sound it belongs to. The paper found that the heads mostly watch close neighbours.",
+   "term": "Transformer context network",
+   "looks": "heads",
+   "shows": "namaste",
+   "count": {
+    "by": "size",
+    "is": {
+     "0": 8,
+     "1": 8,
+     "2": 16
+    }
+   },
+   "in": "layer",
+   "quote": "transformer based context network which computes a contextualised representation",
+   "page": 4
+  },
+  {
+   "id": "think",
+   "name": "Each snapshot thinks alone",
+   "say": "Every snapshot works through what it just heard. Then the two steps repeat: 12 layers in the smaller model, 24 in the larger.",
+   "term": "Transformer block",
+   "looks": "plate",
+   "shows": "namaste",
+   "in": "layer",
+   "quote": "The LARGE model has 24 transformer blocks with model dimension 1024",
+   "page": 5
+  },
+  {
+   "id": "out",
+   "name": "Choose a letter",
+   "say": "For every snapshot the model picks a letter of the language. This is the only step that needs speech with its words written down.",
+   "term": "Fine-tuning for speech recognition, over characters",
+   "looks": "bars",
+   "quote": "the vocabulary contains all the unique characters in the language",
+   "page": 4
+  },
+  {
+   "looks": "slab",
+   "deep": 64,
+   "id": "words",
+   "name": "A model of the written language",
+   "say": "It has read plain text and knows which words exist and which tend to follow which. From the letters heard, it picks the sentence most likely to be real.",
+   "term": "Lexicon and n-gram language model",
+   "note": "trained on text, not speech",
+   "when": {
+    "help": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "off": [
+    "help",
+    0
+   ],
+   "quote": "use a lexicon and a separately trained word-level n-gram language model",
+   "page": 4
+  },
+  {
+   "looks": "slab",
+   "deep": 64,
+   "id": "again",
+   "name": "A second opinion",
+   "say": "A larger language model re-reads the few best guesses and puts them in a new order.",
+   "term": "Rescoring with a Transformer language model",
+   "note": "re-reads the best guesses",
+   "dark": true,
+   "when": {
+    "help": [
+     4
+    ]
+   },
+   "off": [
+    "help",
+    3
+   ],
+   "quote": "we optionally use an external transformer based language model to rescore the n-best hypothesis",
+   "page": 5
+  }
+ ],
+ "repeats": {
+  "layer": {
+   "by": "size",
+   "is": {
+    "0": 12,
+    "1": 12,
+    "2": 24
+   }
+  }
+ },
+ "knobs": [
+  {
+   "key": "size",
+   "name": "Listening practice",
+   "hint": "before any lesson with written words",
+   "options": [
+    [
+     0,
+     "None, smaller model"
+    ],
+    [
+     1,
+     "Practice, smaller model"
+    ],
+    [
+     2,
+     "Practice, larger model"
+    ]
+   ],
+   "why": {
+    "say": "Listening to speech nobody wrote down teaches the sounds of the languages. The written-down lessons then only have to teach the letters.",
+    "quote": "we see that pretraining significantly improves the performance",
+    "page": 7
+   }
+  },
+  {
+   "key": "help",
+   "name": "Help with spelling",
+   "hint": "after the letters are heard",
+   "options": [
+    [
+     0,
+     "None"
+    ],
+    [
+     1,
+     "Small word model"
+    ],
+    [
+     2,
+     "Large word model"
+    ],
+    [
+     3,
+     "Large, and a longer word list"
+    ],
+    [
+     4,
+     "And a second opinion"
+    ]
+   ],
+   "why": {
+    "say": "Sound alone leaves many spellings open. A model of the written language settles them, and it matters most when there are few lessons.",
+    "quote": "the LM plays an important role when limited training data is available",
+    "page": 8
+   }
+  }
+ ],
+ "start": {
+  "size": 2,
+  "help": 4
+ },
+ "measures": [
+  {
+   "key": "hi",
+   "name": "Hindi words heard wrong",
+   "unit": "in 100",
+   "better": "lower"
+  },
+  {
+   "key": "ta",
+   "name": "Tamil words heard wrong",
+   "unit": "in 100",
+   "better": "lower"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "hi": 9.5,
+    "ta": 19.5
+   },
+   "where": "Table 3, the MUCS 2021 test",
+   "quote": "M7: + Rescoring 11.9 14.8 12.0 14.3 9.5 11.7 20.6 19.5 15.1 10.5 9.4",
+   "page": 7
+  },
+  {
+   "pick": {
+    "help": 3
+   },
+   "values": {
+    "hi": 10.5,
+    "ta": 20
+   },
+   "where": "Table 3, the MUCS 2021 test",
+   "quote": "M6: + augmented lexicon 12.3 15.1 12.4 14.8 10.5 12.2 21.9 20.0 15.2 10.6 9.7",
+   "page": 7
+  },
+  {
+   "pick": {
+    "help": 2
+   },
+   "values": {
+    "hi": 14.7,
+    "ta": 25
+   },
+   "where": "Table 3, the MUCS 2021 test",
+   "quote": "M5: + LMlarge 11.7 13.6 11.0 17.2 14.7 13.8 17.2 25.0 20.5 13.6 13.6",
+   "page": 7
+  },
+  {
+   "pick": {
+    "help": 1
+   },
+   "values": {
+    "hi": 16.3,
+    "ta": 25.4
+   },
+   "where": "Table 3, the MUCS 2021 test",
+   "quote": "M4: + LMsmall 16.6 14.9 14.4 18.0 16.3 14.8 19.0 25.4 22.4 14.3 13.0 18.6",
+   "page": 7
+  },
+  {
+   "pick": {
+    "help": 0
+   },
+   "values": {
+    "hi": 16,
+    "ta": 27.3
+   },
+   "where": "Table 3, the MUCS 2021 test",
+   "quote": "M3: IndicW2Vl (our data) 20.5 22.1 22.9 26.2 16.0 19.3 25.6 27.3 29.3 16.6 11.9 24.8",
+   "page": 7
+  },
+  {
+   "pick": {
+    "size": 1,
+    "help": 0
+   },
+   "values": {
+    "hi": 17.8,
+    "ta": 29.3
+   },
+   "where": "Table 3, the MUCS 2021 test",
+   "quote": "M2: IndicW2Vb (our data) 22.8 23.7 24.9 29.4 17.8 24.3 27.2 29.3 31.9 18.1 13.8 24.3",
+   "page": 7
+  },
+  {
+   "pick": {
+    "size": 0,
+    "help": 0
+   },
+   "values": {
+    "hi": 48.1,
+    "ta": 44.8
+   },
+   "where": "Table 3, the MUCS 2021 test",
+   "quote": "M0: No pretraining 46.0 37.5 35.5 53.2 48.1 87.1 73.4 44.8 44.7 36.0 78.8 37.0",
+   "page": 7
+  }
+ ],
+ "sure": {
+  "kind": "one",
+  "say": "Every number comes from one training run with one fixed starting point, so a small gap may be chance.",
+  "quote": "We set the random seed to 1 for all experiments.",
+  "page": 6
+ },
+ "side": -0.8,
+ "tilt": 0.36
+}

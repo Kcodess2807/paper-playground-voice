@@ -6,6 +6,11 @@
  "arxiv": "2103.14030",
  "plain": "Looking through moving windows",
  "hook": "Letting every piece of a photo look at every other is slow. Small windows are fast, if you keep moving them.",
+ "code": {
+  "url": "https://github.com/microsoft/Swin-Transformer",
+  "quote": "The code and models are publicly available at",
+  "page": 1
+ },
  "parts": [
   {
    "id": "in",

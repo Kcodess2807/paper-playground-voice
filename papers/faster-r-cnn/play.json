@@ -6,6 +6,11 @@
  "arxiv": "1506.01497",
  "plain": "Finding things in a photo, fast",
  "hook": "Guessing where things might be was the slow part of finding them in a photo. Here the network makes those guesses itself, almost for free.",
+ "code": {
+  "url": "https://github.com/rbgirshick/py-faster-rcnn",
+  "quote": "Code has been made publicly available at",
+  "page": 2
+ },
  "parts": [
   {
    "id": "in",

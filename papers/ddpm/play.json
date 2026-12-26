@@ -6,6 +6,11 @@
  "arxiv": "2006.11239",
  "plain": "Pictures out of pure noise",
  "hook": "Bury a photo in noise, a little at a time. A network that learns to undo one small step can then turn pure noise into a new picture.",
+ "code": {
+  "url": "https://github.com/hojonathanho/diffusion",
+  "quote": "Our implementation is available at",
+  "page": 1
+ },
  "parts": [
   {
    "id": "in",

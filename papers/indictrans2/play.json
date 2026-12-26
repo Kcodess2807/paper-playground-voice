@@ -1,0 +1,381 @@
+{
+ "slug": "indictrans2",
+ "title": "IndicTrans2: Towards High-Quality and Accessible Machine Translation Models for all 22 Scheduled Indian Languages",
+ "authors": "Jay Gala and 13 others",
+ "year": 2023,
+ "arxiv": "2305.16307",
+ "plain": "Translating all 22 of India's scheduled languages",
+ "hook": "One model translates between English and all 22 languages listed in India's Constitution. Most of the work was gathering sentence pairs. The last polish came from a small set translated by people.",
+ "code": {
+  "url": "https://github.com/AI4Bharat/IndicTrans2",
+  "quote": "we release our models and associated data with permissive licenses at",
+  "page": 1
+ },
+ "parts": [
+  {
+   "looks": "slab",
+   "deep": 64,
+   "id": "pairs",
+   "name": "Gather 230 million sentence pairs",
+   "say": "Each pair is one sentence in English and the same sentence in an Indian language. Most were found by matching sentences across the web.",
+   "term": "Bharat Parallel Corpus Collection (BPCC)",
+   "side": 230,
+   "note": "230 million pairs",
+   "lane": -1,
+   "quote": "BPCC contains a total of 230M bitext pairs",
+   "page": 1
+  },
+  {
+   "looks": "slab",
+   "deep": 64,
+   "id": "own",
+   "name": "Add its own translations",
+   "say": "An early version of the model translates hundreds of millions of plain sentences. Those machine-made pairs are added, marked so the model can tell them from real ones.",
+   "term": "Tagged back-translation",
+   "side": 400,
+   "note": "about 1.75 times as many again",
+   "lane": -1,
+   "dark": true,
+   "when": {
+    "more": [
+     1
+    ]
+   },
+   "off": [
+    "more",
+    0
+   ],
+   "quote": "translated data, which is approximately 1.75 times the size of the original training data",
+   "page": 20
+  },
+  {
+   "looks": "slab",
+   "deep": 64,
+   "id": "seed",
+   "name": "Finish on careful human translations",
+   "say": "After the big pile, the model trains a little longer on pairs that people translated by hand, across many subjects. 644,000 of them were made for this work.",
+   "term": "Seed data fine-tuning",
+   "side": 2,
+   "note": "translated by people",
+   "lane": -1,
+   "when": {
+    "seed": [
+     1
+    ]
+   },
+   "off": [
+    "seed",
+    0
+   ],
+   "quote": "This has a total of 644K En-X translation pairs across all languages",
+   "page": 2
+  },
+  {
+   "looks": "slab",
+   "deep": 64,
+   "id": "teacher",
+   "name": "A big model to copy",
+   "say": "The small model is not taught from the pairs alone. It learns to give the answers the full-size model gives, word by word.",
+   "term": "Word-level knowledge distillation",
+   "side": 16,
+   "note": "the full-size model, as teacher",
+   "lane": -1,
+   "when": {
+    "small": [
+     1
+    ]
+   },
+   "off": [
+    "small",
+    0
+   ],
+   "quote": "The student model is initially distilled from IndicTrans2 and subsequently fine-tuned using the BPCC seed data.",
+   "page": 35
+  },
+  {
+   "id": "learn",
+   "name": "Training comes first",
+   "say": "All of that happens once, before anyone uses the model. What follows is what it does with one sentence.",
+   "term": "Two-stage training",
+   "looks": "bridge",
+   "joins": [
+    [
+     "pairs",
+     "in"
+    ]
+   ],
+   "quote": "we first train the models from scratch on the entire parallel corpora listed in Table 1, followed by stage 2 fine-tuning on high-quality seed data",
+   "page": 20
+  },
+  {
+   "id": "in",
+   "name": "A sentence with two tags",
+   "say": "The sentence is cut into word pieces. Two tags go in front: the language it is in, and the language wanted.",
+   "term": "Source and target language tags",
+   "looks": "words",
+   "shows": "english",
+   "quote": "when translating text from English to Hindi, we format the sample as eng_Latn hin_Deva {processed text}",
+   "page": 19
+  },
+  {
+   "id": "look",
+   "name": "Words look at each other",
+   "say": "Every English word looks at all the others to settle what it means in this sentence. The full-size model uses 16 heads at a time.",
+   "term": "Encoder self-attention",
+   "looks": "heads",
+   "shows": "english",
+   "count": 16,
+   "in": "read",
+   "quote": "a feedforward dimension of 8192, and 16 attention heads",
+   "page": 19
+  },
+  {
+   "id": "think",
+   "name": "Each word thinks alone",
+   "say": "Every word works through what it just heard. The two steps repeat 18 times. The model has 1.1 billion numbers to learn.",
+   "term": "Encoder layer",
+   "looks": "plate",
+   "shows": "english",
+   "in": "read",
+   "when": {
+    "small": [
+     0
+    ]
+   },
+   "quote": "The total parameter count is 1.1B.",
+   "page": 19
+  },
+  {
+   "id": "think-s",
+   "name": "Each word thinks alone, in thinner layers",
+   "say": "The small model keeps all 18 layers but makes each one thinner. It has 211 million numbers, about a fifth of the full size.",
+   "term": "IndicTrans2-Dist, the deep and thin student",
+   "looks": "plate",
+   "shows": "english",
+   "in": "read",
+   "dark": true,
+   "when": {
+    "small": [
+     1
+    ]
+   },
+   "quote": "we retain the encoder-decoder layer count but reduce other fully-connected dimensions",
+   "page": 35
+  },
+  {
+   "id": "so-far",
+   "name": "The Hindi so far",
+   "say": "The translation is written one word piece at a time, from 128,000 pieces shared by all the Indian languages. What is written so far goes back in.",
+   "term": "Decoder input",
+   "looks": "words",
+   "shows": "hindi",
+   "lane": 1,
+   "quote": "We use a vocab size of 32K and 128K for our English and Indic SPM models, respectively.",
+   "page": 19
+  },
+  {
+   "id": "write",
+   "name": "Write, checking the English",
+   "say": "Each new piece looks back at the Hindi so far and across at the English. This repeats for 18 layers.",
+   "term": "Decoder layers",
+   "looks": "heads",
+   "shows": "hindi",
+   "count": 16,
+   "in": "write",
+   "lane": 1,
+   "quote": "Our architecture comprises 18 encoder layers and 18 decoder layers",
+   "page": 19
+  },
+  {
+   "id": "over",
+   "name": "The bridge between languages",
+   "say": "The finished reading of the English is handed to every writing layer.",
+   "term": "Encoder-decoder architecture",
+   "looks": "bridge",
+   "joins": [
+    [
+     "think",
+     "write"
+    ],
+    [
+     "think-s",
+     "write"
+    ]
+   ],
+   "quote": "We train our English-centric neural models based on the transformer encoder-decoder architecture",
+   "page": 19
+  },
+  {
+   "id": "out",
+   "name": "Choose the next piece",
+   "say": "The model scores every word piece it knows. It keeps its five best half-written sentences going, and picks the best whole one at the end.",
+   "term": "Beam search",
+   "looks": "bars",
+   "lane": 1,
+   "quote": "We utilize beam search with a beam value of 5 for our trained models.",
+   "page": 24
+  }
+ ],
+ "repeats": {
+  "read": 18,
+  "write": 18
+ },
+ "knobs": [
+  {
+   "key": "seed",
+   "name": "Finish on human translations",
+   "hint": "a last, careful stage",
+   "options": [
+    [
+     0,
+     "No"
+    ],
+    [
+     1,
+     "Yes"
+    ]
+   ],
+   "why": {
+    "say": "The big pile is found by matching and has errors. A short last stage on translations made by people corrects the model.",
+    "quote": "fine-tuning our models with high-quality seed data is beneficial",
+    "page": 30
+   }
+  },
+  {
+   "key": "more",
+   "name": "Add its own translations",
+   "hint": "more to practise on",
+   "options": [
+    [
+     0,
+     "No"
+    ],
+    [
+     1,
+     "Yes"
+    ]
+   ],
+   "why": {
+    "say": "Translating plain text with an early model makes more pairs to learn from, on more subjects than the found pairs cover.",
+    "quote": "We observe a considerable performance improvement across all our primary evaluation benchmarks",
+    "page": 31
+   }
+  },
+  {
+   "key": "small",
+   "name": "Size",
+   "hint": "how big the model is",
+   "options": [
+    [
+     0,
+     "Full: 1.1 billion numbers"
+    ],
+    [
+     1,
+     "Small: 211 million"
+    ]
+   ],
+   "why": {
+    "say": "A small model taught by a strong large one keeps most of its skill. It can run where there is little computing power.",
+    "quote": "Our distilled models trained with Word-Level distillation perform competitively with our best IT2 models",
+    "page": 35
+   }
+  }
+ ],
+ "start": {
+  "seed": 1,
+  "more": 1,
+  "small": 0
+ },
+ "measures": [
+  {
+   "key": "to",
+   "name": "English into Hindi, closeness to a person's translation",
+   "unit": "points, up to 100",
+   "better": "higher"
+  },
+  {
+   "key": "from",
+   "name": "Hindi into English, closeness to a person's translation",
+   "unit": "points, up to 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "to": 56.7,
+    "from": 65.4
+   },
+   "where": "Table 17, Hindi, on the paper's own test",
+   "quote": "hin_Deva 53.5 54.6 1.1 53.6 56.7 3.1 62.8 63.4 0.6 64.7 65.4 0.7",
+   "page": 31
+  },
+  {
+   "pick": {
+    "seed": 0
+   },
+   "values": {
+    "to": 53.6,
+    "from": 64.7
+   },
+   "where": "Table 17, Hindi, on the paper's own test",
+   "quote": "hin_Deva 53.5 54.6 1.1 53.6 56.7 3.1 62.8 63.4 0.6 64.7 65.4 0.7",
+   "page": 31
+  },
+  {
+   "pick": {
+    "more": 0
+   },
+   "values": {
+    "to": 54.6,
+    "from": 63.4
+   },
+   "where": "Table 17, Hindi, on the paper's own test",
+   "quote": "hin_Deva 53.5 54.6 1.1 53.6 56.7 3.1 62.8 63.4 0.6 64.7 65.4 0.7",
+   "page": 31
+  },
+  {
+   "pick": {
+    "seed": 0,
+    "more": 0
+   },
+   "values": {
+    "to": 53.5,
+    "from": 62.8
+   },
+   "where": "Table 17, Hindi, on the paper's own test",
+   "quote": "hin_Deva 53.5 54.6 1.1 53.6 56.7 3.1 62.8 63.4 0.6 64.7 65.4 0.7",
+   "page": 31
+  },
+  {
+   "pick": {
+    "small": 1
+   },
+   "values": {
+    "to": 56.7,
+    "from": 63.8
+   },
+   "where": "Table 22, Hindi, on the paper's own test",
+   "quote": "hin_Deva 65.4 63.7 63.8 -1.6 56.7 56.4 56.7 0.0",
+   "page": 36
+  },
+  {
+   "pick": {
+    "small": 1,
+    "seed": 0
+   },
+   "values": {
+    "to": 56.4,
+    "from": 63.7
+   },
+   "where": "Table 22, Hindi, on the paper's own test",
+   "quote": "hin_Deva 65.4 63.7 63.8 -1.6 56.7 56.4 56.7 0.0",
+   "page": 36
+  }
+ ],
+ "live": "transformer",
+ "side": -0.85,
+ "tilt": 0.36
+}

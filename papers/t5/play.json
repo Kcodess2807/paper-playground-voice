@@ -6,6 +6,11 @@
  "arxiv": "1910.10683",
  "plain": "Every language task as text in, text out",
  "hook": "Translating, summing up, answering questions: each task is written as text and answered in text. So one model, trained one way, can learn them all.",
+ "code": {
+  "url": "https://github.com/google-research/text-to-text-transfer-transformer",
+  "quote": "we release our data set, pre-trained models, and code.",
+  "page": 1
+ },
  "parts": [
   {
    "id": "gap",

@@ -115,6 +115,8 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
     if (Object.keys(set).length) { setPick({ ...play.start, ...set }); setMode("change"); setSent(true); }
     if (play.parts.some((p) => p.id === all.at)) { setAt(all.at as string); setMode("walk"); }
     if (all.ask === true && play.arxiv) setMode("ask");
+    // Straight to the last step, where a paper is explained back.
+    if (all.again === true) { const t = stops(play, play.start); setAt(t[t.length - 1]); setMode("walk"); }
   }, [play]);
 
   // Part of the path for beginners: walking to the end ticks it off, and leads on to the next paper.

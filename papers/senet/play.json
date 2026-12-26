@@ -6,6 +6,11 @@
  "arxiv": "1709.01507",
  "plain": "Turning the useful patterns up",
  "hook": "A tiny extra step lets a network turn its useful patterns up and the others down, one photo at a time. It won the 2017 ImageNet contest.",
+ "code": {
+  "url": "https://github.com/hujie-frank/SENet",
+  "quote": "Models and code are available at",
+  "page": 1
+ },
  "parts": [
   {
    "id": "in",

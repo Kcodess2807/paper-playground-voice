@@ -6,6 +6,11 @@
  "arxiv": "2306.11695",
  "plain": "Cutting half of a language model away",
  "hook": "Set half the weights of a finished language model to zero, with no retraining. Which half you pick decides whether it still works.",
+ "code": {
+  "url": "https://github.com/locuslab/wanda",
+  "quote": "Code is available at",
+  "page": 1
+ },
  "parts": [
   {
    "id": "in",

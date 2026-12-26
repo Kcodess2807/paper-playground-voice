@@ -33,8 +33,8 @@ Namaste. This note is for AI agents and other programs reading the site. Everyth
 ${first.map((p) => `  - ${SITE}/play/${p.slug} : ${p.title}`).join("\n")}
 - ${SITE}/path : reading orders for beginners. ${PATHS.map((p) => p.title).join(". ")}.
 - ${SITE}/your-paper : search for any paper or upload a PDF, then study it and ask it questions.
-- At the last step of any walk: explain the model back in your own words, spoken or typed, and see which steps you covered.
-- /progress: what this browser's visitor has walked and explained back. It is kept in the browser only, with no account.
+- At the last step of any walk: explain the model back in your own words, spoken or typed, and see which steps you covered. On a keyboard, holding the Space key works as the talk button there and in the "Ask it" tab.
+- /progress: what this browser's visitor has walked and explained back, and a study plan: a path, a number of papers a week, a date for each paper and a calendar file. A paper explained back comes up again after 1, 3, 7, 14 and 30 days. It is kept in the browser only, with no account.
 - ${SITE}/glossary and ${SITE}/about : the words used, and how every number on the site is sourced.
 - ${REPO} : the code, with README.md, SARVAM.md and ARCHITECTURE.md.
 

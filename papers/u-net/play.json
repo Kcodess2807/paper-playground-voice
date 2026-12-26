@@ -6,6 +6,11 @@
  "arxiv": "1505.04597",
  "plain": "How AI outlines every cell",
  "hook": "It shrinks a picture to understand it, then grows it back to answer for every single dot.",
+ "code": {
+  "url": "http://lmb.informatik.uni-freiburg.de/people/ronneber/u-net",
+  "quote": "The full implementation (based on Caffe) and the trained networks are available at",
+  "page": 1
+ },
  "parts": [
   {
    "id": "in",

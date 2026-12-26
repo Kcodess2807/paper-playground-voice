@@ -6,6 +6,11 @@
  "arxiv": "1907.11692",
  "plain": "The same model, trained better",
  "hook": "Nothing about the BERT network changes. It practises for longer, on ten times more text, with fresh gaps every time, and matches or beats the models that came after it.",
+ "code": {
+  "url": "https://github.com/pytorch/fairseq",
+  "quote": "Our models and code are available at:",
+  "page": 1
+ },
  "parts": [
   {
    "id": "books",

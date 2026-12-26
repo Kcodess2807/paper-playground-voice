@@ -14,9 +14,9 @@
 <p align="center">
   <img alt="6 Sarvam products" src="https://img.shields.io/badge/Sarvam_products-6-1B1A18?style=flat-square">
   <img alt="10 Indian languages" src="https://img.shields.io/badge/Indian_languages-10-1B1A18?style=flat-square">
-  <img alt="56 papers to walk through" src="https://img.shields.io/badge/papers_to_walk_through-56-1B1A18?style=flat-square">
-  <img alt="581 papers on the map" src="https://img.shields.io/badge/papers_on_the_map-581-1B1A18?style=flat-square">
-  <img alt="162 tests" src="https://img.shields.io/badge/tests-162-1B1A18?style=flat-square">
+  <img alt="60 papers to walk through" src="https://img.shields.io/badge/papers_to_walk_through-60-1B1A18?style=flat-square">
+  <img alt="585 papers on the map" src="https://img.shields.io/badge/papers_on_the_map-585-1B1A18?style=flat-square">
+  <img alt="169 tests" src="https://img.shields.io/badge/tests-169-1B1A18?style=flat-square">
 </p>
 
 ![The paper "Attention Is All You Need" open as a 3D model. On the left, a question typed in Hindi, the two sentences from page 3 of the paper that answer it, one of them also in Hindi, and a short answer in Hindi.](docs/screen-ask.jpg)
@@ -37,7 +37,7 @@ Nothing to install. Open [pgpaper.arushk.tech](https://pgpaper.arushk.tech) on a
 4. Say "Why do they use many heads?" The paper answers with its own sentences and their page.
 5. Say "Switch to Tamil". The menus and buttons change.
 
-No microphone? Tap the button once, choose "Type it instead", and type the same things. Every button also works without the voice.
+No microphone? Tap the button once, choose "Type it instead", and type the same things. Every button also works without the voice. On a laptop, hold the Space key instead of the button when you ask a paper or explain it back.
 
 <br>
 
@@ -62,10 +62,11 @@ Research papers are where new ideas in AI are written down, and most people cann
 
 So the skill to learn is reading a paper, and the site is built for someone starting from nothing:
 
-- **See it.** 56 landmark papers, each as a 3D model you walk through step by step.
+- **See it.** 60 landmark papers, each as a 3D model you walk through step by step.
 - **Change it.** Pick a different design and see the result the paper itself measured, with the table and page it came from.
 - **Ask it.** When you are stuck, ask in your own language. You get the authors' sentences first, then a short spoken answer.
 - **Follow a path.** "Understand ChatGPT in six papers" puts them in order, with a guess to make before each one.
+- **Start close to home.** "AI for India's languages, in four papers" walks inside the models that hear, read, translate and speak Indian languages: IndicWav2Vec, IndicBERT v2, IndicTrans2 and AI4Bharat's text-to-speech.
 - **Bring your own.** Search for any paper or upload a PDF, and ask it questions the same way.
 
 <br>
@@ -101,12 +102,15 @@ We looked for other sites that do these things and found none. If you know one, 
 
 | | What we found elsewhere | Here |
 |---|---|---|
-| The model | A diagram, or a chat about the PDF | A 3D model you walk through, for 56 papers |
+| The model | A diagram, or a chat about the PDF | A 3D model you walk through, for 60 papers |
 | Changing a part | Not possible, or a toy model's output | The paper's own measured number for that design, with its table and page |
 | Answers | Written by a model, hard to check | The authors' sentences first, with the page; the model only picks which sentences |
 | Voice | Reads text aloud | Drives the site: opens papers, moves through a walk, changes the model, switches language |
 | Checking yourself | A quiz with fixed answers, or nothing | Say the model back in your own words, in your language, and see which steps you covered and which you left out |
 | Seeing how far you are | An account, or nothing | A progress page kept in your own browser: papers walked, steps explained back, paths and study days. No sign-up, and nothing is sent to us |
+| Keeping the resolution | A streak, or a reminder that needs an account | Pick a path and one, two or three papers a week. Every paper gets a date, and the dates go into your own calendar as a file |
+| Remembering it | Cards you have to write yourself | A paper you explained back comes up again after 1 day, then 3, 7, 14 and 30, to say out loud once more |
+| Running the real thing | A search for the code, and a guess at which copy is the authors' | 35 of the 60 papers link to their authors' own code. It is the link the paper itself prints, with the page it is on, and a check opens each one |
 | Language | English | Ask and hear in ten Indian languages; menus in all ten |
 
 Sarvam 105B never writes an address, a setting or a quote. For a command it is shown a numbered list of what can be done from where you are and picks one line. For a question it returns sentence numbers, and the server looks those sentences up in the paper. So it cannot send you somewhere that does not exist or put words in the authors' mouths.
@@ -140,7 +144,7 @@ Sarvam 105B never writes an address, a setting or a quote. For a command it is s
 
 - Next.js, React, TypeScript and three.js. Each paper is one checked file: `papers/<name>/play.json`.
 - A script downloads each paper's PDF and checks every quote and number in that file against the stated page.
-- 162 tests, none of which spend Sarvam credit. The build fails if an API key is in any file git could commit.
+- 169 tests, none of which spend Sarvam credit. The build fails if an API key is in any file git could commit.
 
 [ARCHITECTURE.md](ARCHITECTURE.md) follows one request step by step.
 
@@ -153,7 +157,7 @@ Needs Node 24 or later and a Sarvam API key.
     npm install
     cp .env.example .env     # then paste your key into .env
     npm run dev              # open localhost:3000
-    npm test                 # 162 tests
+    npm test                 # 169 tests
 
     npm run try-ask -- paper.pdf "What is attention?"    # ask a PDF from the terminal
 
