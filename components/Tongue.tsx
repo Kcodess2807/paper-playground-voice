@@ -41,7 +41,8 @@ function fit() { const bar = document.querySelector(".bar"), nav = bar?.querySel
 
 /** Shows the site in the visitor's language once they choose it, and offers the one their browser or their state suggests. It is never switched for them. */
 export function Site() {
-  const [code, setCode] = useState<Tongue>("en-IN"), [offer, setOffer] = useState<Tongue>();
+  // The chosen language is read at once in the browser, so the page is never shown in English first and swapped a moment later. Nothing drawn depends on it before an offer is made, so the server's page still matches.
+  const [code, setCode] = useState<Tongue>(() => (typeof window === "undefined" ? "en-IN" : chosen() ?? "en-IN")), [offer, setOffer] = useState<Tongue>();
   useEffect(() => {
     const on = (e: Event) => { setCode((e as CustomEvent<Tongue>).detail); setOffer(undefined); }; addEventListener("tongue", on);
     const kept = chosen(); let live = true;

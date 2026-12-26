@@ -211,8 +211,10 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
       <section className="walk-card play-card" data-mode={mode} ref={card}>
         {mode === "start" && <>
           <h1>{play.plain}</h1><p>{play.hook}</p>
+          {/* What a visitor leaves with, said before they start: the walk ends by explaining the paper back. */}
+          <p className="tag">At the end, explain it back in your own words and see which steps you covered.</p>
           <div className="go"><button className="button" onClick={() => visit(trip[0])}>Walk through it</button>{play.use ? <a href={play.use}>Use a real one</a> : <button className="link" onClick={() => setMode("change")}>Change it</button>}{play.arxiv && <button className="link" onClick={() => setMode("ask")}>Ask it a question</button>}</div>
-          <p className="tag">You can also tap any part. From <a href={`${play.url ?? `https://arxiv.org/abs/${play.arxiv}`}`}>{play.title}</a>, {play.authors}, {play.year}. Explained by us, and not yet checked by a reviewer. <a href={report(`/play/${play.slug}`)}>Report a problem</a></p>
+          <p className="tag">You can also tap any part. From <a href={`${play.url ?? `https://arxiv.org/abs/${play.arxiv}`}`}>{play.title}</a>, {play.authors}, {play.year}. <span>Explained by us, and not yet checked by a reviewer.</span> <span>Every quote and number here was matched to the paper&apos;s own PDF by a program.</span> <a href={report(`/play/${play.slug}`)}>Report a problem</a></p>
           {deeper}
         </>}
         {mode === "walk" && part && <>
