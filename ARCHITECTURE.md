@@ -1,6 +1,6 @@
 # Architecture
 
-How Paper Playground Voice is put together. Written 25 December 2026, on day 1 of the build.
+How Paper Playground Voice is put together. Written 25 December 2026, on day 1 of the build, and kept up to date since.
 
 Parts marked **built** exist in this repository today. Parts marked **planned** are the design for the days ahead and may change.
 

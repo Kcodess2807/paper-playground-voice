@@ -5,6 +5,9 @@ export const report = (path: string) => `${REPO}/issues/new?title=${encodeURICom
 /** A prepared request for the next paper to get a walk of its own. Read by the same person, in the same public list. */
 export const REQUEST = `${REPO}/issues/new?title=${encodeURIComponent("Paper request: ")}&body=${encodeURIComponent("Which paper should get a 3D walk next? Give its title or its arXiv link.\n\nWhat do you want to understand about it?\n")}`;
 
+/** A day as the site writes it, "26 December 2026", from "2026-12-26". The same on the server and in any browser. */
+export const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
 /** What every value on the site is marked with. */
 export const LABELS = [
   ["From the paper", "A result the authors report, with the table it came from."],

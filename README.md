@@ -143,7 +143,7 @@ Sarvam 105B never writes an address, a setting or a quote. For a command it is s
        └─ 3D models, walks and settings run on your device
 
 - Next.js, React, TypeScript and three.js. Each paper is one checked file: `papers/<name>/play.json`.
-- A script downloads each paper's PDF and checks every quote and number in that file against the stated page.
+- A script downloads each paper's PDF and checks every quote and number in that file against the stated page. It last passed on all 60 papers on 26 December 2026, and each paper's first screen shows its own counts.
 - 171 tests, none of which spend Sarvam credit. The build fails if an API key is in any file git could commit.
 
 [ARCHITECTURE.md](ARCHITECTURE.md) follows one request step by step.
@@ -152,7 +152,7 @@ Sarvam 105B never writes an address, a setting or a quote. For a command it is s
 
 ## Run it yourself
 
-Needs Node 24 or later and a Sarvam API key.
+Needs Node 24 and a Sarvam API key. The site itself runs on Node 22.13 or later; the scripts are TypeScript run by Node directly, which needs 24.
 
     npm install
     cp .env.example .env     # then paste your key into .env

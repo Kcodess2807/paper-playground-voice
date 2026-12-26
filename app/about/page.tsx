@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Bar, Foot } from "../../components/Bar";
-import { LABELS, report } from "../../lib/site";
+import { day, LABELS, REPO, report } from "../../lib/site";
+import checked from "../../data/checked.json";
 
 export const metadata: Metadata = { title: "How this site works | Paper Playground", description: "Where every number comes from, how sure it is, what stays on your device, and how to tell us when we are wrong.", alternates: { canonical: "/about" } };
 export default function Page() {
@@ -32,8 +33,21 @@ export default function Page() {
         </section>
         <section id="checked"><h2>Who has checked this</h2>
           <div>
-            <p>Nobody outside yet. We compare every number with its paper, and our own checks fail if a result does not say where in the paper it stands. The explanations are a different matter: they are our own words, and no reviewer has read them.</p>
+            <p>Nobody outside yet. A program compares every quote and every number with the paper&apos;s own PDF, on the page we say it stands on, and fails if one does not match. It last passed on all {checked.papers} papers on <time dateTime={checked.on}>{day(checked.on)}</time>. Each paper&apos;s first screen gives its own counts under “How this page was checked”.</p>
+            <p>The check covers what we quote, not what we explain. The explanations are our own words, and no reviewer has read them.</p>
             <p>That is why every page says “not yet checked by a reviewer”. It will stay there until someone who knows the paper has signed it off.</p>
+          </div>
+        </section>
+        <section id="measured"><h2>What we have measured</h2>
+          <div>
+            <p>Before we rely on a part of the site we try it on a small set of examples. We wrote the sets ourselves and they are small, so read these as a first look, not as proof.</p>
+            <dl className="named">
+              <div><dt>Quotes and numbers</dt><dd>{checked.papers} of {checked.papers} papers passed the program&apos;s check on {day(checked.on)}.</dd></div>
+              <div><dt>Marking what you explain back</dt><dd>14 typed explanations of one paper, with the right marks written down by hand first: 112 marks in all. Sarvam 105B on its own got 102 right in one run and 96 in the next, and left one, then two, of the 14 without an answer. Sarvam Prism first, with Sarvam 105B for the steps Prism was unsure of, got 108 and 111. Tried on 26 December 2026.</dd></div>
+              <div><dt>Hearing a paper&apos;s own names</dt><dd>8 spoken questions holding 14 names such as “IndicBERT” and “chrF++”, said by Bulbul&apos;s voice and not by people. Saaras wrote 2 of the names the paper&apos;s way, and 6 when given the names the paper uses. Dictate, given the same names, wrote 11. Tried on 26 December 2026.</dd></div>
+              <div><dt>Finding the right page by voice</dt><dd>26 typed commands, each sent three times: 73 of 78 opened the right page. Tried on 25 December 2026.</dd></div>
+            </dl>
+            <p>What nobody has measured yet: whether people learn more here than from reading the paper, and whether a teacher would give the same marks. <a href={`${REPO}/blob/master/SARVAM.md`}>Every trial, with its limits</a></p>
           </div>
         </section>
         <section id="device"><h2>What stays on your device</h2>
@@ -48,6 +62,26 @@ export default function Page() {
           <div>
             <p>When a reader shows us a mistake and we fix it, the fix is listed here with its date and its page.</p>
             <p className="tag">Nothing is listed yet.</p>
+          </div>
+        </section>
+        <section id="next"><h2>What comes next</h2>
+          <div>
+            <p>In this order. It is a plan, not a promise: when something is done it moves to the list below.</p>
+            <ol>
+              <li>Someone who knows the paper reads one page, and their name and the date go on it.</li>
+              <li>Speakers of the ten languages read the site in their own, starting with two or three.</li>
+              <li>A way to report a mistake without an account.</li>
+              <li>Paste a paper&apos;s arXiv link and land on what we have for it.</li>
+              <li>Ten learners try one paper while we watch where they get stuck.</li>
+            </ol>
+          </div>
+        </section>
+        <section id="changes"><h2>What changed</h2>
+          <div>
+            <dl className="named">
+              <div><dt>26 December 2026</dt><dd>Explain a paper back at the end of its walk, and see which steps you covered. A progress page and a dated plan, kept in your own browser. Links to the authors&apos; own code. A path through four papers on India&apos;s languages. Dictate hears a question with the paper&apos;s own names. Sarvam Prism and Sarvam 105B mark an explanation together. Every paper says how it was checked.</dd></div>
+              <div><dt>25 December 2026</dt><dd>Ask a paper out loud and hear the answer from its own sentences, in ten Indian languages. The site&apos;s own text in those ten languages. A walk that reads itself aloud. Talk to the site from any page. Paths grew from 3 to 22. Twelve more papers to walk.</dd></div>
+            </dl>
           </div>
         </section>
         <section id="report"><h2>Tell us when we are wrong</h2>

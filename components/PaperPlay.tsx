@@ -7,7 +7,8 @@ import { build, explains, type Face, measured, num, type Pick, type Play, sized,
 import { canvas } from "../lib/scene";
 import type { Level } from "../lib/levels";
 import { mark, onPath } from "../lib/path";
-import { report } from "../lib/site";
+import { day, report } from "../lib/site";
+import checked from "../data/checked.json";
 import { pack, unpack } from "../lib/share";
 import { arxivPages } from "../lib/pdf";
 import { Hear } from "./Hear";
@@ -215,6 +216,17 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
           <p className="tag">At the end, explain it back in your own words and see which steps you covered.</p>
           <div className="go"><button className="button" onClick={() => visit(trip[0])}>Walk through it</button>{play.use ? <a href={play.use}>Use a real one</a> : <button className="link" onClick={() => setMode("change")}>Change it</button>}{play.arxiv && <button className="link" onClick={() => setMode("ask")}>Ask it a question</button>}</div>
           <p className="tag">You can also tap any part. From <a href={`${play.url ?? `https://arxiv.org/abs/${play.arxiv}`}`}>{play.title}</a>, {play.authors}, {play.year}. <span>Explained by us, and not yet checked by a reviewer.</span> <span>Every quote and number here was matched to the paper&apos;s own PDF by a program.</span> <a href={report(`/play/${play.slug}`)}>Report a problem</a></p>
+          {/* What stands behind the page, counted from the page itself. Each label is the same on every paper, so it can be translated; the numbers sit apart. */}
+          <details className="checked"><summary>How this page was checked</summary>
+            <dl>
+              <div><dt>Quotes matched to the paper&apos;s PDF</dt><dd>{play.parts.filter((p) => p.quote).length}</dd></div>
+              <div><dt>Results matched to their source PDF</dt><dd>{play.results.length}</dd></div>
+              <div><dt>Last checked by the program</dt><dd><time dateTime={checked.on}>{day(checked.on)}</time></dd></div>
+              <div><dt>Explanations</dt><dd>Written by us</dd></div>
+              <div><dt>Read by an outside reviewer</dt><dd>Not yet</dd></div>
+            </dl>
+            <a href="/about#checked">What the check covers, and what it does not</a>
+          </details>
           {deeper}
         </>}
         {mode === "walk" && part && <>

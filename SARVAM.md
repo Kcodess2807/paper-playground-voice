@@ -8,15 +8,18 @@ For reviewers and for anyone building on the same APIs. Written 25 December 2026
 
 | Product | Model | Endpoint | Our function | Why we need it |
 |---|---|---|---|---|
-| Saaras, speech to text | `saaras:v4` | `POST /speech-to-text` | `listen` | A learner asks in the language they think in. Saaras turns that into text and tells us which language it was |
-| Sarvam 105B, language model, on Token Factory | `sarvam-105b` | `POST /v2/chat/completions` | `think` | Matches the question to the paper's own sentences, or to one action from a fixed list, and marks an explanation step by step. It also put the site's own menus, buttons and headings into the ten languages, once |
-| Mayura, translation | `mayura:v1` | `POST /translate` | `translate` | The paper is in English. The sentence that answers best is also shown in the learner's language. It also puts a learner's own explanation into English before it is marked |
+| Dictate, speech to finished text | none to choose | `POST /v2/dictate` | `dictate` | Hears a question or an explanation. It is given the names the paper uses, so it writes "IndicBERT" and "chrF++" the paper's way, and it tells us which language was spoken |
+| Saaras, speech to text | `saaras:v4` | `POST /speech-to-text` | `listen` | Hears a short command on any page, and hears a question or an explanation if Dictate cannot be reached |
+| Sarvam 105B, language model, on Token Factory | `sarvam-105b` | `POST /v2/chat/completions` | `think` | Matches the question to the paper's own sentences, or to one action from a fixed list, and decides the steps of an explanation that Sarvam Prism was unsure of. It also put the site's own menus, buttons and headings into the ten languages, once |
+| Sarvam Prism, yes-or-no questions about a text, on Token Factory | `sarvam-prism` | `POST /v2/systemone` | `decide` | Marks every step of an explanation at once, in about a third of a second, and says how sure it is of each |
+| Mayura, translation | `mayura:v1` | `POST /translate` | `translate` | The paper is in English. The sentence that answers best is also shown in the learner's language |
+| Sarvam Translate, translation | `sarvam-translate:v1` | `POST /translate` | `translate`, into English | Puts a learner's own explanation into English before it is marked, so every language is marked the same way |
 | Language Identification | none to choose | `POST /text-lid` | `identify` | Hindi and Marathi are written in the same letters. For a typed question in those letters, this says which of the two it is |
 | Bulbul, text to speech | `bulbul:v4-flash` | `POST /text-to-speech` and `/text-to-speech/stream` | `speak`, `speakStream` | Reads the answer aloud in the language of the question |
 
 All of these functions are in [`lib/sarvam.ts`](lib/sarvam.ts). No other file calls Sarvam. The base address is `https://api.sarvam.ai` and the key is sent in the `api-subscription-key` header.
 
-Token Factory is Sarvam's service for calling language models, Sarvam 105B among them, on the `/v2` chat completions address with the same key and credits. Every `think` call goes through it. We use one model there, `sarvam-105b`, and none of the others it offers.
+Token Factory is Sarvam's service for calling language models, Sarvam 105B among them, on the `/v2` chat completions address with the same key and credits. Every `think` and `decide` call goes through it. We use two models there, `sarvam-105b` and `sarvam-prism`.
 
 ## What each call sends
 
@@ -208,6 +211,34 @@ Two things we learned. With reasoning off, the same explanation was marked more 
 
 What it does not do: it does not check the explanation against the paper itself, only against our explanation of each step, and nobody has compared its marks with a teacher's on real learners' answers. The page says a language model did the marking and that it can miss a point.
 
+## Marking with Sarvam Prism first, tried on 26 December 2026
+
+`node --env-file=.env scripts/try-back.ts` marks 14 typed explanations of "Attention Is All You Need" three ways. The paper's walk has 8 steps, so there are 112 marks, and we wrote the right ones down by hand before any model saw them. The script was run twice on the design that is live:
+
+| Way | Marks right, first run | Marks right, second run | Time for one explanation |
+|---|---|---|---|
+| Sarvam 105B alone, reasoning low | 102 of 112, and one explanation got no answer | 96 of 112, and two got no answer | 7.3 s, then 4.6 s |
+| Sarvam Prism alone, a step counted as covered at 0.5 or more | 104 of 112 | 104 of 112 | 0.2 s |
+| Prism first, 105B for the steps Prism is less than 75% sure of (what the site does) | 108 of 112 | 111 of 112 | 7.5 s, then 3.2 s |
+
+Prism was sure of every step for only 3 of the 14 explanations, so 105B was still called for 11. The gain is in marks and in never leaving a learner without one: when 105B gives no answer, Prism's better guess stands.
+
+What it does not show: it is one paper and 14 explanations that we wrote and marked ourselves, the two runs differ, and no learner's real answer is in it.
+
+Explanations spoken in Hindi are put into English first. `node --env-file=.env scripts/try-back.ts hindi` marked the same explanations after Mayura had put them into Hindi, plus one really spoken: 104 marks. Marked from Sarvam Translate's English 102 were right, from Mayura's English 98, and marked in Hindi as said 100. Mayura also dropped a whole sentence of the spoken one. That is why Sarvam Translate does this step.
+
+## Hearing a paper's names with Dictate, tried on 26 December 2026
+
+Eight questions about papers were said aloud by Bulbul, not by people, holding 14 names a paper uses, such as "IndicBERT" and "chrF++". We counted how many names came back written the paper's way:
+
+| Heard by | Names right, of 14 |
+|---|---|
+| Saaras, as the site used it on day 1 | 2 |
+| Saaras, given the paper's names | 6 |
+| Dictate, given the paper's names | 11 |
+
+The site now sends a question to Dictate with the names the paper uses more than once. What it does not show: real voices, accents, noise, or a phone's microphone.
+
 ## How often the right line is chosen, tried on 25 December 2026
 
 26 typed commands, each sent three times to Sarvam 105B with the real list of about 100 lines: 73 of 78 chose the right line. The five misses were "show the paths" and "show me the learning paths" opening the list of all papers (four times), and "switch to Hindi" opening a path (once). The same command can be right on one try and wrong on the next, with the temperature at 0.
@@ -244,7 +275,7 @@ This is one run with a synthetic voice in a silent room. It shows the three call
 
 ## What a request should cost
 
-Worked out from Sarvam's published pay-as-you-go prices, read on 25 December 2026. These are estimates, not measurements.
+Worked out from Sarvam's published pay-as-you-go prices, read on 25 December 2026. These are estimates, not measurements. They were made before Dictate, Sarvam Prism and Sarvam Translate were added, and have not been worked out again.
 
 | Call | Published price | In one spoken request | Estimated cost |
 |---|---|---|---|
@@ -280,7 +311,6 @@ From Sarvam's documentation, pay-as-you-go plan, read on 25 December 2026.
 | Feature | Sarvam feature it will use |
 |---|---|
 | A stricter choice of one action | Talking to the site is built with a numbered list (see above). Sarvam 105B with `tools` or a `json_schema` response format would let the reply be nothing but a valid action. Not tried yet |
-| Hearing technical words correctly | Saaras `keyterms`, filled from the open paper's own vocabulary |
 | Sentences that mix Hindi and English | Saaras `mode`, comparing `transcribe` with `codemix` on recorded speech |
 
 ## Notes for the Sarvam team

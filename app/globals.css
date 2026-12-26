@@ -1508,3 +1508,10 @@ h1[data-put], h1:has([data-put]) { letter-spacing: 0; line-height: 1.2; font-siz
   .doors a { padding-block: 0.2rem; }
   .doors b { font-size: 1.1rem; }
 }
+
+/* How a paper page was checked: one row for each thing, its count or its answer at the end of the row. */
+.checked { color: var(--faint); font-size: 0.95rem; }
+.checked dl { display: grid; max-width: 30rem; margin: 0.4rem 0 0.6rem; border-bottom: 1px solid var(--rule); }
+.checked dl div { display: flex; justify-content: space-between; gap: 1.5rem; padding: 0.3rem 0; border-top: 1px solid var(--rule); }
+.checked dt, .checked dd { margin: 0; font: 400 0.95rem/1.4 var(--sans); }
+.checked dd { color: var(--fg); font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
