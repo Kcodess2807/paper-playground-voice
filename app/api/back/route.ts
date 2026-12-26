@@ -17,7 +17,17 @@ export async function POST(request: Request) {
   try { const form = await request.formData(); /* A long explanation comes as a few pieces, each short enough for Sarvam to hear. */ audio = form.getAll("audio").filter((clip): clip is File => clip instanceof Blob && clip.size > 0).slice(0, 4); text = String(form.get("text") ?? "").trim().slice(0, 1500); paper = String(form.get("paper") ?? "").slice(0, 60); steps = JSON.parse(String(form.get("steps"))); } catch { return sorry("What you said did not arrive whole. Try again.", 400); }
   const walked = Steps.safeParse(steps);
   if (!walked.success || (!text && !audio.length)) return sorry("What you said did not arrive whole. Try again.", 400);
-  try { return Response.json(await back(text || audio, paper, walked.data)); }
+  try {
+    // Two lines for a spoken explanation: what was heard, then the marks. The page shows the first while the marking, which takes seconds, goes on.
+    let tell = (_: object) => {};
+    const first = new Promise<object>((r) => (tell = r)), whole = back(text || audio, paper, walked.data, undefined, (heard, language) => tell({ heard, language })), start = await Promise.race([first, whole]);
+    const line = (o: object) => new TextEncoder().encode(JSON.stringify(o) + "\n");
+    return new Response(new ReadableStream({ async start(c) {
+      c.enqueue(line(start));
+      if (!("got" in start)) c.enqueue(line(await whole.catch((e) => { console.error("Could not check an explanation:", e); return { problem: trouble(e)[0] }; })));
+      c.close();
+    } }), { headers: { "Content-Type": "application/x-ndjson", "Cache-Control": "no-store", "X-Accel-Buffering": "no" } });
+  }
   catch (e) {
     if ((e as Error).message === "No such paper.") return sorry("We do not have this paper's steps. Open the paper again.", 404);
     console.error("Could not check an explanation:", e);

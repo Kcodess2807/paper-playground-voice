@@ -1,5 +1,7 @@
 "use client";
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { Sound } from "./Sound";
+import { eachLine } from "../lib/lines";
 import { BACKS as KEY, backs as kept, said as again, studied } from "../lib/path";
 import { Heard, NO_MIC, useTalk, Keyed } from "./Talk";
 
@@ -10,29 +12,32 @@ type Got = { heard: string; got: number[]; of: number; reply: string; language: 
 
 /** At the end of a walk, the learner says the model back in their own words and sees which steps they covered. Without a try, it is the list of steps to check oneself against. */
 export function Back({ paper, steps, onVisit }: { paper: string; steps: { id: string; name: string; say: string }[]; onVisit: (id: string) => void }) {
-  const [busy, setBusy] = useState(false), [got, setGot] = useState<Got>(), [problem, setProblem] = useState(""), [typed, setTyped] = useState(""), [best, setBest] = useState<[number, number]>(), [silent, setSilent] = useState(false);
+  const [busy, setBusy] = useState(false), [got, setGot] = useState<Got>(), [problem, setProblem] = useState(""), [typed, setTyped] = useState(""), [best, setBest] = useState<[number, number]>(), [silent, setSilent] = useState(false), [early, setEarly] = useState<{ heard: string; language: string }>();
   const shown = useRef<HTMLParagraphElement>(null);
   useEffect(() => setBest(kept()[paper]), [paper]);
   useEffect(() => { if (got) shown.current?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [got]);
   const send = async (said: Blob | string, more: Blob[] = []) => {
-    setProblem(""); setSilent(false); setBusy(true);
+    setProblem(""); setSilent(false); setBusy(true); setEarly(undefined);
     const form = new FormData(); form.set("paper", paper); form.set("steps", JSON.stringify(steps.map((s) => s.id)));
     if (typeof said === "string") form.set("text", said); else [said, ...more].forEach((clip) => form.append("audio", clip));
     try {
-      const r = await fetch("/api/back", { method: "POST", body: form }), a = await r.json();
-      if (!r.ok) setProblem(a.problem ?? "Something went wrong. Try again.");
-      else {
+      const r = await fetch("/api/back", { method: "POST", body: form });
+      if (!r.ok) setProblem((await r.json()).problem ?? "Something went wrong. Try again.");
+      // What was heard comes first and is shown while the marking goes on. Then the marks, or what went wrong.
+      else await eachLine<Got & { problem?: string }>(r, (a) => {
+        if (a.problem) return setProblem(a.problem);
+        if (!a.got) return setEarly(a);
         setGot(a); setTyped(""); studied(); again(paper);
         // Only a better try replaces the one remembered.
         const all = kept(), was = all[paper];
         if (!was || a.got.length >= was[0]) { try { localStorage.setItem(KEY, JSON.stringify({ ...all, [paper]: [a.got.length, a.of] })); } catch { /* A browser may keep nothing. */ } setBest([a.got.length, a.of]); }
-      }
+      });
     } catch { setProblem("We could not reach the server. Check your connection and try again."); }
     setBusy(false);
   };
   const talk = useTalk(send, !busy, (p) => setProblem(p === NO_MIC ? `${p} Type it instead.` : p), "/api/back", true, MINUTE);
   // Browsers know Odia as "or".
-  const lang = got?.language.slice(0, 2).replace("od", "or") ?? "en";
+  const html = (code?: string) => code?.slice(0, 2).replace("od", "or") ?? "en", lang = html(got?.language);
   return (
     <details className="says recall back" open>
       <summary>Explain it in your own words</summary>
@@ -47,11 +52,12 @@ export function Back({ paper, steps, onVisit }: { paper: string; steps: { id: st
         </form>
       </details>
       <p role="status">{talk.listening ? "Listening. Let go to send." : busy ? "Checking what you said against each step…" : problem}</p>
+      {busy && early && <><p className="label">You said</p><p lang={html(early.language)}>{early.heard}</p></>}
       {got && !busy && <>
         <p className="label" ref={shown}>You said</p>
         <p lang={lang}>{got.heard}</p>
         <p className="told" lang={lang}>{got.reply}</p>
-        <audio key={got.say} src={got.say} controls autoPlay aria-label="The result, read aloud" onError={() => setSilent(true)} />
+        <Sound key={got.say} src={got.say} controls autoPlay aria-label="The result, read aloud" onError={() => setSilent(true)} />
         {silent && <p>The voice did not arrive. The result is written above.</p>}
       </>}
       {!got && best && <p>Your best on this paper so far: <b data-keep>{best[0]} / {best[1]}</b>. <a href="/progress">See all your progress</a></p>}

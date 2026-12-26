@@ -16,7 +16,7 @@
   <img alt="10 Indian languages" src="https://img.shields.io/badge/Indian_languages-10-1B1A18?style=flat-square">
   <img alt="60 papers to walk through" src="https://img.shields.io/badge/papers_to_walk_through-60-1B1A18?style=flat-square">
   <img alt="585 papers on the map" src="https://img.shields.io/badge/papers_on_the_map-585-1B1A18?style=flat-square">
-  <img alt="172 tests" src="https://img.shields.io/badge/tests-172-1B1A18?style=flat-square">
+  <img alt="174 tests" src="https://img.shields.io/badge/tests-174-1B1A18?style=flat-square">
   <br>
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-6B655B?style=flat-square&logo=nextdotjs&logoColor=white">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-6B655B?style=flat-square&logo=react&logoColor=white">
@@ -116,6 +116,7 @@ Before the site relies on a part, we try it on a small set of examples. We wrote
 | Opening the right page by voice | **73 of 78** | 26 typed commands, three times each |
 | A one-minute explanation | Heard whole and marked in **10 seconds** | One 56-second clip in a real browser. Sarvam hears 30 seconds a clip, so the recording is cut at a pause and the pieces are heard together |
 | Speed of a spoken command on the live site | **0.7 s** in English, **1.3 s** in Hindi | Each measured once, on 25 December 2026 |
+| A spoken Hindi question, from letting go of the button | Answer on screen in **1.3 to 1.6 s**, voice starts in **1.6 to 1.9 s**. Before: 2.1 to 2.2 s and 3.3 to 3.6 s | A real browser against a copy of the site on a laptop, twice before and twice after, 27 December 2026. [Where the time went](SARVAM.md#a-faster-spoken-answer-measured-on-27-december-2026) |
 
 Nobody has measured yet whether people learn more here than from reading the paper. The site says so on its [About page](https://pgpaper.arushk.tech/about#measured), next to what comes next and what changed each day.
 
@@ -193,7 +194,7 @@ Sarvam 105B never writes an address, a setting or a quote. For a command it is s
 | **The site** | Next.js, React, TypeScript and three.js. The 3D models, walks and settings run on your device |
 | **The key** | Held by our server only. The browser never sees it, and the build fails if a key is in any file git could commit |
 | **A paper** | One checked file, `papers/<name>/play.json`. A script downloads the paper's PDF and checks every quote and number in that file against the stated page |
-| **Tests** | 172, none of which spend Sarvam credit |
+| **Tests** | 174, none of which spend Sarvam credit |
 
 [ARCHITECTURE.md](ARCHITECTURE.md) follows one request step by step.
 
@@ -206,7 +207,7 @@ Needs Node 24 and a Sarvam API key. The site itself runs on Node 22.13 or later;
     npm install
     cp .env.example .env     # then paste your key into .env
     npm run dev              # open localhost:3000
-    npm test                 # 172 tests
+    npm test                 # 174 tests
 
     npm run try-ask -- paper.pdf "What is attention?"    # ask a PDF from the terminal
 

@@ -1,5 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { Sound } from "./Sound";
+import { eachLine } from "../lib/lines";
 import { useRef, useState, type FormEvent } from "react";
 import type { Act } from "../lib/go";
 import { choose, html, type Tongue } from "../lib/tongue";
@@ -34,8 +36,7 @@ export function Voice() {
           acted = true; setTour(act.tour ?? []); setTyped(a.heard ?? "");
           if (act.go) router.push(act.go); else if (act.tongue) choose(act.tongue as Tongue); else open.act?.(act);
         };
-        const lines = r.body!.pipeThrough(new TextDecoderStream()).getReader();
-        for (let kept = "", over = false; !over; ) { const { value, done } = await lines.read(); const all = (kept + (value ?? "")).split("\n"); kept = done ? "" : all.pop()!; over = done; for (const l of all) if (l.trim()) take(JSON.parse(l)); }
+        await eachLine(r, take);
       }
     } catch { setProblem("We could not reach the server. Check your connection and try again."); }
     if (mine === turn.current) setBusy(false);
@@ -68,7 +69,7 @@ export function Voice() {
               <p lang={lang}>{got.heard}</p>
               {got.reply && <p lang={lang}><b>{got.reply}</b></p>}
               {/* The reply is spoken. If the browser will not start it, or Bulbul drops it, the written reply above is enough to go on. */}
-              {got.say && !silent && <audio src={got.say} autoPlay controls aria-label="The reply, read aloud" onError={() => setSilent(true)} onPlay={ahead} onEnded={onward} />}
+              {got.say && !silent && <Sound key={got.say} src={got.say} autoPlay controls aria-label="The reply, read aloud" onError={() => setSilent(true)} onPlay={ahead} onEnded={onward} />}
               {tour.length > 0 && <p className="aside">Reading every step aloud. Close to stop.</p>}
               {Type("Not what you said? Correct it")}
             </>}

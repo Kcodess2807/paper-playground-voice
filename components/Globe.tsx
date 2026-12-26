@@ -33,19 +33,29 @@ const Ball = ({ onClick, onMove }: { onClick: (e: ThreeEvent<MouseEvent>) => voi
   const m = useMemo(() => new THREE.ShaderMaterial({ vertexShader: `varying float f; varying vec3 w; void main() { ${FADE} f = facing; w = n; gl_Position = projectionMatrix * m; }`, fragmentShader: "varying float f; varying vec3 w; void main() { float lit = clamp(dot(normalize(w), normalize(vec3(-0.45, 0.65, 0.62))), 0.0, 1.0); vec3 c = mix(vec3(0.875, 0.838, 0.765), vec3(0.985, 0.968, 0.935), smoothstep(0.0, 0.75, lit)); c = mix(vec3(0.42, 0.40, 0.36), c, smoothstep(0.0, 0.09, f)); gl_FragColor = vec4(c, 1.0); }" }), []);
   return <mesh material={m} onClick={onClick} onPointerMove={(e) => { e.stopPropagation(); onMove(); }}><sphereGeometry args={[R, 96, 64]} /></mesh>;
 };
+const FLAT = new Float32Array(spots.flatMap((s) => [s.x, s.y, s.z]));
+/**
+ * The paper closest to a point on the ball, and the angle to it. The closest one has the largest dot product, which costs three
+ * multiplications. Working out the angle to each of 585 papers for each of 15,000 dots froze the page for about a second as it opened.
+ */
+function closest(v: THREE.Vector3): [angle: number, paper: number] {
+  let best = -2, who = 0;
+  for (let k = 0, i = 0; i < FLAT.length; k++, i += 3) { const d = v.x * FLAT[i] + v.y * FLAT[i + 1] + v.z * FLAT[i + 2]; if (d > best) { best = d; who = k; } }
+  return [Math.acos(Math.min(1, best)), who];
+}
 /** Land and sea in dots. A dot is land when it is close to a paper, with a ragged shore. */
 const DOTS = (() => {
   const n = 15000, at = new Float32Array(n * 3), land = new Float32Array(n), topic = new Float32Array(n), v = new THREE.Vector3(), gold = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < n; i++) {
     const y = 1 - (2 * (i + 0.5)) / n, r = Math.sqrt(1 - y * y); v.set(Math.cos(i * gold) * r, y, Math.sin(i * gold) * r);
-    let near = 9, who = 0; papers.forEach((p, k) => { const d = v.angleTo(spots[k]); if (d < near) { near = d; who = p.topic; } });
+    const [near, k] = closest(v), who = papers[k].topic;
     const shore = 0.25 + 0.05 * (Math.sin(v.x * 9 + v.y * 4) + Math.sin(v.y * 11 - v.z * 7) + Math.sin(v.z * 13 + v.x * 5)) / 1.6;
     land[i] = near < shore ? 1 : 0; topic[i] = who; at.set([v.x * (R + 0.012), v.y * (R + 0.012), v.z * (R + 0.012)], i * 3);
   }
   return { at, land, topic };
 })();
 /** Where each continent's name goes: near its middle, on land, clear of the papers. */
-const NAMES = topics.map((t, k) => { const mid = new THREE.Vector3(...t.at).normalize(), v = new THREE.Vector3(), best = mid.clone(); let top = -9; for (let i = 0; i < DOTS.land.length; i += 3) { if (!DOTS.land[i] || DOTS.topic[i] !== k) continue; v.fromArray(DOTS.at, i * 3).normalize(); const s = Math.min(0.22, ...spots.map((p) => v.angleTo(p))) - 0.3 * v.angleTo(mid); if (s > top) { top = s; best.copy(v); } } return best; });
+const NAMES = topics.map((t, k) => { const mid = new THREE.Vector3(...t.at).normalize(), v = new THREE.Vector3(), best = mid.clone(); let top = -9; for (let i = 0; i < DOTS.land.length; i += 3) { if (!DOTS.land[i] || DOTS.topic[i] !== k) continue; v.fromArray(DOTS.at, i * 3).normalize(); const s = Math.min(0.22, closest(v)[0]) - 0.3 * v.angleTo(mid); if (s > top) { top = s; best.copy(v); } } return best; });
 function Dots({ topic }: { topic: number }) {
   const { gl, size } = useThree(), made = useMemo(() => {
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(DOTS.at, 3)); g.setAttribute("land", new THREE.BufferAttribute(DOTS.land, 1)); g.setAttribute("topic", new THREE.BufferAttribute(DOTS.topic, 1));

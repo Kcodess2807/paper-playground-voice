@@ -95,7 +95,7 @@ export function chosen(reply: string, count: number, parts = 0) {
 const kept = new Map<string, Answer>(), KEPT = 500;
 
 /** Hears or reads a question, finds the paper's own sentences that answer it, and writes a short answer in the asker's language. */
-export async function answer(all: Line[], asked: { audio?: Blob; question?: string; parts?: string[]; before?: Before }, ai = { identify, listen: dictate, think, translate }): Promise<Answer> {
+export async function answer(all: Line[], asked: { audio?: Blob; question?: string; parts?: string[]; before?: Before }, ai = { identify, listen: dictate, think, translate }, /** Given the answer before its first sentence has been put into the asker's language. That is the slowest step, and the reply can be shown and spoken without it. */ early?: (first: Answer) => void): Promise<Answer> {
   const times = [Date.now()], lap = <T,>(x: T) => (times.push(Date.now()), x);
   const key = asked.audio ? "" : createHash("sha256").update(JSON.stringify([(asked.question ?? "").trim().toLowerCase(), asked.parts ?? [], asked.before ?? 0, fit(all).map((l) => l.text)])).digest("base64");
   const before = kept.get(key);
@@ -108,12 +108,14 @@ export async function answer(all: Line[], asked: { audio?: Blob; question?: stri
   const found = picks.length > 0 && said.length > 0;
   // The paper is in English. For a learner who asked in another language, the sentence that answers best is also put into theirs. If that fails or is slow, it is shown without.
   // ponytail: only the first sentence, because translation costs as much per character as the voice and three would double the price of a question. Translate the others when one is tapped if learners want them.
-  const quotes = lap(await Promise.all(picks.map(async (i, k) => (found && language !== "en-IN" && k === 0 ? { ...sent[i], translated: await ai.translate(sent[i].text, language).catch(() => undefined) } : sent[i]))));
-  const reply = found ? said : NONE[language] ?? (said || NONE["en-IN"]!);
-  const where = found ? PAGE[language]?.(quotes[0].page) ?? "" : "";
-  const made: Answer = { heard, quotes: found ? quotes : [], reply, language, spoken: reply + where, took: times.slice(1).map((t, i) => (t - times[i]) / 1000), part: found ? part : undefined, through: sent.length < all.length ? sent.at(-1)?.page : undefined };
+  const plain: Line[] = picks.map((i) => sent[i]), reply = found ? said : NONE[language] ?? (said || NONE["en-IN"]!);
+  const where = found ? PAGE[language]?.(plain[0].page) ?? "" : "";
+  const whole = (quotes: Line[]): Answer => ({ heard, quotes: found ? quotes : [], reply, language, spoken: reply + where, took: times.slice(1).map((t, i) => (t - times[i]) / 1000), part: found ? part : undefined, through: sent.length < all.length ? sent.at(-1)?.page : undefined });
+  const theirs = found && language !== "en-IN";
+  if (theirs) early?.(whole(plain));
+  const made = whole(lap(theirs ? [{ ...plain[0], translated: await ai.translate(plain[0].text, language).catch(() => undefined) }, ...plain.slice(1)] : plain));
   // Only a whole answer is remembered: one whose translation failed should get another try.
-  if (key && found && (language === "en-IN" || quotes[0].translated)) { if (kept.size >= KEPT) kept.delete(kept.keys().next().value!); kept.set(key, made); }
+  if (key && found && (language === "en-IN" || made.quotes[0].translated)) { if (kept.size >= KEPT) kept.delete(kept.keys().next().value!); kept.set(key, made); }
   return made;
 }
 

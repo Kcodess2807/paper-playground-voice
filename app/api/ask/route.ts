@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { allowed, answer, lines, sayLink, trouble } from "../../../lib/ask";
+import { type Answer, allowed, answer, lines, sayLink, trouble } from "../../../lib/ask";
 import { LANGUAGES } from "../../../lib/sarvam";
 
 export const maxDuration = 60;
@@ -26,10 +26,18 @@ export async function POST(request: Request) {
   const spoken = audio instanceof Blob && audio.size > 0;
   if (!spoken && !question) return sorry("Ask a question first.", 400);
   try {
-    const a = await answer(lines(read.data), spoken ? { audio, parts, before } : { question, parts, before });
+    // Two lines when the paper's sentence needs translating: the answer, then the answer with that sentence in the asker's language. The page shows and speaks the first without waiting for the second.
+    let tell = (_: Answer) => {};
+    const first = new Promise<Answer>((r) => (tell = r)), whole = answer(lines(read.data), spoken ? { audio, parts, before } : { question, parts, before }, undefined, tell), start = await Promise.race([first, whole]);
+    const line = (a: Answer) => new TextEncoder().encode(JSON.stringify({ heard: a.heard.text, quotes: a.quotes, reply: a.reply, language: a.language, named: LANGUAGES[a.language], part: a.part, through: a.through, say: sayLink(a.spoken, a.language) }) + "\n");
     // How long each step took, where the browser's network panel shows it.
-    const timing = ["hear", "find", "translate"].map((step, i) => `${step};dur=${Math.round((a.took[i] ?? 0) * 1000)}`).join(", ");
-    return Response.json({ heard: a.heard.text, quotes: a.quotes, reply: a.reply, language: a.language, named: LANGUAGES[a.language], part: a.part, through: a.through, say: sayLink(a.spoken, a.language) }, { headers: { "Server-Timing": timing } });
+    const timing = ["hear", "find", "translate"].flatMap((step, i) => (start.took[i] === undefined ? [] : [`${step};dur=${Math.round(start.took[i] * 1000)}`])).join(", ");
+    return new Response(new ReadableStream({ async start(c) {
+      c.enqueue(line(start));
+      // The page already has the answer. If the translation fails now, it keeps the paper's sentence as it is.
+      if (start.took.length < 3) await whole.then((a) => c.enqueue(line(a)), (e) => console.error("Could not finish an answer:", e));
+      c.close();
+    } }), { headers: { "Content-Type": "application/x-ndjson", "Cache-Control": "no-store", "X-Accel-Buffering": "no", "Server-Timing": timing } });
   } catch (e) {
     console.error("Could not answer:", e);
     return sorry(...trouble(e));

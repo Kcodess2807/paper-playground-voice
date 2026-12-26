@@ -57,3 +57,16 @@ test("a long explanation comes in pieces, which are joined in the order they wer
   // When no piece could be heard, the reason is passed on.
   await expect(back(pieces.slice(0, 2), play.slug, steps, { ...hear, listen: async () => { throw new Error("Sarvam answered 402"); } })).rejects.toThrow("402");
 });
+
+test("what was heard is handed over before the marking is done, and only when it was spoken", async () => {
+  let done = (_: string) => {};
+  const slow = { ...ai("1 yes"), decide: undefined, think: () => new Promise<string>((r) => (done = r)) }, early: string[] = [];
+  const whole = back(new Blob(["x"]), play.slug, steps, slow, (heard, language) => early.push(heard, language));
+  await new Promise((r) => setTimeout(r, 5));
+  // The marking has not come back yet, and the learner can already be shown their words.
+  expect(early).toEqual(["शब्द एक दूसरे को देखते हैं", "hi-IN"]);
+  done("1 yes"); expect((await whole).heard).toBe(early[0]);
+  // A typed explanation is already on the learner's screen.
+  let times = 0; await back("words look at each other", play.slug, steps, ai("1 yes"), () => times++);
+  expect(times).toBe(0);
+});

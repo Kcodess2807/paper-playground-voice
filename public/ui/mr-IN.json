@@ -33,6 +33,7 @@
  "A result from a small version of the model that we trained.": "आम्ही ट्रेन केलेल्या मॉडेलच्या छोट्या आवृत्तीचा एक निकाल",
  "A result the authors report, with the table it came from.": "लेखकांनी दिलेला एक निकाल, आणि तो ज्या टेबलमधून आला आहे ते",
  "A search goes through our server to arXiv, which finds the papers. We count how often each page is opened. What you search for, and the settings in a link you share, are cut off before that count is made.": "एक शोध आमच्या सर्व्हरवरून arXiv कडे जातो, जो पेपर्स शोधतो. प्रत्येक पेज किती वेळा उघडले जाते ते आम्ही मोजतो. तुम्ही काय शोधता, आणि तुम्ही शेअर केलेल्या लिंकमधील सेटिंग्स, ही मोजणी होण्यापूर्वी काढून टाकली जातात.",
+ "A spoken answer starts sooner. After a question in Hindi the voice began 3.3 to 3.6 seconds after the button was let go, and now begins in 1.6 to 1.9. What you said is shown while your explanation is marked, and the map of papers opens without freezing.": "बोललेलं उत्तर लवकर सुरू होतं. हिंदीतील प्रश्नानंतर बटण सोडून दिल्यानंतर 3.3 ते 3.6 सेकंदांनी आवाज सुरू व्हायचा, आणि आता तो 1.6 ते 1.9 सेकंदांत सुरू होतो. तुम्ही जे बोलता ते स्क्रीनवर दिसतं आणि तुमचं स्पष्टीकरण मार्क केलेलं असतं, आणि पेपर्सचा नकाशा फ्रीझ न होता उघडतो.",
  "A tiny model of the same kind that learns while you watch.": "त्याच प्रकारची एक छोटीशी मॉडेल जी तुम्ही पाहत असताना शिकते",
  "A trend drawn between measured points. Never presented as a result.": "मोजलेल्या बिंदूंमध्ये काढलेली एक रेषा. ही कधीही निकाल म्हणून दाखवली जात नाही.",
  "A way to report a mistake without an account.": "अकाउंटशिवाय चूक नोंदवण्याचा एक मार्ग.",

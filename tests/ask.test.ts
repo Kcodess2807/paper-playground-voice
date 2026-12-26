@@ -109,6 +109,22 @@ test("a typed question in Hindi's letters is Marathi only when Sarvam says so, a
   expect(await typedIn("What is attention?", never)).toBe("en-IN");
 });
 
+test("an answer in the asker's language is handed over before the paper's sentence has been translated", async () => {
+  const { answer } = await import("../lib/ask");
+  let put = (_: string) => {};
+  const ai = { identify: async () => ({ language: "hi-IN", script: "Deva" }), listen: async () => ({ text: "", language: null }), think: async () => "SENTENCES: 1\nANSWER: यह query को output से जोड़ता है।", translate: () => new Promise<string>((r) => (put = r)) };
+  const paper = [{ page: 3, text: "An attention function maps a query and a set of key-value pairs to an output, early or late." }], early: (string | undefined)[] = [];
+  const whole = answer(paper, { question: "अटेंशन क्या है, जल्दी बताओ?" }, ai, (a) => early.push(a.reply, a.spoken, a.quotes[0].translated));
+  // The translation has not come back, and the reply with its page is already there to show and to speak.
+  await new Promise((r) => setTimeout(r, 5));
+  expect(early).toEqual(["यह query को output से जोड़ता है।", (await (put("अनुवाद"), whole)).spoken, undefined]);
+  expect((await whole).quotes[0].translated).toBe("अनुवाद");
+  // An English answer has nothing to wait for, so it comes once, whole.
+  let times = 0;
+  await answer(paper, { question: "What is attention, early?" }, { ...ai, think: async () => "SENTENCES: 1\nANSWER: It maps a query to an output." }, () => times++);
+  expect(times).toBe(0);
+});
+
 test("a step can be heard in exactly the languages Bulbul speaks", () => {
   expect(Object.keys(TONGUES).sort()).toEqual(Object.keys(LANGUAGES).sort());
 });

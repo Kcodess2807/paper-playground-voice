@@ -86,7 +86,7 @@ The formal style turned "attention" into the everyday word for paying attention 
 | `model` | `bulbul:v4-flash` | |
 | `output_audio_bitrate` | `64k` | Speech sounds fine at this rate and the file is half the size |
 
-The reply is MP3, sent in pieces while it is being made. Our `/api/say` route passes the pieces straight to the browser's audio player, so the learner hears the first words in about a second. The site uses this call. The whole-file call above is kept for scripts.
+The reply is MP3, sent in pieces while it is being made. Our `/api/say` route passes the pieces on as they come, and the page feeds them to its audio player one by one ([`components/Sound.tsx`](components/Sound.tsx)), so the learner hears the first words about a fifth of a second after the sound is asked for. Giving the player only the address was slower: [see the trial](#a-faster-spoken-answer-measured-on-27-december-2026). The site uses this call. The whole-file call above is kept for scripts.
 
 ## Ten Indian languages, tested on 25 December 2026
 
@@ -248,6 +248,37 @@ So the browser records a long explanation as pieces (`components/Talk.tsx`). Aft
 Tried in a real browser with a 56 second explanation spoken by Bulbul as the microphone: three pieces were sent, every one of the 153 words came back in order, all 8 steps were marked covered, and the result was on screen 10 seconds after the button was let go. A first try, which cut at any tenth of a second of quiet, split "the sentence is complete" between two pieces and Dictate wrote "the sentence. Since is complete"; that is why a cut now waits for a longer pause.
 
 What it does not show: a person's voice, a noisy room where there is no quiet to cut at, or a phone.
+
+## A faster spoken answer, measured on 27 December 2026
+
+We timed a spoken Hindi question in a real browser, from letting go of the button, against a copy of the site on a laptop. Each row is two runs.
+
+| | Before | After |
+|---|---|---|
+| Answer on screen | 2.1 to 2.2 s | 1.3 to 1.6 s |
+| Voice starts | 3.3 to 3.6 s | 1.6 to 1.9 s |
+
+Two things were slow, and neither was a Sarvam model.
+
+**The browser waited for nearly the whole MP3.** Bulbul's stream sends its first bytes in 0.2 s and about 20 KB (2.5 seconds of speech) by 0.5 s. Given the address of that stream, the browser's audio player did not start until almost all of it had arrived: 1.0 to 1.2 s for a two-sentence reply, and longer for a longer one. Fed the same bytes piece by piece through `MediaSource`, it started in 0.17 to 0.20 s. Three replies, each played both ways:
+
+| Reply | Address given to the player | Fed piece by piece |
+|---|---|---|
+| 128 letters | 1,191 ms | 168 ms |
+| 53 letters | 619 ms | 194 ms |
+| 124 letters | 1,019 ms | 201 ms |
+
+An iPhone has no `MediaSource`, so it still gets the address. That is not tested.
+
+**The answer waited for a translation it did not need.** For a question in an Indian language, the paper's first sentence is also put into that language by Mayura, which took 0.7 to 1.0 s. The short answer and its voice do not depend on it. The server now sends the answer as soon as Sarvam 105B has written it, and sends it again with the translated sentence when Mayura is done. On the server alone, the answer to a spoken Hindi question went from 1.5 s to 0.8 s (median of three).
+
+Three smaller changes came from the same audit:
+
+- **The first question.** A paper is fetched from arXiv and read in the browser. Asked the moment the panel opened, the first question waited 2.5 s for that on fast Wi-Fi. The paper is now fetched four seconds after its page opens, unless the phone asks to save data or reports a slow connection.
+- **Explaining a paper back.** Marking takes 4 to 8 s, nearly all of it Sarvam 105B reasoning (Prism takes 0.1 to 0.3 s). We did not shorten it, because without reasoning the marks were wrong far more often. The learner's own words are now shown 0.7 s after they let go, while the marking goes on.
+- **The map of papers.** Opening it froze the page for 1.1 s on a laptop, and 5.1 s with the processor slowed four times, as a mid-range phone would be. The cause was ours: 15,000 dots each measured an angle to 585 papers. Now 0.3 s and 1.3 s.
+
+What we looked at and left alone: the server already runs in Mumbai, next to Sarvam's API; the clip's format made no difference to how fast Dictate heard it (WebM, Ogg and WAV all took about 0.3 s); and the pages themselves weigh 240 to 690 KB and paint in 1.8 to 2.7 s on a slow phone connection.
 
 ## How often the right line is chosen, tried on 25 December 2026
 

@@ -21,7 +21,7 @@ async function together(pieces: Promise<{ text: string; language: string | null 
   return { text: whole.map((p) => p.text.trim()).join(" "), language: whole[0].language };
 }
 
-export async function back(said: Blob | Blob[] | string, paper: string, steps: string[], ai: { listen: typeof listen; think: typeof think; put: typeof put; english: (text: string, from: Language) => Promise<string>; decide?: typeof decide } = { listen: dictate, think, decide, put, /** Mayura, the other way round: an explanation into English. */ english: (text: string, from: Language) => translate(text.slice(0, 2000), "en-IN", from) }) {
+export async function back(said: Blob | Blob[] | string, paper: string, steps: string[], ai: { listen: typeof listen; think: typeof think; put: typeof put; english: (text: string, from: Language) => Promise<string>; decide?: typeof decide } = { listen: dictate, think, decide, put, /** Mayura, the other way round: an explanation into English. */ english: (text: string, from: Language) => translate(text.slice(0, 2000), "en-IN", from) }, /** Given what was heard as soon as it has been heard. Marking takes several seconds more, and the learner should not wonder meanwhile whether they were heard. */ early?: (heard: string, language: Language) => void) {
   const play = PLAYS.find((p) => p.slug === paper);
   // Only steps this paper really has are checked, in the order they were walked.
   const parts = (play ? steps.filter((id) => play.parts.some((p) => p.id === id)).map((id) => whole(play, id)).filter((p) => p.name && p.say) : []).slice(0, 20);
@@ -29,6 +29,7 @@ export async function back(said: Blob | Blob[] | string, paper: string, steps: s
   const heard = typeof said === "string" ? { text: said, language: written(said) as string | null } : await together([said].flat().map((clip) => ai.listen(clip, [...TERMS, ...parts.flatMap((p) => (p.term ? [p.term] : [])), ...names(parts.map((p) => `${p.name} ${p.say} ${p.term ?? ""}`), 40).filter((w) => !parts.some((p) => p.term === w))])));
   if (!heard.text?.trim()) throw new Error("No question was heard.");
   const spoke: Language = heard.language && heard.language in LANGUAGES ? (heard.language as Language) : "en-IN";
+  if (typeof said !== "string") early?.(heard.text, spoke);
   // Sarvam 105B marked the same explanation more harshly in Hindi, Tamil and Bengali than in English, so it is put into English first, by Sarvam Translate (see translate in lib/sarvam.ts). If that fails it is marked as it was said.
   const meant = spoke === "en-IN" ? heard.text : await ai.english(heard.text, spoke).catch(() => heard.text);
   const got = await mark(play.title, parts, meant, ai), n = parts.length;
