@@ -1356,6 +1356,8 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 .voice-said b { font-weight: 550; }
 /* On the papers page the year counter has the corner, so the button stands above it. */
 @media (min-width: 761px) { body:has(.atlas) .voice { bottom: 6.4rem; } }
+/* On a phone the chart's caption takes the full width under the years, and the button moves up over the dots. */
+@media (max-aspect-ratio: 105/100) and (max-width: 760px) { .flood .source { right: var(--edge); } body:has(.flood[data-on="true"]) .voice { bottom: 7rem; } }
 /* The last lines of a page can be scrolled clear of the button. */
 .foot { padding-bottom: 5rem; }
 @media (max-width: 760px) {
@@ -1403,12 +1405,21 @@ h1[data-put], h1:has([data-put]) { letter-spacing: 0; line-height: 1.2; font-siz
 @media (max-width: 760px) {
   h1[data-put], h1:has([data-put]) { font-size: clamp(1.7rem, 8vw, 2.4rem); }
   .bar nav:has([data-put]) { min-width: 0; gap: 0.75rem; overflow-x: auto; scrollbar-width: none; }
-  .bar nav:has([data-put]) > :is(a, button) { flex: none; font-size: 0.85rem; white-space: nowrap; }
+  .bar.bar nav:has([data-put]) > :is(a, button) { flex: none; font-size: 0.85rem; white-space: nowrap; }
   .bar nav:has([data-put]) .button { padding: 0.6rem 0.8rem; }
   .bar[data-tight] { height: auto; flex-wrap: wrap; gap: 0.1rem 1rem; padding-block: 0.6rem 0.35rem; }
   .bar[data-tight] nav { flex: 1 0 100%; justify-content: space-between; }
   .voice > .button[data-put] { font-size: 0.85rem; padding: 0.7rem 1rem; }
-  @media (max-width: 370px) { .bar nav:has([data-put]) { gap: 0.5rem; } .bar nav:has([data-put]) > :is(a, button) { font-size: 0.75rem; } .bar nav:has([data-put]) .button { padding: 0.5rem 0.6rem; } }
+  @media (max-width: 370px) { .bar nav:has([data-put]) { gap: 0.4rem; } .bar.bar nav:has([data-put]) > :is(a, button) { font-size: 0.75rem; } .bar nav:has([data-put]) .button { padding: 0.5rem 0.6rem; } .bar.site nav:has([data-put]) .button, .bar nav:has([data-put]) .share { padding-inline: 0; } .flood .source { font-size: 0.75rem; line-height: 1.3; } }
+  /* The count of papers is set on one line for three English words. */
+  .flood h2[data-put] { white-space: normal; font-size: 2rem; line-height: 1.15; }
+  /* Longer words than the English they stand for: set smaller, and on a ground of their own where they reach the chart. */
+  .flood-copy:has([data-put]) { gap: 0.6rem; position: relative; z-index: 1; }
+  .flood-copy p[data-put]:not(.label) { font-size: 0.95rem; line-height: 1.4; }
+  .flood-copy :is(p, a:not(.button))[data-put] { background: var(--bg); box-shadow: 0 0 0 0.3rem var(--bg); }
+  .flood .ways:has([data-put]) { gap: 0.6rem 1.2rem; }
+  .flood .ways [data-put] { font-size: 0.95rem; }
+  .flood .ways .button[data-put] { padding: 0.75rem 1.15rem; }
   body:has(.bar.site[data-tight]) { padding-top: 2.7rem; }
 }
 .hear select { font: inherit; color: inherit; background: var(--surface); border: 1.5px solid var(--faint); border-radius: 99px; padding: 0.35rem 0.8rem; margin-inline-start: 0.3rem; }

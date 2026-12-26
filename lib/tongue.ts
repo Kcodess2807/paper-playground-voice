@@ -15,3 +15,13 @@ export const choose = (code: Tongue) => { try { localStorage.setItem(KEY, code);
 export const KEPT = "script, style, code, pre, math, svg, canvas, select, datalist, [data-keep], [lang]:not(html):not([data-put])";
 /** The English an element shows, as the list of words to translate has it. */
 export const said = (text: string) => text.replace(/\s+/g, " ").trim();
+const shapes = new WeakMap<object, Map<string, string>>();
+/** A piece of English in the chosen language. A sentence that differs from a known one only in its numbers borrows that one's translation and keeps its own numbers: the count of papers in a dot depends on the size of the screen. */
+export function worded(words: Record<string, string>, text: string) {
+  const hit = words[text]; if (hit !== undefined || !/\d/.test(text)) return hit;
+  let known = shapes.get(words); if (!known) shapes.set(words, known = new Map(Object.keys(words).filter((k) => /\d/.test(k)).map((k) => [k.replace(/\d+/g, "#"), k])));
+  const like = known.get(text.replace(/\d+/g, "#")); if (!like) return undefined;
+  // Only when the translation shows the same numbers in the same order. One that spells a number out, or moves it, is left alone.
+  const theirs = like.match(/\d+/g)!, ours = text.match(/\d+/g)!; if ((words[like].match(/\d+/g) ?? []).join() !== theirs.join()) return undefined;
+  let i = 0; return words[like].replace(/\d+/g, () => ours[i++]);
+}

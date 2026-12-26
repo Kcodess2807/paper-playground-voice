@@ -32,7 +32,7 @@ export default function Flood({ on, still, dots, until }: { on: boolean; still: 
         <div className="flood-copy">
           <p className="label">On arXiv by {name(months[at][0])}</p>
           <h2 aria-label={`${(TOTAL_PAPERS / 1e6).toFixed(2)} million papers`}>{sum < 1e6 ? (Math.round(sum / 1000) * 1000).toLocaleString("en-GB") : `${(sum / 1e6).toFixed(2)} million`} papers</h2>
-          <p>Every dot is about {Math.round(TOTAL_PAPERS / dots)} of them. Almost all can only be read, not tried. Bring one, and play with it.</p>
+          <p>Every dot stands for about {Math.round(TOTAL_PAPERS / dots)} papers. Almost all can only be read, not tried. Bring one, and play with it.</p>
           <div className="ways"><a className="button" href="/your-paper">Find a paper</a><a href="/path/chatgpt">Or start with these six</a></div>
         </div>
         <ul className="marks" aria-label="Six papers you can walk through">

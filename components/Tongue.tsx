@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { KEPT, TONGUES, type Tongue, choose, chosen, html, said, spoken } from "../lib/tongue";
+import { KEPT, TONGUES, type Tongue, choose, chosen, html, said, spoken, worded } from "../lib/tongue";
 
 type Words = Record<string, string>;
 const loaded = new Map<string, Promise<Words>>();
@@ -19,18 +19,18 @@ function swap(root: Element, words: Words | null, code: Tongue) {
     for (const name of ATTRIBUTES) {
       const now = el.getAttribute(name); if (now === null) continue;
       // What it said in English is kept beside what we wrote, so a value React has since changed is read as new English.
-      const en = `en${name.replace("-", "")}`, wrote = `put${name.replace("-", "")}`, from = el.dataset[wrote] === now ? el.dataset[en]! : now, to = words?.[said(from)] ?? from;
+      const en = `en${name.replace("-", "")}`, wrote = `put${name.replace("-", "")}`, from = el.dataset[wrote] === now ? el.dataset[en]! : now, to = (words && worded(words, said(from))) ?? from;
       if (to !== now) { el.dataset[en] = from; el.dataset[wrote] = to; el.setAttribute(name, to); }
     }
     const texts = [...el.childNodes].filter((n): n is Text => n.nodeType === 3); if (!texts.length) continue;
     if (!el.children.length) {
       // Text alone in its element is one piece, even when React keeps it in several.
-      const to = words?.[said(texts.map(english).join(""))];
+      const to = words && worded(words, said(texts.map(english).join("")));
       if (to) { texts.forEach((n, i) => write(n, i ? "" : to)); el.lang = html(code); el.dataset.put = to; }
       else { texts.forEach((n) => write(n, english(n))); if (el.dataset.put !== undefined) { el.removeAttribute("lang"); delete el.dataset.put; } }
     } else for (const n of texts) {
       // Text beside a link or a bold word is swapped piece by piece, keeping the spaces around it.
-      const from = english(n), to = words?.[said(from)];
+      const from = english(n), to = words && worded(words, said(from));
       write(n, to ? from.replace(/^(\s*)[\s\S]*?(\s*)$/, (_, a, b) => a + to + b) : from);
     }
   }

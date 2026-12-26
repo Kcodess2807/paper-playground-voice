@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { near, put, step } from "../lib/hear";
-import { TONGUES, said, spoken } from "../lib/tongue";
+import { TONGUES, said, spoken, worded } from "../lib/tongue";
 import { LANGUAGES } from "../lib/sarvam";
 import { chosen, fit, hinglish, typedIn, lines, mended, prompt, sayRequest, written } from "../lib/ask";
 import { can, command, picked } from "../lib/go";
@@ -223,4 +223,13 @@ test("on a paper's page a voice walks the steps, sets the model to the paper's o
 
   const question = await command(VOICE, { page: TRANSFORMER }, told(line(/Answer a question/), { text: "attention kya hota hai?", language: "hi-IN" }));
   expect(question.act).toEqual({ ask: "attention kya hota hai?" }); expect(question.say).toBeUndefined();
+});
+
+test("a sentence that differs only in its numbers borrows the known translation", () => {
+  const words = { "Every dot is about 101 of them.": "हर बिंदु में लगभग 101 हैं।", "Layer 1 of 6": "6 में से परत 1", "Open": "खोलें" };
+  expect(worded(words, "Open")).toBe("खोलें");
+  expect(worded(words, "Every dot is about 228 of them.")).toBe("हर बिंदु में लगभग 228 हैं।");
+  // The translation moved the numbers, so putting new ones in by position would be wrong.
+  expect(worded(words, "Layer 2 of 4")).toBeUndefined();
+  expect(worded(words, "Close 2")).toBeUndefined();
 });

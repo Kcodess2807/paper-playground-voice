@@ -34,7 +34,7 @@ export default function Mine({ papers, ways }: { papers: Paper[]; ways: Way[] })
         <div>
           <section className="tile" aria-labelledby="mine-now">
             <h2 className="tag" id="mine-now">Where you are</h2>
-            {open ? <><p className="mine-head">{open.w.name}</p><p>Next: <span lang="en">{open.next!.name}</span></p></>
+            {open ? <><p className="mine-head">{open.w.name}</p><p><span>Next</span>: <span lang="en">{open.next!.name}</span></p></>
               : mine.length ? <><p className="mine-head">You finished every path you started</p><p>There are more, and each starts with a guess.</p></>
               : <><p className="mine-head">No paper walked yet</p><p>Walk a paper to its last step and it is counted here.</p></>}
             <a className="button" href={open ? `/play/${open.next!.slug}` : "/path"}>{open ? "Carry on" : mine.length ? "Choose another path" : "Choose a path"}</a>
