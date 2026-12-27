@@ -33,9 +33,22 @@ export async function words(file: File, tell: (s: string) => void) {
 }
 
 const kept = new Map<string, Promise<string[]>>();
-/** The pages of a paper on arXiv, fetched and read once and kept while the tab is open. */
+/** The pages of a paper on arXiv, fetched and read once and kept while the tab is open, across pages of this site. */
 export function arxivPages(id: string) {
   let pages = kept.get(id);
-  if (!pages) { pages = fetchPaper(id, () => {}).then((file) => words(file, () => {})).then((r) => r.pages); pages.catch(() => kept.delete(id)); kept.set(id, pages); }
+  if (!pages) {
+    const key = `pages:${id}`; let saved: string[] | null = null;
+    try { saved = JSON.parse(sessionStorage.getItem(key) ?? "null"); } catch {}
+    pages = saved ? Promise.resolve(saved) : fetchPaper(id, () => {}).then((file) => words(file, () => {})).then((r) => { try { sessionStorage.setItem(key, JSON.stringify(r.pages)); } catch {} return r.pages; });
+    pages.catch(() => kept.delete(id)); kept.set(id, pages);
+  }
   return pages;
+}
+
+/** Fetches a paper a little ahead of the first question. It is a file of about 2 MB, so a device that asks to save data, or is on a slow connection, is left alone. Returns how to call it off. */
+export function warm(id: string, after: number) {
+  const net = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (net?.saveData || /2g|3g/.test(net?.effectiveType ?? "")) return () => {};
+  const soon = setTimeout(() => arxivPages(id).catch(() => {}), after);
+  return () => clearTimeout(soon);
 }

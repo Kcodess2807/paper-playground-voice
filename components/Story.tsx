@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 import attention from "../data/attention.json";
 import { NODES, noise, reached, signal, STEPS } from "../lib/layouts";
@@ -8,6 +9,7 @@ import { GUESSES } from "../lib/guesses";
 import { STOPS } from "../lib/scene";
 import { Equation, symbols } from "./Equation";
 import { PATHS, walked } from "../lib/path";
+import { warm } from "../lib/pdf";
 import { Bar } from "./Bar";
 import Flood from "./Flood";
 import Lab from "./Lab";
@@ -35,7 +37,7 @@ const BRIDGES: Record<Id, [next: string, text: string]> = {
 
 /** The opening list: what each paper is about in plain words, and the figure its page turns into. */
 /** The question on the front page. Written in Devanagari with the English words left as they are, which is how the site tells that the answer should be in Hindi. */
-const SAMPLE = "इस paper में attention का मतलब क्या है?";
+const SAMPLE = "इस paper में attention का मतलब क्या है?", SAMPLE_PAPER = "1706.03762";
 const DOORS = [
   { name: "How AI recognises a photo", paper: "Deep Residual Learning, 2015", walk: "/inside/residual-network", figure: "resnet/34/on" },
   { name: "How AI knows what “it” means", paper: "Attention Is All You Need, 2017", walk: "/inside/transformer", figure: "transformer/6/8" },
@@ -91,6 +93,9 @@ const Scale = ({ at }: { at?: number }) => (
 
 export default function Story({ children }: { children: ReactNode }) {
   const [section, setSection] = useState<Section>("top"), [resume, setResume] = useState<{ href: string; name: string; note: string }>();
+  // The first row asks a paper a question. Its text is fetched ahead, and the row is a Link so a fetch still under way carries on into the paper's page.
+  // On a slow laptop on 27 December 2026 the tap took 11.2 s to answer half a second after the page loaded, and 0.8 s once the text was in.
+  useEffect(() => warm(SAMPLE_PAPER, 1000), []);
   // A visitor who has started a path is taken back to it. Where they have been is kept only in their browser.
   useEffect(() => { const done = walked(); for (const p of PATHS) { const n = p.steps.filter((s) => done.includes(s.slug)).length, next = p.steps.find((s) => !done.includes(s.slug)); if (n && next) { setResume({ href: `/play/${next.slug}`, name: p.short, note: `${n} of ${p.steps.length} walked. Next is ${next.name}` }); return; } } }, []);
   const [ready, setReady] = useState(false);
@@ -358,7 +363,7 @@ export default function Story({ children }: { children: ReactNode }) {
             <p>Papers are written for experts. Here you open one in 3D, change its parts, ask it out loud in your language, and explain it back.</p>
             <ul className="doors" onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(null)}>
               {/* One question a student might ask, in the mix of Hindi and English they would ask it in. Tapping it asks the paper. */}
-              <li><a href={`/play/attention-is-all-you-need#ask=${encodeURIComponent(JSON.stringify(SAMPLE))}`}><b lang="hi">“{SAMPLE}”</b><span>Tap to hear the paper answer. Ten Indian languages</span><i>Ask it</i></a></li>
+              <li><Link href={`/play/attention-is-all-you-need#ask=${encodeURIComponent(JSON.stringify(SAMPLE))}`}><b lang="hi">“{SAMPLE}”</b><span>Tap to hear the paper answer. Ten Indian languages</span><i>Ask it</i></Link></li>
               {resume ? <li><a href={resume.href}><b>{resume.name}</b><span>{resume.note}</span><i>Carry on</i></a></li> : <li><a href="/progress?path=chatgpt#mine-plan"><b>Make AI your 2027 resolution</b><span>Six papers to understand ChatGPT, on dates you pick</span><i>Make a plan</i></a></li>}
               <li><a href="/path/india"><b>AI for India&apos;s languages</b><span>Four papers, from hearing a language to speaking it</span><i>See the path</i></a></li>
               {DOORS.map((d, i) => (

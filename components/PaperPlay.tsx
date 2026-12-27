@@ -10,7 +10,7 @@ import { mark, onPath } from "../lib/path";
 import { day, report } from "../lib/site";
 import checked from "../data/checked.json";
 import { pack, unpack } from "../lib/share";
-import { arxivPages } from "../lib/pdf";
+import { arxivPages, warm } from "../lib/pdf";
 import { Hear } from "./Hear";
 import { Ask } from "./Ask";
 import { Back } from "./Back";
@@ -112,12 +112,7 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
   const paper = useMemo(() => () => arxivPages(play.arxiv!), [play.arxiv]);
   // The paper is fetched once the page has settled, so the first question does not wait for arXiv: asked at once on fast Wi-Fi it waited 2.5 s on 27 December 2026.
   // It is a file of about 2 MB, so a phone that asks to save data, or is on a slow connection, fetches it only when the question panel is opened.
-  useEffect(() => {
-    const net = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    if (!play.arxiv || net?.saveData || /2g|3g/.test(net?.effectiveType ?? "")) return;
-    const soon = setTimeout(() => paper().catch(() => {}), 4000);
-    return () => clearTimeout(soon);
-  }, [paper, play.arxiv]);
+  useEffect(() => (play.arxiv ? warm(play.arxiv, 4000) : undefined), [play.arxiv]);
   // A link can carry a design and a place. Only what this paper offers is let in.
   useEffect(() => {
     const all = unpack(location.hash), set = Object.fromEntries(play.knobs.flatMap((k) => (k.options.some(([v]) => v === all[k.key]) ? [[k.key, all[k.key] as number]] : [])));
