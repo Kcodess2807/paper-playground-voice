@@ -220,9 +220,8 @@ const BACK = "They come back at 5:30 in the morning, India time, and every walk 
  * Gives the sentence to show when a call is refused, or nothing when it may go ahead.
  * SARVAM_DAY_BUDGET is how many calls a server makes in a day. Set it to 0 to stop spending at once: asking pauses and the rest of the site carries on. Anything that is not a number counts as 0.
  * Call it only once the request has been read and found whole: a request with nothing in it must not use up the day (found in the audit of 27 December 2026).
- * A long paper counts as several calls (see weight).
  */
-export function refused(request: Request, now = Date.now(), cost = 1) {
+export function refused(request: Request, now = Date.now()) {
   // A page on another website can make its visitors' browsers post here, each from their own address, which walks round the limit for one visitor.
   // Browsers say where a request comes from and a page cannot change that. A program that sends neither header is held by the counts below.
   const site = request.headers.get("sec-fetch-site"), origin = request.headers.get("origin");
@@ -232,8 +231,7 @@ export function refused(request: Request, now = Date.now(), cost = 1) {
   if (today >= (+(process.env.SARVAM_DAY_BUDGET ?? 600) || 0)) return `Today's free questions on this site are used up. ${BACK}`;
   if (mine >= PER_VISITOR) return `You have used today's free questions. ${BACK}`;
   if (recent.length >= PER_MINUTE) return "That is a lot in a short time. Wait a minute and try again.";
-  seen.set(who, [...recent, now]); used.set(who, mine + cost); today += cost;
+  seen.set(who, [...recent, now]); used.set(who, mine + 1); today++;
 }
 const ours = (origin: string, request: Request) => { try { return new URL(origin).host === (request.headers.get("x-forwarded-host") ?? request.headers.get("host")); } catch { return false; } };
-/** How many calls a paper's pages count as. A paper of about 30 pages is one; the 3 MB a request may hold is 30, so the longest text cannot be sent a hundred times a day for the price of a hundred short ones. */
-export const weight = (pages: string[]) => Math.max(1, Math.ceil(pages.reduce((n, p) => n + p.length, 0) / 100_000));
+// ponytail: a question counts as one call whatever the paper's length, by the owner's decision of 27 December 2026. Count by length if long texts are sent to run up the bill.

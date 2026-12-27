@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { lines, points, refused, trouble, weight } from "../../../lib/ask";
+import { lines, points, refused, trouble } from "../../../lib/ask";
 
 export const maxDuration = 60;
 const Pages = z.array(z.string().max(40_000)).min(1).max(80);
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   try { pages = JSON.parse(String((await request.formData()).get("pages"))); } catch { return sorry("The paper did not arrive whole. Open it again.", 400); }
   const read = Pages.safeParse(pages);
   if (!read.success) return sorry("We need the paper's pages to read. Open the paper again.", 400);
-  const no = refused(request, undefined, weight(read.data));
+  const no = refused(request);
   if (no) return sorry(no, 429);
   try {
     const found = await points(lines(read.data));
