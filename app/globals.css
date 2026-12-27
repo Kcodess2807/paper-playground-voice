@@ -227,6 +227,22 @@ legend small, .name small { display: block; font-size: 0.875rem; font-weight: 40
 .tour b { font: 400 clamp(1.4rem, 2.1vw, 1.9rem)/1.15 var(--serif); letter-spacing: -0.02em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 .tour span { color: var(--soft); max-width: 36ch; text-wrap: pretty; }
 @media (hover: hover) and (pointer: fine) { .tour a:hover b { color: var(--faint); } }
+/* One question and its answer: what to press on the left, what each model did on the right. */
+.proof { min-height: 100svh; padding: 4.6rem var(--edge) 3.5rem; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 2rem clamp(2rem, 6vw, 6rem); }
+.proof > div { display: grid; justify-items: start; gap: 1.1rem; }
+.proof audio { width: 100%; max-width: 26rem; }
+.proof ol { list-style: none; margin: 0; padding: 0; }
+.proof li { border-top: 1px solid var(--rule); padding: clamp(0.5rem, 1.5svh, 0.95rem) 0; display: grid; gap: 0.3rem; }
+.proof li > p:first-child { display: flex; align-items: baseline; gap: 0 0.5rem; }
+.proof li b { flex: none; }
+.proof li small { flex: none; margin-inline-start: auto; color: var(--soft); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.proof li span { color: var(--soft); }
+.proof .said { font-size: 1.1rem; line-height: 1.5; }
+.proof .aside { font-size: 0.95rem; line-height: 1.4; color: var(--faint); }
+.proof cite { margin-top: 0.1rem; }
+.proof blockquote { margin: 0; padding: 0; border: 0; font: 400 1.1rem/1.4 var(--serif); }
+.proof blockquote span { color: inherit; }
+@media (max-width: 900px) { .proof { grid-template-columns: minmax(0, 1fr); align-content: center; padding-top: 4.6rem; } }
 @media (max-width: 1000px) { .tour ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .tour { padding-top: 4.6rem; gap: 1.4rem; } .tour ul { grid-template-columns: 1fr; } .tour a { padding: 0.7rem 0 0.9rem; gap: 0.25rem; } .tour b { font-size: 1.25rem; } .tour span { font-size: 0.92rem; max-width: none; } }
 

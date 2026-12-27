@@ -42,6 +42,18 @@ const BRIDGES: Record<Id, [next: string, text: string]> = {
 const SAMPLE = "इस paper में attention का मतलब क्या है?", SAMPLE_PAPER = "1706.03762";
 /** The same question as a student would ask it in each language the site can be shown in, so the first row is in the visitor's own. Written by hand, in the mix with English that students use. */
 const SAMPLES: Partial<Record<Tongue, string>> = { "bn-IN": "এই paper-এ attention মানে কী?", "gu-IN": "આ paper માં attention નો અર્થ શું છે?", "kn-IN": "ಈ paper ನಲ್ಲಿ attention ಅಂದರೆ ಏನು?", "ml-IN": "ഈ paper-ൽ attention എന്നാൽ എന്താണ്?", "mr-IN": "या paper मध्ये attention चा अर्थ काय आहे?", "od-IN": "ଏହି paper ରେ attention ର ଅର୍ଥ କ'ଣ?", "pa-IN": "ਇਸ paper ਵਿੱਚ attention ਦਾ ਕੀ ਮਤਲਬ ਹੈ?", "ta-IN": "இந்த paper-ல் attention என்றால் என்ன?", "te-IN": "ఈ paper లో attention అంటే ఏమిటి?" };
+/**
+ * One question asked out loud on the live site, and everything that came back, word for word: which of Sarvam's models did what, and how long it took.
+ * The voice asking is Bulbul's. The English beside the Hindi is ours. The paper says 3.5 days on page 1 and 12 hours, for its base model, on page 7.
+ */
+const PROOF: { model: string; does: string; took: string; hindi?: string; paper?: string; english?: string }[] = [
+  { model: "Dictate", does: "hears your question", took: "0.6 s", hindi: "यार इस मॉडल को ट्रेन करने में कितना टाइम लगा था?", english: "Hey, how long did it take to train this model?" },
+  { model: "Sarvam 105B", does: "finds the paper's sentences", took: "0.3 s", paper: "…our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs…" },
+  { model: "Prism", does: "checks they really say it", took: "0.1 s" },
+  { model: "Mayura", does: "puts one into your language", took: "1.1 s" },
+  { model: "Bulbul", does: "reads the answer aloud", took: "0.2 s", hindi: "इस model को train करने में 3.5 days का time लगा था English to French के लिए और base model को 12 hours में train किया गया था।", english: "Training took 3.5 days for English to French, and the base model was trained in 12 hours." },
+];
+
 /** Everything the site does, in one screen. The first screen shows four papers and never said what else is here. */
 const CAN = [
   ["Walk inside a model", "Follow one input through the network in 3D, a step at a time.", "/inside/diffusion"],
@@ -409,6 +421,21 @@ export default function Story({ children }: { children: ReactNode }) {
         <section className="rest tour" id="tour" aria-labelledby="tour-title">
           <h2 id="tour-title">What you can do here</h2>
           <ul>{CAN.map(([name, text, href]) => <li key={name}><a href={href}><b>{name}</b><span>{text}</span></a></li>)}</ul>
+        </section>
+        <section className="rest proof" id="proof" aria-labelledby="proof-title">
+          <div>
+            <h2 id="proof-title">Ask in Hindi. Hear the paper answer.</h2>
+            <p>One real question to the Transformer paper, asked out loud on this site. Five of Sarvam&apos;s models worked on it in turn.</p>
+            <audio src="/heard/train-time.mp3" controls preload="metadata" aria-label="The question and the answer, in Hindi" />
+            <a className="button" href="/play/attention-is-all-you-need">Ask your own question</a>
+            <p className="aside">Recorded on 28 December 2026. The voice asking is a machine&apos;s too. The answer was written by a model; the sentence is the paper&apos;s own. Bulbul&apos;s time is until it starts to speak.</p>
+          </div>
+          <ol>{PROOF.map((r) => <li key={r.model}>
+            <p><b data-keep>{r.model}</b> <span>{r.does}</span> <small data-keep>{r.took}</small></p>
+            {r.hindi && <p className="said" lang="hi" data-keep>{r.hindi}</p>}
+            {r.paper && <blockquote><span data-keep>{r.paper}</span> <cite>Page 1</cite></blockquote>}
+            {r.english && <p className="aside">{r.english}</p>}
+          </li>)}</ol>
         </section>
 
         {PAPERS.map((p, n) => {
