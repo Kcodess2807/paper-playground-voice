@@ -87,12 +87,14 @@ export function Menu() {
     const away = (e: Event) => { if (box.current?.open && !(e instanceof KeyboardEvent ? e.key !== "Escape" : box.current.contains(e.target as Node))) box.current.open = false; };
     addEventListener("pointerdown", away); addEventListener("keydown", away); return () => { removeEventListener("pointerdown", away); removeEventListener("keydown", away); };
   }, []);
-  return (
+  return (<>
     <details className="tongue-menu" ref={box} data-keep>
       <summary aria-label={`Language: ${TONGUES[code]}`}><span lang={html(code)}>{TONGUES[code]}</span></summary>
       <ul>{Object.entries(TONGUES).map(([c, name]) => <li key={c}><button lang={html(c)} aria-current={c === code || undefined} onClick={() => { choose(c as Tongue); box.current!.open = false; }}>{name}</button></li>)}</ul>
     </details>
-  );
+    {/* A phone's header has no room for the list, and its own picker is easier there. */}
+    <label className="tongue-small" data-keep><span aria-hidden="true">A/अ</span><select aria-label="Language" value={code} onChange={(e) => choose(e.target.value as Tongue)}>{Object.entries(TONGUES).map(([c, name]) => <option key={c} value={c} lang={html(c)}>{name}</option>)}</select></label>
+  </>);
 }
 
 /** The choice of language, at the foot of every page that is read. */

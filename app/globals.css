@@ -419,7 +419,7 @@ dd { color: var(--charcoal); }
 @keyframes arrive { from { opacity: 0; transform: translateY(0.5rem); } }
 /* Walking through a model: the scene fills the window, words sit on top. */
 .walk { position: fixed; inset: 0; background: var(--bg); color: var(--fg); overflow: hidden; }
-.walk-wait { position: absolute; inset: 0; display: grid; place-content: center; color: var(--soft); }
+.walk-wait { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, max-content); place-content: center; padding: 0 var(--edge); text-align: center; color: var(--soft); }
 /* A walk in words, for a browser with scripts off. It covers the model that cannot be drawn. */
 .plain { position: fixed; inset: 0; z-index: 5; overflow: auto; background: var(--bg); padding: 2.5rem var(--edge); display: grid; gap: 1.1rem; align-content: start; }
 .plain > * { max-width: 44rem; }
@@ -1185,7 +1185,9 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 /* Where the list and the drawing cannot both fit, the page scrolls instead of stacking one on the other. */
 /* On a phone the figure gets the top two fifths of the opening screen, and the words start under it. */
 @media (max-aspect-ratio: 105/100) { .hero { padding-top: 42svh; } }
-@media (max-width: 430px) { .doors li:not(:first-child) i { display: none; } .doors li:not(:first-child) b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; } }
+/* The Talk button floats over the bottom corner of a phone, so the rows keep that corner clear. */
+@media (max-width: 760px) { .doors li:not(:first-child) a { padding-inline-end: 4.6rem; } }
+@media (max-width: 760px) { .doors li:not(:first-child) i { display: none; } .doors li:not(:first-child) b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; } }
 
 /* One top bar on every page that is read. On a phone the button becomes a plain link, so three fit. */
 .bar.site .button[aria-current] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--fg); }
@@ -1405,7 +1407,13 @@ html[data-wait] body { opacity: 0; will-change: opacity; animation: shown 200ms 
 .tongue-menu button { width: 100%; min-height: 2.5rem; padding: 0 0.9rem; border: 0; border-radius: 0.6rem; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .tongue-menu button[aria-current] { background: var(--fg); color: var(--bg); }
 @media (hover: hover) and (pointer: fine) { .tongue-menu button:not([aria-current]):hover { background: color-mix(in srgb, var(--fg) 8%, transparent); } }
-@media (max-width: 760px) { .tongue-menu { display: none; } }
+/* On a phone the header shows a small mark, and the phone's own picker opens over it. */
+.tongue-small { display: none; position: relative; align-items: center; min-height: 2.75rem; padding: 0 0.25rem; font-weight: 500; font-size: 0.95rem; line-height: 1; white-space: nowrap; border-radius: 0.4rem; }
+.tongue-small select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 1rem; }
+.tongue-small:focus-within { outline: 2px solid var(--fg); outline-offset: 2px; }
+@media (max-width: 760px) { .tongue-menu { display: none; } .tongue-small { display: inline-flex; } }
+/* The narrowest phones have room for the language or for Paths, and Paths is also at the foot of every page. */
+@media (max-width: 420px) { .bar.site nav > a[href="/path"] { display: none; } }
 /* The offer of the visitor's own language, and the choice at the foot of a page. */
 /* It sits above the button for talking to the site, not under it. */
 .tongue-offer { position: fixed; z-index: 5; inset: auto 1rem 4.6rem auto; max-width: min(26rem, calc(100vw - 2rem)); display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem; padding: 1rem 1.2rem; border-radius: 1rem; background: var(--surface); border: 1px solid var(--rule); box-shadow: 0 0.6rem 2rem color-mix(in srgb, var(--ink) 12%, transparent); }
@@ -1451,6 +1459,15 @@ h1[data-put], h1:has([data-put]) { letter-spacing: 0; line-height: 1.2; font-siz
 /* The quoted sentence again, in the asker's language. */
 .ask .theirs { display: block; margin-top: 0.5rem; font-family: var(--sans); color: var(--soft); }
 .ask [role="status"]:empty { display: none; }
+/* Sarvam's models on a question: the one at work is dark, the ones that are done show their time, the ones to come are outlined. */
+.ask .models { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0; padding: 0; list-style: none; font: 500 0.85rem/1.3 var(--sans); }
+.ask .models li { padding: 0.4rem 0.65rem; border-radius: 0.55rem; background: var(--sand); color: var(--soft); }
+.ask .models b { font-weight: 650; color: var(--fg); }
+.ask .models span { margin-inline-start: 0.5rem; font-variant-numeric: tabular-nums; }
+.ask .models [data-at="now"] { background: var(--ink); color: var(--bone); }
+.ask .models [data-at="now"] b { color: inherit; }
+.ask .models [data-at="next"] { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--faint); }
+.ask .models [data-at="next"] b { color: inherit; }
 /* Starter questions are sentences, so they wrap and read from the left, on phones too. */
 .ask .chips, .walk-card .ask .chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
 .ask .chips button, .walk-card .ask .chips button { flex: 0 1 auto; line-height: 1.3; text-align: start; white-space: normal; padding: 0.55rem 0.8rem; }

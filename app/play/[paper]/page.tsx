@@ -20,7 +20,8 @@ export default async function Page(props: Props) {
           <h1>{play.plain}</h1>
           <p>{play.hook}</p>
           <p>The 3D model needs scripts, which are off in this browser. These are its parts, in words. Not yet checked by a reviewer.</p>
-          <ol>{play.parts.map((p) => <li key={p.id}><b>{p.name}.</b> {p.say}</li>)}</ol>
+          {/* A part that repeats an earlier one has no name of its own, and is left out here. */}
+          <ol>{play.parts.filter((p) => p.name).map((p) => <li key={p.id}><b>{p.name}.</b> {p.say}</li>)}</ol>
           <p><a href={play.url ?? `https://arxiv.org/abs/${play.arxiv}`}>{play.title}</a>, {play.authors}, {play.year}. <a href="/papers">All papers</a></p>
         </article>
       </noscript>

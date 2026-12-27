@@ -197,8 +197,8 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
   const Tabs = <div className="modes" role="group" aria-label="What to do"><button aria-pressed={mode === "walk"} onClick={() => visit(at || trip[0])}>Look inside</button><button aria-pressed={mode === "change"} onClick={() => { setMode("change"); setAt(""); }}>Change it</button>{play.arxiv && <button aria-pressed={mode === "ask"} onClick={() => { if (mode !== "ask") setAt(""); setMode("ask"); }}>Ask it</button>}</div>;
   return (
     <main className="walk playing toy" id="main">
-      {/* The 3D model takes seconds to build on a slow phone. Its picture is in the page from the start and steps aside when the model has drawn. */}
-      {!drawn && device?.gl !== false && <img className="walk-first" src={`/cards/${play.slug}.webp`} alt="" fetchPriority="high" style={room && { left: room.x, top: room.y, width: room.w, height: room.h }} />}
+      {/* The 3D model takes seconds to build on a slow phone. Its picture is in the page from the start and steps aside when the model has drawn. A browser without 3D keeps the picture. */}
+      {!drawn && <img className="walk-first" src={`/cards/${play.slug}.webp`} alt="" fetchPriority="high" style={room && { left: room.x, top: room.y, width: room.w, height: room.h }} />}
       {device && (device.gl ? (
         <><Stage shadows size={view.size} side={now3 >= 0 ? -0.78 : (play.side ?? -0.7)} tilt={now3 >= 0 ? 0.24 : (play.tilt ?? 0.4)} room={room} still={device.still} label={spoken} onDrawn={() => setDrawn(true)}>
           <Light span={Math.max(14, view.size[3] * 2)} />
@@ -215,11 +215,12 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
             <TagPins tags={names} box={tags} left={room && room.x > 100 ? room.x - 8 : 8} />
           </Slide>
         </Stage><TagWords tags={names} box={tags} /></>
-      ) : <p className="walk-wait">This browser can&apos;t show 3D, but you can still read and change everything.</p>)}
+      ) : null)}
       <header className="bar"><a className="wordmark" href="/">Paper Playground</a><nav aria-label="Main"><button className="share" onClick={share} aria-live="polite">{copied || "Share"}</button><a className="button" href="/papers">All papers</a></nav></header>
       <section className="walk-card play-card" data-mode={mode} ref={card}>
         {mode === "start" && <>
           <h1>{play.plain}</h1><p>{play.hook}</p>
+          {device?.gl === false && <p className="tag">This browser can&apos;t show 3D, so you see a picture of the model. You can still read and change everything.</p>}
           {/* What a visitor leaves with, said before they start: the walk ends by explaining the paper back. */}
           <p className="tag">At the end, explain it back in your own words and see which steps you covered.</p>
           <div className="go"><button className="button" onClick={() => visit(trip[0])}>Walk through it</button>{play.use ? <a href={play.use}>Use a real one</a> : <button className="link" onClick={() => setMode("change")}>Change it</button>}{play.arxiv && <button className="link" onClick={() => setMode("ask")}>Ask it a question</button>}</div>

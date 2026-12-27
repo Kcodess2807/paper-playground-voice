@@ -33,7 +33,7 @@ export default function Page() {
         </section>
         <section id="checked"><h2>Who has checked this</h2>
           <div>
-            <p>Nobody outside yet. A program compares every quote and every number with the paper&apos;s own PDF, on the page we say it stands on, and fails if one does not match. It last passed on all {checked.papers} papers on <time dateTime={checked.on}>{day(checked.on)}</time>. Each paper&apos;s first screen gives its own counts under “How this page was checked”.</p>
+            <p><span>Nobody outside yet. A program compares every quote and every number with the paper&apos;s own PDF, on the page we say it stands on, and fails if one does not match.</span> <span>{`It last passed on all ${checked.papers} papers:`}</span> <time dateTime={checked.on}>{day(checked.on)}</time>. <span>Each paper&apos;s first screen gives its own counts under “How this page was checked”.</span></p>
             <p>The check covers what we quote, not what we explain. The explanations are our own words, and no reviewer has read them.</p>
             <p>That is why every page says “not yet checked by a reviewer”. It will stay there until someone who knows the paper has signed it off.</p>
           </div>

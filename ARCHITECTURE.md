@@ -88,7 +88,7 @@ A question makes up to four Sarvam calls, one after another, so each saved call 
 | A reply spoken once is kept | A reply's voice link is the same all day, so the network keeps the sound and Bulbul is not called again | Set, not yet measured on the live site |
 | A step read aloud is kept | Each step and language has one fixed address, kept for a month | The same |
 | Smaller recordings | The browser records speech at 32 kbit/s | Saaras still heard a Hindi question word for word |
-| Each step is timed | `/api/ask` returns a `Server-Timing` header: hear, find, translate | Shown in the browser's network panel |
+| Each step is timed | `/api/ask` sends how long each model took with every line of its reply | Shown under the question, beside each model's name |
 
 What still limits the site: Sarvam 105B takes 60 requests a minute on our plan, about one new question a second for everyone together. Past that the page says many people are asking and to try again in a few seconds. The memory of past answers and the counts that limit use are each held by one server, so they need a shared store once the site runs on several.
 

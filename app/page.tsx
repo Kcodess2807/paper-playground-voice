@@ -36,7 +36,7 @@ export default function Home() {
           <ol className="past" tabIndex={0} aria-label="Earlier versions">
             {PAST.map(([id, title, text]) => <li key={id}><img src={`/story/${id}.webp`} alt="" width={960} height={600} loading="lazy" /><h3>{title}</h3><p>{text}</p></li>)}
           </ol>
-          <p className="open"><b>What is still missing:</b> nobody outside has checked our explanations yet. The numbers come from the papers, and our own runs are labelled. Until someone checks the wording, every paper says so.</p>
+          <p className="open"><b>What is still missing.</b> <span>Nobody outside has checked our explanations yet. The numbers come from the papers, and our own runs are labelled. Until someone checks the wording, every paper says so.</span></p>
           <div className="thanks">
             <div><h3>Built on what others share</h3><p>None of them, nor the authors of these papers, are affiliated with us. This site is an early preview.</p></div>
             <ul>

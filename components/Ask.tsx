@@ -4,17 +4,21 @@ import { Heard, NO_MIC, useTalk, Keyed } from "./Talk";
 import { Sound } from "./Sound";
 import { eachLine } from "../lib/lines";
 
-type Reply = { heard: string; quotes: { page: number; text: string; translated?: string }[]; reply: string; /** Such as ta-IN, and its name, Tamil. */ language: string; named: string; through?: number; say: string };
+type Reply = { /** Seconds each of Sarvam's models took so far: hearing, finding, then translating. */ took?: number[]; heard: string; quotes: { page: number; text: string; translated?: string }[]; reply: string; /** Such as ta-IN, and its name, Tamil. */ language: string; named: string; through?: number; say: string };
 /** How much of a paper goes with a question. The server reads about half of this much, so more would only slow the upload. */
 const MOST = 150_000;
 /** The question a voice last handed over, so it is asked once however often the panel is opened again. */
 let last: object | undefined;
 /** Questions to tap, so nobody starts from an empty box. The last shows that any language works. */
+/** Sarvam's models in the order they work on a question, and what each one does. */
+const MODELS = { hear: ["Dictate", "hears your question"], find: ["Sarvam 105B", "finds the paper's sentences"], put: ["Mayura", "puts one into your language"], say: ["Bulbul", "reads the answer aloud"] };
 const STARTERS = ["What problem does this paper solve?", "What is the main result?", "इस पेपर का main idea क्या है?"];
 
 /** Ask the open paper a question, out loud or typed. The answer is the paper's own sentences, then a short reply spoken in the asker's language. */
 export function Ask({ pages, parts, onPart, asked, starters = STARTERS, children }: { starters?: string[]; /** A question that was said to the site and belongs to this paper. */ asked?: { q: string }; /** The paper's pages, or how to get them when they are first needed. */ pages: string[] | (() => Promise<string[]>); /** The parts of the 3D model beside the panel, if there is one. */ parts?: string[]; /** Told which of those parts an answer is about, or none. */ onPart?: (i?: number) => void; /** Shown under the answer. */ children?: ReactNode }) {
   const [state, setState] = useState<"idle" | "fetching" | "thinking">("idle"), busy = state !== "idle", [got, setGot] = useState<Reply>(), [problem, setProblem] = useState(""), [typed, setTyped] = useState(""), [silent, setSilent] = useState(false), [tries, setTries] = useState(0);
+  // This question's progress: what was heard, how long each model has taken, whether it was spoken, and how long the voice took to start.
+  const [heard, setHeard] = useState(""), [took, setTook] = useState<number[]>([]), [voiced, setVoiced] = useState(false), [spoke, setSpoke] = useState<number>(), since = useRef(0);
   const shown = useRef<HTMLParagraphElement>(null), turn = useRef(0);
   // On a phone the answer lands below the buttons, out of sight, so the panel moves to it.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -23,7 +27,7 @@ export function Ask({ pages, parts, onPart, asked, starters = STARTERS, children
   useEffect(() => { if (typeof pages === "function") pages().catch(() => {}); }, [pages]);
 
   const send = async (asked: { audio?: Blob; question?: string }) => {
-    setProblem(""); setSilent(false); onPart?.();
+    setProblem(""); setSilent(false); onPart?.(); setHeard(""); setTook([]); setSpoke(undefined); setVoiced(!!asked.audio);
     const mine = ++turn.current;
     let all = pages as string[];
     if (typeof pages === "function") {
@@ -42,8 +46,16 @@ export function Ask({ pages, parts, onPart, asked, starters = STARTERS, children
       const r = await fetch("/api/ask", { method: "POST", body: form });
       if (!r.ok) setProblem((await r.json()).problem ?? "Something went wrong. Try again.");
       else {
-        // The answer comes first, and is shown and spoken. When the paper's sentence is also put into the asker's language, the same answer comes again with it.
-        const take = (a: Reply & { part?: number }) => { if (mine !== turn.current) return; setGot({ ...a, through: a.through ?? (sent.length < all.length ? sent.length : undefined) }); setTyped(""); onPart?.(a.part ?? undefined); setState("idle"); };
+        // What was heard comes first, then the answer, which is shown and spoken. When the paper's sentence is also put into the asker's language, the same answer comes again with it.
+        let answered = false;
+        const take = (a: Reply & { part?: number; problem?: string }) => {
+          if (mine !== turn.current) return;
+          if (a.problem) return setProblem(a.problem);
+          setTook(a.took ?? []);
+          if (a.reply === undefined) return setHeard(a.heard);
+          if (!answered) { answered = true; since.current = performance.now(); }
+          setGot({ ...a, through: a.through ?? (sent.length < all.length ? sent.length : undefined) }); setTyped(""); onPart?.(a.part ?? undefined); setState("idle");
+        };
         await eachLine(r, take);
       }
     } catch { if (mine === turn.current) setProblem("We could not reach the server. Check your connection and try again."); }
@@ -55,6 +67,14 @@ export function Ask({ pages, parts, onPart, asked, starters = STARTERS, children
   useEffect(() => { if (asked && asked !== last) { last = asked; send({ question: asked.q }); } }, [asked]);
   // Browsers know Odia as "or".
   const lang = got?.language.slice(0, 2).replace("od", "or") ?? "en";
+  // Which of Sarvam's models this question needs and how far each has got. A typed question is not heard, and an English answer is not translated.
+  const here = took.length >= 2, at = (done: boolean, started: boolean) => (done ? "done" : started ? "now" : "next");
+  const models: [string[], string, number?][] = state === "thinking" || (got && !busy) ? [
+    ...(voiced ? [[MODELS.hear, at(took.length >= 1, true), took[0]] as [string[], string, number?]] : []),
+    [MODELS.find, at(here, !voiced || took.length >= 1), took[1]],
+    ...(here && got && got.language !== "en-IN" && got.quotes.length ? [[MODELS.put, at(took.length >= 3, true), took[2]] as [string[], string, number?]] : []),
+    [MODELS.say, at(spoke !== undefined, here), spoke],
+  ] : [];
 
   return (
     <div className="ask">
@@ -68,7 +88,9 @@ export function Ask({ pages, parts, onPart, asked, starters = STARTERS, children
         <button className="button quiet" disabled={!free}>Ask</button>
       </form>
       <div className="chips" role="group" aria-label="Questions to start with">{starters.map((q) => <button key={q} lang={/[\u0900-\u097F]/.test(q) ? "hi" : undefined} disabled={!free} onClick={() => send({ question: q })}>{q}</button>)}</div>
-      <p role="status">{talk.listening ? "Listening. Let go to send." : state === "fetching" ? "Getting the paper from arXiv…" : state === "thinking" ? "Finding the answer in the paper…" : problem}</p>
+      <p role="status">{talk.listening ? "Listening. Let go to send." : state === "fetching" ? "Getting the paper from arXiv…" : state === "thinking" ? (voiced && !took.length ? "Dictate is hearing your question…" : "Sarvam 105B is finding the answer in the paper…") : problem}</p>
+      {!!models.length && <ol className="models" aria-label="Sarvam's models on this question">{models.map(([[name, does], where, t]) => <li key={name} data-at={where}><b data-keep>{name}</b> {does}{t !== undefined && t >= 0.05 && <span data-keep>{t.toFixed(1)} s</span>}</li>)}</ol>}
+      {state === "thinking" && heard && <><p className="label">You asked</p><p>{heard}</p></>}
       {got && !busy && (
         <>
           <p className="label" ref={shown}>You asked</p>
@@ -79,7 +101,7 @@ export function Ask({ pages, parts, onPart, asked, starters = STARTERS, children
           <p lang={lang}>{got.reply}</p>
           {children}
           {/* Bulbul is sometimes slow or drops the sound, so the learner can ask for the voice again without asking the question again. */}
-          <Sound key={got.say + tries} src={got.say} controls autoPlay aria-label="The answer, read aloud" onError={() => setSilent(true)} />
+          <Sound key={got.say + tries} src={got.say} controls autoPlay aria-label="The answer, read aloud" onError={() => setSilent(true)} onPlaying={() => setSpoke((s) => s ?? (performance.now() - since.current) / 1000)} />
           {silent && <p>The voice did not arrive. <button className="link" onClick={() => { setSilent(false); setTries(tries + 1); }}>Try the voice again</button></p>}
           <p className="aside">{got.quotes.some((q) => q.translated) ? `The short answer and the ${got.named} under the first sentence are` : "The short answer is"} written by Sarvam&apos;s models and not checked by a person, so check {got.quotes.some((q) => q.translated) ? "them" : "it"} against the paper&apos;s own sentences above.{got.through ? ` This paper is long, so we looked at pages 1 to ${got.through} only.` : ""}</p>
         </>
