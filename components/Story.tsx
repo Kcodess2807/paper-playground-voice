@@ -371,7 +371,7 @@ export default function Story({ children }: { children: ReactNode }) {
                   <a href={d.walk} onPointerEnter={(e) => e.pointerType === "mouse" && peek(i)} onFocus={() => peek(i)}><b>{d.name}</b><span>{d.paper}, {STOPS[d.walk]}&nbsp;steps</span><i>Walk inside</i></a>
                 </li>
               ))}
-              <li><a href="/papers"><b>See how papers connect</b><span>585 papers on a globe, 60 to walk through</span><i>See the globe</i></a></li>
+              <li><a href="/papers"><b>See how papers connect</b><span>756 papers on a globe, 60 to walk through</span><i>See the globe</i></a></li>
             </ul>
           </div>
           <div className="reel">{play("Play")}</div>

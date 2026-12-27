@@ -7,7 +7,7 @@ import { LABELS } from "../lib/site";
 const PAST = [
   ["dots", "First, drawings made of dots", "They looked good, and it was hard to tell what they showed."],
   ["inside", "Then we went inside", "A cat walks into the network and you follow it. That idea stayed. The dark rooms did not."],
-  ["globe", "Then a map of papers", "71 papers, linked where one builds on another. This first globe was hard to read, so we drew it again."],
+  ["globe", "Then a map of papers", "It began with 71 papers, linked where one builds on another. That first globe was hard to read, so we drew it again. It holds 756 now."],
   ["real", "Now, a real one to break", "Type a sentence, switch parts off, and watch the translation change. It runs on your own device."],
 ];
 const SHARED = [

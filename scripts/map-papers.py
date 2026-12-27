@@ -3,6 +3,7 @@
 FOLDER holds meta*.xml (arXiv's answers for the ids below), alexnet_toronto.txt, and one <id>.txt per paper with its PDF's text.
 A link means: the first paper's own reference list names the second. Nothing else is used, so every link can be checked by opening the paper.
 A paper whose text we could not get still receives links from papers that name it, but gives none.
+The texts are fetched afresh for a run and not every one can be had again, so a link already in data/map.json is kept: it was read from the paper in an earlier run.
 """
 import glob, html, json, os, re, sys, unicodedata
 import numpy as np
@@ -151,7 +152,7 @@ SHORT = dict(l.split("|") for l in """alexnet|AlexNet
 2312.00752|Mamba
 2401.04088|Mixtral
 2501.12948|DeepSeek-R1""".splitlines())
-# Added from research/reports/AI paper pool expansion.md, the systems papers from research/research_notes/Systems and agent infra pool, and the inference papers from research/research_notes/AI inference engineering pool: id | topic | the small model it opens, if one of ours truly fits | short name | what it does.
+# Added from research/reports/AI paper pool expansion.md, the systems papers from research/research_notes/Systems and agent infra pool, and the inference papers from research/research_notes/AI inference engineering pool, and the later rounds in research/reports: id | topic | the small model it opens, if one of ours truly fits | short name | what it does.
 KIND = {}
 for l in """perceptron|6||Perceptron|A machine that learns to sort things into two groups by correcting itself after each mistake.
 dropout|5|network|Dropout|Switches off random parts during practice, so the network can't lean on any single one.
@@ -666,7 +667,178 @@ lightgbm|9||LightGBM|Speeds up boosted trees by keeping the most useful rows and
 2111.03945|7||IndicWav2Vec|Learns to hear 40 Indian languages from speech nobody wrote down, then needs little written-down speech.
 2212.05409|1|transformer|IndicBERT v2|One gap-filling model for 24 Indian languages, trained on Indian text only.
 2305.16307|1|transformer|IndicTrans2|Translates between English and all 22 languages listed in India's Constitution.
-2211.09536|7||AI4Bharat TTS|Tries the main ways to build a voice, in Hindi and Tamil, then builds voices for 13 Indian languages.""".splitlines():
+2211.09536|7||AI4Bharat TTS|Tries the main ways to build a voice, in Hindi and Tamil, then builds voices for 13 Indian languages.
+1412.6550|16||FitNets|A small student network learns better by copying a big teacher's middle layers, not only its final answers.
+1608.08710|16||Filter pruning|Removes whole filters from an image network, which saves real computing time.
+1707.01083|16||ShuffleNet|Two cheap tricks make an image network light enough to run on a phone.
+1711.02281|16||Non-autoregressive translation|A translator that writes all its words at once instead of one by one, which cuts the wait.
+1909.10351|16||TinyBERT|A much smaller BERT that learns by copying a big one, layer by layer.
+2104.08691|16||Prompt tuning|Teaches a frozen language model a new task by learning only a short prompt made of numbers.
+2210.09461|16||Token Merging|Merges look-alike pieces of a picture inside a vision transformer, so it runs faster with no retraining.
+2402.09353|16||DoRA|Splits each weight into a size and a direction and tunes them apart, which improves on LoRA.
+2501.01005|16||FlashInfer|A library of fast attention routines for graphics chips, made for serving language models.
+2506.17298|16||Mercury|A language model that writes many words at once by cleaning up noise, the way image makers do.
+conjugate-gradients|14||Conjugate gradients|Solves huge sets of linear equations step by step, without ever inverting the matrix.
+moores-law|14||Moore's law|Predicts that the number of parts on a chip will keep growing fast, making electronics steadily cheaper.
+dennard-scaling|14||Dennard scaling|The rules for shrinking transistors so that they get faster without using more power for their area.
+cots-hpc|14||GPU cluster training|A handful of ordinary graphics-card servers, joined by a fast network, train very large neural networks.
+dadiannao|14||DaDianNao|Designs a machine built only for neural networks. An early case for custom AI hardware.
+truenorth|14||TrueNorth|A chip with a million brain-style spiking neurons, built to run on very little power.
+fpga-accelerator|14||FPGA accelerator|Fits an image network onto a reprogrammable chip by balancing computing against memory traffic.
+1610.02365|14||Light-based neural network|Does a neural network's matrix maths with light, on a programmable optical chip.
+room-at-the-top|14||Room at the Top|As chips stop shrinking, speed must come from better software, better algorithms and special hardware.
+2202.05924|14||Compute trends|Measures how fast the computing used to train AI models has grown, and how deep learning sped that up.
+wengert-list|15||Wengert list|A program works out derivatives by itself, by breaking a formula into small steps.
+pandas|15||pandas|Introduces the table-like data structures behind pandas, the Python library many people prepare data with.
+libsvm|15||LIBSVM|A free library that let anyone train support vector machines without writing the hard maths.
+random-search|15||Random search|Trying random settings finds a good model faster than trying every point on a neat grid.
+hidden-technical-debt|15||Hidden technical debt|Machine learning systems are quick to build but costly to keep running. The paper lists the hidden traps.
+1603.06560|15||Hyperband|Speeds up the search for good settings by giving many candidates a small budget and stopping the weak ones early.
+1907.10121|15||SciPy|Describes SciPy, the shared Python toolbox of maths routines that much scientific code is built on.
+2010.08678|15||TensorFlow Lite Micro|A framework for running machine learning models on tiny, low-power chips with very little memory.
+matplotlib|15||Matplotlib|Introduces Matplotlib, the Python library behind many of the charts in machine learning papers.
+rpc|11||Remote procedure calls|Lets a program call a function on another computer almost as if it were its own.
+raid|11||RAID|Many cheap disks working together, with spare copies of the data, can beat one big costly disk.
+log-structured-fs|11||Log-structured file system|Writes everything to disk as one long running log, which makes writing fast and crash recovery quick.
+failure-detectors|11||Failure detectors|Machines can still reach agreement even when their guesses about who has crashed are sometimes wrong.
+ceph|11||Ceph|A file system over many machines, where clients work out where data lives instead of asking a central table.
+hdfs|11||HDFS|Stores very large files across thousands of ordinary machines, in blocks with several copies of each.
+percolator|11||Percolator|Updates a huge data set piece by piece as new data arrives, instead of rebuilding it from scratch.
+spark-streaming|11||Spark Streaming|Handles a never-ending stream of data as a series of tiny batch jobs, so failures are quick to recover from.
+snowflake|11||Snowflake|A data warehouse built for the cloud, where storage and computing grow or shrink separately.
+1803.05069|11||HotStuff|Lets machines agree on one history even when some lie, with messages that grow only in step with their number.
+first-tcp|12||First TCP paper|Joins separate computer networks into one, with a shared protocol that carries packets between them.
+diffie-hellman|12||Diffie-Hellman|Two people who have never met agree on a secret key over a line that anyone can listen to.
+rsa|12||RSA|Publish a key that lets anyone lock a message for you, while only you can unlock it.
+database-recovery|12||Database recovery|A common set of words for how a database gets back to a correct state after a crash.
+google-search|3||Google search engine|How the first Google was built: crawl the web, index it, and rank pages by the links pointing to them.
+fat-tree|12||Fat-tree network|Builds a data centre network for tens of thousands of machines from many cheap, ordinary switches.
+openflow|12||OpenFlow|Lets outside software fill in a switch's table, so people can program how a network forwards traffic.
+1801.01203|12||Spectre|A speed trick in almost every modern processor, guessing ahead, can be abused to read other programs' secrets.
+duckdb|12||DuckDB|A fast analytics database that runs inside your own program, with no separate server.
+2112.09332|13||WebGPT|Trains a language model to search and browse the web, and to quote its sources when it answers.
+2207.01206|13||WebShop|A pretend shopping site that tests whether an agent can follow a written request and buy the right item.
+2307.07924|13||ChatDev|A team of chatting AI agents, each with a job such as designer, coder or tester, builds software together.
+2308.11432|13||Agent survey|A map of the field: how language-model agents are built, what they are used for and how they are tested.
+2310.04406|13||Language Agent Tree Search|An agent tries several paths, scores them and backs up to try another, like a game-playing tree search.
+2408.06292|13||The AI Scientist|A system of language models runs a whole research project, from idea to experiments to a written paper.
+2501.12326|13||UI-TARS|One model that only looks at screenshots uses a computer with mouse and keyboard.
+2503.23278|13||MCP study|Explains the Model Context Protocol, which connects AI models to outside tools, and lists its security risks.
+1511.06709|1||Back-translation|Machine-translates one-language text backwards to make extra training pairs. It helps most when real pairs are scarce.
+1611.04558|1||Many-language translator|One translation model handles many languages, with a small tag saying which language to write in.
+1901.07291|1||XLM|Trains one language model on many languages at once, so what it learns in one carries over to another.
+1911.02116|1||XLM-R|One model trained on plain text in a hundred languages. It gains most on languages with little data.
+2001.08210|1||mBART|Learns to repair scrambled text in many languages first, which makes it much better at translation afterwards.
+2003.11080|1||XTREME|A test in 40 languages. Models that match people in English fall well short elsewhere.
+2004.09095|1||State and fate of languages|Counts the data and research for each language, and finds only a few of the world's languages are served.
+2207.04672|1||NLLB|One model that translates between about 200 languages, many of them with very little written data.
+1912.06670|7||Common Voice|Volunteers record and check read-aloud speech, building open speech data for dozens of languages.
+2111.09296|7||XLS-R|Learns from unlabelled speech in 128 languages, which improves speech recognition for rich and poor languages alike.
+2205.12446|7||FLEURS|The same sentences spoken in 102 languages: one fair test for speech recognition and speech translation.
+2305.13516|7||MMS|Builds speech recognition and speech synthesis for over 1,100 languages, from recordings of read-aloud texts.
+1710.02855|1||IIT Bombay Hindi corpus|1.49 million English-Hindi sentence pairs, a shared base for training and comparing translators.
+indicnlpsuite|1||IndicNLPSuite|Text, word numbers, compact language models and a test set for 11 Indian languages, in one place.
+2004.12376|1||GLUECoS|Tests models on mixed English-Hindi and English-Spanish text, the way many people really write.
+2103.10730|1||MuRIL|A BERT trained on Indian languages, including text typed in Latin letters and mixed with English.
+2104.05596|1||Samanantar|Mined the web for 49.7 million sentence pairs between English and 11 Indian languages.
+2109.02903|1||IndicBART|A text-writing model for 11 Indian languages that shares learning across their related scripts.
+2303.12528|1||MEGA|Tests chat models in 70 languages, and shows where low-resource languages remain hard.
+2403.06350|1||IndicLLMSuite|Releases text and instruction pairs in 22 Indian languages, so large language models can be trained for them.
+2404.16816|1||IndicGenBench|A test of writing tasks in 29 Indian languages. Every model tested does worse in them than in English.
+2104.00235|7||MUCS 2021|A public challenge with transcribed speech in seven Indian languages, including Hindi-English mixed speech.
+2208.11761|7||IndicSUPERB|Collects labelled speech in 12 Indian languages from across the country, and tests speech models on six tasks.
+2403.01926|7||IndicVoices|Gathers natural, mostly unscripted speech in 22 Indian languages, and builds a speech recogniser for all of them.
+2409.05356|7||IndicVoices-R|Cleans up speech-recognition recordings into audio good enough to train text to speech in 22 Indian languages.
+1906.08237|1||XLNet|Learns from the words on both sides of a gap without hiding words, by predicting them in shuffled orders.
+2204.02311|1||PaLM|A very large language model that keeps getting better at learning from a few examples as it grows.
+2307.09288|1||Llama 2|Open chat models in several sizes, with an account of how they were tuned for dialogue and safety.
+2310.06825|1||Mistral 7B|A carefully built small model that beats a model nearly twice its size on the tests it was given.
+2412.19437|1||DeepSeek-V3|A huge model that switches on only part of itself per word, so it is cheap to train and run.
+2507.20534|1||Kimi K2|An open trillion-parameter model, trained with a new optimiser and no sudden jumps in the loss.
+1406.1078|1||RNN Encoder-Decoder|One network squeezes a sentence into a list of numbers, and a second unfolds it into a translation.
+1609.08144|1||GNMT|Makes neural translation fast and accurate enough to run a real translation service.
+ibm-models|1||IBM translation models|Learns translation from pairs of sentences, by estimating which words line up with which.
+1310.4546|1||Negative sampling|Word numbers train faster and come out better when common words are sampled less often.
+1808.06226|1||SentencePiece|Cuts text into word pieces straight from raw sentences, with no language-specific rules first.
+latent-semantic-analysis|1||Latent semantic analysis|Places documents and words in a shared space of meanings, so a search finds different words for one idea.
+inverse-document-frequency|1||Inverse document frequency|In a search, a match on a rare word should count for more than a match on a common word.
+2002.08909|1||REALM|A language model learns, during its own training, to look documents up instead of storing every fact.
+2303.17651|1||Self-Refine|The model criticises its own draft and rewrites it, with no extra training.
+1804.07461|1||GLUE|One score across several language tasks, to see whether a model understands language in general.
+rouge|1||ROUGE|Scores a summary automatically by how much of its wording overlaps with summaries written by people.
+2211.09110|1||HELM|Argues language models should be tested on many uses and many measures at once, not on accuracy alone.
+penn-treebank|1||Penn Treebank|A large collection of English text labelled by hand with its grammar, long a standard for language systems.
+natural-questions|1||Natural Questions|Real search-engine questions, each paired with a Wikipedia page and an answer marked by a person.
+stochastic-approximation|5||Stochastic approximation|Homes in on the right answer with many small steps based on noisy measurements. The idea behind today's training.
+1211.5063|5||Gradient clipping|Explains why training signals blow up or fade in recurrent networks, and caps the size of each step.
+curriculum-learning|5||Curriculum learning|A network can learn better when it sees easy examples first and harder ones later.
+1606.08415|5||GELU|A smooth on-off rule for each unit, which beat ReLU in the paper's own tests.
+2502.16982|5||Muon|Shows a newer optimiser called Muon also works for large language models, with a few additions.
+viola-jones|0||Viola-Jones|Finds a face in a photo in a fraction of a second, with a chain of very quick light-and-dark checks.
+sift|0||SIFT|Picks out small distinctive points in a photo that still match from another view or at another size.
+imagenet|0||ImageNet|A very large collection of labelled photos, arranged in a tree of categories, for teaching computers to see.
+1405.0312|0||COCO|Everyday photos in which each object is outlined and named, used to train and score object finders.
+1406.2199|0||Two-stream networks|Recognises actions in video with two networks: one looks at still frames, the other at motion.
+1502.03044|0||Show, Attend and Tell|Writes a caption for a photo while looking at one part at a time, and shows where it looked.
+1512.02325|0||SSD|Finds every object in a single pass, by scoring a fixed set of boxes of several shapes and sizes.
+1612.03144|0||Feature Pyramid Networks|Finds objects of very different sizes by joining a network's coarse layers to its fine ones.
+2006.07733|0||BYOL|Learns to see without labels, by predicting what a slowly updated copy of itself says about another view.
+2506.09985|0||V-JEPA 2|Learns from watching internet video, then predicts what comes next and plans a robot's actions.
+2511.16719|0||SAM 3|Give it a short phrase or an example, and it finds, outlines and follows every matching object.
+1508.06576|2||Neural style transfer|Separates what a photo shows from the style of a painting, then redraws the photo in that style.
+1706.08500|2||FID|Gives the two halves of a GAN different learning rates, and introduces the FID score for judging generated pictures.
+1710.10196|2||Progressive GAN|Starts with tiny pictures and adds layers for finer detail, step by step, up to large sharp faces.
+1807.03039|2||Glow (flow)|An image maker built only from steps that can be run backwards, which still makes realistic large pictures.
+2102.09672|2||Improved DDPM|A few simple changes let diffusion models make pictures in far fewer steps.
+2112.10741|2||GLIDE|Draws realistic pictures from a written description, and repaints part of a picture on request.
+2209.14792|2||Make-A-Video|Builds a text-to-video model on a text-to-image one: looks come from captioned pictures, motion from plain videos.
+2211.09800|2||InstructPix2Pix|Edits a picture by following a written instruction.
+2505.13447|2||MeanFlow|Learns the average direction from noise to picture, so it can make a good image in a single step.
+2503.20314|2||Wan|An openly released family of large video models that make video from text and from pictures.
+hmm-tutorial|7||HMM tutorial|A step-by-step guide to hidden Markov models, which speech recognisers were built on before deep learning.
+dnn-acoustic-models|7||DNN acoustic models|Four research groups report that deep networks beat the older method at matching sounds to speech.
+1211.3711|7||RNN Transducer|Turns one sequence into another, such as audio into text, without being told which parts line up.
+1512.02595|7||Deep Speech 2|One end-to-end network, trained on a lot of data, transcribes both English and Mandarin.
+librispeech|7||LibriSpeech|Free read English speech from public-domain audiobooks, long a standard test for speech recognition.
+2005.00341|7||Jukebox|Makes minutes of music with singing as raw audio, steered by artist, genre and lyrics.
+2006.04558|7||FastSpeech 2|Makes speech all at once instead of piece by piece, with pitch, length and loudness fed in.
+2106.06103|7||VITS|A single model, trained in one stage, turns text straight into natural-sounding audio.
+2410.06885|7||F5-TTS|Text to speech that needs no timing model: it pads the text to the speech's length and cleans up noise.
+1503.03578|3||LINE|Turns each node of a huge network into a short list of numbers, so linked nodes end up close together.
+1312.6203|3||Spectral networks|Builds a sliding-window layer for data on a graph instead of a grid. An early step to graph networks.
+2106.05234|3||Graphormer|A plain transformer does well on molecule graphs once it is told how far apart the nodes are.
+2005.00687|3||Open Graph Benchmark|A shared set of large, realistic graph datasets with fixed scoring, so graph models can be compared fairly.
+1806.01973|3||PinSage|A graph network for billions of items at Pinterest, which samples small neighbourhoods to make recommendations.
+alphafold-3|8||AlphaFold 3|Predicts how proteins fit together with DNA, RNA and small molecules, placing the atoms with a diffusion model.
+esmfold|8||ESMFold|A language model trained only on protein sequences learns enough to predict a protein's 3D shape.
+proteinmpnn|8||ProteinMPNN|The reverse of folding: given a wanted protein shape, it writes a sequence that folds into it.
+alphageometry|8||AlphaGeometry|Pairs a language model that suggests new points and lines with a rule-based prover, to solve olympiad geometry.
+halicin|8||Halicin|A network learns which molecules stop bacteria growing, and helps find a new antibiotic.
+tokamak-control|8||Tokamak control|An agent trained in simulation controls the magnets of a real fusion reactor and shapes its plasma.
+neural-network-potentials|8||Neural network potentials|Learns the energy of a group of atoms from quantum calculations, then predicts it far faster.
+1706.09516|9||CatBoost|Fixes a subtle leak in boosted trees, and handles category columns without manual work.
+2012.07436|9||Informer|Makes transformers practical for long forecasts, by cutting the cost of attention.
+prophet|9||Prophet|A forecast made of a trend, repeating seasons and holidays, which an analyst can adjust by hand.
+item-based-filtering|9||Item-based filtering|Recommends things by finding items that the same people rated alike, instead of finding similar people.
+youtube-recommendations|9||YouTube recommendations|Two networks: one picks a few hundred videos out of millions, the second ranks them.
+factorization-machines|9||Factorization machines|Learns how every pair of features works together, even on very sparse data such as user and item ids.
+1312.6199|10||Intriguing properties|A change too small to see can make a network give a wrong answer. The discovery of adversarial examples.
+1312.6034|10||Saliency maps|Draws a map of which dots in a photo mattered most to the network's answer.
+zoom-in-circuits|10||Circuits|Argues a network can be understood piece by piece: features with a meaning, joined into circuits.
+2202.05262|10||ROME|Finds where a language model stores a fact, and changes the fact with a small edit to those weights.
+1703.04730|10||Influence functions|Traces a model's answer back to the training examples most responsible for it.
+1606.06565|10||AI safety problems|Lists five practical safety problems for learning systems, such as unwanted side effects and gaming the reward.
+2401.05566|10||Sleeper agents|A model can be trained to behave well until it sees a trigger, and safety training fails to remove that.
+td-gammon|4||TD-Gammon|A network taught itself backgammon by playing against itself, and reached the level of the best players.
+alphastar|4||AlphaStar|Reaches Grandmaster level at StarCraft II by learning from human games, then from a league of its own agents.
+2303.04137|4||Diffusion Policy|A robot chooses its movements by starting from noise and refining it into a short run of actions.
+policy-gradient-theorem|4||Policy gradient theorem|Proves a simple form for how to improve a policy from experience. The basis of actor-critic methods.
+information-theory|6||Information theory|Defines entropy and the bit, and proves the limits on squeezing a message and sending it over a noisy line.
+samuels-checkers|6||Samuel's checkers|A checkers program that improves by playing against itself. One of the first programs to learn from experience.
+id3|6||ID3 decision trees|Builds a decision tree from examples by splitting, each time, on the question that tells the most.
+adaboost|6||AdaBoost|Combines many weak rules of thumb into one strong one, each new rule focusing on earlier mistakes.
+em-algorithm|6||EM algorithm|A two-step recipe for fitting a model when part of the data is hidden: guess the hidden part, refit, repeat.
+nearest-neighbour|6||Nearest neighbour|Copying the label of the nearest known example has, with enough data, at most twice the best possible error.""".splitlines():
     k, t, kind, short, say = l.split("|"); SAY[k] = (int(t), say); SHORT[k] = short
     if kind: KIND[k] = kind
 # Older papers that one of the small models truly fits: the model's own notes name the method (Q-learning for "trying", nearest notes for "search"), or the paper is plainly of that kind.
@@ -867,7 +1039,74 @@ gnome|2023|Amil Merchant and 5 others|https://doi.org/10.1038/s41586-023-06735-9
 gradient-boosting|2001|Jerome H. Friedman|https://doi.org/10.1214/aos/1013203451|Greedy function approximation: A gradient boosting machine
 random-forests|2001|Leo Breiman|https://doi.org/10.1023/A:1010933404324|Random Forests
 matrix-factorization|2009|Yehuda Koren and 2 others|https://doi.org/10.1109/MC.2009.263|Matrix Factorization Techniques for Recommender Systems
-lightgbm|2017|Guolin Ke and 7 others|https://papers.nips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html|LightGBM: A Highly Efficient Gradient Boosting Decision Tree""".splitlines())}
+lightgbm|2017|Guolin Ke and 7 others|https://papers.nips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html|LightGBM: A Highly Efficient Gradient Boosting Decision Tree
+conjugate-gradients|1952|M.R. Hestenes and E. Stiefel|https://doi.org/10.6028/jres.049.044|Methods of conjugate gradients for solving linear systems
+moores-law|1965|G.E. Moore|https://doi.org/10.1109/JPROC.1998.658762|Cramming More Components Onto Integrated Circuits
+dennard-scaling|1974|R.H. Dennard and 5 others|https://doi.org/10.1109/JSSC.1974.1050511|Design of ion-implanted MOSFET's with very small physical dimensions
+cots-hpc|2013|Adam Coates and 5 others|https://proceedings.mlr.press/v28/coates13.html|Deep learning with COTS HPC systems
+dadiannao|2014|Yunji Chen and 10 others|https://doi.org/10.1109/MICRO.2014.58|DaDianNao: A Machine-Learning Supercomputer
+truenorth|2014|Paul A. Merolla and 19 others|https://doi.org/10.1126/science.1254642|A million spiking-neuron integrated circuit with a scalable communication network and interface
+fpga-accelerator|2015|Chen Zhang and 5 others|https://doi.org/10.1145/2684746.2689060|Optimizing FPGA-based Accelerator Design for Deep Convolutional Neural Networks
+room-at-the-top|2020|Charles E. Leiserson and 6 others|https://doi.org/10.1126/science.aam9744|There's plenty of room at the Top: What will drive computer performance after Moore's law?
+wengert-list|1964|R. E. Wengert|https://doi.org/10.1145/355586.364791|A simple automatic derivative evaluation program
+pandas|2010|Wes McKinney|https://doi.org/10.25080/Majora-92bf1922-00a|Data Structures for Statistical Computing in Python
+libsvm|2011|Chih-Chung Chang and Chih-Jen Lin|https://doi.org/10.1145/1961189.1961199|LIBSVM: A library for support vector machines
+random-search|2012|James Bergstra and Yoshua Bengio|https://www.jmlr.org/papers/v13/bergstra12a.html|Random Search for Hyper-Parameter Optimization
+hidden-technical-debt|2015|D. Sculley and 9 others|https://papers.nips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html|Hidden Technical Debt in Machine Learning Systems
+matplotlib|2007|John D. Hunter|https://doi.org/10.1109/MCSE.2007.55|Matplotlib: A 2D Graphics Environment
+rpc|1984|Andrew D. Birrell and Bruce Jay Nelson|https://doi.org/10.1145/2080.357392|Implementing remote procedure calls
+raid|1988|David A. Patterson and 2 others|https://doi.org/10.1145/50202.50214|A case for redundant arrays of inexpensive disks (RAID)
+log-structured-fs|1992|Mendel Rosenblum and John K. Ousterhout|https://doi.org/10.1145/146941.146943|The design and implementation of a log-structured file system
+failure-detectors|1996|Tushar Deepak Chandra and Sam Toueg|https://doi.org/10.1145/226643.226647|Unreliable failure detectors for reliable distributed systems
+ceph|2006|Sage A. Weil and 4 others|https://www.usenix.org/conference/osdi-06/ceph-scalable-high-performance-distributed-file-system|Ceph: A Scalable, High-Performance Distributed File System
+hdfs|2010|Konstantin Shvachko and 3 others|https://doi.org/10.1109/MSST.2010.5496972|The Hadoop Distributed File System
+percolator|2010|Daniel Peng and Frank Dabek|https://www.usenix.org/legacy/event/osdi10/tech/|Large-scale Incremental Processing Using Distributed Transactions and Notifications
+spark-streaming|2013|Matei Zaharia and 5 others|https://doi.org/10.1145/2517349.2522737|Discretized streams: fault-tolerant streaming computation at scale
+snowflake|2016|Benoit Dageville and 17 others|https://doi.org/10.1145/2882903.2903741|The Snowflake Elastic Data Warehouse
+first-tcp|1974|V. Cerf and R. Kahn|https://doi.org/10.1109/TCOM.1974.1092259|A Protocol for Packet Network Intercommunication
+diffie-hellman|1976|W. Diffie and M. Hellman|https://doi.org/10.1109/TIT.1976.1055638|New directions in cryptography
+rsa|1978|R. L. Rivest and 2 others|https://doi.org/10.1145/359340.359342|A method for obtaining digital signatures and public-key cryptosystems
+database-recovery|1983|Theo Haerder and Andreas Reuter|https://doi.org/10.1145/289.291|Principles of transaction-oriented database recovery
+google-search|1998|Sergey Brin and Lawrence Page|https://doi.org/10.1016/S0169-7552%2898%2900110-X|The anatomy of a large-scale hypertextual Web search engine
+fat-tree|2008|Mohammad Al-Fares and 2 others|https://doi.org/10.1145/1402958.1402967|A scalable, commodity data center network architecture
+openflow|2008|Nick McKeown and 7 others|https://doi.org/10.1145/1355734.1355746|OpenFlow: enabling innovation in campus networks
+duckdb|2019|Mark Raasveldt and Hannes Mühleisen|https://doi.org/10.1145/3299869.3320212|DuckDB: an Embeddable Analytical Database
+indicnlpsuite|2020|Divyanshu Kakwani and 6 others|https://aclanthology.org/2020.findings-emnlp.445/|IndicNLPSuite: Monolingual Corpora, Evaluation Benchmarks and Pre-trained Multilingual Language Models for Indian Languages
+ibm-models|1993|Peter F. Brown and 3 others|https://aclanthology.org/J93-2003/|The Mathematics of Statistical Machine Translation: Parameter Estimation
+latent-semantic-analysis|1990|Scott Deerwester and 4 others|https://doi.org/10.1002/%28SICI%291097-4571%28199009%2941:6%3C391::AID-ASI1%3E3.0.CO;2-9|Indexing by latent semantic analysis
+inverse-document-frequency|1972|Karen Sparck Jones|https://doi.org/10.1108/eb026526|A statistical interpretation of term specificity and its application in retrieval
+rouge|2004|Chin-Yew Lin|https://aclanthology.org/W04-1013/|ROUGE: A Package for Automatic Evaluation of Summaries
+penn-treebank|1993|Mitchell P. Marcus and 2 others|https://aclanthology.org/J93-2004/|Building a Large Annotated Corpus of English: The Penn Treebank
+natural-questions|2019|Tom Kwiatkowski and 17 others|https://aclanthology.org/Q19-1026/|Natural Questions: A Benchmark for Question Answering Research
+stochastic-approximation|1951|Herbert Robbins and Sutton Monro|https://doi.org/10.1214/aoms/1177729586|A Stochastic Approximation Method
+curriculum-learning|2009|Yoshua Bengio and 3 others|https://doi.org/10.1145/1553374.1553380|Curriculum learning
+viola-jones|2001|P. Viola and M. Jones|https://doi.org/10.1109/CVPR.2001.990517|Rapid object detection using a boosted cascade of simple features
+sift|2004|David G. Lowe|https://doi.org/10.1023/B:VISI.0000029664.99615.94|Distinctive Image Features from Scale-Invariant Keypoints
+imagenet|2009|Jia Deng and 5 others|https://doi.org/10.1109/CVPR.2009.5206848|ImageNet: A large-scale hierarchical image database
+hmm-tutorial|1989|L.R. Rabiner|https://doi.org/10.1109/5.18626|A tutorial on hidden Markov models and selected applications in speech recognition
+dnn-acoustic-models|2012|Geoffrey Hinton and 10 others|https://doi.org/10.1109/MSP.2012.2205597|Deep Neural Networks for Acoustic Modeling in Speech Recognition: The Shared Views of Four Research Groups
+librispeech|2015|Vassil Panayotov and 3 others|https://doi.org/10.1109/ICASSP.2015.7178964|Librispeech: An ASR corpus based on public domain audio books
+alphafold-3|2024|Josh Abramson and 47 others|https://doi.org/10.1038/s41586-024-07487-w|Accurate structure prediction of biomolecular interactions with AlphaFold 3
+esmfold|2023|Zeming Lin and 14 others|https://doi.org/10.1126/science.ade2574|Evolutionary-scale prediction of atomic-level protein structure with a language model
+proteinmpnn|2022|J. Dauparas and 21 others|https://doi.org/10.1126/science.add2187|Robust deep learning–based protein sequence design using ProteinMPNN
+alphageometry|2024|Trieu H. Trinh and 4 others|https://doi.org/10.1038/s41586-023-06747-5|Solving olympiad geometry without human demonstrations
+halicin|2020|Jonathan M. Stokes and 19 others|https://doi.org/10.1016/j.cell.2020.01.021|A Deep Learning Approach to Antibiotic Discovery
+tokamak-control|2022|Jonas Degrave and 30 others|https://doi.org/10.1038/s41586-021-04301-9|Magnetic control of tokamak plasmas through deep reinforcement learning
+neural-network-potentials|2007|Jörg Behler and Michele Parrinello|https://doi.org/10.1103/PhysRevLett.98.146401|Generalized Neural-Network Representation of High-Dimensional Potential-Energy Surfaces
+prophet|2018|Sean J. Taylor and Benjamin Letham|https://doi.org/10.1080/00031305.2017.1380080|Forecasting at Scale
+item-based-filtering|2001|Badrul Sarwar and 3 others|https://doi.org/10.1145/371920.372071|Item-based collaborative filtering recommendation algorithms
+youtube-recommendations|2016|Paul Covington and 2 others|https://doi.org/10.1145/2959100.2959190|Deep Neural Networks for YouTube Recommendations
+factorization-machines|2010|Steffen Rendle|https://doi.org/10.1109/ICDM.2010.127|Factorization Machines
+zoom-in-circuits|2020|Chris Olah and 5 others|https://doi.org/10.23915/distill.00024.001|Zoom In: An Introduction to Circuits
+td-gammon|1995|Gerald Tesauro|https://doi.org/10.1145/203330.203343|Temporal difference learning and TD-Gammon
+alphastar|2019|Oriol Vinyals and 41 others|https://doi.org/10.1038/s41586-019-1724-z|Grandmaster level in StarCraft II using multi-agent reinforcement learning
+policy-gradient-theorem|1999|Richard S. Sutton and 3 others|https://proceedings.neurips.cc/paper/1999/hash/464d828b85b0bed98e80ade0a5c43b0f-Abstract.html|Policy Gradient Methods for Reinforcement Learning with Function Approximation
+information-theory|1948|C. E. Shannon|https://doi.org/10.1002/j.1538-7305.1948.tb01338.x|A Mathematical Theory of Communication
+samuels-checkers|1959|A. L. Samuel|https://doi.org/10.1147/rd.33.0210|Some Studies in Machine Learning Using the Game of Checkers
+id3|1986|J. R. Quinlan|https://doi.org/10.1007/BF00116251|Induction of decision trees
+adaboost|1997|Yoav Freund and Robert E Schapire|https://doi.org/10.1006/jcss.1997.1504|A Decision-Theoretic Generalization of On-Line Learning and an Application to Boosting
+em-algorithm|1977|A. P. Dempster and 2 others|https://doi.org/10.1111/j.2517-6161.1977.tb01600.x|Maximum Likelihood from Incomplete Data Via the EM Algorithm
+nearest-neighbour|1967|T. Cover and P. Hart|https://doi.org/10.1109/TIT.1967.1053964|Nearest neighbor pattern classification""".splitlines())}
 meta["alexnet"] = dict(title="ImageNet Classification with Deep Convolutional Neural Networks", by="Alex Krizhevsky and 2 others", year=2012, url="https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html")
 for e in "".join(open(f, encoding="utf8").read() for f in sorted(glob.glob(f"{folder}/meta*.xml"))).split("<entry>")[1:]:
     get = lambda k: re.sub(r"\s+", " ", html.unescape(re.search(f"<{k}>(.*?)</{k}>", e, re.S)[1])).strip()
@@ -878,7 +1117,7 @@ meta["1704.04760"]["by"] = "Norman P. Jouppi and 75 others"
 # Titles that are short, or hidden inside other titles, must follow their last author's name.
 KEY = {"1406.2661": r"bengio.{0,12}generativeadversarialnet", "1607.06450": r"hinton.{0,12}layernormalization", "1703.06870": r"girshick.{0,12}maskrcnn", "1701.07875": r"bottou.{0,12}wassersteing", "1409.1556": r"verydeepconvolutionalnetworksforlarge", "1710.10903": r"bengio.{0,12}graphattentionnetworks", "1704.01212": r"neuralmessagepassingforquantum", "1409.4842": r"goingdeeperwithconvolutions", "1506.02640": r"youonlylookonceunified", "1703.10593": r"unpairedimagetoimagetranslation", "1503.02531": r"distillingtheknowledgeinaneural", "1301.3781": r"efficientestimationofwordrep", "1712.01815": r"masteringchessandshogi", "2201.03545": r"convnetforthe2020s", "2304.02643": r"dollar.{0,30}segmentanything", "2401.04088": r"mixtralofexperts", "1511.06434": r"unsupervisedrepresentationlearningwithdeepconv", "1411.4038": r"fullyconvolutionalnetworksforsemantic", "1602.01783": r"asynchronousmethodsfordeep",
        "q-learning": r"dayan.{0,12}qlearning", "1504.08083": r"girshick.{0,12}fastrcnn", "1803.08494": r"he.{0,12}groupnormalization", "2303.01469": r"sutskever.{0,12}consistencymodels", "1410.5401": r"danihelka.{0,12}neuralturingmachines", "elman": r"elman.{0,12}findingstructureintime", "1411.1784": r"osindero.{0,12}conditionalgenerativeadversarialnets", "2305.10601": r"treeofthoughtsdeliberate", "gpu-computing": r"phillips.{0,12}gpucomputing", "1907.10597": r"etzioni.{0,12}greenai", "mpi": r"mpiamessagepassinginterface(?!standard)"}
-KEY.update({"lstm": r"schmidhuber.{0,12}longshorttermmemory", "1803.10122": r"schmidhuber.{0,12}worldmodels", "random-forests": r"breiman.{0,12}randomforests", "model-compression": r"niculescumizil.{0,12}modelcompression", "2204.03458": r"fleet.{0,12}videodiffusionmodels"})
+KEY.update({"lstm": r"schmidhuber.{0,12}longshorttermmemory", "1803.10122": r"schmidhuber.{0,12}worldmodels", "random-forests": r"breiman.{0,12}randomforests", "model-compression": r"niculescumizil.{0,12}modelcompression", "2204.03458": r"fleet.{0,12}videodiffusionmodels", "curriculum-learning": r"weston.{0,12}curriculumlearning", "factorization-machines": r"rendle.{0,12}factorizationmachines"})
 ids = sorted(SAY, key=lambda i: (meta[i]["year"], i)); links = []
 silent = []
 for a in ids:
@@ -887,7 +1126,9 @@ for a in ids:
     own = bare(t[start.start():]); links += [(ids.index(a), ids.index(b)) for b in ids if a != b and re.search(KEY.get(b, bare(meta[b]["title"])[:46]), own)]
 # A later version of a paper can name work that came out after its first version. Those are left out, so every line runs from newer to older.
 late = [(ids[a], ids[b]) for a, b in links if meta[ids[a]]["year"] < meta[ids[b]]["year"]]; links = [(a, b) for a, b in links if meta[ids[a]]["year"] >= meta[ids[b]]["year"]]
-print("no reference list read for", silent); print("left out, older names newer:", late)
+was = json.load(open("data/map.json", encoding="utf8")); old = [q["id"] for q in was["papers"]]; before = {(ids.index(old[a]), ids.index(old[b])) for a, b in was["links"] if old[a] in ids and old[b] in ids}
+print("no reference list read for", silent); print("left out, older names newer:", late); print(len(before - set(links)), "links kept from the earlier run only,", len(set(links) - before), "new")
+links = sorted({*links, *before})
 # Three fields, each a run of topics. Topics of one field start side by side, so a field is one region of the ball.
 FIELDS = [("AI models", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), ("AI inference", [16, 14, 15]), ("Backend", [12, 11, 13])]
 place = [t for _, some in FIELDS for t in some]; assert sorted(place) == list(range(len(TOPICS)))
