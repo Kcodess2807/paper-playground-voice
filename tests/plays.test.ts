@@ -42,7 +42,7 @@ test("the globe's papers are complete, and the front page counts them right", ()
   expect(new Set(papers.map((p) => p.id)).size).toBe(papers.length); expect(new Set(papers.map((p) => p.short)).size).toBe(papers.length);
   for (const p of papers) { expect(p.title && p.by && p.say && p.year > 1940, p.id).toBeTruthy(); expect(p.say.split(" ").length, p.id).toBeLessThan(21); expect(p.url || /^\d{4}\.\d{4,5}$/.test(p.id), p.id).toBeTruthy(); if (p.kind) expect(kinds, p.id).toContain(p.kind); }
   expect(new Set(papers.map((p) => p.short)).size).toBe(papers.length);
-  expect(readFileSync("components/Story.tsx", "utf8")).toContain(`${papers.length} papers on a globe, ${PLAYS.length} to walk through`);
+  expect(readFileSync("components/Story.tsx", "utf8")).toContain(`${papers.length} papers on a globe, with short paths`); // the count now stands in the list of what the site does
 });
 
 test("every working model has its technical words, and its papers are on the globe", async () => {
