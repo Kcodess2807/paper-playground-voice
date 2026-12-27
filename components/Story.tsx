@@ -34,6 +34,8 @@ const BRIDGES: Record<Id, [next: string, text: string]> = {
 };
 
 /** The opening list: what each paper is about in plain words, and the figure its page turns into. */
+/** The question on the front page. Written in Devanagari with the English words left as they are, which is how the site tells that the answer should be in Hindi. */
+const SAMPLE = "इस paper में attention का मतलब क्या है?";
 const DOORS = [
   { name: "How AI recognises a photo", paper: "Deep Residual Learning, 2015", walk: "/inside/residual-network", figure: "resnet/34/on" },
   { name: "How AI knows what “it” means", paper: "Attention Is All You Need, 2017", walk: "/inside/transformer", figure: "transformer/6/8" },
@@ -355,14 +357,15 @@ export default function Story({ children }: { children: ReactNode }) {
             <h1 data-keep><span>Walk inside</span> <span>a research paper</span></h1>
             <p>Papers are written for experts. Here you open one in 3D, change its parts, ask it out loud in your language, and explain it back.</p>
             <ul className="doors" onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(null)}>
-              <li><a href="/play/attention-is-all-you-need#ask=true"><b>Ask a paper out loud</b><span>Hindi, Tamil, eight more. Answers quote the paper</span><i>Ask it</i></a></li>
+              {/* One question a student might ask, in the mix of Hindi and English they would ask it in. Tapping it asks the paper. */}
+              <li><a href={`/play/attention-is-all-you-need#ask=${encodeURIComponent(JSON.stringify(SAMPLE))}`}><b lang="hi">“{SAMPLE}”</b><span>Tap to hear the paper answer. Ten Indian languages</span><i>Ask it</i></a></li>
               {resume ? <li><a href={resume.href}><b>{resume.name}</b><span>{resume.note}</span><i>Carry on</i></a></li> : <li><a href="/progress?path=chatgpt#mine-plan"><b>Make AI your 2027 resolution</b><span>Six papers to understand ChatGPT, on dates you pick</span><i>Make a plan</i></a></li>}
+              <li><a href="/path/india"><b>AI for India&apos;s languages</b><span>Four papers, from hearing a language to speaking it</span><i>See the path</i></a></li>
               {DOORS.map((d, i) => (
                 <li key={d.walk} data-state={i === reel ? (running ? "run" : "on") : undefined}>
                   <a href={d.walk} onPointerEnter={(e) => e.pointerType === "mouse" && peek(i)} onFocus={() => peek(i)}><b>{d.name}</b><span>{d.paper}, {STOPS[d.walk]}&nbsp;steps</span><i>Walk inside</i></a>
                 </li>
               ))}
-              <li><a href="/try/translator"><b>Break a real translator</b><span>Type a sentence, then switch parts off</span><i>Try it</i></a></li>
               <li><a href="/papers"><b>See how papers connect</b><span>585 papers on a globe, 60 to walk through</span><i>See the globe</i></a></li>
             </ul>
           </div>

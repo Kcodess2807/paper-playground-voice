@@ -4,7 +4,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const SKIP = /^(node_modules|\.next|\.git|\.vercel)$/;
+// launch-video is ignored by git too, and holds gigabytes of video that took minutes to read through.
+const SKIP = /^(node_modules|\.next|\.git|\.vercel|launch-video)$/;
 const LOCAL_ENV = /^\.env(\..+)?$/; // git ignores these; .env.example is the exception
 const KEY_SHAPE = /sk_[a-z0-9]{8}_[A-Za-z0-9]{24}/;
 

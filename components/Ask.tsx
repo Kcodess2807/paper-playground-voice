@@ -1,6 +1,6 @@
 "use client";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { Heard, NO_MIC, useTalk, Keyed } from "./Talk";
+import { Heard, Models, NO_MIC, useTalk, Keyed } from "./Talk";
 import { Sound } from "./Sound";
 import { eachLine } from "../lib/lines";
 
@@ -11,7 +11,7 @@ const MOST = 150_000;
 let last: object | undefined;
 /** Questions to tap, so nobody starts from an empty box. The last shows that any language works. */
 /** Sarvam's models in the order they work on a question, and what each one does. */
-const MODELS = { hear: ["Dictate", "hears your question"], find: ["Sarvam 105B", "finds the paper's sentences"], put: ["Mayura", "puts one into your language"], say: ["Bulbul", "reads the answer aloud"] };
+const MODELS = { hear: ["Dictate", "hears your question"], find: ["Sarvam 105B", "finds the paper's sentences"], put: ["Mayura", "puts one into your language"], say: ["Bulbul", "reads the answer aloud"] } as const;
 const STARTERS = ["What problem does this paper solve?", "What is the main result?", "इस पेपर का main idea क्या है?"];
 
 /** Ask the open paper a question, out loud or typed. The answer is the paper's own sentences, then a short reply spoken in the asker's language. */
@@ -69,13 +69,12 @@ export function Ask({ pages, parts, onPart, asked, starters = STARTERS, children
   const lang = got?.language.slice(0, 2).replace("od", "or") ?? "en";
   // Which of Sarvam's models this question needs and how far each has got. A typed question is not heard, and an English answer is not translated.
   const here = took.length >= 2, at = (done: boolean, started: boolean) => (done ? "done" : started ? "now" : "next");
-  const models: [string[], string, number?][] = state === "thinking" || (got && !busy) ? [
-    ...(voiced ? [[MODELS.hear, at(took.length >= 1, true), took[0]] as [string[], string, number?]] : []),
-    [MODELS.find, at(here, !voiced || took.length >= 1), took[1]],
-    ...(here && got && got.language !== "en-IN" && got.quotes.length ? [[MODELS.put, at(took.length >= 3, true), took[2]] as [string[], string, number?]] : []),
-    [MODELS.say, at(spoke !== undefined, here), spoke],
-  ] : [];
-
+  const models = state === "thinking" || (got && !busy) ? <Models of={[
+    voiced && [...MODELS.hear, at(took.length >= 1, true), took[0]],
+    [...MODELS.find, at(here, !voiced || took.length >= 1), took[1]],
+    here && !!got && got.language !== "en-IN" && !!got.quotes.length && [...MODELS.put, at(took.length >= 3, true), took[2]],
+    [...MODELS.say, at(spoke !== undefined, here), spoke],
+  ]} /> : null;
   return (
     <div className="ask">
       <h3>Ask this paper</h3>
@@ -89,7 +88,7 @@ export function Ask({ pages, parts, onPart, asked, starters = STARTERS, children
       </form>
       <div className="chips" role="group" aria-label="Questions to start with">{starters.map((q) => <button key={q} lang={/[\u0900-\u097F]/.test(q) ? "hi" : undefined} disabled={!free} onClick={() => send({ question: q })}>{q}</button>)}</div>
       <p role="status">{talk.listening ? "Listening. Let go to send." : state === "fetching" ? "Getting the paper from arXiv…" : state === "thinking" ? (voiced && !took.length ? "Dictate is hearing your question…" : "Sarvam 105B is finding the answer in the paper…") : problem}</p>
-      {!!models.length && <ol className="models" aria-label="Sarvam's models on this question">{models.map(([[name, does], where, t]) => <li key={name} data-at={where}><b data-keep>{name}</b> {does}{t !== undefined && t >= 0.05 && <span data-keep>{t.toFixed(1)} s</span>}</li>)}</ol>}
+      {models}
       {state === "thinking" && heard && <><p className="label">You asked</p><p>{heard}</p></>}
       {got && !busy && (
         <>

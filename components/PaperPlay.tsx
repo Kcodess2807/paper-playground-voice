@@ -124,6 +124,8 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
     if (Object.keys(set).length) { setPick({ ...play.start, ...set }); setMode("change"); setSent(true); }
     if (play.parts.some((p) => p.id === all.at)) { setAt(all.at as string); setMode("walk"); }
     if (all.ask === true && play.arxiv) setMode("ask");
+    // A link can also carry a question, which is asked on arrival: the front page has one to try.
+    if (typeof all.ask === "string" && all.ask.trim() && play.arxiv) { setMode("ask"); setAsked({ q: all.ask.slice(0, 300) }); }
     // Straight to the last step, where a paper is explained back.
     if (all.again === true) { const t = stops(play, play.start); setAt(t[t.length - 1]); setMode("walk"); }
   }, [play]);

@@ -1460,14 +1460,14 @@ h1[data-put], h1:has([data-put]) { letter-spacing: 0; line-height: 1.2; font-siz
 .ask .theirs { display: block; margin-top: 0.5rem; font-family: var(--sans); color: var(--soft); }
 .ask [role="status"]:empty { display: none; }
 /* Sarvam's models on a question: the one at work is dark, the ones that are done show their time, the ones to come are outlined. */
-.ask .models { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0; padding: 0; list-style: none; font: 500 0.85rem/1.3 var(--sans); }
-.ask .models li { padding: 0.4rem 0.65rem; border-radius: 0.55rem; background: var(--sand); color: var(--soft); }
-.ask .models b { font-weight: 650; color: var(--fg); }
-.ask .models span { margin-inline-start: 0.5rem; font-variant-numeric: tabular-nums; }
-.ask .models [data-at="now"] { background: var(--ink); color: var(--bone); }
-.ask .models [data-at="now"] b { color: inherit; }
-.ask .models [data-at="next"] { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--faint); }
-.ask .models [data-at="next"] b { color: inherit; }
+.models { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0; padding: 0; list-style: none; font: 500 0.85rem/1.3 var(--sans); }
+.models li { padding: 0.4rem 0.65rem; border-radius: 0.55rem; background: var(--sand); color: var(--soft); }
+.models b { font-weight: 650; color: var(--fg); }
+.models span { margin-inline-start: 0.5rem; font-variant-numeric: tabular-nums; }
+.models [data-at="now"] { background: var(--ink); color: var(--bone); }
+.models [data-at="now"] b { color: inherit; }
+.models [data-at="next"] { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--faint); }
+.models [data-at="next"] b { color: inherit; }
 /* Starter questions are sentences, so they wrap and read from the left, on phones too. */
 .ask .chips, .walk-card .ask .chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
 .ask .chips button, .walk-card .ask .chips button { flex: 0 1 auto; line-height: 1.3; text-align: start; white-space: normal; padding: 0.55rem 0.8rem; }

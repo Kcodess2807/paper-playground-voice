@@ -316,14 +316,14 @@ This is one run with a synthetic voice in a silent room. It shows the three call
 
 ## What a request should cost
 
-Worked out from Sarvam's published pay-as-you-go prices, read on 25 December 2026. These are estimates, not measurements. They were made before Dictate, Sarvam Prism and Sarvam Translate were added, and have not been worked out again.
+Worked out from Sarvam's published pay-as-you-go prices, read on 25 December 2026 and again on 27 December 2026, after a question began to be heard by Dictate. These are estimates, not measurements. They cover one question. Explaining a paper back, which also uses Sarvam Prism and Sarvam Translate, has not been costed.
 
 | Call | Published price | In one spoken request | Estimated cost |
 |---|---|---|---|
-| Saaras | ₹0.49 a minute, billed by the second | A 10-second question | ₹0.08 |
+| Dictate | ₹0.50 a minute | A 10-second question | ₹0.08 |
 | Sarvam 105B | ₹10 per million tokens in, ₹25 per million out | The sentences of a 15-page paper, about 7,000 tokens in, and 100 out. The longest paper we send is about twice that | ₹0.07 |
 | Bulbul v4 Flash | ₹2.00 per 1,000 characters | A 300-character answer | ₹0.60 |
-| Mayura | ₹2.00 per 1,000 characters | One sentence of about 200 characters, and only when the question is not in English | ₹0.40 |
+| Mayura (Sarvam Translate) | ₹2.00 per 1,000 characters | One sentence of about 200 characters, and only when the question is not in English | ₹0.40 |
 | **Total** | | | **about ₹0.75 in English, about ₹1.15 in another language** |
 
 Speaking the answer is most of the cost, so answers stay short. Translation costs the same per character as speech, so only the best sentence is translated and not all three.

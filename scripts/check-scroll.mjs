@@ -26,6 +26,7 @@ for (const [w, h] of [...FIT, ...FLOW]) {
     if (after.on !== n.id || Math.abs(after.top - (n.over > 0 ? -4 : 0)) > 1) wrong.push(`${w}x${h}: at ${n.id}, ${JSON.stringify(after)}`);
   }
 }
-await browser.close();
+// Edge sometimes never answers the request to close, and the result is already known by now.
+await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 5000))]);
 console.log(wrong.length ? wrong.join("\n") : `The front page scrolls as it should at ${FIT.length + FLOW.length} window sizes${code ? ` in ${code}` : ""}.`);
 process.exit(wrong.length ? 1 : 0);

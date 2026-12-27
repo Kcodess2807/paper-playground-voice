@@ -91,4 +91,8 @@ export function useTalk(/** Given the recording. A long one comes in pieces, and
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 export const Heard = ({ mic, of = LONGEST }: { mic: { level: number; seconds: number }; of?: number }) => <p className="mic"><meter min={0} max={0.25} value={Math.min(mic.level, 0.25)} aria-label="How loud the microphone hears you" /><span>{clock(mic.seconds)} of {clock(of)}</span></p>;
 /** Shown where a keyboard is likely: the Space key does what the button does. */
+/** Sarvam's models on one request, in the order they work. The one at work is dark, and one that is done shows how long it took. */
+export const Models = ({ of }: { of: (false | undefined | [name: string, does: string, at: "done" | "now" | "next", seconds?: number])[] }) => (
+  <ol className="models" aria-label="Sarvam's models at work">{of.map((m) => m && <li key={m[0]} data-at={m[2]}><b data-keep>{m[0]}</b> {m[1]}{m[3] !== undefined && m[3] >= 0.05 && <span data-keep>{m[3].toFixed(1)} s</span>}</li>)}</ol>
+);
 export const Keyed = () => <p className="tag keyed">On a keyboard, hold the Space key instead.</p>;
