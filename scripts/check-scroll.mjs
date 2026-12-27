@@ -9,6 +9,8 @@ if (!site) { console.error("Give the address of a running site."); process.exit(
 const FIT = [[1920, 1078], [1920, 940], [1536, 862], [1536, 730], [1440, 900], [1366, 650], [1280, 720], [1280, 600], [1024, 768]], FLOW = [[390, 844], [360, 640]];
 const browser = await chromium.launch({ channel: "msedge" }), context = await browser.newContext();
 if (code) await context.addInitScript((c) => { try { localStorage.setItem("hear", c); } catch { /* nothing kept */ } }, code);
+// The page fetches a sample paper from arXiv ahead of time. On a slow day that outlasts the wait for a quiet network, and this check is about layout.
+await context.route("https://arxiv.org/**", (r) => r.abort());
 const page = await context.newPage(); page.setDefaultTimeout(8000);
 const wrong = [];
 for (const [w, h] of [...FIT, ...FLOW]) {

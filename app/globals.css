@@ -63,6 +63,8 @@ main { position: relative; z-index: 1; }
 .hero-copy p { font-size: 1.15rem; line-height: 1.4; max-width: 38rem; color: var(--soft); text-wrap: pretty; }
 h1 span { display: block; overflow: clip; overflow-clip-margin: 0.12em; white-space: nowrap; animation: rise 1100ms var(--out) both; }
 h1 span:nth-child(2) { animation-delay: 90ms; }
+/* The headline in another language is one piece, and breaks where its words allow. These scripts stand taller and run longer than Latin letters: at the English size Kannada took three lines and pushed the last row off the first screen. */
+h1.whole span { font-size: 0.72em; line-height: 1.16; letter-spacing: -0.02em; white-space: normal; text-wrap: balance; overflow-wrap: anywhere; }
 h1 span:nth-child(3) { animation-delay: 180ms; }
 @keyframes rise { from { opacity: 0; transform: translateY(0.5em); filter: blur(10px); } }
 /* It stands to the left of the button for talking to the site, which keeps the corner. */
@@ -881,7 +883,8 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 }
 
 /* A paper's own playground. */
-.toy .play-card { justify-content: center; }
+/* Centred only while everything fits. Plain "center" cut the top off a long answer, question box and all, where no scrolling reaches. A browser without "safe" starts at the top. */
+.toy .play-card { justify-content: start; justify-content: safe center; }
 .toy .play-card p { line-height: 1.45; }
 .toy .stop { display: grid; gap: 0.8rem; align-content: start; min-height: 13rem; }
 .toy .stop p { font-size: 1.2rem; color: var(--fg); }
@@ -1364,6 +1367,9 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 /* Talking to the site: one button in the same corner of every page, with what was heard and the reply above it. */
 .voice { position: fixed; z-index: 6; inset: auto 1rem 1rem auto; inset-inline: auto max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); display: grid; justify-items: end; gap: 0.6rem; width: min(22rem, calc(100vw - 2rem)); pointer-events: none; }
 .voice > * { pointer-events: auto; }
+/* A walk keeps its own buttons along the bottom, and the Talk button sat on top of "Walk on" at every size. There it goes under the top bar. */
+body:has(.walk-steps) .voice { top: 4.4rem; bottom: auto; align-content: start; }
+body:has(.walk-steps) .voice > .button { order: -1; }
 .voice > .button { justify-self: end; padding: 0.8rem 1.3rem; box-shadow: 0 0 0 2px var(--bg); }
 .voice > .button[aria-pressed="true"] { background: var(--bg); color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--fg); }
 .voice-said { width: 100%; display: grid; gap: 0.45rem; padding: 0.9rem 1.1rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); color: var(--fg); font-size: 0.95rem; line-height: 1.4; max-height: 60svh; overflow-y: auto; overscroll-behavior: contain; }

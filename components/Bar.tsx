@@ -16,7 +16,7 @@ export const Foot = ({ path }: { path: string }) => (
   <footer className="foot">
     <nav aria-label="About this site"><a href="/about">How this site works</a><a href="/path">Paths</a><a href="/glossary">Words to know</a><a href="/progress">Your progress</a><a href="/about#device">Privacy</a><a href="/about#corrections">Corrections</a><a href={report(path)}>Report a problem with this page</a><a href={REQUEST}>Ask for a paper</a></nav>
     {/* Each sentence is its own piece, so each can be put into another language whole. */}
-    <p><span>Built by</span> <a href="/about#who">Arush Karnatak</a>. <span>Explained in our own words, and not yet checked by a reviewer. Not affiliated with the papers&apos; authors.</span></p>
+    <p>{/* One piece, name and all: on its own, "Built by" came out in Marathi with the name on the wrong side of the verb. */}<a href="/about#who">Built by Arush Karnatak</a>. <span>Explained in our own words, and not yet checked by a reviewer. Not affiliated with the papers&apos; authors.</span></p>
     <p>It hears, answers and speaks with Sarvam&apos;s models. Made for the Sarvam Year-End Hackathon, December 2026.</p>
     <Pick />
   </footer>

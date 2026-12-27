@@ -42,27 +42,32 @@ function fit() { const bar = document.querySelector(".bar"), nav = bar?.querySel
 /** Shows the site in the visitor's language once they choose it, and offers the one their browser or their state suggests. It is never switched for them. */
 export function Site() {
   // The chosen language is read at once in the browser, so the page is never shown in English first and swapped a moment later. Nothing drawn depends on it before an offer is made, so the server's page still matches.
-  const [code, setCode] = useState<Tongue>(() => (typeof window === "undefined" ? "en-IN" : chosen() ?? "en-IN")), [offer, setOffer] = useState<Tongue>();
+  const [code, setCode] = useState<Tongue>(() => (typeof window === "undefined" ? "en-IN" : chosen() ?? "en-IN")), [offer, setOffer] = useState<Tongue>(), [busy, setBusy] = useState(false);
   useEffect(() => {
     const on = (e: Event) => { setCode((e as CustomEvent<Tongue>).detail); setOffer(undefined); }; addEventListener("tongue", on);
     const kept = chosen(); let live = true;
-    if (kept) setCode(kept); else { const theirs = spoken(navigator.languages); if (theirs) setOffer(theirs); else fetch("/api/near").then((r) => r.json()).then((a) => { if (live && a.language in TONGUES) setOffer(a.language); }).catch(() => {}); }
+    // The words of a language that is offered are fetched with the offer, so taking it up shows at once.
+    const suggest = (code: Tongue) => { setOffer(code); load(code); };
+    if (kept) setCode(kept); else { const theirs = spoken(navigator.languages); if (theirs) suggest(theirs); else fetch("/api/near").then((r) => r.json()).then((a) => { if (live && a.language in TONGUES) suggest(a.language); }).catch(() => {}); }
     addEventListener("resize", fit);
     return () => { live = false; removeEventListener("tongue", on); removeEventListener("resize", fit); };
   }, []);
   useEffect(() => {
     const shown = () => document.documentElement.removeAttribute("data-wait");
-    if (code === "en-IN") { swap(document.body, null, code); shown(); return fit(); }
+    if (code === "en-IN") { swap(document.body, null, code); shown(); setBusy(false); return fit(); }
     let live = true, watch: MutationObserver | undefined;
+    // On a slow connection the words take seconds to arrive. A tester thought the switch was broken, so it says what it is doing.
+    setBusy(true);
     load(code).then((words) => {
       if (!live) return;
-      swap(document.body, words, code); fit(); shown();
+      swap(document.body, words, code); fit(); shown(); setBusy(false);
       // Only what changed is looked at again, so a page that redraws many times a second is not read from the top each time.
       watch = new MutationObserver((changes) => { const roots = new Set<Element>(); for (const c of changes) { const el = c.type === "characterData" ? c.target.parentElement : (c.target as Element); if (el?.isConnected) roots.add(el); } watch!.disconnect(); for (const el of roots) swap(el, words, code); watch!.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRIBUTES }); });
       watch.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRIBUTES });
     });
     return () => { live = false; watch?.disconnect(); };
   }, [code]);
+  if (busy) return <aside className="tongue-offer" role="status" data-keep><span lang={html(code)}>{TONGUES[code]} …</span></aside>;
   if (!offer || code !== "en-IN") return null;
   return (
     <aside className="tongue-offer" aria-label="Language" data-keep>

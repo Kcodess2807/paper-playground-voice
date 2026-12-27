@@ -10,6 +10,7 @@ import { STOPS } from "../lib/scene";
 import { Equation, symbols } from "./Equation";
 import { PATHS, walked } from "../lib/path";
 import { warm } from "../lib/pdf";
+import { type Tongue, chosen as theirs, html } from "../lib/tongue";
 import { Bar } from "./Bar";
 import Flood from "./Flood";
 import Lab from "./Lab";
@@ -38,6 +39,8 @@ const BRIDGES: Record<Id, [next: string, text: string]> = {
 /** The opening list: what each paper is about in plain words, and the figure its page turns into. */
 /** The question on the front page. Written in Devanagari with the English words left as they are, which is how the site tells that the answer should be in Hindi. */
 const SAMPLE = "इस paper में attention का मतलब क्या है?", SAMPLE_PAPER = "1706.03762";
+/** The same question as a student would ask it in each language the site can be shown in, so the first row is in the visitor's own. Written by hand, in the mix with English that students use. */
+const SAMPLES: Partial<Record<Tongue, string>> = { "bn-IN": "এই paper-এ attention মানে কী?", "gu-IN": "આ paper માં attention નો અર્થ શું છે?", "kn-IN": "ಈ paper ನಲ್ಲಿ attention ಅಂದರೆ ಏನು?", "ml-IN": "ഈ paper-ൽ attention എന്നാൽ എന്താണ്?", "mr-IN": "या paper मध्ये attention चा अर्थ काय आहे?", "od-IN": "ଏହି paper ରେ attention ର ଅର୍ଥ କ'ଣ?", "pa-IN": "ਇਸ paper ਵਿੱਚ attention ਦਾ ਕੀ ਮਤਲਬ ਹੈ?", "ta-IN": "இந்த paper-ல் attention என்றால் என்ன?", "te-IN": "ఈ paper లో attention అంటే ఏమిటి?" };
 const DOORS = [
   { name: "How AI recognises a photo", paper: "Deep Residual Learning, 2015", walk: "/inside/residual-network", figure: "resnet/34/on" },
   { name: "How AI knows what “it” means", paper: "Attention Is All You Need, 2017", walk: "/inside/transformer", figure: "transformer/6/8" },
@@ -93,6 +96,9 @@ const Scale = ({ at }: { at?: number }) => (
 
 export default function Story({ children }: { children: ReactNode }) {
   const [section, setSection] = useState<Section>("top"), [resume, setResume] = useState<{ href: string; name: string; note: string }>();
+  // The language the visitor reads the site in, known only in their browser. The headline and the first row's question follow it.
+  const [tongue, setTongue] = useState<Tongue>("en-IN"), sample = SAMPLES[tongue] ?? SAMPLE;
+  useEffect(() => { setTongue(theirs() ?? "en-IN"); const on = (e: Event) => setTongue((e as CustomEvent<Tongue>).detail); addEventListener("tongue", on); return () => removeEventListener("tongue", on); }, []);
   // The first row asks a paper a question. Its text is fetched ahead, and the row is a Link so a fetch still under way carries on into the paper's page.
   // On a slow laptop on 27 December 2026 the tap took 11.2 s to answer half a second after the page loaded, and 0.8 s once the text was in.
   // A phone waits for the first touch. Fetching and reading the 2 MB file kept a throttled phone's processor busy for 3 to 12 s of its first ten, against about 2.5 s without, and a visitor who leaves at once should not pay for it.
@@ -364,17 +370,17 @@ export default function Story({ children }: { children: ReactNode }) {
           <div className="pin hero">
           <div className="grab" {...drag} />
           <div className="hero-copy">
-            {/* The headline is one sentence in two lines, which cannot be put into another language half at a time, so it stays as it is. */}
-            <h1 data-keep><span>Walk inside</span> <span>a research paper</span></h1>
+            {/* The headline is one sentence in two lines, which cannot be put into another language half at a time. In another language it is one piece, and breaks where it fits. */}
+            {tongue === "en-IN" ? <h1 data-keep><span>Walk inside</span> <span>a research paper</span></h1> : <h1 key="whole" className="whole"><span>Walk inside a research paper</span></h1>}
             <p>Papers are written for experts. Here you open one in 3D, change its parts, ask it out loud in your language, and explain it back.</p>
             <ul className="doors" onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(null)}>
               {/* One question a student might ask, in the mix of Hindi and English they would ask it in. Tapping it asks the paper. */}
-              <li><Link href={`/play/attention-is-all-you-need#ask=${encodeURIComponent(JSON.stringify(SAMPLE))}`}><b lang="hi">“{SAMPLE}”</b><span>Tap to hear the paper answer. Ten Indian languages</span><i>Ask it</i></Link></li>
+              <li><Link href={`/play/attention-is-all-you-need#ask=${encodeURIComponent(JSON.stringify(sample))}`}><b lang={html(tongue === "en-IN" ? "hi-IN" : tongue)}>“{sample}”</b><span>Tap to hear the paper answer. Ten Indian languages</span><i>Ask it</i></Link></li>
               {resume ? <li><a href={resume.href}><b>{resume.name}</b><span>{resume.note}</span><i>Carry on</i></a></li> : <li><a href="/progress?path=chatgpt#mine-plan"><b>Make AI your 2027 resolution</b><span>Six papers to understand ChatGPT, on dates you pick</span><i>Make a plan</i></a></li>}
               <li><a href="/path/india"><b>AI for India&apos;s languages</b><span>Four papers, from hearing a language to speaking it</span><i>See the path</i></a></li>
               {DOORS.map((d, i) => (
                 <li key={d.walk} data-state={i === reel ? (running ? "run" : "on") : undefined}>
-                  <a href={d.walk} onPointerEnter={(e) => e.pointerType === "mouse" && peek(i)} onFocus={() => peek(i)}><b>{d.name}</b><span>{d.paper}, {STOPS[d.walk]}&nbsp;steps</span><i>Walk inside</i></a>
+                  <a href={d.walk} onPointerEnter={(e) => e.pointerType === "mouse" && peek(i)} onFocus={() => peek(i)}><b>{d.name}</b><span>{d.paper}, <span>{`${STOPS[d.walk]} steps`}</span></span><i>Walk inside</i></a>
                 </li>
               ))}
               <li><a href="/papers"><b>See how papers connect</b><span>756 papers on a globe, 60 to walk through</span><i>See the globe</i></a></li>

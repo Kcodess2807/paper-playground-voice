@@ -1,9 +1,9 @@
-import { sayLink, written } from "./ask.ts";
+import { sayLink, typedIn, written } from "./ask.ts";
 import { put } from "./hear.ts";
 import { PATHS } from "./path.ts";
 import { explains, measured, stops, type Pick } from "./play.ts";
 import { PLAYS } from "./plays.ts";
-import { LANGUAGES, listen, think, type Language, type Message } from "./sarvam.ts";
+import { identify, LANGUAGES, listen, think, type Language, type Message } from "./sarvam.ts";
 
 /** What the page does after someone spoke to the site: open a place, change the language, show a step, set the model, or ask the open paper. */
 export type Act = { go?: string; tongue?: Language; at?: string; pick?: Pick; mode?: "change"; /** The steps to read aloud after this one, each when the one before has been heard. */ tour?: string[]; /** A question for the open paper, as it was heard. */ ask?: string };
@@ -43,12 +43,12 @@ export function can(here: Here): Can[] {
   const settings = play.knobs.length ? `You can change ${play.knobs.map((k) => k.name).join(", ")}. Say, for example: ${example}.` : "This paper has no settings to change.";
   const step = (id: string, say: string): Can => ({ say, act: { at: id }, hear: [play.slug, id] });
 
-  if (i < 0) all.push(step(trip[0], "Show only the first step of the walk and read it aloud, then wait"));
+  if (i < 0) all.push(step(trip[0], "Show only the first step of the walk and read it aloud, then wait. Also when they say: explain this step"));
   else {
     const NEXT = "Next step: go forward, continue, carry on";
     all.push(i < trip.length - 1 ? step(trip[i + 1], NEXT) : { say: NEXT, act: { mode: "change" }, reply: `That was the last step. ${settings}` });
     if (i > 0) all.push(step(trip[i - 1], "Previous step: go back one step"));
-    all.push(step(trip[i], "Repeat: read this step aloud again"), step(trip[0], "Start over: go to the first step of the walk"));
+    all.push(step(trip[i], "Explain this step, or repeat it: read the step they are on aloud"), step(trip[0], "Start over: go to the first step of the walk"));
   }
   const from = Math.max(i, 0);
   all.push({ say: "Walk me through this paper: start the walk and read the whole of it aloud, every step one after another, as a guided tour", act: { at: trip[from], tour: trip.slice(from + 1) }, hear: [play.slug, trip[from]] });
@@ -69,7 +69,7 @@ export function order(heard: string, list: Can[], open?: string): Message[] {
   return [
     { role: "system", content: `A visitor is speaking to Paper Playground, a website where a beginner opens a famous AI research paper as a 3D model, walks through it step by step, changes its settings and asks it questions. They may speak English, an Indian language, or a mix of the two.${open ? ` The paper "${open}" is open in front of them.` : ""}
 You get what they said, then a numbered list of everything their words can do right now.
-Reply with one line and nothing else: the number of the one line they asked for, then a full stop, then that line copied exactly. People call a paper by its model's common name, such as Transformer, ResNet, BERT, GPT-3, LoRA or diffusion: choose the paper that introduced that model. A path is a reading order of several papers: when they ask for a path, or to understand a whole subject such as ChatGPT, choose a line that opens a path, not a paper. When a paper is open and they ask to be walked through it, to hear the whole paper, or to have it read or explained step by step, choose the line that walks them through it. Any other question about the paper, or a request to explain one thing in it, is the line that answers a question. Reply 0 when no line is what they asked for: never choose a line only because it is the nearest.` },
+Reply with one line and nothing else: the number of the one line they asked for, then a full stop, then that line copied exactly. People call a paper by its model's common name, such as Transformer, ResNet, BERT, GPT-3, LoRA or diffusion: choose the paper that introduced that model. A path is a reading order of several papers: when they ask for a path, or to understand a whole subject such as ChatGPT, choose a line that opens a path, not a paper. When a paper is open and they ask to be walked through it, to hear the whole paper, or to have it read or explained step by step, choose the line that walks them through it. When they ask to explain or repeat "this step", choose the line that reads a step aloud. Any other question about the paper, or a request to explain one named thing in it, is the line that answers a question. Reply 0 when no line is what they asked for: never choose a line only because it is the nearest.` },
     { role: "user", content: `They said: ${heard}\n\n${list.map((c, i) => `${i + 1}. ${c.say}`).join("\n")}` },
   ];
 }
@@ -98,8 +98,9 @@ export const numbers = (s: string) => (s.match(/\d+(?:\.\d+)?/g) ?? []).sort().j
 
 /** Hears what someone said to the site, chooses the one thing it can do for them, and says it back in their language. */
 /** What was said, or the same thing typed: a misheard command can be corrected by hand, and nobody has to speak to use the site this way. Typed words skip the listening model, and their language is told from their letters. */
-export async function command(said: Blob | string, here: Here, ai = { listen, think, put }, /** Told what to do before the reply has been put into the speaker's language, which is the slowest step. */ early?: (first: { heard: string; act: Act; language: Language }) => void) {
-  const heard = typeof said === "string" ? { text: said, language: written(said) as string | null } : await ai.listen(said, NAMES);
+export async function command(said: Blob | string, here: Here, ai: { listen: typeof listen; think: typeof think; put: typeof put; identify?: typeof identify } = { listen, think, put, identify }, /** Told what to do before the reply has been put into the speaker's language, which is the slowest step. */ early?: (first: { heard: string; act: Act; language: Language }) => void) {
+  // Letters alone cannot tell Marathi from Hindi: a tester typed Marathi and was answered in Hindi. The model that names a language is asked, as it is for a typed question to a paper.
+  const heard = typeof said === "string" ? { text: said, language: (ai.identify ? await typedIn(said, ai.identify) : written(said)) as string | null } : await ai.listen(said, NAMES);
   if (!heard.text?.trim()) throw new Error("No question was heard.");
   const list = can(here), open = PLAYS.find((p) => here.page.replace(/\/$/, "") === `/play/${p.slug}`);
   const did = list[picked(await ai.think(order(heard.text, list, open?.title)), list)] as Can | undefined;

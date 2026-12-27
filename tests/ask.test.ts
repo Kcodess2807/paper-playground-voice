@@ -182,6 +182,19 @@ test("the site's own words are there in every language but English, with every n
   expect(said("  Start \n the   path ")).toBe("Start the path");
 });
 
+// A tester who reads Kannada, Marathi and Bengali found a Kannada word ending in Bengali letters, a cat called "Chessa", and the Ask panel, the walk's buttons and the headline left in English.
+test("no language borrows another's letters, people keep their names, and the pieces a tester missed are there", () => {
+  const SCRIPT: Record<string, number> = { hi: 0x900, mr: 0x900, bn: 0x980, pa: 0xa00, gu: 0xa80, od: 0xb00, ta: 0xb80, te: 0xc00, kn: 0xc80, ml: 0xd00 };
+  for (const code of Object.keys(TONGUES).filter((c) => c !== "en-IN")) {
+    const words = JSON.parse(readFileSync(`public/ui/${code}.json`, "utf8")) as Record<string, string>;
+    for (const [en, to] of Object.entries(words)) {
+      for (const c of to) { const n = c.codePointAt(0)!; if (n >= 0x900 && n <= 0xd7f && n !== 0x964 && n !== 0x965) expect((n & ~0x7f).toString(16), `${code}: ${en}`).toBe(SCRIPT[code.slice(0, 2)].toString(16)); }
+      for (const name of ["Arush Karnatak", "Chelsea"]) if (en.includes(name)) expect(to, en).toContain(name);
+    }
+    for (const s of ["Walk inside a research paper", "Ask this paper", "Walk on", "Leave", "11 steps", "Explain it back", "Built by Arush Karnatak"]) { expect(Object.keys(words), code).toContain(s); expect(words[s], `${code}: ${s}`).not.toBe(s); }
+  }
+});
+
 // Talking to the site. The model is only ever given a numbered list and answers with a number.
 const told = (number: string | ((list: string) => string), heard = { text: "Transformer wala paper kholo", language: "hi-IN" as string | null }) => ({ listen: async () => heard, think: async (m: { content: string }[]) => (typeof number === "string" ? number : number(m[1].content)), put: async (english: string, language: string) => (language === "en-IN" ? english : `[${language}] ${english}`) });
 const line = (say: RegExp) => (list: string) => /^(\d+)\. /.exec(list.split("\n").find((l) => say.test(l)) ?? "")?.[1] ?? "0";
