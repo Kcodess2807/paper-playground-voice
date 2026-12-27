@@ -22,7 +22,8 @@ export function Back({ paper, steps, onVisit, own }: { paper: string; steps: { i
   const [voiced, setVoiced] = useState(false), [took, setTook] = useState<{ heard?: number; marked?: number; spoke?: number }>({}), since = useRef(0), lap = () => { const now = performance.now(), s = (now - since.current) / 1000; since.current = now; return s; };
   const shown = useRef<HTMLParagraphElement>(null);
   useEffect(() => setBest(own ? undefined : kept()[paper]), [paper, own]);
-  useEffect(() => { if (got) shown.current?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [got]);
+  // The result is on the page only once the marking is over, so both are waited for.
+  useEffect(() => { if (got && !busy && !problem) shown.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [got, busy]);
   const send = async (said: Blob | string, more: Blob[] = []) => {
     setProblem(""); setSilent(false); setBusy(true); setEarly(undefined); setTook({}); setVoiced(typeof said !== "string"); since.current = performance.now();
     const form = new FormData();

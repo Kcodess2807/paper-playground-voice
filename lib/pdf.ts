@@ -1,11 +1,15 @@
-const PAGES = 80, MEGABYTES = 50;
+const PAGES = 80, MEGABYTES = 50, QUIET = 25_000;
 
 /** Brings a paper straight from arXiv to this device. */
 export async function fetchPaper(id: string, tell: (s: string) => void) {
-  const r = await fetch(`https://arxiv.org/pdf/${id}`); if (!r.ok || !r.body) throw new Error(`arXiv answered ${r.status}`);
+  // A slow download goes on as long as something arrives. Silence for 25 seconds ends it, so nobody waits for ever.
+  const stop = new AbortController(); let quiet = setTimeout(() => stop.abort(), QUIET); const heard = () => { clearTimeout(quiet); quiet = setTimeout(() => stop.abort(), QUIET); };
+  try {
+  const r = await fetch(`https://arxiv.org/pdf/${id}`, { signal: stop.signal }); if (!r.ok || !r.body) throw new Error(`arXiv answered ${r.status}`);
   const all = +(r.headers.get("content-length") ?? 0), parts: Uint8Array<ArrayBuffer>[] = [], from = r.body.getReader(); let got = 0;
-  for (;;) { const { done, value } = await from.read(); if (done) break; parts.push(value); got += value.length; if (got > MEGABYTES * 1e6) { from.cancel(); break; } tell(`Getting the paper from arXiv${all ? `, ${Math.min(100, Math.round((got / all) * 100))}%` : ""}`); }
+  for (;;) { const { done, value } = await from.read(); if (done) break; heard(); parts.push(value); got += value.length; if (got > MEGABYTES * 1e6) { from.cancel(); break; } tell(`Getting the paper from arXiv${all ? `, ${Math.min(100, Math.round((got / all) * 100))}%` : ""}`); }
   return new File(parts, `${id.replace("/", "-")}.pdf`, { type: "application/pdf" });
+  } finally { clearTimeout(quiet); }
 }
 
 /** Reads the words out of a PDF, in the browser. The file is never sent anywhere. */
