@@ -17,3 +17,6 @@ export const LABELS = [
   ["Estimate", "A trend drawn between measured points. Never presented as a result."],
   ["No data", "We have no measurement for these settings, so we show no number."],
 ];
+
+/** Who built this, and where to write to them. */
+export const MAKER = "https://arushk.tech", MAIL = "arushkarnatak1881@gmail.com";

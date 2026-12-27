@@ -11,7 +11,7 @@ export default function Page() {
   return (
     <div className="way way-index mine">
       <a className="skip" href="#main">Skip to content</a>
-      <Bar />
+      <Bar here="/progress" />
       <main id="main">
         <div className="way-top">
           <h1>Your progress</h1>

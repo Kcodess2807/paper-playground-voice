@@ -233,3 +233,7 @@ A few surprises are hidden on the site, for people and for programs. Say namaste
 <p align="center">
   <a href="https://pgpaper.arushk.tech">Live site</a> · <a href="SARVAM.md">Sarvam notes</a> · <a href="ARCHITECTURE.md">Architecture</a> · <a href="https://youtu.be/k4UkX8iFTA0">Launch film</a> · <a href="https://youtu.be/11eHUolevkc">Walkthrough</a>
 </p>
+
+<p align="center">
+  Built by <a href="https://arushk.tech">Arush Karnatak</a> · <a href="mailto:arushkarnatak1881@gmail.com">Get in touch</a>
+</p>

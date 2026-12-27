@@ -1,8 +1,8 @@
 import type { Level } from "../lib/levels";
-import { report, REQUEST } from "../lib/site";
+import { MAIL, MAKER, report, REQUEST } from "../lib/site";
 import { Menu, Pick } from "./Tongue";
 
-const LINKS = [["/papers", "Papers"], ["/path", "Paths"], ["/about", "About"]];
+const LINKS = [["/papers", "Papers"], ["/path", "Paths"], ["/progress", "Progress"], ["/about", "About"]];
 /** The same way around the site, on every page that is read and not walked. */
 export const Bar = ({ here }: { here?: string }) => (
   <header className="bar site">
@@ -16,7 +16,7 @@ export const Foot = ({ path }: { path: string }) => (
   <footer className="foot">
     <nav aria-label="About this site"><a href="/about">How this site works</a><a href="/path">Paths</a><a href="/glossary">Words to know</a><a href="/progress">Your progress</a><a href="/about#device">Privacy</a><a href="/about#corrections">Corrections</a><a href={report(path)}>Report a problem with this page</a><a href={REQUEST}>Ask for a paper</a></nav>
     {/* Each sentence is its own piece, so each can be put into another language whole. */}
-    <p>{/* One piece, name and all: on its own, "Built by" came out in Marathi with the name on the wrong side of the verb. */}<a href="/about#who">Built by Arush Karnatak</a>. <span>Explained in our own words, and not yet checked by a reviewer. Not affiliated with the papers&apos; authors.</span></p>
+    <p>{/* One piece, name and all: on its own, "Built by" came out in Marathi with the name on the wrong side of the verb. */}<a href={MAKER}>Built by Arush Karnatak</a>. <a href={`mailto:${MAIL}`}>Get in touch</a>. <span>Explained in our own words, and not yet checked by a reviewer. Not affiliated with the papers&apos; authors.</span></p>
     <p>It hears, answers and speaks with Sarvam&apos;s models. Made for the Sarvam Year-End Hackathon, December 2026.</p>
     <Pick />
   </footer>

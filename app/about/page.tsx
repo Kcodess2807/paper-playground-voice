@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Bar, Foot } from "../../components/Bar";
-import { day, LABELS, REPO, report } from "../../lib/site";
+import { MAIL, MAKER, day, LABELS, REPO, report } from "../../lib/site";
 import checked from "../../data/checked.json";
 
 export const metadata: Metadata = { title: "How this site works | Paper Playground", description: "Where every number comes from, how sure it is, what stays on your device, and how to tell us when we are wrong.", alternates: { canonical: "/about" } };
@@ -14,6 +14,8 @@ export default function Page() {
         <section id="who"><h2>Who built this</h2>
           <div>
             <p>Paper Playground is designed and built by Arush Karnatak. It started from one wish: to open a paper and see its model work, instead of reading about it.</p>
+            <p><span>Portfolio:</span> <a href={MAKER} data-keep>arushk.tech</a></p>
+            <p><span>Questions, ideas or feedback:</span> <a href={`mailto:${MAIL}`} data-keep>{MAIL}</a></p>
           </div>
         </section>
         <section id="labels"><h2>Where every number comes from</h2>
@@ -55,7 +57,7 @@ export default function Page() {
             <p>A PDF you upload is read in your browser, and the file is never sent to us. The small models, and the translator you can break, run on your device too.</p>
             <p>Asking and talking are the exception. What you say or type, and the text of the paper you are asking about, including one you uploaded, go through our server to Sarvam, whose models hear, answer and speak. Our server keeps none of it.</p>
             <p>A search goes through our server to arXiv, which finds the papers. We count how often each page is opened, and how often a question is asked, an explanation is marked or a paper of your own is opened, never what was said or written. Vercel and PostHog do the counting, and PostHog&apos;s servers are in the United States. To tell one visitor from another, PostHog keeps a random number in your browser. It sets no cookie. What you search for, and the settings in a link you share, are cut off before any count is made.</p>
-            <p>Which papers you have walked is kept in your own browser, and nowhere else.</p>
+            <p>Which papers you have walked or saved is kept in your own browser, and nowhere else.</p>
             <p>Asking is free and needs no account. So that it stays free for everyone, one visitor gets 120 requests a day, about sixty questions with their spoken answers. They come back at 5:30 in the morning, India time.</p>
           </div>
         </section>
@@ -80,6 +82,7 @@ export default function Page() {
         <section id="changes"><h2>What changed</h2>
           <div>
             <dl className="named">
+              <div><dt>28 December 2026</dt><dd>Save a paper for later. Explain any paper back from its own tab, and see your result at once. Say “next step” inside a model to move on.</dd></div>
               <div><dt>27 December 2026</dt><dd>A spoken answer starts sooner. After a question in Hindi the voice began 3.3 to 3.6 seconds after the button was let go, and now begins in 1.6 to 1.9. What you said is shown while your explanation is marked, and the map of papers opens without freezing.</dd></div>
               <div><dt>27 December 2026</dt><dd>An explanation can run for a minute. It stopped at 20 seconds before, which was too short for a model with eight steps.</dd></div>
               <div><dt>26 December 2026</dt><dd>Explain a paper back at the end of its walk, and see which steps you covered. A progress page and a dated plan, kept in your own browser. Links to the authors&apos; own code. A path through four papers on India&apos;s languages. Dictate hears a question with the paper&apos;s own names. Sarvam Prism and Sarvam 105B mark an explanation together. Every paper says how it was checked.</dd></div>

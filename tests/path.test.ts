@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, vi } from "vitest";
-import { BACKS, DEEPER_PAPERS, GROUPS, PATHS, again, agains, backs, calendar, day, days, due, forget, mark, onPath, plan, said, setPlan, studied, walked } from "../lib/path";
+import { BACKS, DEEPER_PAPERS, GROUPS, PATHS, again, agains, backs, calendar, day, days, due, forget, mark, onPath, plan, said, save, saved, setPlan, studied, walked } from "../lib/path";
 import { measured } from "../lib/play";
 import { PLAYS } from "../lib/plays";
 
@@ -36,10 +36,12 @@ test("progress kept in the browser is read with care, and clearing it can be und
   studied();
   expect(day(new Date(2026, 11, 5))).toBe("2026-12-05");
   expect(days()).toEqual({ [day()]: 3 });
+  // Saved newest first; pressed again, a paper comes off the list.
+  expect(save("lora")).toBe(true); expect(save("gpt-3")).toBe(true); expect(saved()).toEqual(["gpt-3", "lora"]); expect(save("lora")).toBe(false); expect(saved()).toEqual(["gpt-3"]);
   const undo = forget();
-  expect(walked()).toEqual([]); expect(backs()).toEqual({}); expect(days()).toEqual({});
+  expect(saved()).toEqual([]); expect(walked()).toEqual([]); expect(backs()).toEqual({}); expect(days()).toEqual({});
   undo();
-  expect(walked()).toEqual(["resnet", "bert"]); expect(backs()).toEqual({ resnet: [3, 8] }); expect(days()).toEqual({ [day()]: 3 });
+  expect(saved()).toEqual(["gpt-3"]); expect(walked()).toEqual(["resnet", "bert"]); expect(backs()).toEqual({ resnet: [3, 8] }); expect(days()).toEqual({ [day()]: 3 });
   kept.set("days", JSON.stringify({ "2026-12-26": 2, yesterday: 4, "2026-12-27": -1 })); expect(days()).toEqual({ "2026-12-26": 2 });
   kept.set(BACKS, "not json"); expect(backs()).toEqual({});
   vi.unstubAllGlobals();

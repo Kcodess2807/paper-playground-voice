@@ -238,6 +238,11 @@ export const onPath = (slug: string, by?: string | null) => { for (const path of
 /** Which papers a visitor has walked to the end, kept only in their own browser. The name of the key is older than the other paths. */
 const KEY = "path-chatgpt";
 export const walked = (): string[] => { try { const v = JSON.parse(localStorage.getItem(KEY) ?? "[]"); return Array.isArray(v) ? v.filter((s) => typeof s === "string" && /^[a-z0-9-]{1,60}$/.test(s)).slice(-200) : []; } catch { return []; } };
+/** Papers a visitor saved for later, newest first. Kept in the same browser. */
+const SAVED = "saved";
+export const saved = (): string[] => { try { const v = JSON.parse(localStorage.getItem(SAVED) ?? "[]"); return Array.isArray(v) ? v.filter((s) => typeof s === "string" && /^[a-z0-9-]{1,60}$/.test(s)).slice(0, 200) : []; } catch { return []; } };
+/** Saves a paper, or takes it off the list if it is there. Says whether it is saved now. */
+export const save = (slug: string) => { const was = saved(), on = !was.includes(slug); try { localStorage.setItem(SAVED, JSON.stringify(on ? [slug, ...was] : was.filter((s) => s !== slug))); return on; } catch { /* A browser may keep nothing. */ return !on; } };
 /** The best try at explaining each paper back: steps covered, and steps in all. Kept in the same browser. */
 export const BACKS = "backs";
 export const backs = (): Record<string, [number, number]> => { try { const v = JSON.parse(localStorage.getItem(BACKS) ?? "{}"); return v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([, b]) => Array.isArray(b) && b.length === 2 && b.every((n) => Number.isInteger(n) && n >= 0 && n <= 99))) as Record<string, [number, number]> : {}; } catch { return {}; } };
@@ -268,6 +273,6 @@ export const agains = (): Record<string, [string, number]> => { try { const v = 
 export const said = (slug: string) => { try { const all = agains(), was = all[slug]; if (was?.[0] !== day()) localStorage.setItem(AGAIN, JSON.stringify({ ...all, [slug]: [day(), (was?.[1] ?? 0) + 1] })); } catch { /* A browser may keep nothing. */ } };
 /** The day a paper comes up again. */
 export const again = ([last, times]: [string, number]) => { const [y, m, d] = last.split("-").map(Number); return new Date(y, m - 1, d + WAITS[Math.min(times, WAITS.length) - 1]); };
-/** Wipes all five lists, and hands back a way to put them back. */
-export const forget = () => { try { const was = [KEY, BACKS, DAYS, PLAN, AGAIN].map((k) => [k, localStorage.getItem(k)] as const); for (const [k] of was) localStorage.removeItem(k); return () => { try { for (const [k, v] of was) if (v) localStorage.setItem(k, v); } catch { /* A browser may keep nothing. */ } }; } catch { return () => {}; } };
+/** Wipes all six lists, and hands back a way to put them back. */
+export const forget = () => { try { const was = [KEY, SAVED, BACKS, DAYS, PLAN, AGAIN].map((k) => [k, localStorage.getItem(k)] as const); for (const [k] of was) localStorage.removeItem(k); return () => { try { for (const [k, v] of was) if (v) localStorage.setItem(k, v); } catch { /* A browser may keep nothing. */ } }; } catch { return () => {}; } };
 export const mark = (slug: string) => { try { const was = walked(); if (was.includes(slug)) return; localStorage.setItem(KEY, JSON.stringify([...was, slug])); studied(); } catch { /* A browser may keep nothing. */ } };

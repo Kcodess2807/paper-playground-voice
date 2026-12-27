@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { type Plan, again, agains, backs, calendar, day, days, due, forget, plan, setPlan, walked } from "../lib/path";
+import { type Plan, again, agains, backs, calendar, day, days, due, forget, plan, save as unsave, saved, setPlan, walked } from "../lib/path";
 
 type Paper = { slug: string; name: string; asks?: string };
 const date = (at: Date, long?: boolean) => at.toLocaleDateString("en-GB", long ? { day: "numeric", month: "long", year: "numeric" } : { day: "numeric", month: "short" });
@@ -11,11 +11,13 @@ export default function Mine({ papers, ways }: { papers: Paper[]; ways: Way[] })
   const [done, setDone] = useState<string[]>(), [best, setBest] = useState<Record<string, [number, number]>>({}), [on, setOn] = useState<Record<string, number>>({}), [undo, setUndo] = useState<() => void>();
   const [made, setMade] = useState<Plan>(), [pace, setPace] = useState(2), [asked, setAsked] = useState<string | null>(null);
   const [log, setLog] = useState<Record<string, [string, number]>>({});
-  const look = () => { setDone(walked()); setBest(backs()); setOn(days()); setMade(plan()); setLog(agains()); };
+  const [kept, setKept] = useState<string[]>([]);
+  const look = () => { setDone(walked()); setKept(saved()); setBest(backs()); setOn(days()); setMade(plan()); setLog(agains()); };
   useEffect(() => { setAsked(new URLSearchParams(location.search).get("path")); look(); addEventListener("pageshow", look); return () => removeEventListener("pageshow", look); }, []);
   // Drawn only in the browser, where the lists are.
   if (!done) return null;
   // A paper explained back was walked to its end, whatever the other list says.
+  const later = kept.flatMap((s) => papers.filter((p) => p.slug === s));
   const mine = papers.filter((p) => done.includes(p.slug) || best[p.slug]), tried = mine.filter((p) => best[p.slug]);
   const got = tried.reduce((n, p) => n + best[p.slug][0], 0), of = tried.reduce((n, p) => n + best[p.slug][1], 0);
   const paths = ways.map((w) => ({ w, n: w.steps.filter((s) => done.includes(s.slug)).length, next: w.steps.find((s) => !done.includes(s.slug)) })).filter((x) => x.n);
@@ -72,6 +74,12 @@ export default function Mine({ papers, ways }: { papers: Paper[]; ways: Way[] })
               : <><p className="mine-head">No paper walked yet</p><p>Walk a paper to its last step and it is counted here.</p></>}
             <a className="button" href={open ? `/play/${open.next!.slug}` : "/path"}>{open ? "Carry on" : mine.length ? "Choose another path" : "Choose a path"}</a>
           </section>}
+          <section className="tile" aria-labelledby="mine-saved">
+            <h2 className="tag" id="mine-saved">Saved for later</h2>
+            {later.length ? <ul className="mine-list">{later.map((p) => (
+              <li key={p.slug}><a href={`/play/${p.slug}`}><b lang="en">{p.name}</b><span>{done.includes(p.slug) || best[p.slug] ? "Walked" : "Not walked yet"}</span></a><button className="link" onClick={() => { unsave(p.slug); look(); }}>Remove<span className="sr" lang="en" data-keep> {p.name}</span></button></li>))}</ul>
+              : <p>Press Save at the top of any paper and it waits for you here.</p>}
+          </section>
           {!made && !asked && planTile}
             {mine.length > 0 && <section className="tile" aria-labelledby="mine-again">
             <h2 className="tag" id="mine-again">Say it again</h2>
@@ -116,7 +124,7 @@ export default function Mine({ papers, ways }: { papers: Paper[]; ways: Way[] })
           </section>
         </div>
       </div>
-      {(mine.length > 0 || Object.keys(on).length > 0 || made) && <p className="tag"><button className="link" onClick={() => { const back = forget(); setUndo(() => back); look(); }}>Clear my progress</button></p>}
+      {(mine.length > 0 || later.length > 0 || Object.keys(on).length > 0 || made) && <p className="tag"><button className="link" onClick={() => { const back = forget(); setUndo(() => back); look(); }}>Clear my progress</button></p>}
     </>
   );
 }

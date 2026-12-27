@@ -6,7 +6,7 @@ import { edges, type Vec } from "../lib/layouts";
 import { build, explains, type Face, measured, num, type Pick, type Play, sized, stops, whole } from "../lib/play";
 import { canvas } from "../lib/scene";
 import type { Level } from "../lib/levels";
-import { mark, onPath } from "../lib/path";
+import { mark, save, saved, onPath } from "../lib/path";
 import { day, report } from "../lib/site";
 import checked from "../data/checked.json";
 import { pack, unpack } from "../lib/share";
@@ -129,6 +129,8 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
   // A paper can be on several paths. The one the visitor came by is in the address.
   const [by, setBy] = useState<string | null>(null);
   useEffect(() => setBy(new URLSearchParams(location.search).get("path")), []);
+  const [keep, setKeep] = useState(false);
+  useEffect(() => setKeep(saved().includes(play.slug)), [play.slug]);
   const on = onPath(play.slug, by), last = on && on.i === on.path.steps.length - 1, deeper = <Levels of={more} here={`/play/${play.slug}`} />;
   const onward = <>{on && <p className="onward"><a href={last ? `/path/${on.path.slug}` : `/play/${on.path.steps[on.i + 1].slug}?path=${on.path.slug}`}>{last ? "Back to the path" : `Next: ${on.path.steps[on.i + 1].asks}`}</a><span><a href={`/path/${on.path.slug}`}>{on.path.short}</a>, {on.i + 1} of {on.path.steps.length}</span></p>}{deeper}</>;
   useEffect(() => { if (mode === "walk" && here === trip.length - 1) mark(play.slug); }, [mode, here, trip.length, play.slug]);
@@ -214,7 +216,7 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
           </Slide>
         </Stage><TagWords tags={names} box={tags} /></>
       ) : null)}
-      <header className="bar"><a className="wordmark" href="/">Paper Playground</a><nav aria-label="Main"><button className="share" onClick={share} aria-live="polite">{copied || "Share"}</button><a className="button" href="/papers">All papers</a></nav></header>
+      <header className="bar"><a className="wordmark" href="/">Paper Playground</a><nav aria-label="Main"><button className="share" onClick={() => setKeep(save(play.slug))}>{keep ? "Saved" : "Save"}</button><button className="share" onClick={share} aria-live="polite">{copied || "Share"}</button><a className="button" href="/papers">All papers</a></nav></header>
       <section className="walk-card play-card" data-mode={mode} ref={card}>
         {mode === "start" && <>
           <h1>{play.plain}</h1><p>{play.hook}</p>
