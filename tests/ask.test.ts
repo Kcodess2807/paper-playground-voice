@@ -255,10 +255,10 @@ test("on a paper's page a voice walks the steps, sets the model to the paper's o
   // A step is read aloud from the paper's own file, in the speaker's language.
   const first = await command(VOICE, { page: TRANSFORMER }, told(line(/Show only the first step/)));
   expect(first.act).toEqual({ at: trip[0] }); expect(first.say).toBe(`/api/hear?paper=${play.slug}&part=${trip[0]}&language=hi-IN`);
-  expect((await command(VOICE, { page: TRANSFORMER, at: trip[0] }, told(line(/Next step/)))).act).toEqual({ at: trip[1] });
-  expect((await command(VOICE, { page: TRANSFORMER, at: trip[1] }, told(line(/Previous step/)))).act).toEqual({ at: trip[0] });
+  expect((await command(VOICE, { page: TRANSFORMER, at: trip[0] }, told(line(/the next step/)))).act).toEqual({ at: trip[1] });
+  expect((await command(VOICE, { page: TRANSFORMER, at: trip[1] }, told(line(/the previous step/)))).act).toEqual({ at: trip[0] });
   // After the last step comes changing the model.
-  expect((await command(VOICE, { page: TRANSFORMER, at: trip.at(-1) }, told(line(/Next step/)))).act).toEqual({ mode: "change" });
+  expect((await command(VOICE, { page: TRANSFORMER, at: trip.at(-1) }, told(line(/the next step/)))).act).toEqual({ mode: "change" });
   // A guided tour starts where the visitor is and names every step that follows, in order, so the page can read them one after another.
   const tour = await command(VOICE, { page: TRANSFORMER, at: trip[1] }, told(line(/Walk me through/)));
   expect(tour.act).toEqual({ at: trip[1], tour: trip.slice(2) }); expect(tour.say).toContain(`part=${trip[1]}`);
@@ -326,4 +326,41 @@ test("a paper's points are its own sentences, checked: a copied sentence's digit
     check: async (state: string, asked: object) => Object.fromEntries(Object.keys(asked).map((k) => [k, state.includes("reviewers") ? 0.05 : 0.9])),
   });
   expect(found).toEqual([{ name: "The problem", quotes: [paper[0]] }, { name: "The main idea", quotes: [paper[1]] }, { name: "The main result", quotes: [paper[2]] }]);
+});
+
+test("inside a model a voice moves through the steps, reads the one it is on, and reads the whole walk", async () => {
+  const { walkStep } = await import("../lib/hear"), { STOPS } = await import("../lib/scene"), INSIDE = "/inside/diffusion", last = STOPS[INSIDE] - 1;
+  // "Explain this step" reads the step they are on, in the speaker's language.
+  const this1 = await command(VOICE, { page: INSIDE, at: "2" }, told(line(/Explain this step/)));
+  expect(this1.act).toEqual({ at: "2" }); expect(this1.say).toBe("/api/hear?walk=diffusion&part=2&language=hi-IN");
+  expect((await command(VOICE, { page: INSIDE, at: "2" }, told(line(/the next step/)))).act).toEqual({ at: "3" });
+  expect((await command(VOICE, { page: INSIDE, at: "2" }, told(line(/the previous step/)))).act).toEqual({ at: "1" });
+  expect((await command(VOICE, { page: INSIDE, at: "2" }, told(line(/Start over/)))).act).toEqual({ at: "0" });
+  expect((await command(VOICE, { page: INSIDE, at: "4" }, told(line(/Walk me through it/)))).act).toEqual({ at: "4", tour: ["5", "6"] });
+  // At the end there is nowhere to go, and it says so. A step number that is not one is read as the first.
+  const end = await command(VOICE, { page: INSIDE, at: String(last) }, told(line(/the next step/)));
+  expect(end.act).toEqual({}); expect(end.reply).toMatch(/last step/);
+  expect(can({ page: INSIDE, at: "99" })[0].act).toEqual({}); expect(can({ page: INSIDE, at: "x" })[0].act).toEqual({ at: "1" });
+  // It can still take them anywhere else on the site.
+  expect((await command(VOICE, { page: INSIDE, at: "2" }, told(line(/glossary/i)))).act).toEqual({ go: "/glossary" });
+  // Every step of every walk has words to read, and nothing else can be asked for.
+  for (const [page, steps] of Object.entries(STOPS)) for (let n = 0; n < steps; n++) expect(await walkStep(page.split("/")[2], String(n))).toMatch(/^[A-Z0-9].{40,}/);
+  expect(await walkStep("diffusion", "0")).toMatch(/^A cat walks in\. This is our own drawing\./);
+  for (const [walk, part] of [["diffusion", String(last + 1)], ["diffusion", "-1"], ["diffusion", "1.5"], ["../plays", "0"], ["constructor", "0"], [null, "0"], ["diffusion", null]] as const) expect(await walkStep(walk, part)).toBeUndefined();
+});
+
+test("the plainest commands never reach the model, so it cannot send next step backwards", async () => {
+  const play = PLAYS.find((p) => p.slug === "attention-is-all-you-need")!, trip = stops(play, play.start);
+  // The model here always answers with the wrong line. Tried live on 27 December 2026: it sent "next step" to the previous step.
+  const wrong = (heard: string) => ({ ...told(line(/Open the glossary/), { text: heard, language: "hi-IN" }), think: async () => { throw new Error(`the model was asked about "${heard}"`); } });
+  for (const heard of ["Next step.", "next", "Go to the next step", "continue", "Walk on", "aage badho", "अगला स्टेप", "आगे बढ़ो", "अगला चरण"]) {
+    expect((await command(VOICE, { page: TRANSFORMER, at: trip[1] }, wrong(heard))).act, heard).toEqual({ at: trip[2] });
+    expect((await command(VOICE, { page: "/inside/graph", at: "1" }, wrong(heard))).act, heard).toEqual({ at: "2" });
+  }
+  for (const heard of ["Previous step", "go back", "Back.", "peeche jao", "पिछला स्टेप", "वापस जाओ"]) {
+    expect((await command(VOICE, { page: TRANSFORMER, at: trip[1] }, wrong(heard))).act, heard).toEqual({ at: trip[0] });
+    expect((await command(VOICE, { page: "/inside/graph", at: "1" }, wrong(heard))).act, heard).toEqual({ at: "0" });
+  }
+  // Anything less plain is still the model's to choose, and so is every command on a page with no steps.
+  for (const [heard, page] of [["what comes next in the paper?", TRANSFORMER], ["go back to the home page", "/inside/graph"], ["next", "/"], ["back", "/papers"]]) await expect(command(VOICE, { page, at: page === TRANSFORMER ? trip[1] : "1" }, wrong(heard)), heard).rejects.toThrow("the model was asked");
 });

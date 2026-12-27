@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { fit, FOV, type Pose, type Room, stand } from "../lib/camera";
 import type { Arc, Box, Panel, Pick, Stop, Walk as Path } from "../lib/scene";
 import { DARK, GREY, MID, PALE } from "../lib/scene";
+import { open } from "./Voice";
 
 const TAN = Math.tan((FOV * Math.PI) / 360), ease = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 type View = { focus: number; back: number; deep: number };
@@ -145,6 +146,8 @@ export default function Walk({ walk, onLeave, more }: { walk: Path; onLeave?: ()
   const [plays, setPlays] = useState(false);
   const set = (p: Pick) => setPick((old) => ({ ...old, ...p })), change = (p: Pick) => { setPlays(false); set(p); };
   const go = useCallback((i: number) => { const n = Math.min(stops.length - 1, Math.max(0, i)), play = stops[n].play; turn.current = [0, 0]; setAt(n); setPlays(!!play && !still); if (play && !still) set(play.from); }, [stops, still]);
+  // The site's assistant can move through a walk and read a step aloud. A walk shown inside another page leaves that page's own hooks alone.
+  useEffect(() => { if (onLeave) return; open.state = () => ({ pick: {}, at: String(at) }); open.act = (a) => { if (a.at !== undefined) go(+a.at); }; return () => { open.state = open.act = undefined; }; }, [onLeave, at, go]);
   useEffect(() => { const next = plays && stops[at].play?.next(pick); if (!next) return; const beat = setTimeout(() => set(next), 1500); return () => clearTimeout(beat); }, [plays, stops, at, pick]);
 
   useEffect(() => {

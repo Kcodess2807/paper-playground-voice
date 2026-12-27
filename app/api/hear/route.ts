@@ -1,5 +1,5 @@
 import { refused } from "../../../lib/ask";
-import { put, step } from "../../../lib/hear";
+import { put, step, walkStep } from "../../../lib/hear";
 import { LANGUAGES, speakStream, type Language } from "../../../lib/sarvam";
 
 export const maxDuration = 60;
@@ -11,7 +11,7 @@ const KEEP = { "Cache-Control": "public, max-age=86400, s-maxage=2592000" };
  * from the paper's own file, so this cannot be made to speak other text.
  */
 export async function GET(request: Request) {
-  const q = new URL(request.url).searchParams, language = q.get("language") ?? "", english = step(q.get("paper"), q.get("part"));
+  const q = new URL(request.url).searchParams, language = q.get("language") ?? "", english = q.has("walk") ? await walkStep(q.get("walk"), q.get("part")) : step(q.get("paper"), q.get("part"));
   if (!english || !(language in LANGUAGES)) return new Response("There is no such step.", { status: 404 });
   const no = refused(request);
   if (no) return new Response(no, { status: 429 });

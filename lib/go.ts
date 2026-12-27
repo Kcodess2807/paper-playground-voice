@@ -3,13 +3,23 @@ import { put } from "./hear.ts";
 import { PATHS } from "./path.ts";
 import { explains, measured, stops, type Pick } from "./play.ts";
 import { PLAYS } from "./plays.ts";
+import { STOPS } from "./scene.ts";
+
+// Tried on 27 December 2026 with Sarvam 105B. When the line began "Next step:", "next step" was answered with the line under it, the previous step, 5 times in 6,
+// and "अगला स्टेप" went backwards 3 times in 3. Worded like this, with the Hindi words in the line, 20 commands in six languages chose right 20 times in 20.
+const NEXT = "Go to the next step: move forward, continue, carry on, walk on (agla, aage, अगला, आगे)", BACK = "Go to the previous step: go back one step (pichhla, peeche, पिछला, पीछे)";
+/** What nobody means two ways, in English, Hindi and Hindi in Latin letters. Anything longer or less sure goes to the model. */
+const PLAIN: [string[], string][] = [
+  [["next", "forward", "continue", "carry on", "on", "walk on", "ahead", "agla", "aage", "aage badho", "aage chalo", "अगला", "आगे", "आगे बढ़ो", "आगे चलो"], NEXT],
+  [["previous", "back", "back one", "backward", "pichhla", "pichla", "peeche", "peeche jao", "wapas", "पिछला", "पीछे", "पीछे जाओ", "वापस", "वापस जाओ"], BACK],
+];
 import { identify, LANGUAGES, listen, think, type Language, type Message } from "./sarvam.ts";
 
 /** What the page does after someone spoke to the site: open a place, change the language, show a step, set the model, or ask the open paper. */
 export type Act = { go?: string; tongue?: Language; at?: string; pick?: Pick; mode?: "change"; /** The steps to read aloud after this one, each when the one before has been heard. */ tour?: string[]; /** A question for the open paper, as it was heard. */ ask?: string };
 /** Where the speaker is: the page, and on a paper's page its settings and the step being shown. */
 export type Here = { page: string; pick?: Pick; at?: string };
-type Can = { /** As the model reads it. */ say: string; act: Act; /** Said back in English, before it is put into the speaker's language. */ reply?: string; /** A step of this paper that is read aloud in place of a reply. */ hear?: [string, string] };
+type Can = { /** As the model reads it. */ say: string; act: Act; /** Said back in English, before it is put into the speaker's language. */ reply?: string; /** A step of this paper that is read aloud in place of a reply. */ hear?: { paper: string; part: string } | { walk: string; part: string } };
 
 const PAGES = [["/", "the home page"], ["/papers", "all papers: the library of every paper, as a list and on a globe"], ["/path", "the paths: reading orders for beginners"], ["/your-paper", "your own paper: search for any paper or upload a PDF to study"], ["/progress", "your progress and your study plan: the papers you have walked and explained back, a date for each paper still to walk, and the papers to say again"], ["/glossary", "the glossary of terms"], ["/about", "the about page: who built this and how sure each number is"]];
 
@@ -30,6 +40,21 @@ export function can(here: Here): Can[] {
     ...PATHS.map((w) => ({ say: `Open the path "${w.title}"`, act: { go: `/path/${w.slug}` }, reply: `Opening the path: ${w.title}.` })),
     ...(Object.keys(LANGUAGES) as Language[]).map((code) => ({ say: `Show the site's menus and buttons in ${LANGUAGES[code]}`, act: { tongue: code }, reply: `Menus and buttons are now in ${LANGUAGES[code]}. The papers stay in English.` })),
   ];
+  // A walk inside a model: its steps are numbered from 0.
+  const inside = here.page.replace(/\/$/, ""), steps = STOPS[inside];
+  if (steps) {
+    const i = Math.min(steps - 1, Math.max(0, Math.floor(+(here.at ?? 0)) || 0)), walk = inside.split("/")[2];
+    const to = (n: number, say: string): Can => ({ say, act: { at: String(n) }, hear: { walk, part: String(n) } });
+    return [
+      i < steps - 1 ? to(i + 1, NEXT) : { say: NEXT, act: {}, reply: "That was the last step of this walk." },
+      ...(i > 0 ? [to(i - 1, BACK)] : []),
+      to(i, "Explain this step, or repeat it: read the step they are on aloud"),
+      to(0, "Start over: go to the first step of the walk"),
+      { ...to(i, "Walk me through it: read every step aloud from here, one after another, as a guided tour"), act: { at: String(i), tour: Array.from({ length: steps - 1 - i }, (_, k) => String(i + 1 + k)) } },
+      help(`You are inside a model, at step ${i + 1} of ${steps}.`, "next step, explain this step, or walk me through it"),
+      ...places, NAMASTE,
+    ];
+  }
   const play = PLAYS.find((p) => here.page.replace(/\/$/, "") === `/play/${p.slug}`);
   if (!play) return [...places, NAMASTE, help(`You are on ${PAGES.find(([go]) => go === (here.page.replace(/\/$/, "") || "/"))?.[1].split(":")[0] ?? "Paper Playground"}.`, "open the Transformer paper, show the paths, or switch to Hindi")];
   // What this paper's page can do comes first in the list: it is what someone looking at it most often means.
@@ -41,17 +66,16 @@ export function can(here: Here): Can[] {
   const main = play.measures[0], base = measured(play, play.start)!, source = play.by ? "The study" : "The paper";
   const example = play.knobs[0] && `set ${play.knobs[0].name} to ${play.knobs[0].options.find(([v]) => v !== pick[play.knobs[0].key])?.[1]}`;
   const settings = play.knobs.length ? `You can change ${play.knobs.map((k) => k.name).join(", ")}. Say, for example: ${example}.` : "This paper has no settings to change.";
-  const step = (id: string, say: string): Can => ({ say, act: { at: id }, hear: [play.slug, id] });
+  const step = (id: string, say: string): Can => ({ say, act: { at: id }, hear: { paper: play.slug, part: id } });
 
   if (i < 0) all.push(step(trip[0], "Show only the first step of the walk and read it aloud, then wait. Also when they say: explain this step"));
   else {
-    const NEXT = "Next step: go forward, continue, carry on";
     all.push(i < trip.length - 1 ? step(trip[i + 1], NEXT) : { say: NEXT, act: { mode: "change" }, reply: `That was the last step. ${settings}` });
-    if (i > 0) all.push(step(trip[i - 1], "Previous step: go back one step"));
+    if (i > 0) all.push(step(trip[i - 1], BACK));
     all.push(step(trip[i], "Explain this step, or repeat it: read the step they are on aloud"), step(trip[0], "Start over: go to the first step of the walk"));
   }
   const from = Math.max(i, 0);
-  all.push({ say: "Walk me through this paper: start the walk and read the whole of it aloud, every step one after another, as a guided tour", act: { at: trip[from], tour: trip.slice(from + 1) }, hear: [play.slug, trip[from]] });
+  all.push({ say: "Walk me through this paper: start the walk and read the whole of it aloud, every step one after another, as a guided tour", act: { at: trip[from], tour: trip.slice(from + 1) }, hear: { paper: play.slug, part: trip[from] } });
   // The title stands in quotation marks in a sentence of its own. Tried on 25 December 2026: without them Mayura translated "Attention Is All You Need" as words, or dropped the number of steps.
   all.push(help(`This is the paper "${play.title}".${i < 0 ? "" : ` You are at step ${i + 1} of ${trip.length}.`}`, [i < 0 ? "start the walk" : "next step", "walk me through it", ...(example ? [example] : []), ...(play.arxiv ? ["or ask a question about the paper"] : [])].join(", ")));
   all.push({ say: "Show the settings of this model that can be changed", act: { mode: "change" }, reply: settings });
@@ -103,10 +127,12 @@ export async function command(said: Blob | string, here: Here, ai: { listen: typ
   const heard = typeof said === "string" ? { text: said, language: (ai.identify ? await typedIn(said, ai.identify) : written(said)) as string | null } : await ai.listen(said, NAMES);
   if (!heard.text?.trim()) throw new Error("No question was heard.");
   const list = can(here), open = PLAYS.find((p) => here.page.replace(/\/$/, "") === `/play/${p.slug}`);
-  const did = list[picked(await ai.think(order(heard.text, list, open?.title)), list)] as Can | undefined;
+  // The plainest commands are matched by rule: the model sent "next step" backwards often enough that it is not asked. It is also a second quicker.
+  const plain = bare(heard.text).replace(/^(please )?(go to |go |move |show |take me to )?(the )?/, "").replace(/ (please|step|one|चरण|स्टेप|stage)$/, ""), sure = PLAIN.find(([words]) => words.includes(plain))?.[1];
+  const did = ((sure && list.find((c) => c.say === sure)) ?? list[picked(await ai.think(order(heard.text, list, open?.title)), list)]) as Can | undefined;
   // The reply is in the language they spoke. A language Bulbul does not speak is answered in English. Asking for a language is answered in that one.
   const spoke: Language = did?.act.tongue ?? (heard.language && heard.language in LANGUAGES ? (heard.language as Language) : "en-IN");
-  if (did?.hear) return { heard: heard.text, act: did.act, reply: "", language: spoke, say: `/api/hear?${new URLSearchParams({ paper: did.hear[0], part: did.hear[1], language: spoke })}` };
+  if (did?.hear) return { heard: heard.text, act: did.act, reply: "", language: spoke, say: `/api/hear?${new URLSearchParams({ ...did.hear, language: spoke })}` };
   // The paper's own answer and its own language reply to a question, so nothing is said here.
   if (did?.act.ask) return { heard: heard.text, act: { ask: heard.text }, reply: "", language: spoke };
   const english = did?.reply ?? NOTHING;

@@ -8,6 +8,15 @@ export function step(paper: string | null, part: string | null) {
   return found && `${found.name}. ${found.say}`.replaceAll("×", " by ");
 }
 
+const WALKS: Record<string, () => Promise<{ default: { stops: (pick: Record<string, number>) => { heading: string; text: string }[]; start: Record<string, number> } }>> = { "residual-network": () => import("./walk-resnet.ts"), transformer: () => import("./walk-transformer.ts"), diffusion: () => import("./walk-diffusion.ts"), graph: () => import("./walk-graph.ts") };
+/** One step of a walk inside a model, by its number from 0. Like step, it is looked up here, so no other text can be spoken. */
+export async function walkStep(model: string | null, part: string | null) {
+  const load = WALKS[model ?? ""], n = /^\d{1,2}$/.test(part ?? "") ? +part! : -1;
+  if (!Object.hasOwn(WALKS, model ?? "") || n < 0) return undefined;
+  const { default: walk } = await load(), stop = walk.stops(walk.start)[n];
+  return stop && `${stop.heading}${/[.?!]$/.test(stop.heading) ? "" : "."} ${stop.text}`.replaceAll("×", " by ");
+}
+
 // ponytail: translations are remembered in one server's memory, so each server makes them again. Keep them in a shared store, or make them when the site is built, if this costs too much.
 const kept = new Map<string, Promise<string>>();
 /** A step in the learner's language, made once by Mayura and spoken from then on. */
