@@ -2,6 +2,7 @@
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Heard, Models, NO_MIC, useTalk, Keyed } from "./Talk";
 import { Sound } from "./Sound";
+import { count } from "../lib/count";
 import { eachLine } from "../lib/lines";
 
 type Reply = { /** Seconds each of Sarvam's models took so far: hearing, finding, then translating. */ took?: number[]; heard: string; quotes: { page: number; text: string; translated?: string }[]; reply: string; /** Such as ta-IN, and its name, Tamil. */ language: string; named: string; through?: number; say: string };
@@ -53,7 +54,7 @@ export function Ask({ pages, parts, onPart, asked, starters = STARTERS, children
           if (a.problem) return setProblem(a.problem);
           setTook(a.took ?? []);
           if (a.reply === undefined) return setHeard(a.heard);
-          if (!answered) { answered = true; since.current = performance.now(); }
+          if (!answered) { answered = true; since.current = performance.now(); count("question_asked", { language: a.language, spoken: !!asked.audio }); }
           setGot({ ...a, through: a.through ?? (sent.length < all.length ? sent.length : undefined) }); setTyped(""); onPart?.(a.part ?? undefined); setState("idle");
         };
         await eachLine(r, take);

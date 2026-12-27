@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { ask, KNOWN, parse, rank } from "../lib/arxiv";
+import { tidy } from "../lib/count";
 import { CLUB, Fills, inside, Listens, Recalls, Squeezes, trail } from "../lib/live-more";
 import { many, pack, packLines, readLines, unpack } from "../lib/share";
 import { add, grow, make, mul, over, random, rows, seeded, sigmoid, type T, tanh, times, trace, wrong } from "../lib/tensor";
@@ -41,4 +42,8 @@ test("arXiv: links become numbers, answers are read, and landmark papers come fi
   const got = parse(`<feed><entry><id>http://arxiv.org/abs/9901.00001v2</id><title>Graph &amp; graph\n neural networks</title><published>2019-01-01T00:00:00Z</published><summary>A graph neural network. Graph neural networks. A GNN with message passing &lt;b&gt;.</summary><author><name>A. One</name></author><author><name>B. Two</name></author><author><name>C. Three</name></author></entry></feed>`);
   expect(got).toMatchObject([{ id: "9901.00001", title: "Graph & graph neural networks", authors: "A. One and 2 others", year: "2019", kind: "graph" }]); expect(got[0].about).toContain("<b>");
   expect(rank("GAN", got)[0].id).toBe("1406.2661"); expect(rank("graph & graph neural networks", got)[0].id).toBe("9901.00001"); expect(new Set(KNOWN.map((k) => k.id)).size).toBe(KNOWN.length);
+});
+test("what is counted never carries a search, a question or the settings in a link", () => {
+  expect(tidy({ $current_url: "https://x.test/play/a#ask=%22what%22", $referrer: "https://x.test/your-paper?q=my+search", $pathname: "/play/a", n: 3, language: "hi-IN" }))
+    .toEqual({ $current_url: "https://x.test/play/a", $referrer: "https://x.test/your-paper", $pathname: "/play/a", n: 3, language: "hi-IN" });
 });

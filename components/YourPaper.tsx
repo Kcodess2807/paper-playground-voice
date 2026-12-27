@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import { type DragEvent, type FormEvent, useEffect, useRef, useState } from "react";
 import { KNOWN, landmarks, type Listed, rank } from "../lib/arxiv";
 import { Ask } from "./Ask";
+import { count } from "../lib/count";
 import { fetchPaper, words } from "../lib/pdf";
 import { PLAYS } from "../lib/plays";
 import { type Kind, KIND_NAMES, type Reading, readPaper } from "../lib/read-paper";
@@ -46,7 +47,7 @@ export default function YourPaper() {
     if (!file) return;
     setProblem(""); setReading(undefined); setSheet(undefined); setText(undefined); setRefs([]); setBusy("Opening the paper…");
     try {
-      const { pages, title } = await words(file, setBusy); setSheet(study(pages)); setText(pages); setPdf((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(file); }); show(readPaper(pages, name ?? title ?? file.name.replace(/\.pdf$/i, "")));
+      const { pages, title } = await words(file, setBusy); setSheet(study(pages)); setText(pages); setPdf((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(file); }); show(readPaper(pages, name ?? title ?? file.name.replace(/\.pdf$/i, ""))); count("own_paper_opened");
       // The list of papers on the globe is large, so it is fetched only now.
       import("../data/map.json").then((m) => setRefs(cited(pages, (m.default as unknown as { papers: { id: string; short: string; title: string; year: number }[] }).papers))).catch(() => {});
     }

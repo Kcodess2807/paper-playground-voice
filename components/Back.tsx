@@ -2,6 +2,7 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Models } from "./Talk";
 import { Sound } from "./Sound";
+import { count } from "../lib/count";
 import { eachLine } from "../lib/lines";
 import { BACKS as KEY, backs as kept, said as again, studied } from "../lib/path";
 import { Heard, NO_MIC, useTalk, Keyed } from "./Talk";
@@ -31,7 +32,7 @@ export function Back({ paper, steps, onVisit }: { paper: string; steps: { id: st
         if (a.problem) return setProblem(a.problem);
         if (!a.got) { setTook({ heard: lap() }); return setEarly(a); }
         setTook((t) => ({ ...t, marked: lap() }));
-        setGot(a); setTyped(""); studied(); again(paper);
+        setGot(a); setTyped(""); studied(); again(paper); count("explained_back", { language: a.language, covered: a.got.length, of: a.of });
         // Only a better try replaces the one remembered.
         const all = kept(), was = all[paper];
         if (!was || a.got.length >= was[0]) { try { localStorage.setItem(KEY, JSON.stringify({ ...all, [paper]: [a.got.length, a.of] })); } catch { /* A browser may keep nothing. */ } setBest([a.got.length, a.of]); }
