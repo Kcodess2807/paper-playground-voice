@@ -1423,6 +1423,14 @@ html[data-wait] body { opacity: 0; will-change: opacity; animation: shown 200ms 
 .tongue-offer b { font-weight: 600; }
 .tongue-offer .button { padding: 0.7rem 1.3rem; }
 .tongue-offer .link { min-height: 2.75rem; }
+/* On a phone the offer sat over the first screen's main button. There it is one row beside the Talk button, and its two buttons say what it is. */
+@media (max-width: 40rem) {
+  .tongue-offer { inset: auto 6.5rem 1rem 1rem; width: fit-content; max-width: none; padding: 0.3rem 0.9rem 0.3rem 0.35rem; gap: 0.2rem 0.9rem; border-radius: 2rem; }
+  .tongue-offer p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tongue-offer .button { padding: 0.55rem 1.1rem; }
+}
+/* The narrowest phones have room for the two names only. */
+@media (max-width: 23rem) { .tongue-offer { right: 6rem; gap: 0.2rem 0.7rem; } .tongue-offer .button { padding: 0.5rem 0.9rem; } .tongue-offer .link span { display: none; } }
 .tongue-pick { display: grid; gap: 0.5rem; margin-top: 1rem; }
 .tongue-pick select { font: inherit; font-size: 1rem; color: inherit; background: var(--surface); border: 1.5px solid var(--faint); border-radius: 99px; padding: 0.35rem 0.8rem; margin-inline-start: 0.3rem; min-height: 2.75rem; }
 .tongue-pick p { color: var(--faint); font-size: 0.875rem; max-width: 46rem; }

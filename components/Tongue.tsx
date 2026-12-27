@@ -68,7 +68,7 @@ export function Site() {
     <aside className="tongue-offer" aria-label="Language" data-keep>
       <p>Menus and buttons can be shown in <b lang={html(offer)}>{TONGUES[offer]}</b>. The papers stay in English, and each step can be read aloud.</p>
       <button className="button" lang={html(offer)} onClick={() => choose(offer)}>{TONGUES[offer]}</button>
-      <button className="link" onClick={() => choose("en-IN")}>Keep English</button>
+      <button className="link" onClick={() => choose("en-IN")}><span>Keep </span>English</button>
     </aside>
   );
 }

@@ -95,7 +95,13 @@ export default function Story({ children }: { children: ReactNode }) {
   const [section, setSection] = useState<Section>("top"), [resume, setResume] = useState<{ href: string; name: string; note: string }>();
   // The first row asks a paper a question. Its text is fetched ahead, and the row is a Link so a fetch still under way carries on into the paper's page.
   // On a slow laptop on 27 December 2026 the tap took 11.2 s to answer half a second after the page loaded, and 0.8 s once the text was in.
-  useEffect(() => warm(SAMPLE_PAPER, 1000), []);
+  // A phone waits for the first touch. Fetching and reading the 2 MB file kept a throttled phone's processor busy for 3 to 12 s of its first ten, against about 2.5 s without, and a visitor who leaves at once should not pay for it.
+  useEffect(() => {
+    if (matchMedia("(pointer: fine)").matches) return warm(SAMPLE_PAPER, 1000);
+    let off = () => {}; const go = () => { off = warm(SAMPLE_PAPER, 0); };
+    addEventListener("pointerdown", go, { once: true, passive: true });
+    return () => { removeEventListener("pointerdown", go); off(); };
+  }, []);
   // A visitor who has started a path is taken back to it. Where they have been is kept only in their browser.
   useEffect(() => { const done = walked(); for (const p of PATHS) { const n = p.steps.filter((s) => done.includes(s.slug)).length, next = p.steps.find((s) => !done.includes(s.slug)); if (n && next) { setResume({ href: `/play/${next.slug}`, name: p.short, note: `${n} of ${p.steps.length} walked. Next is ${next.name}` }); return; } } }, []);
   const [ready, setReady] = useState(false);
