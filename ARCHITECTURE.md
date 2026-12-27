@@ -52,7 +52,7 @@ The pages a visitor sees. **Built.**
 | Playground | `components/PaperPlay.tsx`, `lib/play.ts` | A 3D walk through a model, then a panel where you change a setting and see the paper's measured result |
 | Paper files | `papers/<paper>/play.json` | Each paper's stops, settings and results. Every number carries its table, a quote and a page |
 | 3D drawing | `components/Field.tsx`, `components/Walk.tsx`, `lib/scene.ts` | three.js through React Three Fiber, with a flat fallback where 3D is not available |
-| Globe data | `data/map.json`, `scripts/map-papers.py` | 585 papers and the citation links between them |
+| Globe data | `data/map.json`, `scripts/map-papers.py` | 756 papers and the citation links between them |
 | Paths | `lib/path.ts`, `components/Path.tsx`, `app/path` | Reading orders with a guess before each paper. A test checks that every number in a guess is one the paper's file measures |
 | Progress and plan | `lib/path.ts`, `components/Mine.tsx`, `app/progress` | Papers walked, steps explained back and study days. A study plan gives each paper on a path a date and makes a calendar file. A paper explained back comes up again after 1, 3, 7, 14 and 30 days. All of it is kept in the browser's own storage and nothing is sent to the server |
 | Authors' code | `code` in a paper file, `lib/levels.ts` | A link to the authors' code, only where the paper prints it. The paper check finds the link on the stated page and opens it |
@@ -102,7 +102,7 @@ What still limits the site: Sarvam 105B takes 60 requests a minute on our plan, 
 | `/play/<paper>`, all 60 papers with a 3D model | "Next step" moves the model and reads the step aloud. "Show me two layers" changes the 3D model and speaks the paper's result. A question is handed to the "Ask it" tab | Built |
 | Any study | Listen to a section read aloud | Planned |
 
-An uploaded paper is read in the browser and the file itself never leaves the device. Asking it a question sends the paper's text, up to about 150,000 characters, to our server and on to Sarvam. The panel says so under the question box. A paper longer than about 60,000 characters of sentences is cut there, and the answer says which pages were looked at.
+An uploaded paper is read in the browser and the file itself never leaves the device. Asking it a question sends the paper's text, all 80 pages we read of nearly every paper, to our server and on to Sarvam. The panel says so under the question box. Only a paper with more than about 400,000 characters of sentences is cut, and the answer says which pages were looked at. Sarvam Prism then checks every sentence quoted as the answer, and one that does not state what was asked is shown as the closest the paper comes. The paper's words are kept in the tab's own storage so a reload does not lose them, and are gone when the tab closes. To explain an uploaded paper back, `/api/points` (`points` in `lib/ask.ts`) has Sarvam 105B name the paper's own sentences for its problem, idea, method, result and limits, Sarvam Prism drops the ones that do not state their point, and `/api/back` marks the learner's words against what is left.
 
 ## The key and other safety
 

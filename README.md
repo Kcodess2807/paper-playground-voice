@@ -15,7 +15,7 @@
   <img alt="8 Sarvam products" src="https://img.shields.io/badge/Sarvam_products-8-1B1A18?style=flat-square">
   <img alt="10 Indian languages" src="https://img.shields.io/badge/Indian_languages-10-1B1A18?style=flat-square">
   <img alt="60 papers to walk through" src="https://img.shields.io/badge/papers_to_walk_through-60-1B1A18?style=flat-square">
-  <img alt="585 papers on the map" src="https://img.shields.io/badge/papers_on_the_map-585-1B1A18?style=flat-square">
+  <img alt="756 papers on the map" src="https://img.shields.io/badge/papers_on_the_map-756-1B1A18?style=flat-square">
   <img alt="175 tests" src="https://img.shields.io/badge/tests-175-1B1A18?style=flat-square">
   <br>
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-6B655B?style=flat-square&logo=nextdotjs&logoColor=white">
@@ -69,7 +69,7 @@ No microphone? Tap the button once, choose "Type it instead", and type the same 
   </tr>
   <tr>
     <td valign="top"><img src="docs/shot-back.jpg" alt="After an explanation: You covered 3 of 8 steps, read aloud, and each of the eight steps marked Covered or Left out."><br><b>Explain it back.</b> At the end of a walk, say what the model does in your own words. You have a minute. Each step is marked covered or left out, and the result is read to you.</td>
-    <td valign="top"><img src="docs/shot-globe.jpg" alt="A globe with one pile of pages for each of 585 papers, the Transformer, GPT-2, GPT-3, ResNet and Adam labelled, a search box, topics, and a timeline from 1943 to 2026."><br><b>See how papers connect.</b> 585 papers on one map, from 1943 to 2026. A pile grows by one page for every paper here that refers to it.</td>
+    <td valign="top"><img src="docs/shot-globe.jpg" alt="A globe with one pile of pages for each of 756 papers, the Transformer, GPT-2, GPT-3, ResNet and Adam labelled, a search box, topics, and a timeline from 1943 to 2026."><br><b>See how papers connect.</b> 585 papers on one map, from 1943 to 2026. A pile grows by one page for every paper here that refers to it.</td>
   </tr>
   <tr>
     <td valign="top"><img src="docs/shot-path.jpg" alt="Paths through the papers: 23 short routes through 48 papers, starting with Understand ChatGPT in six papers."><br><b>Follow a path.</b> 23 short routes, such as "Understand ChatGPT in six papers" and "AI for India's languages, in four papers". Pick a pace and every paper gets a date for your calendar.</td>
@@ -77,7 +77,7 @@ No microphone? Tap the button once, choose "Type it instead", and type the same 
   </tr>
 </table>
 
-You can also bring your own paper: search for any paper or upload a PDF, and ask it questions the same way. A progress page keeps what you have walked and explained back in your own browser, with no account.
+You can also bring your own paper: search for any paper or upload a PDF, ask it questions the same way, and explain it back against its own sentences. A progress page keeps what you have walked and explained back in your own browser, with no account.
 
 <br>
 
@@ -90,7 +90,8 @@ Eight Sarvam products: **Dictate, Saaras, Sarvam 105B, Sarvam Prism, Token Facto
 | What you do | What runs, in order |
 |---|---|
 | Say a command on any page | Saaras → Sarvam 105B picks the action → Mayura → Bulbul |
-| Ask a paper out loud | Dictate, given the paper's own names so it writes "IndicBERT" and "chrF++" the paper's way → Sarvam 105B finds the sentences that answer → Mayura → Bulbul |
+| Ask a paper out loud | Dictate, given the paper's own names so it writes "IndicBERT" and "chrF++" the paper's way → Sarvam 105B reads the whole paper and finds the sentences that answer → Sarvam Prism checks that each one really says it → Mayura → Bulbul |
+| Explain your own paper back | Sarvam 105B reads the whole paper and names its own sentences for the problem, idea, method, result and limits → Sarvam Prism drops any that do not state their point → then the same marking as below, against those sentences |
 | Explain a paper back | Dictate → Sarvam Translate into English → Sarvam Prism marks every step and says how sure it is → Sarvam 105B reasons about the steps Prism was unsure of → Mayura → Bulbul |
 | Type a question | Language Identification tells Hindi from Marathi → Sarvam 105B → Mayura → Bulbul |
 | Hear a step of a walk | Mayura → Bulbul |
@@ -112,6 +113,8 @@ Before the site relies on a part, we try it on a small set of examples. We wrote
 |---|---|---|
 | Every quote and number against the paper's own PDF | **60 of 60** papers pass | A program, last run on 26 December 2026. Each paper's first screen shows its own counts |
 | Marking an explanation: Sarvam Prism first, Sarvam 105B for the unsure steps | **108 and 111 of 112** marks right. Sarvam 105B alone: 102 and 96 | 14 explanations of one paper, marked by hand first, run twice |
+| Explaining back a paper we never saw, marked against the paper's own sentences | **42 of 43** marks as a fair marker would give; the one miss was generous | 9 explanations of 3 papers, one in Hindi, one about the wrong paper. A small trial |
+| Asking a paper we never saw: the whole paper read, then Sarvam Prism checks each quoted sentence | **37 of 40**. First 15 pages and no check: 28. Answers late in a long paper: 9 of 11, was 3. Things the paper does not say: 8 of 8 not shown as answers, was 5 | 40 questions about 9 papers in four languages, each tied to its sentence. `scripts/try-papers.ts` |
 | Hearing a paper's own names with Dictate | **11 of 14** names right. Saaras: 2, and 6 when given the names | 8 questions spoken by Bulbul, not by people |
 | Opening the right page by voice | **73 of 78** | 26 typed commands, three times each |
 | A one-minute explanation | Heard whole and marked in **10 seconds** | One 56-second clip in a real browser. Sarvam hears 30 seconds a clip, so the recording is cut at a pause and the pieces are heard together |

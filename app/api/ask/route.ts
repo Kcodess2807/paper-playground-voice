@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { type Answer, refused, answer, lines, sayLink, trouble } from "../../../lib/ask";
-import { LANGUAGES, dictate, identify, think, translate } from "../../../lib/sarvam";
+import { LANGUAGES, decide, dictate, identify, think, translate } from "../../../lib/sarvam";
 
 export const maxDuration = 60;
 const Pages = z.array(z.string().max(40_000)).min(1).max(80), Parts = z.array(z.string().max(200)).max(20), Before = z.object({ q: z.string().min(1).max(300), a: z.string().min(1).max(700) });
@@ -24,6 +24,8 @@ export async function POST(request: Request) {
   // The question asked just before, when there was one, so a follow-up can be understood. A broken one is left out.
   let before: z.infer<typeof Before> | undefined;
   try { before = form.has("before") ? Before.parse(JSON.parse(String(form.get("before")))) : undefined; } catch { /* The question is answered on its own. */ }
+  // A question tapped from a list is in English whatever the asker reads, so the page says which language to answer in.
+  const named = String(form.get("language") ?? ""), language = named in LANGUAGES ? (named as keyof typeof LANGUAGES) : undefined;
   const spoken = audio instanceof Blob && audio.size > 0;
   if (!spoken && !question) return sorry("Ask a question first.", 400);
   try {
@@ -31,9 +33,9 @@ export async function POST(request: Request) {
     const told: object[] = [], line = (o: object) => new TextEncoder().encode(JSON.stringify(o) + "\n");
     let push = (_: object) => {}, wake = () => {};
     const some = new Promise<void>((r) => (wake = r)), tell = (o: object) => { told.push(o); push(o); wake(); };
-    const shape = (a: Answer) => ({ heard: a.heard.text, quotes: a.quotes, reply: a.reply, language: a.language, named: LANGUAGES[a.language], part: a.part, through: a.through, took: a.took, say: sayLink(a.spoken, a.language) });
+    const shape = (a: Answer) => ({ heard: a.heard.text, quotes: a.quotes, reply: a.reply, language: a.language, named: LANGUAGES[a.language], part: a.part, through: a.through, near: a.near, checked: a.checked, took: a.took, say: sayLink(a.spoken, a.language) });
     const hear = async (...a: Parameters<typeof dictate>) => { const t = Date.now(), h = await dictate(...a); if (h.text) tell({ heard: h.text, took: [(Date.now() - t) / 1000] }); return h; };
-    const whole = answer(lines(read.data), spoken ? { audio, parts, before } : { question, parts, before }, { identify, listen: hear, think, translate }, (a) => tell(shape(a)));
+    const whole = answer(lines(read.data), spoken ? { audio, parts, before } : { question, parts, before, language }, { identify, listen: hear, think, translate, check: decide }, (a) => tell(shape(a)));
     // Nothing is sent until something is known, so a question that was not heard still comes back as an error with its status.
     await Promise.race([some, whole]);
     return new Response(new ReadableStream({ async start(c) {

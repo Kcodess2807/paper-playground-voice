@@ -12,11 +12,11 @@ export const WAIT = 16_000;
  * was unsure of. In the trial 105B sometimes gave no answer at all; then, or after WAIT, Prism's better guess stands, so the
  * learner always gets a mark. Without Prism every step is 105B's, as it was before Prism was added.
  */
-export async function mark(title: string, parts: { name?: string; say?: string }[], meant: string, ai: { think: typeof think; decide?: typeof decide } = { think, decide }) {
+export async function mark(title: string, parts: { name?: string; say?: string }[], meant: string, ai: { think: typeof think; decide?: typeof decide } = { think, decide }, /** The parts are points of a paper, each given in the paper's own sentences, and not steps of a model. */ points = false) {
   const all = parts.map((_, i) => i);
   const odds = await ai.decide?.(`A beginner explains the research paper "${title}" back in their own words:\n${meant}`, Object.fromEntries(parts.map((p, i) => [`s${i + 1}`, {
-    instructions: `Does the beginner's explanation give the main idea of this step of the model? The step: ${p.name}. ${p.say}`,
-    criteria: { true: "The explanation says what this step does, in any words, even if a detail is left out.", false: "The explanation does not mention this idea, says something wrong about it, or only names it without saying what it does." },
+    instructions: points ? `Does the beginner's explanation give this point of the paper? ${p.name}, in the paper's own words: ${p.say}` : `Does the beginner's explanation give the main idea of this step of the model? The step: ${p.name}. ${p.say}`,
+    criteria: points ? { true: "The explanation says the same thing as the paper's words, in any words of its own, even if a detail or a number is left out.", false: "The explanation does not mention this, says something wrong about it, or only names the subject without saying what the paper says about it." } : { true: "The explanation says what this step does, in any words, even if a detail is left out.", false: "The explanation does not mention this idea, says something wrong about it, or only names it without saying what it does." },
   }]))).then((o) => all.map((i) => o[`s${i + 1}`]), () => undefined);
   // A step with no number from Prism is an open one too.
   const open = all.filter((i) => !odds || !(odds[i] >= SURE || odds[i] <= 1 - SURE)), got = new Set(odds ? all.filter((i) => odds[i] >= SURE) : []);
@@ -24,7 +24,7 @@ export async function mark(title: string, parts: { name?: string; say?: string }
     // This is the one place the model reasons before it answers. Without that it was right on 4 of 17 trial explanations, with it on 16.
     // 105B sees every step, because it marked a few steps on their own more generously than the same steps in the whole list.
     const asked = ai.think([
-      { role: "system", content: `A beginner has walked through the research paper "${title}" and now explains it back in their own words, in English or an Indian language. You get the steps of the walk, numbered, and what they said.
+      { role: "system", content: `A beginner has walked through the research paper "${title}" and now explains it back in their own words, in English or an Indian language. You get the ${points ? "main points of the paper, each in the paper's own words" : "steps of the walk"}, numbered, and what they said.
 Go through the steps one at a time. For each step write one line: its number, then yes if their explanation gives the main idea of that step, in any words and any language, even if a detail is left out, or no if it does not mention that idea or says something wrong about it. Using the step's name without saying what it does is a no. Write nothing else.` },
       { role: "user", content: `Steps:\n${parts.map((p, i) => `${i + 1}. ${p.name}: ${p.say}`).join("\n")}\n\nWhat they said: ${meant}` },
     ], true), late = new Promise<undefined>((done) => setTimeout(done, WAIT)), reply = await (odds ? Promise.race([asked, late]) : asked).catch((e) => { if (!odds) throw e; return undefined; });

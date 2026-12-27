@@ -11,7 +11,7 @@ For reviewers and for anyone building on the same APIs. Written 25 December 2026
 | Dictate, speech to finished text | none to choose | `POST /v2/dictate` | `dictate` | Hears a question or an explanation. It is given the names the paper uses, so it writes "IndicBERT" and "chrF++" the paper's way, and it tells us which language was spoken |
 | Saaras, speech to text | `saaras:v4` | `POST /speech-to-text` | `listen` | Hears a short command on any page, and hears a question or an explanation if Dictate cannot be reached |
 | Sarvam 105B, language model, on Token Factory | `sarvam-105b` | `POST /v2/chat/completions` | `think` | Matches the question to the paper's own sentences, or to one action from a fixed list, and decides the steps of an explanation that Sarvam Prism was unsure of. It also put the site's own menus, buttons and headings into the ten languages, once |
-| Sarvam Prism, yes-or-no questions about a text, on Token Factory | `sarvam-prism` | `POST /v2/systemone` | `decide` | Marks every step of an explanation at once, in about a third of a second, and says how sure it is of each |
+| Sarvam Prism, yes-or-no questions about a text, on Token Factory | `sarvam-prism` | `POST /v2/systemone` | `decide` | Marks every step of an explanation at once, in about a third of a second, and says how sure it is of each. Checks every sentence quoted as a paper's answer, in about a tenth of a second |
 | Mayura, translation | `mayura:v1` | `POST /translate` | `translate` | The paper is in English. The sentence that answers best is also shown in the learner's language |
 | Sarvam Translate, translation | `sarvam-translate:v1` | `POST /translate` | `translate`, into English | Puts a learner's own explanation into English before it is marked, so every language is marked the same way |
 | Language Identification | none to choose | `POST /text-lid` | `identify` | Hindi and Marathi are written in the same letters. For a typed question in those letters, this says which of the two it is |
@@ -181,6 +181,39 @@ A guided tour and a spoken "where am I" were added later the same day. Five more
 
 Not measured: real voices, noisy rooms, and commands in the other eight languages.
 
+## Asking any paper, long ones too, tried on 27 December 2026
+
+A visitor can upload any paper, so the answers have to hold for papers we never saw. We wrote 40 questions about nine papers (three of 50 to 80 pages, six of 9 to 19), each tied to the sentence that answers it, in English, Hindi, Hinglish and Tamil. Twenty-one have their answer in the first 15 pages, eleven have it later, and eight ask for something the paper does not say. `node --env-file=.env scripts/try-papers.ts <folder of PDFs>` runs them through the site's own code; the questions are in `scripts/paper-questions.json`.
+
+| | First 15 pages only, one model (before) | Whole paper, then Sarvam Prism checks (now) |
+|---|---|---|
+| Answer in the first 15 pages | 20 of 21 | 20 of 21 |
+| Answer later in the paper | 3 of 11 | 9 of 11 |
+| The paper does not say | 5 of 8 refused | 8 of 8: nothing quoted, or the sentences marked as only the closest |
+| All | 28 of 40 | 37 of 40 |
+
+Three changes made the difference.
+
+- **The whole paper is sent.** Sarvam 105B takes 128,000 tokens, and a request of 418,000 characters (about 110,000 tokens) was answered in 7.7 s; one of 609,000 was refused. So the site sends up to 400,000 characters of sentences, which covers all 80 pages we read of nearly every paper. The 80-page paper took 2.5 to 3.3 s to answer, the others under a second.
+- **Sarvam Prism checks each quoted sentence.** It is asked, for each one, whether the sentence states the answer to the question. On 55 answers it gave under 0.15 to all six that answered something the paper does not say, and 0.5 or more to 39 of the 42 right ones. Under 0.5, a sentence is not shown as the answer. The check took 0.1 s at the median and 0.5 s at most.
+- **A right answer with the wrong sentence beside it is mended.** Prism also caught answers that were right while the quoted sentence was not the one that says so ("Brave Search" beside a sentence about tools in general). The site then looks for the sentences that share the reply's rarest words, has Prism check those, and shows the one that passes.
+
+What did not work: asking Sarvam 105B itself to add a line saying whether its sentences answer. It began to doubt right answers ("the paper does not say what kind of task it is; it does say it is a multiple instance learning task") and the score fell to 26 of 40.
+
+The three still wrong: one answer on page 48 of 80 was not found and was marked as the closest only, and two Hinglish answers were right in substance but quoted a neighbouring sentence. Sarvam 105B does not answer the same way every time, so a run can differ by one or two.
+
+## Explaining your own paper back, tried on 27 December 2026
+
+A paper we wrote steps for is marked against those steps. A paper a learner brings has none, so the site finds something to mark against in the paper itself.
+
+- **Sarvam 105B reads the whole paper once** and names up to three sentences for each of five things: the problem, the main idea, how it works, the main result and its limits.
+- **Sarvam Prism checks every one.** A sentence scoring under 0.4 is dropped, the two best are kept, and a point with no sentence left is not asked for. On nine papers this gave 2 to 5 points each, 31 in all, in 0.4 to 3.3 s.
+- **The explanation is marked against those sentences** by the same Prism-then-105B marking as a walk. On nine explanations of three papers (full, partial, about the wrong paper, in Hindi, and one that only listed names) 42 of 43 marks were what a fair marker would give. The one miss was generous.
+
+Two things had to be fixed on the way. For an 80-page paper 105B wrote a summary and gave no numbers, until the request was repeated after the paper's text. And it sometimes copied a sentence out after its number, so only the numbers a line opens with are read.
+
+The cut of 0.4 was set by eye on two papers and is lower than the 0.5 used for answers, because a paper's own summary of its method is broader than the answer to one question. Nine explanations is a small trial.
+
 ## Follow-up questions, tried on 25 December 2026
 
 The question before, and the answer it got, are sent with a new question so that Sarvam 105B can tell what "why?" or "and the other one?" refers to. We asked three pairs about "Attention Is All You Need", the second of each pair once on its own and once with the first.
@@ -321,7 +354,7 @@ Worked out from Sarvam's published pay-as-you-go prices, read on 25 December 202
 | Call | Published price | In one spoken request | Estimated cost |
 |---|---|---|---|
 | Dictate | ₹0.50 a minute | A 10-second question | ₹0.08 |
-| Sarvam 105B | ₹10 per million tokens in, ₹25 per million out | The sentences of a 15-page paper, about 7,000 tokens in, and 100 out. The longest paper we send is about twice that | ₹0.07 |
+| Sarvam 105B | ₹10 per million tokens in, ₹25 per million out | The sentences of a 15-page paper, about 7,000 tokens in, and 100 out. The whole paper is sent, so an 80-page one is about 60,000 tokens and ₹0.60 | ₹0.07 |
 | Bulbul v4 Flash | ₹2.00 per 1,000 characters | A 300-character answer | ₹0.60 |
 | Mayura (Sarvam Translate) | ₹2.00 per 1,000 characters | One sentence of about 200 characters, and only when the question is not in English | ₹0.40 |
 | **Total** | | | **about ₹0.75 in English, about ₹1.15 in another language** |

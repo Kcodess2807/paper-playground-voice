@@ -47,12 +47,14 @@ const RULES: Record<Setting, string[]> = {
 /** Someone else's model, or only part of this one. */
 const PASSING = /\b(?:last|first|after|top|every|previous|sum all|next|layers? \d+ of)\s*$/i;
 
+/** The heading of a reference list: the word, then an entry that opens with a name or a key in brackets, such as "[1]" or "[Bahdanau et al.2015]". */
+const REFERENCES = /\b(?:References|REFERENCES|Bibliography)\b(?=[ .]*(?:\[|[A-Z]))/;
 /** Words split over two lines are joined, and the reference list is dropped. */
 export function clean(pages: string[]) {
   const text = pages.map((p) => p.replace(/([a-z])-\n([a-z])/g, "$1$2").replace(/\s+/g, " "));
-  const end = text.findLastIndex((p, i) => i > 0 && /\b(?:References|REFERENCES|Bibliography)\b(?=[ .]*(?:\[1\]|[A-Z]))/.test(p));
+  const end = text.findLastIndex((p, i) => i > 0 && REFERENCES.test(p));
   if (end < 0) return { text, body: text };
-  const cut = text[end].search(/\b(?:References|REFERENCES|Bibliography)\b(?=[ .]*(?:\[1\]|[A-Z]))/);
+  const cut = text[end].search(REFERENCES);
   return { text, body: [...text.slice(0, end), text[end].slice(0, cut)] };
 }
 export function sentence(page: string, at: number, length: number) {
@@ -107,6 +109,15 @@ export function readPaper(pages: string[], name = "Your paper"): Reading {
     title: name, kind, why, found, shortcuts: has(/residual (?:connection|learning|net|block)|shortcut connection|skip connection/gi) > 1,
     parts: both >= Math.max(one, causal) ? "both" : one >= causal ? "encoder" : "decoder", patches: has(/image patch|\bpatches\b/gi) > 3,
   };
+}
+/**
+ * The names a paper uses more than once that a listener would not know how to spell: a capital, a digit or a plus sign inside
+ * the word, as in "IndicBERT", "wav2vec", "HiFi-GAN", "chrF++" and "BLEU". The commonest come first. Dictate is given them.
+ */
+export function names(texts: string[], most = 80) {
+  const seen = new Map<string, number>();
+  for (const text of texts) for (const [word] of text.matchAll(/\b[A-Za-z]+[A-Z0-9+][\w+-]*(?<!-)/g)) if (word.length >= 3 && word.length <= 30) seen.set(word, (seen.get(word) ?? 0) + 1);
+  return [...seen].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).slice(0, most).map(([word]) => word);
 }
 /** The page about a landmark paper for the kinds that have one. Kept here so small components need not load the pages' text. */
 export const PAPERS: Partial<Record<Kind, string>> = { transformer: "attention-is-all-you-need", convolutional: "deep-residual-learning", graph: "graph-networks", agent: "react" };

@@ -72,8 +72,8 @@ test("a typed question is answered in the language of its letters", () => {
 });
 
 test("a long paper is cut to what fits, and the prompt numbers sentences from 1", () => {
-  const long = Array.from({ length: 400 }, (_, i) => ({ page: 1 + (i >> 4), text: "x".repeat(300) }));
-  expect(fit(long).length).toBe(200);
+  const long = Array.from({ length: 2000 }, (_, i) => ({ page: 1 + (i >> 4), text: "x".repeat(300) }));
+  expect(fit(long).length).toBe(1333);
   expect(fit(long.slice(0, 10)).length).toBe(10);
   expect(prompt("What is it?", long.slice(0, 2), "hi-IN")[1].content).toContain("\n1. xxx");
 });
@@ -272,4 +272,32 @@ test("the names a listener could not spell are found in a paper, commonest first
   expect(found[0]).toBe("IndicBERT"); expect(found).toEqual(expect.arrayContaining(["MuRIL", "wav2vec", "chrF++", "BLEU", "HiFi-GAN"]));
   // Plain words, a word that opens a sentence, and a name used once are left out.
   expect(found).not.toContain("The"); expect(found).not.toContain("model"); expect(found).not.toContain("FastPitch");
+});
+
+test("a second model checks each quoted sentence, finds the one that says it when the first cited the wrong one, and otherwise calls them the closest the paper comes", async () => {
+  const { answer, support } = await import("../lib/ask");
+  const paper = [{ page: 3, text: "We train the model to interact with the following tools." }, { page: 9, text: "The model is trained to use Brave Search to answer questions about recent events." }, { page: 12, text: "Results on the benchmark improve with scale across all the sizes we tried." }];
+  expect(support("It uses Brave Search for recent events.", paper)[0]).toBe(paper[1]);
+  const ai = (sure: (n: number, text: string) => number) => ({ identify: async () => ({ language: "en-IN", script: "Latn" }), listen: async () => ({ text: "", language: null }), translate: async (t: string) => t, think: async () => "SENTENCES: 1\nANSWER: It uses Brave Search for recent events.",
+    check: async (state: string, asked: object) => Object.fromEntries(Object.keys(asked).map((k) => [k, sure(+k.slice(1) + 1, state.split("\n").find((l) => l.startsWith(`${+k.slice(1) + 1}. `)) ?? "")])) });
+  // The model cited sentence 1, which does not name the search engine. The sentence that does is found and shown in its place.
+  const mended = await answer(paper, { question: "Which search engine does it use?" }, ai((_, text) => (text.includes("Brave") ? 0.9 : 0.1)));
+  expect(mended.quotes).toEqual([paper[1]]); expect(mended.near).toBeUndefined(); expect(mended.spoken).toContain("page 9");
+  // No sentence states it: the sentences are kept, marked as the closest, and the voice says so before the reply.
+  const close = await answer(paper, { question: "Which search engine does it use for images?" }, ai(() => 0.1));
+  expect(close.quotes).toEqual([paper[0]]); expect(close.near).toBe(true); expect(close.spoken).toMatch(/^The paper does not say this directly/); expect(close.spoken).not.toContain("page");
+  // A checker that does not answer leaves the answer as the first model gave it.
+  const down = await answer(paper, { question: "Which search engine does it use, then?" }, { ...ai(() => 0), check: async () => { throw new Error("down"); } });
+  expect(down.quotes).toEqual([paper[0]]); expect(down.near).toBeUndefined();
+});
+
+test("a paper's points are its own sentences, checked: a copied sentence's digits are not choices, a repeated label is skipped, and a point no sentence states is left out", async () => {
+  const { points } = await import("../lib/ask");
+  const paper = [{ page: 1, text: "Large models cost too much to run in real products." }, { page: 1, text: "We introduce a small model that is cheap to run." }, { page: 2, text: "It scored 71 on the test, above every larger model." }, { page: 3, text: "Thanks to our 12 reviewers for their comments." }];
+  const found = await points(paper, {
+    // The labels first come back with their descriptions, as 105B once did. The result line copies a sentence out after its number.
+    think: async () => "PROBLEM: the problem or gap the paper sets out to solve.\nPROBLEM: 1\nIDEA: 2, 9\n**METHOD:** 0\nRESULT: 3. It scored 71 on the test\nLIMITS: 4",
+    check: async (state: string, asked: object) => Object.fromEntries(Object.keys(asked).map((k) => [k, state.includes("reviewers") ? 0.05 : 0.9])),
+  });
+  expect(found).toEqual([{ name: "The problem", quotes: [paper[0]] }, { name: "The main idea", quotes: [paper[1]] }, { name: "The main result", quotes: [paper[2]] }]);
 });

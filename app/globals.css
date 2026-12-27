@@ -556,6 +556,7 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 .words dd { margin: 0.2rem 0 0; color: var(--soft); }
 .outline li { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: 0.6rem; align-items: baseline; }
 .outline b { font-weight: 500; }
+.outline .link { font-weight: inherit; text-align: start; padding: 0.3rem 0; margin: -0.3rem 0; text-decoration-color: var(--rule); }
 .cites { columns: 2; column-gap: 2rem; }
 .cites li { display: flex; justify-content: space-between; gap: 0.8rem; break-inside: avoid; }
 .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; font-weight: 550; }
@@ -1224,6 +1225,7 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 .recall details summary { color: var(--fg); font-weight: 500; }
 .recall details p { margin-top: 0.3rem; }
 .back > .button { justify-self: start; }
+.recall details blockquote { margin: 0.5rem 0 0; font-size: 1rem; }
 .back .told { font-size: 1.1rem; color: var(--fg); }
 .back audio { width: 100%; }
 .back summary b { display: inline-block; margin-inline-start: 0.75rem; font-weight: 400; font-size: 0.85rem; color: var(--charcoal); }
