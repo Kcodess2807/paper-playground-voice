@@ -9,6 +9,8 @@ import { Heard, useTalk } from "./Talk";
 
 /** What the open page lets a voice do. A paper's page fills this in while it is open. */
 export const open: { state?: () => { pick: Record<string, number>; at: string }; act?: (a: Act) => void } = {};
+/** Words written elsewhere on the page, handed to the site as if they were typed here. The front page's first box uses it. */
+export const hand: { send?: (said: string) => void } = {};
 
 /**
  * Talk to the site from any page: open a paper or a path, go through a walk, change the model, switch language.
@@ -41,6 +43,7 @@ export function Voice() {
     } catch { setProblem("We could not reach the server. Check your connection and try again."); }
     if (mine === turn.current) setBusy(false);
   };
+  hand.send = send;
   const talk = useTalk(send, !busy, setProblem, "/api/go"), lang = got && html(got.language);
   // A guided tour: when a step has been heard to its end, the page moves to the next one and that is read. Pausing the sound pauses the tour, and Close ends it.
   const ahead = () => { const [id] = tour; if (!id || !got?.say) return; const link = new URL(got.say, location.href); link.searchParams.set("part", id); fetch(link.pathname + link.search).then((r) => r.blob()).catch(() => {}); };

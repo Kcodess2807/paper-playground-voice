@@ -13,6 +13,7 @@ import { warm } from "../lib/pdf";
 import { type Tongue, chosen as theirs, html } from "../lib/tongue";
 import { Bar } from "./Bar";
 import Flood from "./Flood";
+import { hand } from "./Voice";
 import Lab from "./Lab";
 import type { Place } from "./Field";
 
@@ -382,6 +383,11 @@ export default function Story({ children }: { children: ReactNode }) {
             {/* The headline is one sentence in two lines, which cannot be put into another language half at a time. In another language it is one piece, and breaks where it fits. */}
             {tongue === "en-IN" ? <h1 data-keep><span>Walk inside</span> <span>a research paper</span></h1> : <h1 key="whole" className="whole"><span>Walk inside a research paper</span></h1>}
             <p>Papers are written for experts. Here you open one in 3D, change its parts, ask it out loud in your language, and explain it back.</p>
+            {/* A visitor new to research does not know which paper they want. They say what they are after, and the site's assistant takes them there. */}
+            <form className="want" onSubmit={(e) => { e.preventDefault(); const said = String(new FormData(e.currentTarget).get("want") ?? "").trim(); if (said) hand.send?.(said); }}>
+              <label htmlFor="want">What do you want to learn?</label>
+              <div className="find"><input id="want" name="want" type="text" maxLength={300} placeholder="How does ChatGPT work?" autoComplete="off" enterKeyHint="go" />{/* One short word: "Take me there" was 433px wide in Tamil, wider than a phone. */}<button className="button">Go</button></div>
+            </form>
             <ul className="doors" onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(null)}>
               {/* One question a student might ask, in the mix of Hindi and English they would ask it in. Tapping it asks the paper. */}
               <li><Link href={`/play/attention-is-all-you-need#ask=${encodeURIComponent(JSON.stringify(sample))}`}><b lang={html(tongue === "en-IN" ? "hi-IN" : tongue)}>“{sample}”</b><span>Tap to hear the paper answer. Ten Indian languages</span><i>Ask it</i></Link></li>
@@ -392,7 +398,7 @@ export default function Story({ children }: { children: ReactNode }) {
                   <a href={d.walk} onPointerEnter={(e) => e.pointerType === "mouse" && peek(i)} onFocus={() => peek(i)}><b>{d.name}</b><span>{d.paper}, <span>{`${STOPS[d.walk]} steps`}</span></span><i>Walk inside</i></a>
                 </li>
               ))}
-              <li><a href="/papers"><b>See how papers connect</b><span>756 papers on a globe, 60 to walk through</span><i>See the globe</i></a></li>
+              {/* The globe's row made way for the box above. It is in the list of what the site does, one screen down, and under Papers in the bar. */}
             </ul>
           </div>
           <div className="reel">{play("Play")}</div>
