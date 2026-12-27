@@ -700,7 +700,7 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 @media (max-aspect-ratio: 105/100) {
   .walk-card.play-card { top: auto; bottom: 0; left: 0; right: 0; width: auto; height: 50svh; max-height: none; padding: 1rem var(--edge) 1.4rem; gap: 0.8rem; background: var(--surface); border-top: 1px solid var(--line); border-radius: 1.2rem 1.2rem 0 0; }
   /* Asking and changing are mostly reading and tapping, so on a phone the panel takes more of the screen there. The camera fits the model into what is left. */
-  .walk-card.play-card[data-mode="ask"] { height: 64svh; }
+  .walk-card.play-card:is([data-mode="ask"], [data-mode="back"]) { height: 64svh; }
   .walk-card.play-card[data-mode="change"] { height: 58svh; }
   .play-card .go .link, .play-card .go a, .play-card > .link { min-height: 2.75rem; display: inline-flex; align-items: center; }
   .play-card h1 { font-size: 1.45rem; }
@@ -924,8 +924,9 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 .toy .stop { display: grid; gap: 0.8rem; align-content: start; min-height: 13rem; }
 .toy .stop p { font-size: 1.2rem; color: var(--fg); }
 .toy .link:disabled { opacity: 0.35; cursor: default; }
-.modes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 0.25rem; border-radius: 0.9rem; background: var(--sand); }
-.modes button { font: 550 1rem/1 var(--sans); color: inherit; background: none; border: 0; border-radius: 0.7rem; padding: 0.75rem; cursor: pointer; transition: background-color 160ms; }
+/* Four words fit on one line in English. In a longer language they take two. */
+.modes { display: flex; flex-wrap: wrap; padding: 0.25rem; border-radius: 0.9rem; background: var(--sand); }
+.modes button { flex: 1 0 auto; font: 550 1rem/1 var(--sans); color: inherit; background: none; border: 0; border-radius: 0.7rem; padding: 0.75rem 0.5rem; cursor: pointer; transition: background-color 160ms; }
 .modes button[aria-pressed="true"] { background: var(--surface); }
 .button.quiet { justify-self: start; align-self: start; background: none; color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--fg); }
 .toy .try { min-height: 5.6rem; }
@@ -1158,7 +1159,7 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 }
 .play-card p.onward { display: grid; grid-template-columns: 1fr; }
 /* Close up, the model can reach behind the words, so it fades out before them. */
-@media (min-width: 1025px) { .play-card:is([data-mode="walk"], [data-mode="ask"]) { isolation: isolate; } .play-card:is([data-mode="walk"], [data-mode="ask"])::before { content: ""; position: fixed; z-index: -1; inset: 0 auto 0 0; width: calc(min(25rem, 34vw) + var(--edge) + 3rem); background: linear-gradient(90deg, var(--bg) 88%, transparent); pointer-events: none; } }
+@media (min-width: 1025px) { .play-card:is([data-mode="walk"], [data-mode="ask"], [data-mode="back"]) { isolation: isolate; } .play-card:is([data-mode="walk"], [data-mode="ask"], [data-mode="back"])::before { content: ""; position: fixed; z-index: -1; inset: 0 auto 0 0; width: calc(min(25rem, 34vw) + var(--edge) + 3rem); background: linear-gradient(90deg, var(--bg) 88%, transparent); pointer-events: none; } }
 
 /* A paper in more depth. */
 .deeper main { gap: clamp(2.5rem, 5vw, 4.5rem); }

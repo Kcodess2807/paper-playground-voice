@@ -59,7 +59,7 @@ const CAN = [
   ["Walk inside a model", "Follow one input through the network in 3D, a step at a time.", "/inside/diffusion"],
   ["Change a part", "Switch a part off and the paper's own result moves. What was never measured says so.", "#transformer"],
   ["Ask it out loud", "Ask in Hindi, Tamil, Bengali or seven more languages. It answers with the paper's own sentences.", "/play/attention-is-all-you-need"],
-  ["Explain it back", "Say it in your own words and see which of the paper's points you covered.", "/play/attention-is-all-you-need"],
+  ["Explain it back", "Say it in your own words and see which of the paper's points you covered.", "/play/attention-is-all-you-need#again=true"],
   ["Bring your own paper", "Search for any paper or upload a PDF, then ask it and explain it back the same way.", "/your-paper"],
   ["See how papers connect", "756 papers on a globe, with short paths to follow through them.", "/papers"],
 ];

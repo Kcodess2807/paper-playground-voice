@@ -102,7 +102,7 @@ function Slide({ to, still, children }: { to: [number, number, number]; still: b
   return <group ref={group}>{children}</group>;
 }
 
-type Mode = "start" | "walk" | "change" | "ask";
+type Mode = "start" | "walk" | "change" | "ask" | "back";
 const GUESSES = ["Higher", "Lower", "The same"];
 export default function PaperPlay({ play, more }: { play: Play; /** Everything else we have for this paper. */ more: Level[] }) {
   const card = useRef<HTMLElement>(null), room = useRoom(card), device = useDevice(), [drawn, setDrawn] = useState(false);
@@ -121,8 +121,8 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
     if (all.ask === true && play.arxiv) setMode("ask");
     // A link can also carry a question, which is asked on arrival: the front page has one to try.
     if (typeof all.ask === "string" && all.ask.trim() && play.arxiv) { setMode("ask"); setAsked({ q: all.ask.slice(0, 300) }); }
-    // Straight to the last step, where a paper is explained back.
-    if (all.again === true) { const t = stops(play, play.start); setAt(t[t.length - 1]); setMode("walk"); }
+    // Straight to explaining the paper back. /explain/<paper> leads here.
+    if (all.again === true) setMode("back");
   }, [play]);
 
   // Part of the path for beginners: walking to the end ticks it off, and leads on to the next paper.
@@ -146,7 +146,7 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
     addEventListener("keydown", key); return () => removeEventListener("keydown", key);
   });
   const share = async () => {
-    const now = pack(mode === "walk" ? { ...pick, at } : pick); history.replaceState(null, "", `${location.pathname}#${now}`);
+    const now = pack(mode === "walk" ? { ...pick, at } : mode === "back" ? { again: true } : pick); history.replaceState(null, "", `${location.pathname}#${now}`);
     // Phones have a proper way to send a link to a friend.
     if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: play.plain, url: location.href }); return; } catch { return; } }
     try { await navigator.clipboard.writeText(location.href); setCopied("Link copied"); } catch { setCopied("Copy it from the address bar"); } setTimeout(() => setCopied(""), 2600);
@@ -191,7 +191,8 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
   const gap = now ? now.values[main.key] - base.values[main.key] : 0, truth = GUESSES[gap > 0 ? 0 : gap < 0 ? 1 : 2], asking = changed && now && !sent && guessed[design] === undefined;
   const whys = changed && now && !asking ? play.knobs.filter((k) => k.why && pick[k.key] !== play.start[k.key]) : [];
   const spoken = part ? `${part.name}. ${part.say}` : `${play.plain}. A model in ${scene.spots.length} parts.`;
-  const Tabs = <div className="modes" role="group" aria-label="What to do"><button aria-pressed={mode === "walk"} onClick={() => visit(at || trip[0])}>Look inside</button><button aria-pressed={mode === "change"} onClick={() => { setMode("change"); setAt(""); }}>Change it</button>{play.arxiv && <button aria-pressed={mode === "ask"} onClick={() => { if (mode !== "ask") setAt(""); setMode("ask"); }}>Ask it</button>}</div>;
+  const Tabs = <div className="modes" role="group" aria-label="What to do"><button aria-pressed={mode === "walk"} onClick={() => visit(at || trip[0])}>Look inside</button><button aria-pressed={mode === "change"} onClick={() => { setMode("change"); setAt(""); }}>Change it</button>{play.arxiv && <button aria-pressed={mode === "ask"} onClick={() => { if (mode !== "ask") setAt(""); setMode("ask"); }}>Ask it</button>}<button aria-pressed={mode === "back"} onClick={() => { setMode("back"); setAt(""); }}>Explain it</button></div>;
+  const Explain = <Back paper={play.slug} steps={trip.map((id) => { const p = whole(play, id); return { id, name: p.name ?? id, say: p.say ?? "" }; })} onVisit={visit} />;
   return (
     <main className="walk playing toy" id="main">
       {/* The 3D model takes seconds to build on a slow phone. Its picture is in the page from the start and steps aside when the model has drawn. A browser without 3D keeps the picture. */}
@@ -242,7 +243,7 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
           {part.off && pick[part.off[0]] !== part.off[1] && <button className="button quiet" onClick={() => change({ ...pick, [part.off![0]]: part.off![1] })}>Take it out</button>}
           <div className="go"><button className="link" disabled={here < 1} onClick={() => visit(trip[here - 1])}>Back</button><button className="button" onClick={() => (here < trip.length - 1 ? visit(trip[here + 1]) : (setMode("change"), setAt("")))}>{here < trip.length - 1 ? "Next" : "Now change it"}</button><span>{here + 1} of {trip.length}</span></div>
           <Hear paper={play.slug} part={explains(play, at)} next={here < trip.length - 1 ? explains(play, trip[here + 1]) : undefined} onward={here < trip.length - 1 ? () => visit(trip[here + 1]) : undefined} />
-          {here === trip.length - 1 && <Back paper={play.slug} steps={trip.map((id) => { const p = whole(play, id); return { id, name: p.name ?? id, say: p.say ?? "" }; })} onVisit={visit} />}
+          {here === trip.length - 1 && Explain}
           {here === trip.length - 1 && onward}
           <details className="says" key={at}><summary>What the paper calls it</summary><p><b>{part.term}</b></p>{part.quote && <blockquote>{part.quote}<cite>Page {part.page}</cite></blockquote>}{pictures >= 0 && <p>{play.seen!.from}{!play.seen!.note && " We picked six pictures that differ from each other."}{play.parts[0].shows === "cat" && " Photo: Chelsea, by Stefan van der Walt (CC0)."}</p>}{part.window && <p>Small windows are drawn larger than they are, so you can see them.</p>}</details>
         </>}
@@ -253,6 +254,7 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
             {part && <p className="shows">The model is now showing <b>{part.name}</b>. <button className="link" onClick={() => visit(at)}>Read about this part</button></p>}
           </Ask>
         </>}
+        {mode === "back" && <><h1 className="sr">{play.plain}</h1>{Tabs}{Explain}{onward}</>}
         {mode === "change" && <>
           {Tabs}<h1 className="sr">{play.plain}</h1>
           <div className="try" aria-live="polite">

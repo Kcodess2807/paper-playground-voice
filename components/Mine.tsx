@@ -24,7 +24,7 @@ export default function Mine({ papers, ways }: { papers: Paper[]; ways: Way[] })
   const far = [...paths].sort((a, b) => b.n / b.w.steps.length - a.n / a.w.steps.length).slice(0, 5);
   const start = [
     { ok: mine.length > 0, text: "Walk a paper to its last step", href: "/path" },
-    { ok: tried.length > 0, text: "Explain a paper back in your own words", href: `/play/${mine[0]?.slug ?? "attention-is-all-you-need"}` },
+    { ok: tried.length > 0, text: "Explain a paper back in your own words", href: `/play/${mine[0]?.slug ?? "attention-is-all-you-need"}#again=true` },
     { ok: finished > 0, text: "Finish a path", href: open ? `/play/${open.next!.slug}` : "/path" },
   ];
   // Twelve weeks, a square a day, Monday at the top. Days still to come are left empty.
