@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { lines, points, refused, trouble } from "../../../lib/ask";
+import { lines, points, refused, trouble, weight } from "../../../lib/ask";
 
 export const maxDuration = 60;
 const Pages = z.array(z.string().max(40_000)).min(1).max(80);
@@ -11,12 +11,12 @@ const sorry = (problem: string, status: number) => Response.json({ problem }, { 
  */
 export async function POST(request: Request) {
   if (+(request.headers.get("content-length") ?? 0) > 3_000_000) return sorry("This paper is too long to send at once.", 413);
-  const no = refused(request);
-  if (no) return sorry(no, 429);
   let pages: unknown;
   try { pages = JSON.parse(String((await request.formData()).get("pages"))); } catch { return sorry("The paper did not arrive whole. Open it again.", 400); }
   const read = Pages.safeParse(pages);
   if (!read.success) return sorry("We need the paper's pages to read. Open the paper again.", 400);
+  const no = refused(request, undefined, weight(read.data));
+  if (no) return sorry(no, 429);
   try {
     const found = await points(lines(read.data));
     // One point is nothing to explain a paper by.

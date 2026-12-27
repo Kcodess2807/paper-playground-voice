@@ -14,12 +14,12 @@ export const GET = () => new Response(null, { status: 204, headers: { "Cache-Con
 /** A paper explained back by a learner, spoken or typed. Answers with which steps of the walk they covered. */
 export async function POST(request: Request) {
   if (+(request.headers.get("content-length") ?? 0) > 3_000_000) return sorry("That is too much to send at once. Speak for under a minute.", 413);
-  const no = refused(request);
-  if (no) return sorry(no, 429);
   let audio: Blob[] = [], steps: unknown, text = "", paper = "", points: unknown, title = "";
   try { const form = await request.formData(); /* A long explanation comes as a few pieces, each short enough for Sarvam to hear. */ audio = form.getAll("audio").filter((clip): clip is File => clip instanceof Blob && clip.size > 0).slice(0, 4); text = String(form.get("text") ?? "").trim().slice(0, 1500); paper = String(form.get("paper") ?? "").slice(0, 60); points = form.has("points") ? JSON.parse(String(form.get("points"))) : undefined; title = String(form.get("title") ?? "").trim().slice(0, 200) || "this paper"; steps = points ? ["own"] : JSON.parse(String(form.get("steps"))); } catch { return sorry("What you said did not arrive whole. Try again.", 400); }
   const walked = Steps.safeParse(steps), own = points === undefined ? undefined : Points.safeParse(points);
   if (!walked.success || (own && !own.success) || (!text && !audio.length)) return sorry("What you said did not arrive whole. Try again.", 400);
+  const no = refused(request);
+  if (no) return sorry(no, 429);
   try {
     // Two lines for a spoken explanation: what was heard, then the marks. The page shows the first while the marking, which takes seconds, goes on.
     let tell = (_: object) => {};

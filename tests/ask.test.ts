@@ -113,6 +113,23 @@ test("one visitor gets 120 asks a day, the site gets its budget, and a budget of
   } finally { delete process.env.SARVAM_DAY_BUDGET; }
 });
 
+test("another website cannot spend a visitor's asks, and a long paper counts for more than a short one", async () => {
+  const { refused, weight } = await import("../lib/ask"), DAY = 864e5, at = 9 * DAY;
+  const sent = (headers: Record<string, string>) => new Request("http://x", { headers: { "x-forwarded-for": "4.4.4.4", host: "playground.test", ...headers } });
+  // A page elsewhere posting here is turned away, as often as it tries, and it uses up nothing.
+  for (let i = 0; i < 200; i++) expect(refused(sent({ "sec-fetch-site": "cross-site" }), at)).toMatch(/own pages/);
+  expect(refused(sent({ "sec-fetch-site": "same-site" }), at)).toMatch(/own pages/);
+  expect(refused(sent({ origin: "https://elsewhere.test" }), at)).toMatch(/own pages/);
+  expect(refused(sent({ origin: "null" }), at)).toMatch(/own pages/);
+  expect(refused(sent({ "sec-fetch-site": "same-origin", origin: "https://playground.test" }), at)).toBeUndefined();
+  expect(refused(sent({ origin: "https://playground.test" }), at)).toBeUndefined();
+  expect(refused(sent({}), at)).toBeUndefined();
+  // Three calls were counted so far. A paper of 3 MB is 30 more each time, so the day's 120 are gone after four of them.
+  expect([weight(["a few lines"]), weight(["a".repeat(60_000), "b".repeat(40_000)]), weight(["a".repeat(250_000)]), weight(Array(75).fill("a".repeat(40_000)))]).toEqual([1, 1, 3, 30]);
+  const long = Array.from({ length: 5 }, (_, i) => refused(sent({}), at + (i + 1) * 120_000, 30));
+  expect(long.map((no) => !no)).toEqual([true, true, true, true, false]);
+});
+
 test("a typed question in Hindi's letters is Marathi only when Sarvam says so, and no other script asks Sarvam", async () => {
   const says = (language: string | null) => async () => ({ language, script: "Deva" });
   expect(await typedIn("attention म्हणजे काय?", says("mr-IN"))).toBe("mr-IN");

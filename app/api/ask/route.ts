@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type Answer, refused, answer, lines, sayLink, trouble } from "../../../lib/ask";
+import { type Answer, refused, answer, lines, sayLink, trouble, weight } from "../../../lib/ask";
 import { LANGUAGES, decide, dictate, identify, think, translate } from "../../../lib/sarvam";
 
 export const maxDuration = 60;
@@ -12,8 +12,6 @@ export const GET = () => new Response(null, { status: 204, headers: { "Cache-Con
 
 export async function POST(request: Request) {
   if (+(request.headers.get("content-length") ?? 0) > 3_000_000) return sorry("That is too much to send at once. Ask in under 20 seconds.", 413);
-  const no = refused(request);
-  if (no) return sorry(no, 429);
   let form: FormData, pages: unknown;
   try { form = await request.formData(); pages = JSON.parse(String(form.get("pages"))); } catch { return sorry("The question did not arrive whole. Try again.", 400); }
   const read = Pages.safeParse(pages), audio = form.get("audio"), question = String(form.get("question") ?? "").trim().slice(0, 300);
@@ -28,6 +26,8 @@ export async function POST(request: Request) {
   const named = String(form.get("language") ?? ""), language = named in LANGUAGES ? (named as keyof typeof LANGUAGES) : undefined;
   const spoken = audio instanceof Blob && audio.size > 0;
   if (!spoken && !question) return sorry("Ask a question first.", 400);
+  const no = refused(request, undefined, weight(read.data));
+  if (no) return sorry(no, 429);
   try {
     // Up to three lines: what was heard, the answer, then the answer with the paper's sentence in the asker's language. The page shows each as it comes, with how long each of Sarvam's models took.
     const told: object[] = [], line = (o: object) => new TextEncoder().encode(JSON.stringify(o) + "\n");

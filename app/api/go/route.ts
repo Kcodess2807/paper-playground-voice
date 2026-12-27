@@ -12,12 +12,12 @@ export const GET = () => new Response(null, { status: 204, headers: { "Cache-Con
 /** Something said to the site, with the page it was said on. Answers with the one thing to do, chosen from a fixed list, and a spoken reply. */
 export async function POST(request: Request) {
   if (+(request.headers.get("content-length") ?? 0) > 3_000_000) return sorry("That is too much to send at once. Speak for under 20 seconds.", 413);
-  const no = refused(request);
-  if (no) return sorry(no, 429);
   let audio: unknown, here: unknown, text = "";
   try { const form = await request.formData(); audio = form.get("audio"); text = String(form.get("text") ?? "").trim().slice(0, 300); here = JSON.parse(String(form.get("here"))); } catch { return sorry("What you said did not arrive whole. Try again.", 400); }
   const where = Here.safeParse(here);
   if (!where.success || (!text && (!(audio instanceof Blob) || !audio.size))) return sorry("What you said did not arrive whole. Try again.", 400);
+  const no = refused(request);
+  if (no) return sorry(no, 429);
   try {
     // Two lines when the reply needs translating: what to do, then what to say. The page acts on the first without waiting for the second.
     let tell = (_: object) => {};

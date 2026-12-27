@@ -219,12 +219,21 @@ const BACK = "They come back at 5:30 in the morning, India time, and every walk 
  * Each call costs money, so one visitor gets a dozen a minute and 120 a day (about sixty questions with their spoken answers), and the whole site a few hundred a day.
  * Gives the sentence to show when a call is refused, or nothing when it may go ahead.
  * SARVAM_DAY_BUDGET is how many calls a server makes in a day. Set it to 0 to stop spending at once: asking pauses and the rest of the site carries on. Anything that is not a number counts as 0.
+ * Call it only once the request has been read and found whole: a request with nothing in it must not use up the day (found in the audit of 27 December 2026).
+ * A long paper counts as several calls (see weight).
  */
-export function refused(request: Request, now = Date.now()) {
+export function refused(request: Request, now = Date.now(), cost = 1) {
+  // A page on another website can make its visitors' browsers post here, each from their own address, which walks round the limit for one visitor.
+  // Browsers say where a request comes from and a page cannot change that. A program that sends neither header is held by the counts below.
+  const site = request.headers.get("sec-fetch-site"), origin = request.headers.get("origin");
+  if (site ? site !== "same-origin" && site !== "none" : origin && !ours(origin, request)) return "This can only be asked from Paper Playground's own pages.";
   if (Math.floor(now / 864e5) !== day) { day = Math.floor(now / 864e5); today = 0; seen.clear(); used.clear(); }
   const who = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local", recent = (seen.get(who) ?? []).filter((t) => t > now - 60_000), mine = used.get(who) ?? 0;
   if (today >= (+(process.env.SARVAM_DAY_BUDGET ?? 600) || 0)) return `Today's free questions on this site are used up. ${BACK}`;
   if (mine >= PER_VISITOR) return `You have used today's free questions. ${BACK}`;
   if (recent.length >= PER_MINUTE) return "That is a lot in a short time. Wait a minute and try again.";
-  seen.set(who, [...recent, now]); used.set(who, mine + 1); today++;
+  seen.set(who, [...recent, now]); used.set(who, mine + cost); today += cost;
 }
+const ours = (origin: string, request: Request) => { try { return new URL(origin).host === (request.headers.get("x-forwarded-host") ?? request.headers.get("host")); } catch { return false; } };
+/** How many calls a paper's pages count as. A paper of about 30 pages is one; the 3 MB a request may hold is 30, so the longest text cannot be sent a hundred times a day for the price of a hundred short ones. */
+export const weight = (pages: string[]) => Math.max(1, Math.ceil(pages.reduce((n, p) => n + p.length, 0) / 100_000));
