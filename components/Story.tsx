@@ -41,6 +41,15 @@ const BRIDGES: Record<Id, [next: string, text: string]> = {
 const SAMPLE = "इस paper में attention का मतलब क्या है?", SAMPLE_PAPER = "1706.03762";
 /** The same question as a student would ask it in each language the site can be shown in, so the first row is in the visitor's own. Written by hand, in the mix with English that students use. */
 const SAMPLES: Partial<Record<Tongue, string>> = { "bn-IN": "এই paper-এ attention মানে কী?", "gu-IN": "આ paper માં attention નો અર્થ શું છે?", "kn-IN": "ಈ paper ನಲ್ಲಿ attention ಅಂದರೆ ಏನು?", "ml-IN": "ഈ paper-ൽ attention എന്നാൽ എന്താണ്?", "mr-IN": "या paper मध्ये attention चा अर्थ काय आहे?", "od-IN": "ଏହି paper ରେ attention ର ଅର୍ଥ କ'ଣ?", "pa-IN": "ਇਸ paper ਵਿੱਚ attention ਦਾ ਕੀ ਮਤਲਬ ਹੈ?", "ta-IN": "இந்த paper-ல் attention என்றால் என்ன?", "te-IN": "ఈ paper లో attention అంటే ఏమిటి?" };
+/** Everything the site does, in one screen. The first screen shows four papers and never said what else is here. */
+const CAN = [
+  ["Walk inside a model", "Follow one input through the network in 3D, a step at a time.", "/inside/diffusion"],
+  ["Change a part", "Switch a part off and the paper's own result moves. What was never measured says so.", "#transformer"],
+  ["Ask it out loud", "Ask in Hindi, Tamil, Bengali or seven more languages. It answers with the paper's own sentences.", "/play/attention-is-all-you-need"],
+  ["Explain it back", "Say it in your own words and see which of the paper's points you covered.", "/play/attention-is-all-you-need"],
+  ["Bring your own paper", "Search for any paper or upload a PDF, then ask it and explain it back the same way.", "/your-paper"],
+  ["See how papers connect", "756 papers on a globe, with short paths to follow through them.", "/papers"],
+];
 const DOORS = [
   { name: "How AI recognises a photo", paper: "Deep Residual Learning, 2015", walk: "/inside/residual-network", figure: "resnet/34/on" },
   { name: "How AI knows what “it” means", paper: "Attention Is All You Need, 2017", walk: "/inside/transformer", figure: "transformer/6/8" },
@@ -388,6 +397,12 @@ export default function Story({ children }: { children: ReactNode }) {
           </div>
           <div className="reel">{play("Play")}</div>
           </div>
+        </section>
+
+        {/* It carries no section name: the figure behind stays as it was until the first paper takes over underneath. */}
+        <section className="rest tour" id="tour" aria-labelledby="tour-title">
+          <h2 id="tour-title">What you can do here</h2>
+          <ul>{CAN.map(([name, text, href]) => <li key={name}><a href={href}><b>{name}</b><span>{text}</span></a></li>)}</ul>
         </section>
 
         {PAPERS.map((p, n) => {

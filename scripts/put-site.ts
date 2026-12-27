@@ -55,6 +55,8 @@ const ALSO = ["How AI draws a picture, in four papers", "Type it instead", "Not 
   // Talking to the site.
   "Talk to the site", "Talk", "Reading every step aloud. Close to stop.", "Read every step from here", "Stop after this step", "Working out what you said…", "You said", "Close", "The reply, read aloud", "Your voice goes to Sarvam, whose models hear, choose and speak.", "You can say: open the Transformer paper, show the paths, next step, or switch to Hindi.", "Your browser did not let us use the microphone."];
 const browser = await chromium.launch({ channel: "msedge" }), page = await browser.newPage();
+// The front page fetches a sample paper from arXiv ahead of time, which can outlast the wait for a quiet network. Only the site's own words are read here.
+await page.route("https://arxiv.org/**", (r) => r.abort());
 const words = async (path: string) => {
   await page.goto(site + path, { waitUntil: "networkidle" }); await page.waitForTimeout(800); let seen = await page.evaluate(read, KEPT);
   // A playground keeps its panels behind these buttons.
