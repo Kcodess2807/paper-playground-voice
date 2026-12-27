@@ -73,7 +73,7 @@ No microphone? Tap the button once, choose "Type it instead", and type the same 
   </tr>
   <tr>
     <td valign="top"><img src="docs/shot-path.jpg" alt="Paths through the papers: 23 short routes through 48 papers, starting with Understand ChatGPT in six papers."><br><b>Follow a path.</b> 23 short routes, such as "Understand ChatGPT in six papers" and "AI for India's languages, in four papers". Pick a pace and every paper gets a date for your calendar.</td>
-    <td valign="top"><img src="docs/shot-hindi.jpg" alt="The front page in Hindi: the heading stays as the product's words, and every row and button is in Hindi."><br><b>Read the site in ten languages.</b> Menus, buttons and headings change. The papers' own text stays in English, and is read aloud and answered in your language.</td>
+    <td valign="top"><img src="docs/shot-hindi.jpg" alt="The front page in Hindi: the heading, the question to tap, every row and every button are in Hindi."><br><b>Read the site in ten languages.</b> Menus, buttons, headings, the Ask panel and the walk's buttons change, about 1,000 pieces of text in each language. The papers' own text stays in English, and is read aloud and answered in your language.</td>
   </tr>
 </table>
 
@@ -220,6 +220,7 @@ Needs Node 24 and a Sarvam API key. The site itself runs on Node 22.13 or later;
 
 - No expert has reviewed our explanations of the papers. Every paper page says so, and has a link to report a mistake.
 - The ten languages were tested with questions spoken by Bulbul, not by people, and only the Hindi and English replies were read by someone who knows the language.
+- The site's own words in the ten languages are machine-made. On 27 December 2026 a reader of Kannada, Marathi and Bengali went through the site in those three, and what they found is fixed. The other seven have not been read by a native speaker.
 - The papers' own text stays in English. It is read aloud and answered in your language, not rewritten.
 - Short answers, translations and menu labels are written by Sarvam's models and are labelled as not checked by a person.
 
