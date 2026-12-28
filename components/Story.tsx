@@ -407,15 +407,15 @@ export default function Story({ children }: { children: ReactNode }) {
             <ul className="doors" onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(null)}>
               {/* One question a student might ask, in the mix of Hindi and English they would ask it in. Tapping it asks the paper. */}
               <li><Link href={`/play/attention-is-all-you-need#ask=${encodeURIComponent(JSON.stringify(sample))}`}><b lang={html(tongue === "en-IN" ? "hi-IN" : tongue)}>“{sample}”</b><span>Tap to hear the paper answer. Ten Indian languages</span><i>Ask it</i></Link></li>
-              {resume ? <li><a href={resume.href}><b>{resume.name}</b><span>{resume.note}</span><i>Carry on</i></a></li> : <li><a href="/progress?path=chatgpt#mine-plan"><b>Make AI your 2027 resolution</b><span>Six papers to understand ChatGPT, on dates you pick</span><i>Make a plan</i></a></li>}
-              <li><a href="/path/india"><b>AI for India&apos;s languages</b><span>Four papers, from hearing a language to speaking it</span><i>See the path</i></a></li>
+              {resume ? <li><a href={resume.href}><b>{resume.name}</b><span>{resume.note}</span><i>Carry on</i></a></li> : null}
               {DOORS.map((d, i) => (
-                <li key={d.walk} data-state={i === reel ? (running ? "run" : "on") : undefined}>
+                <li key={d.walk} className="paper" data-state={i === reel ? (running ? "run" : "on") : undefined}>
                   <a href={d.walk} onPointerEnter={(e) => e.pointerType === "mouse" && peek(i)} onFocus={() => peek(i)}><b>{d.name}</b><span>{d.paper}, <span>{`${STOPS[d.walk]} steps`}</span></span><i>Walk inside</i></a>
                 </li>
               ))}
-              {/* The globe's row made way for the box above. It is in the list of what the site does, one screen down, and under Papers in the bar. */}
+              {/* Seven rows left each one 7px from its lines. The globe, the plan and the path gave up theirs. */}
             </ul>
+            {!resume && <p className="ways"><a href="/progress?path=chatgpt#mine-plan">Make AI your 2027 resolution</a><a href="/path/india">AI for India&apos;s languages</a></p>}
           </div>
           <div className="reel">{play("Play")}</div>
           </div>
