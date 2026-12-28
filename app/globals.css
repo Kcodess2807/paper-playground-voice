@@ -28,6 +28,9 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 .page { background: var(--bg); color: var(--fg); }
 .field { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 .field canvas { width: 100%; height: 100%; display: block; }
+/* The opening figure as a picture, until the live one has drawn. Its place is that of spot() in Field.tsx, and its size too, with a fifth more room around it. */
+.field picture img { position: absolute; left: 74.5%; top: 50%; width: 48%; height: 96%; translate: -50% -50%; object-fit: contain; }
+@media (max-aspect-ratio: 105/100) { .field picture img { left: 50%; top: 25.5%; width: 108%; height: 34.8%; } }
 main { position: relative; z-index: 1; }
 
 .skip { position: fixed; left: -999px; z-index: 9; background: var(--ink); color: var(--bone); padding: 0.6rem 1rem; }

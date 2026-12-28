@@ -7,7 +7,7 @@ import type { Focus } from "./Equation";
 import { FLOOD, type Formation, formation } from "../lib/formations";
 
 export type Place = "right" | "left" | "wide";
-type Props = { figure: string; place: Place; focus?: Focus; still: boolean; live: boolean; paused: boolean; step: RefObject<number>; spin: RefObject<number>; /** How far through its years the arXiv chart has grown, 0 to 1. */ until: RefObject<number>; /** The opening screen, where a phone gives the figure more of the window. */ big?: boolean };
+type Props = { /** Called when the first figure is on the screen. */ onDrawn?: () => void; figure: string; place: Place; focus?: Focus; still: boolean; live: boolean; paused: boolean; step: RefObject<number>; spin: RefObject<number>; /** How far through its years the arXiv chart has grown, 0 to 1. */ until: RefObject<number>; /** The opening screen, where a phone gives the figure more of the window. */ big?: boolean };
 
 const VIEW = 10; // world units from top to bottom of the window
 const SPREAD = 0.45; // how much later the last points leave than the first
@@ -77,7 +77,7 @@ const fragment = /* glsl */ `
 
 const INK = new THREE.Color("#1B1A18");
 
-function Swarm({ figure, place, big, focus, still, live, step, spin, until, count }: Omit<Props, "paused"> & { count: number }) {
+function Swarm({ figure, place, big, focus, still, live, step, spin, until, count }: Omit<Props, "paused" | "onDrawn"> & { count: number }) {
   const group = useRef<THREE.Group>(null!);
   const { size, viewport } = useThree();
   const goal = useRef<Formation>(null!);
@@ -108,8 +108,8 @@ function Swarm({ figure, place, big, focus, still, live, step, spin, until, coun
     const next = formation(figure, count), { from, to, dataFrom, dataTo, seed } = attribute;
     const first = !goal.current;
     if (first) {
-      // The page opens with loose points drifting together into the paper.
-      for (let i = 0; i < count * 3; i++) from.array[i] = (seed.array[Math.floor(i / 3) * 4 + (i % 3)] - 0.5) * [26, 15, 9][i % 3];
+      // The page opens with a picture of this figure, so the points start where the picture has them.
+      (from.array as Float32Array).set(next.position); (dataFrom.array as Float32Array).set(next.data);
     } else {
       // Start from wherever each point is right now, so changes can interrupt each other.
       for (let i = 0; i < count; i++) {
@@ -129,7 +129,7 @@ function Swarm({ figure, place, big, focus, still, live, step, spin, until, coun
       }
     }
     g.position.set(x, y, 0); g.scale.set(sx, sy, sx);
-    uniforms.imageFrom.value = first ? 0 : uniforms.imageFrom.value + (uniforms.imageTo.value - uniforms.imageFrom.value) * Math.min(1, uniforms.mixing.value);
+    uniforms.imageFrom.value = first ? (next.image ? 1 : 0) : uniforms.imageFrom.value + (uniforms.imageTo.value - uniforms.imageFrom.value) * Math.min(1, uniforms.mixing.value);
     uniforms.imageTo.value = next.image ? 1 : 0;
     (to.array as Float32Array).set(next.position);
     (dataTo.array as Float32Array).set(next.data);
@@ -217,7 +217,7 @@ export function FlatField({ figure, place, focus }: Pick<Props, "figure" | "plac
 export default function Field(props: Props) {
   const count = useMemo(() => (innerWidth < 820 ? 14400 : 32400), []);
   return (
-    <Canvas flat dpr={[1, 1.75]} frameloop={props.paused ? "never" : "always"} gl={{ antialias: false, powerPreference: "high-performance" }}
+    <Canvas flat dpr={[1, 1.75]} frameloop={props.paused ? "never" : "always"} gl={{ antialias: false, powerPreference: "high-performance" }} onCreated={() => requestAnimationFrame(() => requestAnimationFrame(() => props.onDrawn?.()))}
       camera={{ fov: (Math.atan(0.25) * 360) / Math.PI, position: [0, 0, VIEW * 2] }}>
       <Swarm {...props} count={count} />
     </Canvas>

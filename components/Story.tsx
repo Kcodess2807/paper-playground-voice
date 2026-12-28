@@ -17,8 +17,9 @@ import { hand } from "./Voice";
 import Lab from "./Lab";
 import type { Place } from "./Field";
 
-const Field = dynamic(() => import("./Field"), { ssr: false });
-const FlatField = dynamic(() => import("./Field").then((m) => m.FlatField), { ssr: false });
+// Asked for as soon as this file runs. Waiting for the page to start first left half of it empty for three to five seconds.
+const load = () => import("./Field"), Field = dynamic(load, { ssr: false }), FlatField = dynamic(() => load().then((m) => m.FlatField), { ssr: false });
+if (typeof window !== "undefined") load();
 
 const PAPERS = [
   { id: "resnet", field: "Computer vision", title: "Deep Residual Learning for Image Recognition", by: "He et al., 2015", url: "https://arxiv.org/abs/1512.03385" },
@@ -127,11 +128,16 @@ export default function Story({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Our own server sleeps when nobody has asked for a while, so it is woken while the visitor reads.
     fetch("/api/ask").catch(() => {});
+  }, []);
+  /** The live figure is on the screen. Until then a picture of it stands in its place, and large files wait. */
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => {
+    if (!drawn) return;
     if (matchMedia("(pointer: fine)").matches) return warm(SAMPLE_PAPER, 1000);
     let off = () => {}; const go = () => { off = warm(SAMPLE_PAPER, 0); };
     addEventListener("pointerdown", go, { once: true, passive: true });
     return () => { removeEventListener("pointerdown", go); off(); };
-  }, []);
+  }, [drawn]);
   // A visitor who has started a path is taken back to it. Where they have been is kept only in their browser.
   useEffect(() => { const done = walked(); for (const p of PATHS) { const n = p.steps.filter((s) => done.includes(s.slug)).length, next = p.steps.find((s) => !done.includes(s.slug)); if (n && next) { setResume({ href: `/play/${next.slug}`, name: p.short, note: `${n} of ${p.steps.length} walked. Next is ${next.name}` }); return; } } }, []);
   const [ready, setReady] = useState(false);
@@ -162,7 +168,7 @@ export default function Story({ children }: { children: ReactNode }) {
   const setStep = useCallback((t: number) => { stepNow.current = t; setStepShown(Math.round(t / 10) * 10); }, []);
 
   useEffect(() => {
-    setWebgl(!!document.createElement("canvas").getContext("webgl2"));
+    const gl = !!document.createElement("canvas").getContext("webgl2"); setWebgl(gl); if (!gl) setDrawn(true);
     if (innerWidth < 820) setDots(14400);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setStill(true); setAuto(false); setStep(0); setDepth(34); setShortcuts(true); setHops(3); }
     setReady(true);
@@ -194,6 +200,7 @@ export default function Story({ children }: { children: ReactNode }) {
     const every = (ms: number, run: () => void) => { const t = setInterval(run, ms); return () => clearInterval(t); };
     if (section === "top") {
       setPage(true);
+      if (!drawn) return;
       const open = setTimeout(() => setPage(false), 2300), next = setTimeout(() => setReel((r) => (r + 1) % DOORS.length), 7200);
       return () => { clearTimeout(open); clearTimeout(next); };
     }
@@ -209,7 +216,7 @@ export default function Story({ children }: { children: ReactNode }) {
       return every(2800, () => setConfig(TRANSFORMER_RUN[(i = (i + 1) % TRANSFORMER_RUN.length)]));
     }
     // Settings are read when a chapter starts; the timers keep their own place after that.
-  }, [running, section, section === "resnet" && depth, section === "resnet" && shortcuts, guessed.resnet, guessed.transformer, scores, section === "top" && reel]);
+  }, [running, section, section === "resnet" && depth, section === "resnet" && shortcuts, guessed.resnet, guessed.transformer, scores, section === "top" && reel, drawn]);
 
   const picture = section === "diffusion" || (section === "top" && !page && DOORS[reel].figure === "cat");
   useEffect(() => {
@@ -374,8 +381,9 @@ export default function Story({ children }: { children: ReactNode }) {
   return (
     <div className="page" data-ready={ready}>
       <div className="field" aria-hidden="true">
+        {!drawn && section === "top" && <picture><source media="(prefers-reduced-motion: reduce) and (max-aspect-ratio: 105/100)" srcSet="/story/first-photo-tall.webp" /><source media="(prefers-reduced-motion: reduce)" srcSet="/story/first-photo-wide.webp" /><source media="(max-aspect-ratio: 105/100)" srcSet="/story/first-paper-tall.webp" /><img src="/story/first-paper-wide.webp" alt="" fetchPriority="high" /></picture>}
         {webgl === null ? null : webgl
-          ? <Field figure={figure} place={place} big={section === "top"} focus={focus} still={still} live={running} paused={section === "rest" || section === "lab"} step={stepNow} spin={spin} until={until} />
+          ? <Field onDrawn={() => setDrawn(true)} figure={figure} place={place} big={section === "top"} focus={focus} still={still} live={running} paused={section === "rest" || section === "lab"} step={stepNow} spin={spin} until={until} />
           : <FlatField figure={figure} place={place} focus={focus} />}
       </div>
 
@@ -410,7 +418,7 @@ export default function Story({ children }: { children: ReactNode }) {
             <ul className="doors" onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(null)}>
               {resume && <li className="resume"><a href={resume.href}><b>{resume.name}</b><span>{resume.note}</span></a></li>}
               {DOORS.map((d, i) => (
-                <li key={d.walk} data-state={i === reel ? (running ? "run" : "on") : undefined}>
+                <li key={d.walk} data-state={i === reel ? (running && drawn ? "run" : "on") : undefined}>
                   <a href={d.walk} onPointerEnter={(e) => e.pointerType === "mouse" && peek(i)} onFocus={() => peek(i)}><b>{d.name}</b><span>{d.paper}</span></a>
                 </li>
               ))}
@@ -430,7 +438,7 @@ export default function Story({ children }: { children: ReactNode }) {
           <div>
             <h2 id="proof-title">Ask in Hindi. Hear the paper answer.</h2>
             <p>One real question to the Transformer paper, asked out loud on this site. Five of Sarvam&apos;s models worked on it in turn.</p>
-            <audio src="/heard/train-time.mp3" controls preload="metadata" aria-label="The question and the answer, in Hindi" />
+            <audio src="/heard/train-time.mp3" controls preload="none" aria-label="The question and the answer, in Hindi" />
             <a className="button" href="/play/attention-is-all-you-need">Ask your own question</a>
             <p className="aside">Recorded on 28 December 2026. The voice asking is a machine&apos;s too. The answer was written by a model; the sentence is the paper&apos;s own. Bulbul&apos;s time is until it starts to speak.</p>
           </div>
