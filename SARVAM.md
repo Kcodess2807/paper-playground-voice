@@ -274,6 +274,8 @@ What is left: sent through the site five times, the explanation we started from 
 
 **Then a phone found the case this missed.** On a real phone, an explanation typed in Hindi got 2 of 8 where 4 was fair. Marking all eight steps of it, 5 of 6 calls spent every token thinking and answered nothing, so asking twice did not help. Now both calls still see every step, but in a walk of more than five steps each marks only half of them: 6 of 6 calls answered. With that, 15 explanations (the 14 above and this Hindi one), each marked twice, got 237 of 240 marks right. The middle time was 7.2 seconds and the longest 14.3. 3 of 44 calls still gave no answer, and Prism's guess stood for those steps.
 
+**The wait, on 28 December 2026.** Prism has marked every step long before 105B is done, but the page held it all back until the end. Now the marks Prism is sure of are shown as soon as they are made, with "Checking…" on the steps 105B is still looking at. For three typed explanations sent at the same moment to a copy of the site on a laptop, the first marks showed after 1.9, 2.0 and 4.1 seconds, and the whole result after 11.2, 16.4 and 13.4. The marking itself is unchanged.
+
 Explanations spoken in Hindi are put into English first. `node --env-file=.env scripts/try-back.ts hindi` marked the same explanations after Mayura had put them into Hindi, plus one really spoken: 104 marks. Marked from Sarvam Translate's English 102 were right, from Mayura's English 98, and marked in Hindi as said 100. Mayura also dropped a whole sentence of the spoken one. That is why Sarvam Translate does this step.
 
 ## Hearing a paper's names with Dictate, tried on 26 December 2026

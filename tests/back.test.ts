@@ -56,6 +56,16 @@ test("Prism marks the steps it is sure of, and Sarvam 105B is asked only when it
   await expect(mark("T", parts, "x", { decide: down, think: down })).rejects.toThrow("down");
 });
 
+test("the marks Prism is sure of are handed over before Sarvam 105B is asked about the rest", async () => {
+  const told: unknown[] = [], decide = async (_: string, q: Record<string, unknown>) => Object.fromEntries(Object.keys(q).map((id, i) => [id, [0.95, 0.5, 0.02][i] ?? 0.01])), think = async () => { told.push("asked"); return "1 no\n2 yes\n3 yes"; };
+  expect(await mark("A paper", play.parts.slice(0, 3), "words", { decide, think }, false, (sure, open) => told.push([sure, open]))).toEqual([0, 1]);
+  expect(told[0]).toEqual([[0], [1]]); expect(told[1]).toBe("asked");
+  // Nothing is handed over early when there is nothing left to wait for, or nothing is sure yet.
+  const quiet: unknown[] = [], all = (n: number) => async (_: string, q: Record<string, unknown>) => Object.fromEntries(Object.keys(q).map((id) => [id, n]));
+  for (const n of [0.99, 0.5]) await mark("A paper", play.parts.slice(0, 3), "words", { decide: all(n), think }, false, (...a) => quiet.push(a));
+  expect(quiet).toEqual([]);
+});
+
 test("a long explanation comes in pieces, which are joined in the order they were said", async () => {
   const said: string[] = [], pieces = ["First the words become numbers.", "", "Then every word looks at the others."].map((t) => new Blob([t]));
   const hear = { ...ai("1 yes"), listen: async (clip: Blob) => { const text = await clip.text(); if (text.startsWith("Then")) await new Promise((r) => setTimeout(r, 5)); said.push(text); return { text, language: "en-IN" as string | null }; } };

@@ -21,13 +21,16 @@ export async function POST(request: Request) {
   const no = refused(request);
   if (no) return sorry(no, 429);
   try {
-    // Two lines for a spoken explanation: what was heard, then the marks. The page shows the first while the marking, which takes seconds, goes on.
-    let tell = (_: object) => {};
-    const first = new Promise<object>((r) => (tell = r)), whole = back(text || audio, paper, walked.data, undefined, (heard, language) => tell({ heard, language }), own?.success ? { title, parts: own.data } : undefined), start = await Promise.race([first, whole]);
+    // Up to three lines: what was heard, the marks Prism is sure of, then all the marks. The page shows each as it comes, because the last takes seconds.
+    const early: object[] = []; let came = () => {}, tell = (o: object) => { early.push(o); came(); };
+    const first = new Promise<void>((r) => (came = r)), whole = back(text || audio, paper, walked.data, undefined, (heard, language) => tell({ heard, language }), own?.success ? { title, parts: own.data } : undefined, (sure, open) => tell({ sure, open }));
+    // A fault before anything was sent is answered with its own status, below.
+    await Promise.race([first, whole]);
     const line = (o: object) => new TextEncoder().encode(JSON.stringify(o) + "\n");
     return new Response(new ReadableStream({ async start(c) {
-      c.enqueue(line(start));
-      if (!("got" in start)) c.enqueue(line(await whole.catch((e) => { console.error("Could not check an explanation:", e); return { problem: trouble(e)[0] }; })));
+      for (const o of early) c.enqueue(line(o));
+      tell = (o) => c.enqueue(line(o));
+      c.enqueue(line(await whole.catch((e) => { console.error("Could not check an explanation:", e); return { problem: trouble(e)[0] }; })));
       c.close();
     } }), { headers: { "Content-Type": "application/x-ndjson", "Cache-Control": "no-store", "X-Accel-Buffering": "no" } });
   }

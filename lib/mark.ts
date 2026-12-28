@@ -14,7 +14,7 @@ export const WAIT = 16_000;
  * went on thinking. Marking half, 6 of 6 came. A short list is marked whole by both, and a step counts if either finds it. For a step
  * with no answer, or after WAIT, Prism's better guess stands, so the learner always gets a mark. Without Prism every step is 105B's, as it was before Prism was added.
  */
-export async function mark(title: string, parts: { name?: string; say?: string }[], meant: string, ai: { think: typeof think; decide?: typeof decide } = { think, decide }, /** The parts are points of a paper, each given in the paper's own sentences, and not steps of a model. */ points = false) {
+export async function mark(title: string, parts: { name?: string; say?: string }[], meant: string, ai: { think: typeof think; decide?: typeof decide } = { think, decide }, /** The parts are points of a paper, each given in the paper's own sentences, and not steps of a model. */ points = false, /** Told which steps Prism is already sure are covered, and which are still open, before 105B is asked. */ soon?: (sure: number[], open: number[]) => void) {
   const all = parts.map((_, i) => i);
   const odds = await ai.decide?.(`A beginner explains the research paper "${title}" back in their own words:\n${meant}`, Object.fromEntries(parts.map((p, i) => [`s${i + 1}`, {
     instructions: points ? `Does the beginner's explanation give this point of the paper? ${p.name}, in the paper's own words: ${p.say}` : `Does the beginner's explanation give the main idea of this step of the model? The step: ${p.name}. ${p.say}`,
@@ -23,6 +23,7 @@ export async function mark(title: string, parts: { name?: string; say?: string }
   // A step with no number from Prism is an open one too.
   const open = all.filter((i) => !odds || !(odds[i] >= SURE || odds[i] <= 1 - SURE)), got = new Set(odds ? all.filter((i) => odds[i] >= SURE) : []);
   if (open.length) {
+    if (open.length < all.length) soon?.([...got], open);
     // This is the one place the model reasons before it answers. Without that it was right on 4 of 17 trial explanations, with it on 16.
     // 105B sees every step, because it marked a few steps on their own more generously than the same steps in the whole list.
     const half = Math.ceil(all.length / 2), shares = (all.length > 5 ? [all.slice(0, half), all.slice(half)] : [all, all]).filter((share) => share.some((i) => open.includes(i)));

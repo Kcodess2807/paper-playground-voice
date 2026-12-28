@@ -19,7 +19,7 @@ type Got = { heard: string; got: number[]; of: number; reply: string; language: 
  * For a paper the learner brought there are no steps of ours. Then `own` is its title, and each step is a point of the paper with the paper's own sentences.
  */
 export function Back({ paper, title, steps, onVisit, own }: { paper: string; /** Its title, for sharing a score. A paper the learner brought has none here: what they read is their own business. */ title?: string; steps: { id: string; name: string; say: string; quotes?: { page: number; text: string }[] }[]; onVisit?: (id: string) => void; own?: string }) {
-  const [busy, setBusy] = useState(false), [got, setGot] = useState<Got>(), [problem, setProblem] = useState(""), [typed, setTyped] = useState(""), [best, setBest] = useState<[number, number]>(), [silent, setSilent] = useState(false), [early, setEarly] = useState<{ heard: string; language: string }>();
+  const [busy, setBusy] = useState(false), [got, setGot] = useState<Got>(), [problem, setProblem] = useState(""), [typed, setTyped] = useState(""), [best, setBest] = useState<[number, number]>(), [silent, setSilent] = useState(false), [early, setEarly] = useState<{ heard: string; language: string }>(), [soon, setSoon] = useState<{ sure: number[]; open: number[] }>();
   // How long this try waited for each of Sarvam's models, as this browser saw it: to be heard, to be marked, and for the voice to start.
   const [voiced, setVoiced] = useState(false), [took, setTook] = useState<{ heard?: number; marked?: number; spoke?: number }>({}), since = useRef(0), lap = () => { const now = performance.now(), s = (now - since.current) / 1000; since.current = now; return s; };
   const shown = useRef<HTMLParagraphElement>(null);
@@ -27,7 +27,7 @@ export function Back({ paper, title, steps, onVisit, own }: { paper: string; /**
   // The result is on the page only once the marking is over, so both are waited for.
   useEffect(() => { if (got && !busy && !problem) shown.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [got, busy]);
   const send = async (said: Blob | string, more: Blob[] = []) => {
-    setProblem(""); setSilent(false); setBusy(true); setEarly(undefined); setTook({}); setVoiced(typeof said !== "string"); since.current = performance.now();
+    setProblem(""); setSilent(false); setBusy(true); setEarly(undefined); setSoon(undefined); setTook({}); setVoiced(typeof said !== "string"); since.current = performance.now();
     const form = new FormData();
     if (own) { form.set("title", own); form.set("points", JSON.stringify(steps.map((s) => ({ name: s.name, say: s.say.slice(0, 1200) })))); } else { form.set("paper", paper); form.set("steps", JSON.stringify(steps.map((s) => s.id))); }
     if (typeof said === "string") form.set("text", said); else [said, ...more].forEach((clip) => form.append("audio", clip));
@@ -36,8 +36,9 @@ export function Back({ paper, title, steps, onVisit, own }: { paper: string; /**
       if (!r.ok) failed(r.status);
       if (!r.ok) setProblem((await r.json()).problem ?? "Something went wrong. Try again.");
       // What was heard comes first and is shown while the marking goes on. Then the marks, or what went wrong.
-      else await eachLine<Got & { problem?: string }>(r, (a) => {
+      else await eachLine<Got & { problem?: string; sure?: number[]; open?: number[] }>(r, (a) => {
         if (a.problem) { failed("answer"); return setProblem(a.problem); }
+        if (a.sure) return setSoon({ sure: a.sure, open: a.open ?? [] });
         if (!a.got) { setTook({ heard: lap() }); return setEarly(a); }
         setTook((t) => ({ ...t, marked: lap() }));
         setGot(a); setTyped(""); studied(); count("explained_back", { language: a.language, covered: a.got.length, of: a.of, own: !!own });
@@ -71,7 +72,7 @@ export function Back({ paper, title, steps, onVisit, own }: { paper: string; /**
       {(busy || got) && <Models of={[
         voiced && ["Dictate", "hears your explanation", took.heard === undefined ? "now" : "done", took.heard],
         (early?.language ?? got?.language ?? "en-IN") !== "en-IN" && ["Sarvam Translate", "puts it into English for marking", took.marked !== undefined ? "done" : voiced && took.heard === undefined ? "next" : "now"],
-        ["Sarvam Prism", own ? "checks it against each point" : "checks it against each step", took.marked !== undefined ? "done" : voiced && took.heard === undefined ? "next" : "now"],
+        ["Sarvam Prism", own ? "checks it against each point" : "checks it against each step", took.marked !== undefined || soon ? "done" : voiced && took.heard === undefined ? "next" : "now"],
         ["Sarvam 105B", "looks again where Prism is unsure", took.marked !== undefined ? "done" : voiced && took.heard === undefined ? "next" : "now", took.marked],
         ["Bulbul", "reads the result aloud", took.spoke !== undefined ? "done" : took.marked !== undefined ? "now" : "next", took.spoke],
       ]} />}
@@ -85,12 +86,12 @@ export function Back({ paper, title, steps, onVisit, own }: { paper: string; /**
         {title && got.got.length > 0 && <><p><a className="button quiet" href={boast(title, paper, got.got.length, got.of, location.origin)} target="_blank" rel="noopener noreferrer">Post my score on X</a></p><p className="tag">You can edit it first. Only your score is in it, not what you said.</p></>}
       </>}
       {!got && best && <p>Your best on this paper so far: <b data-keep>{best[0]} / {best[1]}</b>. <a href="/progress">See all your progress</a></p>}
-      <p className="label">{own ? (got ? "Point by point" : "Or check yourself: say each point, then open it") : got ? "Step by step" : "Or check yourself: say each step, then open it"}</p>
-      {steps.map((s, i) => { const hit = got?.got.includes(i); return (
-        <details key={s.id} name="recall" data-hit={got ? hit : undefined}>
-          <summary><span>{s.name}</span>{got && <b>{hit ? "Covered" : "Left out"}</b>}</summary>
+      <p className="label">{own ? (got || (busy && soon) ? "Point by point" : "Or check yourself: say each point, then open it") : got || (busy && soon) ? "Step by step" : "Or check yourself: say each step, then open it"}</p>
+      {steps.map((s, i) => { const now = busy && soon, hit = now ? soon.sure.includes(i) : got?.got.includes(i), open = now && soon.open.includes(i); return (
+        <details key={s.id} name="recall" data-hit={(got || now) && !open ? hit : undefined}>
+          <summary><span>{s.name}</span>{(got || now) && <b>{open ? "Checking…" : hit ? "Covered" : "Left out"}</b>}</summary>
           {s.quotes ? s.quotes.map((q) => <blockquote key={q.text}>{q.text}<cite>Page {q.page}</cite></blockquote>) : <p>{s.say}</p>}
-          {got && !hit && onVisit && <button className="link" onClick={() => onVisit(s.id)}>Go to this step</button>}
+          {got && !busy && !hit && onVisit && <button className="link" onClick={() => onVisit(s.id)}>Go to this step</button>}
         </details>
       ); })}
       <p className="aside">{own ? "Explaining sends what you say to Sarvam. Sarvam Prism, a model that only answers yes or no, checks it against the paper's own sentences for each point. Sarvam 105B chose those sentences and Prism checked them. Where Prism is unsure, Sarvam 105B, a language model, takes a second look. No person checks it, and it can miss a point you made." : "Explaining sends what you say to Sarvam. Sarvam Prism, a model that only answers yes or no, checks it against our explanation of each step. Where Prism is unsure, Sarvam 105B, a language model, takes a second look. No person checks it, and it can miss a point you made."}</p>
