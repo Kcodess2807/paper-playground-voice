@@ -73,18 +73,26 @@ From "I want to understand this" to "I can explain it", and the Sarvam model beh
 | | You | The site | Sarvam behind it |
 |---|---|---|---|
 | 1 | Say or type what you want to learn: "How does ChatGPT work?" | Opens the right paper, or a path of papers in reading order | Saaras hears it, Sarvam 105B picks where to go |
-| 2 | Walk inside the paper | Shows the model in 3D, one plain step at a time, and reads any step aloud | Mayura, Bulbul |
-| 3 | Change a part: "Use only one head" | Rebuilds the model and shows the result the paper itself measured | Sarvam 105B picks the setting. The number comes from our checked file, not from a model |
-| 4 | Ask, out loud: "इस paper में shortcut क्यों चाहिए?" | Shows the authors' own sentences with their page, then says a short answer | Dictate, Sarvam 105B, Sarvam Prism, Mayura, Bulbul |
-| 5 | Explain it back in your own words | Marks each step covered or left out, and reads you the result | Dictate, Sarvam Translate, Sarvam Prism, Sarvam 105B, Mayura, Bulbul |
-| 6 | Bring your own PDF | Lets you ask it and explain it back the same way. The PDF is read on your device | Sarvam 105B finds its main points, Sarvam Prism checks each one |
-| 7 | Come back | Brings the paper up again after 1 day, then 3, 7, 14 and 30 | None. It is kept in your own browser |
+| 2 | Open the paper | Tells its story in three short parts: the problem, the idea and what happened | Sarvam 105B put the stories into ten languages once, and they are kept in this repository |
+| 3 | Walk inside it | Shows the model in 3D, one plain step at a time, and reads any step aloud | Mayura, Bulbul |
+| 4 | Change a part: "Use only one head" | Rebuilds the model and shows the result the paper itself measured | Sarvam 105B picks the setting. The number comes from our checked file, not from a model |
+| 5 | Ask, out loud: "इस paper में shortcut क्यों चाहिए?" | Shows the authors' own sentences with their page, then says a short answer | Dictate, Sarvam 105B, Sarvam Prism, Mayura, Bulbul |
+| 6 | Explain it back in your own words | Marks each step covered or left out, and reads you the result | Dictate, Sarvam Translate, Sarvam Prism, Sarvam 105B, Mayura, Bulbul |
+| 7 | Bring your own PDF | Lets you ask it and explain it back the same way. The PDF is read on your device | Sarvam 105B finds its main points, Sarvam Prism checks each one |
+| 8 | Come back | Brings the paper up again after 1 day, then 3, 7, 14 and 30 | None. It is kept in your own browser |
 
 <br>
 
 ## What you can do
 
 <table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/shot-story-en.jpg" alt="The ResNet paper opens as The shortcut that let AI go deep, with three short parts, The problem, The idea and What happened, beside its 3D model."></td>
+    <td width="50%" valign="top"><img src="docs/shot-story-hi.jpg" alt="The same page in Hindi: the title, the problem, the idea and what happened are all in Hindi."></td>
+  </tr>
+  <tr>
+    <td colspan="2"><b>Start with the story.</b> All 60 papers open with a plain title and three short parts: the problem, the idea and what happened. You can read them in English and ten Indian languages, and the paper's own sentence for each part is one tap away. A tester told us the site made papers look more complicated than they are, so we built this.</td>
+  </tr>
   <tr>
     <td width="50%" valign="top"><img src="docs/screen-ask.jpg" alt="A question typed in Hindi beside the 3D Transformer. Below it, two sentences quoted from page 3 of the paper, one also in Hindi, and a short answer in Hindi."><br><b>Ask it, in your language.</b> You get the authors' own sentences first, with the page, then a short spoken answer. The model turns to the part the answer is about.</td>
     <td width="50%" valign="top"><img src="docs/shot-change.jpg" alt="The ResNet paper with two settings, arches in or out and depth 18 or 34, and the measured result 25.03 photos named wrong in 100, from Table 2, page 5."><br><b>Change it.</b> Pick a different design and see the result the paper itself measured, with the table and page it came from. Guess first.</td>
@@ -95,7 +103,7 @@ From "I want to understand this" to "I can explain it", and the Sarvam model beh
   </tr>
   <tr>
     <td valign="top"><img src="docs/shot-path.jpg" alt="Paths through the papers: 23 short routes through 48 papers, starting with Understand ChatGPT in six papers."><br><b>Follow a path.</b> 23 short routes, such as "Understand ChatGPT in six papers" and "AI for India's languages, in four papers". Pick a pace and every paper gets a date for your calendar.</td>
-    <td valign="top"><img src="docs/shot-hindi.jpg" alt="The front page in Hindi: the heading, the question to tap, every row and every button are in Hindi."><br><b>Read the site in ten languages.</b> Menus, buttons, headings, the Ask panel and the walk's buttons change, about 1,000 pieces of text in each language. The papers' own text stays in English, and is read aloud and answered in your language.</td>
+    <td valign="top"><img src="docs/shot-hindi.jpg" alt="The front page in Hindi: the heading, the box that asks what you want to learn, a question to tap, four things AI does, and every button are in Hindi."><br><b>Read the site in ten languages.</b> Menus, buttons, headings, the papers' stories, the Ask panel and the walk's buttons change, about 1,300 pieces of text in each language. The papers' own text stays in English, and is read aloud and answered in your language.</td>
   </tr>
 </table>
 
@@ -128,7 +136,7 @@ Eight Sarvam models and services, with Sarvam 105B and Sarvam Prism called throu
 | Explain a paper back | Dictate → Sarvam Translate into English → Sarvam Prism marks every step and says how sure it is → Sarvam 105B, in two calls at once that each mark half the steps, reasons about the ones Prism was unsure of → Mayura → Bulbul |
 | Type a question | Language Identification tells Hindi from Marathi → Sarvam 105B → Sarvam Prism → Mayura → Bulbul |
 | Hear a step of a walk | Mayura → Bulbul |
-| Read the menus in your language | Sarvam 105B put every label into ten languages once; the result is kept in this repository |
+| Read the menus and the papers' stories in your language | Sarvam 105B put every label and story line into ten languages once; the result is kept in this repository |
 
 Without Sarvam the 3D models still open, but the site cannot hear, answer, translate or speak.
 
@@ -144,7 +152,7 @@ Before the site relies on a part, we try it on a small set of examples. We wrote
 
 | What was tried | Result | The trial |
 |---|---|---|
-| Every quote and number against the paper's own PDF | **60 of 60** papers pass | A program, last run on 26 December 2026. Each paper's first screen shows its own counts |
+| Every quote and number against the paper's own PDF | **60 of 60** papers pass | A program, last run on 28 December 2026. Each paper's page says how it was checked |
 | Marking an explanation: Sarvam Prism first, Sarvam 105B for the unsure steps | **108 and 111 of 112** marks right. Sarvam 105B alone: 102 and 96 | 14 explanations of one paper, marked by hand first, run twice, on 26 December 2026 |
 | Sharing a long walk between two Sarvam 105B calls, so it does not run out of room to think | **237 of 240** marks right. On one hard Hindi explanation 6 of 6 calls answered, was 1 of 6 | 15 explanations, 3 of them in Hindi, marked twice on 28 December 2026. [What went wrong before](SARVAM.md#asking-sarvam-105b-twice-tried-on-28-december-2026) |
 | Explaining back a paper we never saw, marked against the paper's own sentences | **42 of 43** marks as a fair marker would give; the one miss was generous | 9 explanations of 3 papers, one in Hindi, one about the wrong paper. A small trial |
@@ -170,7 +178,7 @@ We looked for other sites that do these things and found none. If you know one, 
 | Answers | Written by a model, hard to check | The authors' sentences first, with the page; the model only picks which sentences |
 | Voice | Reads text aloud | Drives the site: opens papers, moves through a walk, changes the model, switches language |
 | Checking yourself | A quiz with fixed answers, or nothing | Say the model back in your own words, in your language, and see which steps you covered |
-| Language | English | Ask and hear in ten Indian languages; menus in all ten |
+| Language | English | Ask and hear in ten Indian languages; menus and the papers' stories in all ten |
 
 Sarvam 105B never writes an address, a setting or a quote. For a command it is shown a numbered list of what can be done from where you are and picks one line. For a question it returns sentence numbers, and the server looks those sentences up in the paper. So it cannot send you somewhere that does not exist or put words in the authors' mouths.
 
@@ -254,7 +262,7 @@ Needs Node 24 and a Sarvam API key. The site itself runs on Node 22.13 or later;
 
 - No expert has reviewed our explanations of the papers. Every paper page says so, and has a link to report a mistake.
 - The ten languages were tested with questions spoken by Bulbul, not by people, and only the Hindi and English replies were read by someone who knows the language.
-- The site's own words in the ten languages are machine-made. On 27 December 2026 a reader of Kannada, Marathi and Bengali went through the site in those three, and what they found is fixed. The other seven have not been read by a native speaker.
+- The site's own words in the ten languages are machine-made. On 27 December 2026 a reader of Kannada, Marathi and Bengali went through the site in those three, and what they found is fixed. The other seven have not been read by a native speaker. The papers' stories came after that, on 28 December, and no native speaker has read them in any of the ten.
 - The papers' own text stays in English. It is read aloud and answered in your language, not rewritten.
 - Short answers, translations and menu labels are written by Sarvam's models and are labelled as not checked by a person.
 
