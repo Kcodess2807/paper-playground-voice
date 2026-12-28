@@ -6,12 +6,12 @@ import { apart, begin, build, LIMIT, type Parts, SIZE, solvable, trial, turn, ty
 import { centred, GRID, LETTERS, LONG, REACH, Reads, scribble, Sees, type Setup, SHAPES, SHEET, sketch, solve, TASKS, TIMES } from "../lib/live";
 import type { Duel, Return, Walks } from "../lib/live.worker";
 import { likes, reading as readingScene, seeing } from "../lib/machines";
-import type { Kind, Reading } from "../lib/read-paper";
+import type { Kind } from "../lib/read-paper";
 import { flag, type Line, letters, many, one, pack, packLines, readLines, whole } from "../lib/share";
 import { seeded } from "../lib/tensor";
 import { drawMachine, Flat, MachineView, shade, Stage, tapped, tileAt, Word, write } from "./Stage";
 import { DARK, GREY, LIGHT, MID, PALE } from "../lib/scene";
-import { Card, Chips, COPY, nearest, Pad, Paper, percent, Progress, type Props, type Run, Runs, Shared, useDevice, useKept, useLesson, useRoom } from "./PlayParts";
+import { Card, Chips, COPY, nearest, Pad, Paper, percent, Progress, type Props, type Run, Runs, Shared, useDevice, useKept, useLesson, useRoom, range } from "./PlayParts";
 import { Club, Colouring, Memory, Squeezing } from "./PlayMore";
 import { Bending, Experts, Recalling, Shrinking, Trying, WordMap } from "./PlayNew";
 import { Caching, Electing, Finding, Keeping, Multiplying, Packing, Queueing, Serving, Sharing, Splitting } from "./PlaySys";
@@ -86,7 +86,6 @@ function Letters({ kind, reading }: Props) {
   );
 }
 
-const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const REAL: [string, Line[]][] = [["Ring", [range(49).map((i) => [Math.cos(i * 0.1309) * 0.72, Math.sin(i * 0.1309) * 0.72])]], ["Wave", [range(40).map((i) => [i / 19.5 - 1, Math.sin(i / 4.6) * 0.5].map((v) => v * 0.85) as [number, number])]], ["Two groups", [[[-0.6, -0.45], [-0.45, -0.35]], [[0.5, 0.4], [0.6, 0.5]]]]];
 /** Points spread evenly along the lines, with the picture's top at the far side. */
 const along = (lines: Line[]) => { const out: [number, number][] = []; for (const l of lines) for (let i = 0; i < Math.max(1, l.length - 1); i++) { const a = l[i], b = l[i + 1] ?? a, n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.02)); for (let k = 0; k < n; k++) out.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]); } return out; };

@@ -6,7 +6,6 @@ import attention from "../data/attention.json";
 import { NODES, noise, reached, signal, STEPS } from "../lib/layouts";
 import { base, compare, type Config, find, findResnet, nearest, resnet, results } from "../lib/results";
 import { GUESSES } from "../lib/guesses";
-import { STOPS } from "../lib/scene";
 import { Equation, symbols } from "./Equation";
 import { PATHS, walked } from "../lib/path";
 import { warm } from "../lib/pdf";
@@ -16,10 +15,11 @@ import Flood from "./Flood";
 import { hand } from "./Voice";
 import Lab from "./Lab";
 import type { Place } from "./Field";
+import { Quiet } from "./Quiet";
 
 // Asked for as soon as this file runs. Waiting for the page to start first left half of it empty for three to five seconds.
 const load = () => import("./Field"), Field = dynamic(load, { ssr: false }), FlatField = dynamic(() => load().then((m) => m.FlatField), { ssr: false });
-if (typeof window !== "undefined") load();
+if (typeof window !== "undefined") load().catch(() => {});
 
 const PAPERS = [
   { id: "resnet", field: "Computer vision", title: "Deep Residual Learning for Image Recognition", by: "He et al., 2015", url: "https://arxiv.org/abs/1512.03385" },
@@ -105,7 +105,7 @@ const { words: WORDS, looks: LOOKS } = attention, IT = WORDS.indexOf("it");
 /** The sentence, with each word shaded by how much attention the chosen one gives it. */
 const Sentence = ({ word, onPick }: { word: number; onPick: (i: number) => void }) => (
   <div className="sentence">
-    {WORDS.map((w, i) => <button key={i} aria-pressed={i === word} aria-label={`${w}, ${LOOKS[word][i].toFixed(0)}%`} style={{ "--a": `${Math.sqrt(LOOKS[word][i] / 100) * 100}%` } as React.CSSProperties} onClick={() => onPick(i)}>{w}<small>{LOOKS[word][i].toFixed(0)}%</small></button>)}
+    {WORDS.map((w, i) => <button key={i} aria-pressed={i === word} aria-label={`${w}, ${LOOKS[word][i].toFixed(0)}%`} style={{ "--a": `${Math.sqrt(LOOKS[word][i] / 100) * 50}%` } as React.CSSProperties} onClick={() => onPick(i)}>{w}<small>{LOOKS[word][i].toFixed(0)}%</small></button>)}
   </div>
 );
 const SCORES = results.map((r) => r.bleu), LOW = Math.min(...SCORES), HIGH = Math.max(...SCORES);
@@ -342,7 +342,7 @@ export default function Story({ children }: { children: ReactNode }) {
       text: `With ${hops} ${hops === 1 ? "layer" : "layers"}, the largest node hears from ${reached(hops)} of ${NODES - 1} others, each counted once.`,
       tag: ["Calculated", "rule from Section 2.2"],
       note: "An example network we made up. Nodes could be people, molecules or documents. The pulse shows direction, not real activity.",
-      alt: `A network of ${NODES} nodes. With ${hops} layers, one node is reached by ${reached(hops)} others, shown brighter.`,
+      alt: `A network of ${NODES} nodes. With ${hops} ${hops === 1 ? "layer" : "layers"}, one node is reached by ${reached(hops)} others, shown brighter.`,
     },
     transformer: {
       ask: { heading: "How does AI know what “it” means?", lead: "This design is behind modern language models, but it began as a translator. To translate a word, it looks at all the others." },
@@ -382,9 +382,9 @@ export default function Story({ children }: { children: ReactNode }) {
     <div className="page" data-ready={ready}>
       <div className="field" aria-hidden="true">
         {!drawn && section === "top" && <picture><source media="(prefers-reduced-motion: reduce) and (max-aspect-ratio: 105/100)" srcSet="/story/first-photo-tall.webp" /><source media="(prefers-reduced-motion: reduce)" srcSet="/story/first-photo-wide.webp" /><source media="(max-aspect-ratio: 105/100)" srcSet="/story/first-paper-tall.webp" /><img src="/story/first-paper-wide.webp" alt="" fetchPriority="high" /></picture>}
-        {webgl === null ? null : webgl
+        <Quiet>{webgl === null ? null : webgl
           ? <Field onDrawn={() => setDrawn(true)} figure={figure} place={place} big={section === "top"} focus={focus} still={still} live={running} paused={section === "rest" || section === "lab"} step={stepNow} spin={spin} until={until} />
-          : <FlatField figure={figure} place={place} focus={focus} />}
+          : <FlatField figure={figure} place={place} focus={focus} />}</Quiet>
       </div>
 
       <Bar here="/" />
@@ -392,8 +392,11 @@ export default function Story({ children }: { children: ReactNode }) {
       <main id="main" onFocusCapture={(e) => {
         // Someone using the keyboard can reach a section that is still hidden behind this one.
         const to = (e.target as HTMLElement).closest<HTMLElement>(".scene");
-        if (to && to.dataset.section !== section && e.target.matches(":focus-visible")) {
+        // The plain sections between chapters lie on top of the chapter that follows, until they have scrolled away.
+        const lid = to?.previousElementSibling?.matches(".rest") ? to.previousElementSibling : undefined, covered = (lid?.getBoundingClientRect().bottom ?? 0) > 1;
+        if (to && (covered || to.dataset.section !== section) && e.target.matches(":focus-visible")) {
           to.scrollIntoView({ behavior: "instant" });
+          if (lid) scrollBy({ top: Math.max(0, lid.getBoundingClientRect().bottom), behavior: "instant" });
           // A section taller than the window can still have the control below the edge.
           e.target.scrollIntoView({ block: "nearest", behavior: "instant" });
         }
@@ -410,7 +413,7 @@ export default function Story({ children }: { children: ReactNode }) {
             {/* A visitor new to research does not know which paper they want. They say what they are after, and the site's assistant takes them there. */}
             <form className="want" onSubmit={(e) => { e.preventDefault(); const said = String(new FormData(e.currentTarget).get("want") ?? "").trim(); if (said) hand.send?.(said); }}>
               <label htmlFor="want">What do you want to learn?</label>
-              <div className="find"><input id="want" name="want" type="text" maxLength={300} placeholder="How does ChatGPT work?" autoComplete="off" enterKeyHint="go" />{/* One short word: "Take me there" was 433px wide in Tamil, wider than a phone. */}<button className="button">Go</button></div>
+              <div className="find"><input id="want" name="want" type="text" required maxLength={300} placeholder="How does ChatGPT work?" autoComplete="off" enterKeyHint="go" />{/* One short word: "Take me there" was 433px wide in Tamil, wider than a phone. */}<button className="button">Go</button></div>
             </form>
             {/* One question a student might ask, in the mix of Hindi and English they would ask it in. Tapping it asks the paper. */}
             <p className="heard-one"><Link lang={html(tongue === "en-IN" ? "hi-IN" : tongue)} href={`/play/attention-is-all-you-need#ask=${encodeURIComponent(JSON.stringify(sample))}`}>“{sample}”</Link> <span>Tap to hear the paper answer. Ten Indian languages</span></p>

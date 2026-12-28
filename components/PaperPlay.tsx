@@ -11,6 +11,7 @@ import checked from "../data/checked.json";
 import { pack, unpack } from "../lib/share";
 import { arxivPages, warm } from "../lib/pdf";
 import { Hear } from "./Hear";
+import { Quiet } from "./Quiet";
 import { Ask } from "./Ask";
 import { Back } from "./Back";
 import { open } from "./Voice";
@@ -21,7 +22,7 @@ import type { Tag } from "./Tags";
 
 // The 3D engine is half of this page's code, and nothing that is read needs it. It is asked for as soon as this file runs, and the words no longer wait for it.
 const load = () => import("./PaperScene"), Scene = dynamic(load, { ssr: false });
-if (typeof window !== "undefined") load();
+if (typeof window !== "undefined") load().catch(() => {});
 /** Recorded pictures of a part, side by side in one image. */
 const ACROSS = 6;
 
@@ -62,6 +63,8 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
   const onward = <>{on && <p className="onward"><a href={last ? `/path/${on.path.slug}` : `/play/${on.path.steps[on.i + 1].slug}?path=${on.path.slug}`}>{last ? "Back to the path" : `Next: ${on.path.steps[on.i + 1].asks}`}</a><span><a href={`/path/${on.path.slug}`}>{on.path.short}</a>, {on.i + 1} of {on.path.steps.length}</span></p>}{deeper}</>;
   useEffect(() => { if (mode !== "walk") return; walkedTo(play.slug, here, trip.length); if (here === trip.length - 1) mark(play.slug); }, [mode, here, trip.length, play.slug]);
   const visit = (id: string, copy = 0) => { setAt(id); setShown(0); setOver(-1); setNear(copy); setMode("walk"); };
+  /** The first screen's buttons go away when they are pressed, so the keyboard carries on from the new heading. */
+  const read = () => setTimeout(() => card.current?.querySelector("h1")?.focus({ preventScroll: true }));
   const change = (p: Pick) => { setPick(p); setMode("change"); setAt(""); };
   // Someone talking to the site can go through the walk, set the model and ask the paper. A result they asked for by voice is shown at once, with no guessing first.
   const [asked, setAsked] = useState<{ q: string }>();
@@ -71,7 +74,7 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
     return () => { open.state = open.act = undefined; };
   });
   useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (mode !== "walk" || (e.target as HTMLElement).closest?.("input, select, textarea, audio")) return; const to = trip[here + ({ ArrowRight: 1, ArrowLeft: -1 }[e.key] ?? 0)]; if (to && to !== trip[here]) { e.preventDefault(); visit(to); } };
+    const key = (e: KeyboardEvent) => { if (mode !== "walk" || e.altKey || e.ctrlKey || e.metaKey || (e.target as HTMLElement).closest?.("input, select, textarea, audio")) return; const to = trip[here + ({ ArrowRight: 1, ArrowLeft: -1 }[e.key] ?? 0)]; if (to && to !== trip[here]) { e.preventDefault(); visit(to); } };
     addEventListener("keydown", key); return () => removeEventListener("keydown", key);
   });
   const share = async () => {
@@ -141,21 +144,22 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
       {/* The 3D model takes seconds to build on a slow phone. Its picture is in the page from the start and steps aside when the model has drawn. A browser without 3D keeps the picture. */}
       {!drawn && <img className="walk-first" src={`/cards/${play.slug}.webp`} alt="" fetchPriority="high" style={room && { left: room.x, top: room.y, width: room.w, height: room.h }} />}
       {device && (device.gl ? (
-        <Scene {...{ play, pick, scene, view, at, part, now3, row, shown, names, tags, room, pin, spoken, visit, setOver }} still={device.still} onDrawn={() => setDrawn(true)} />
+        <Quiet><Scene {...{ play, pick, scene, view, at, part, now3, row, shown, names, tags, room, pin, spoken, visit, setOver }} still={device.still} onDrawn={() => setDrawn(true)} /></Quiet>
       ) : null)}
       <header className="bar"><a className="wordmark" href="/">Paper Playground</a><nav aria-label="Main"><button className="share" onClick={() => { const on = save(play.slug); setKeep(on); if (on) count("paper_saved", { paper: play.slug }); }}>{keep ? "Saved" : "Save"}</button><button className="share" onClick={share} aria-live="polite">{copied || "Share"}</button><a className="button" href="/papers">All papers</a></nav></header>
       <section className="walk-card play-card" data-mode={mode} ref={card}>
         {mode === "start" && <>
           <h1>{play.plain}</h1><dl className="in-short">{play.story.map((s, i) => <div key={STORY[i]}><dt>{STORY[i]}</dt><dd>{s.say}</dd></div>)}</dl>
           {device?.gl === false && <p className="tag">This browser can&apos;t show 3D, so you see a picture of the model. You can still read and change everything.</p>}
-          <div className="go"><button className="button" onClick={() => visit(trip[0])}>Show me how it works</button>{play.arxiv && <button className="link" onClick={() => setMode("ask")}>Ask it a question</button>}</div>
+          <div className="go"><button className="button" onClick={() => { visit(trip[0]); read(); }}>Show me how it works</button>{play.arxiv && <button className="link" onClick={() => { setMode("ask"); read(); }}>Ask it a question</button>}</div>
           <p className="tag">{source}</p>
           <details className="says"><summary>The paper&apos;s own words</summary>{play.story.map((s) => <blockquote key={s.quote}>{s.quote}<cite>Page {s.page}</cite></blockquote>)}</details>
           <details className="says"><summary>More on this paper</summary><div className="go"><button className="link" onClick={() => setMode("change")}>Change it</button>{play.use && <a href={play.use}>Use a real one</a>}</div>{Checked}{deeper}</details>
         </>}
+        {/* In one place for every mode, so that the pressed tab keeps the keyboard. */}
+        {mode !== "start" && Tabs}
         {mode === "walk" && part && <>
-          {Tabs}
-          <div aria-live="polite" className="stop"><h1>{part.name}</h1><p>{part.say}</p></div>
+          <div aria-live="polite" className="stop"><h1 tabIndex={-1}>{part.name}</h1><p>{part.say}</p></div>
           {pictures >= 0 && <div className="seen" role="group" aria-label="Recorded pictures of this part">{Array.from({ length: ACROSS }, (_, i) => <button key={i} aria-pressed={shown === i} aria-label={`Picture ${i + 1}`} onClick={() => setShown(i)} style={{ backgroundImage: `url(/seen/${play.slug}.webp)`, backgroundPosition: `${(i / (ACROSS - 1)) * 100}% ${(pictures / Math.max(1, play.seen!.rows.length - 1)) * 100}%`, backgroundSize: `${ACROSS * 100}% ${play.seen!.rows.length * 100}%` }} />)}<p>{play.seen!.note ?? (part.looks === "heads" ? "Who looks at whom, in six of its heads. Brighter is more. Tap one." : "What it really made of the picture. Tap one.")}</p></div>}
           {part.off && pick[part.off[0]] !== part.off[1] && <button className="button quiet" onClick={() => change({ ...pick, [part.off![0]]: part.off![1] })}>Take it out</button>}
           <div className="go"><button className="link" disabled={here < 1} onClick={() => visit(trip[here - 1])}>Back</button><button className="button" onClick={() => (here < trip.length - 1 ? visit(trip[here + 1]) : (setMode("change"), setAt("")))}>{here < trip.length - 1 ? "Next" : "Now change it"}</button><span>{here + 1} / {trip.length}</span></div>
@@ -164,16 +168,15 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
           {here === trip.length - 1 && onward}
           <details className="says" key={at}><summary>What the paper calls it</summary><p><b>{part.term}</b></p>{part.quote && <blockquote>{part.quote}<cite>Page {part.page}</cite></blockquote>}{pictures >= 0 && <p>{play.seen!.from}{!play.seen!.note && " We picked six pictures that differ from each other."}{play.parts[0].shows === "cat" && " Photo: Chelsea, by Stefan van der Walt (CC0)."}</p>}{part.window && <p>Small windows are drawn larger than they are, so you can see them.</p>}</details>
         </>}
-        {mode === "ask" && <><h1 className="sr">{play.plain}</h1>
-          {Tabs}
+        {mode === "ask" && <><h1 className="sr" tabIndex={-1}>{play.plain}</h1>
           {/* An answer names the part of the model it is about, and the model turns to show that part. */}
           <Ask pages={paper} asked={asked} starters={["What problem does this paper solve?", `Explain this part: ${whole(play, trip[1] ?? trip[0]).term}`, "इस पेपर का main idea क्या है?"]} parts={trip.map((id) => whole(play, id).term ?? whole(play, id).name ?? id)} onPart={(i) => { setAt(i === undefined ? "" : trip[i]); setNear(0); setShown(0); }}>
             {part && <p className="shows">The model is now showing <b>{part.name}</b>. <button className="link" onClick={() => visit(at)}>Read about this part</button></p>}
           </Ask>
         </>}
-        {mode === "back" && <><h1 className="sr">{play.plain}</h1>{Tabs}{Explain}{onward}</>}
+        {mode === "back" && <><h1 className="sr">{play.plain}</h1>{Explain}{onward}</>}
         {mode === "change" && <>
-          {Tabs}<h1 className="sr">{play.plain}</h1>
+          <h1 className="sr">{play.plain}</h1>
           <div className="try" aria-live="polite">
             {!changed ? <p>This is the paper&apos;s own design. Pick anything below, and guess what it does first.</p>
               : asking ? <><p>{main.name}: higher or lower than the original?</p><div className="chips">{GUESSES.map((g) => <button key={g} onClick={() => setGuessed({ ...guessed, [design]: g })}>{g}</button>)}</div></>

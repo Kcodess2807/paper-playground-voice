@@ -2,7 +2,7 @@ import data from "../data/inside-graph.json";
 import { type Arc, BLANK, bytes, canvas, DARK, GREY, INK, LIGHT, memo, MID, type Panel, type Stop, text, tiles, type Walk } from "./scene";
 
 const { club, cora, label: own } = data, N = club.at.length, ROW = "Zachary's karate club study, 1977";
-const TOLD = [0, N - 1], ASKED = N - TOLD.length, SIDES = ["the instructor", "the president"];
+const TOLD = [0, N - 1], ASKED = N - TOLD.length;
 const friends = club.at.map((_, i) => club.links.flatMap(([a, b]) => (a === i ? [b] : b === i ? [a] : [])));
 /** How loudly one person hears another: the paper's rule, which counts each person as their own friend too. */
 const loud = (a: number, b: number) => 1 / Math.sqrt((friends[a].length + 1) * (friends[b].length + 1));

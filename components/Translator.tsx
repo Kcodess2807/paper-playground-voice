@@ -62,7 +62,7 @@ export default function Translator({ more }: { /** Everything else we have for t
   useEffect(() => () => worker.current?.terminate(), []);
   const typing = useRef<ReturnType<typeof setTimeout>>(undefined);
   const write = (t: string, wait = 0) => { setText(t); clearTimeout(typing.current); typing.current = setTimeout(() => run(t, off), wait); };
-  const change = useCallback((gone: ReadonlySet<number>) => { setOff(gone); run(text, gone); }, [run, text]);
+  const change = useCallback((gone: ReadonlySet<number>) => { clearTimeout(typing.current); setOff(gone); run(text, gone); }, [run, text]);
   const tap = useCallback((h: number) => { const n = new Set(off); if (!n.delete(h)) n.add(h); setOver(h); change(n); }, [off, change]);
   const group = (k: number) => { const all = range(k), gone = all.every((h) => off.has(h)), n = new Set(off); all.forEach((h) => (gone ? n.delete(h) : n.add(h))); setOver(-1); change(n); };
   const arrows = (e: KeyboardEvent, k: number) => { const h = +((e.target as HTMLElement).dataset.h ?? -1), to = h + ({ ArrowRight: 1, ArrowLeft: -1, ArrowDown: 8, ArrowUp: -8 }[e.key] ?? 0); if (h < 0 || to === h || Math.floor(to / 48) !== k || to < 0) return; e.preventDefault(); setTab(tab.map((t, i) => (i === k ? to : t))); (e.currentTarget.querySelector(`[data-h="${to}"]`) as HTMLElement).focus(); };

@@ -3,7 +3,7 @@ import { ask, KNOWN, parse, rank } from "../lib/arxiv";
 import { tidy } from "../lib/count";
 import { CLUB, Fills, inside, Listens, Recalls, Squeezes, trail } from "../lib/live-more";
 import { many, pack, packLines, readLines, unpack } from "../lib/share";
-import { add, grow, make, mul, over, random, rows, seeded, sigmoid, type T, tanh, times, trace, wrong } from "../lib/tensor";
+import { add, grow, mul, over, random, rows, seeded, sigmoid, type T, tanh, times, trace, wrong } from "../lib/tensor";
 
 test("blame is traced correctly through the new operations", () => {
   const r = seeded(3), a = random(2, 4, 0.7, r), b = random(4, 4, 0.7, r), k = random(1, 4, 0.7, r);

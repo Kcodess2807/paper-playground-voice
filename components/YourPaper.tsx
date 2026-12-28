@@ -5,6 +5,7 @@ import { KNOWN, landmarks, type Listed, rank } from "../lib/arxiv";
 import { Ask } from "./Ask";
 import { Back } from "./Back";
 import { count } from "../lib/count";
+import { share } from "../lib/lines";
 import { fetchPaper, words } from "../lib/pdf";
 import { PLAYS } from "../lib/plays";
 import { clean, type Kind, KIND_NAMES, names, type Reading, readPaper } from "../lib/read-paper";
@@ -29,12 +30,13 @@ export default function YourPaper() {
   const [sheet, setSheet] = useState<Study>(), [refs, setRefs] = useState<{ id: string; short: string; year: number }[]>([]), [pdf, setPdf] = useState(""), [text, setText] = useState<string[]>();
   /** The paper's main points in its own sentences, found when the learner asks to explain it back. */
   const [points, setPoints] = useState<{ name: string; quotes: { page: number; text: string }[] }[]>(), [finding, setFinding] = useState(false), [unfound, setUnfound] = useState("");
+  /** The words of the paper that is open now, so an answer about one that was open before is dropped. */
+  const now = useRef(text); useEffect(() => { now.current = text; }, [text]);
   const find = async () => {
     if (!text || finding) return; setFinding(true); setUnfound("");
-    // The same share of the paper that goes with a question.
-    let size = 0; const form = new FormData(); form.set("pages", JSON.stringify(text.filter((p) => (size += p.length) <= 700_000 || size === p.length).map((p) => p.slice(0, 40_000))));
-    try { const r = await fetch("/api/points", { method: "POST", body: form }), a: { points?: typeof points; problem?: string } = await r.json(); if (a.points) setPoints(a.points); else setUnfound(a.problem ?? "Something went wrong. Try again."); }
-    catch { setUnfound("We could not reach the server. Check your connection and try again."); }
+    const form = new FormData(), other = () => now.current !== text; form.set("pages", JSON.stringify(share(text)));
+    try { const r = await fetch("/api/points", { method: "POST", body: form }), a: { points?: typeof points; problem?: string } = await r.json(); if (other()) return; if (a.points) setPoints(a.points); else setUnfound(a.problem ?? "Something went wrong. Try again."); }
+    catch { if (other()) return; setUnfound("We could not reach the server. Check your connection and try again."); }
     setFinding(false);
   };
   /** A question tapped on the sheet, handed to the panel that asks. */
@@ -62,19 +64,23 @@ export default function YourPaper() {
     addEventListener("hashchange", read); return () => removeEventListener("hashchange", read);
   }, []);
 
+  /** Everything taken from the paper that was open, so none of it is ever shown under the next one's title. */
+  const clear = () => { setReading(undefined); setSheet(undefined); setText(undefined); setPoints(undefined); setFinding(false); setUnfound(""); setRefs([]); setAsked(undefined); setPdf((old) => { if (old) URL.revokeObjectURL(old); return ""; }); };
   const show = (r: Reading) => { setGiven(undefined); setKind(r.kind); setReading(r); };
   const load = (pages: string[], name: string) => {
-    setSheet(study(pages)); setText(pages); setPoints(undefined); setUnfound(""); show(readPaper(pages, name));
+    setSheet(study(pages)); setText(pages); show(readPaper(pages, name));
     // The list of papers on the globe is large, so it is fetched only now.
     import("../data/map.json").then((m) => setRefs(cited(pages, (m.default as unknown as { papers: { id: string; short: string; title: string; year: number }[] }).papers))).catch(() => {});
   };
   const ask = (q: string) => { setAsked({ q, tapped: true }); document.querySelector(".own .ask")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
-  const close = () => { setReading(undefined); setSheet(undefined); setText(undefined); setKind(undefined); setOpened(undefined); setAsked(undefined); try { sessionStorage.removeItem(KEPT); } catch {} };
+  const close = () => { clear(); setKind(undefined); setOpened(undefined); try { sessionStorage.removeItem(KEPT); } catch {} };
   const open = async (file?: File, name?: string, listed?: Listed) => {
     if (!file) return;
-    setProblem(""); setReading(undefined); setSheet(undefined); setText(undefined); setRefs([]); setBusy("Opening the paper…");
+    setProblem(""); clear(); setBusy("Opening the paper…");
     try {
-      const { pages, title } = await words(file, setBusy), called = name ?? title ?? file.name.replace(/\.pdf$/i, ""); setAsked(undefined); setPdf((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(file); }); load(pages, called); count("own_paper_opened");
+      const { pages, title } = await words(file, setBusy), called = name ?? title ?? file.name.replace(/\.pdf$/i, ""); setPdf(URL.createObjectURL(file)); load(pages, called); count("own_paper_opened");
+      // A reload brings this paper back, not the search it was found by.
+      history.replaceState(null, "", location.pathname);
       // ponytail: a browser keeps about five million characters here and a very long paper may not fit. Then it is simply not kept.
       try { sessionStorage.setItem(KEPT, JSON.stringify({ pages, name: called, opened: listed })); } catch { /* It is not kept, and a reload loses it as before. */ }
     }
@@ -84,12 +90,12 @@ export default function YourPaper() {
   const choose = async (l: Listed) => {
     if (busy) return;
     const ready = PLAYS.find((p) => p.arxiv === l.id.replace(/v\d+$/, "")); if (ready) { location.href = `/play/${ready.slug}`; return; }
-    setOpened(l); setProblem(""); setReading(undefined); setBusy("Getting the paper from arXiv…");
+    setOpened(l); setProblem(""); clear(); setBusy("Getting the paper from arXiv…");
     try { await open(await fetchPaper(l.id, setBusy), l.title, l); }
     catch (e) {
       console.info("Could not get the PDF:", e); setBusy("");
       // The summary still says what kind of model it is, though not its sizes.
-      const r = readPaper([`${l.title}\n${l.about}`], l.title); setSheet(undefined); show({ ...r, kind: r.kind ?? l.kind }); setProblem("arXiv did not send the PDF, so we went by its title and summary only.");
+      const r = readPaper([`${l.title}\n${l.about}`], l.title); show({ ...r, kind: r.kind ?? l.kind }); setProblem("arXiv did not send the PDF, so we went by its title and summary only.");
     }
   };
   const own = (file?: File) => { if (busy) return; setOpened(undefined); open(file); };
@@ -114,7 +120,7 @@ export default function YourPaper() {
           <h1>Bring a paper. Study it, then play with it.</h1>
           <p className="lead">Search for any AI or systems paper, or upload your own. We pull out its summary, its sections and its key words, and open a small working model of what it describes.</p>
           <form className="find" role="search" onSubmit={(e: FormEvent) => { e.preventDefault(); search(q); }}>
-            <input type="search" name="q" value={q} maxLength={200} aria-label="Search for a paper" placeholder="BERT, graph networks, 1706.03762…" autoComplete="off" enterKeyHint="search" onChange={(e) => setQ(e.target.value)} />
+            <input type="search" name="q" required value={q} maxLength={200} aria-label="Search for a paper" placeholder="BERT, graph networks, 1706.03762…" autoComplete="off" enterKeyHint="search" onChange={(e) => setQ(e.target.value)} />
             <button className="button">Search</button>
           </form>
           <label className="drop" data-over={over || undefined} data-busy={!!busy || undefined}>

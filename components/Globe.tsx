@@ -124,6 +124,13 @@ function Link({ from, to, strong, still, late }: { from: number; to: number; str
 }
 
 export type Playable = Record<string, { href: string; name: string; about?: string; card?: string }>;
+/** The paper someone typed the name of. Several differ only in their capitals, such as RAFT and Raft, so the name as written is looked for first. */
+const called = (typed: string) => {
+  const name = typed.trim(), low = name.toLowerCase(), exact = papers.findIndex((p) => p.short === name || p.title === name);
+  return exact >= 0 ? exact : papers.findIndex((p) => p.short.toLowerCase() === low || p.title.toLowerCase() === low);
+};
+/** Whether a longer name starts the same way, as AdamW does after Adam. Then we wait for the rest, or for Enter. */
+const longer = (typed: string) => { const low = typed.trim().toLowerCase(); return papers.some((p) => p.short.length > low.length && p.short.toLowerCase().startsWith(low)); };
 const byName = (a: number, b: number) => named[b] - named[a];
 /** The most papers in any one year. */
 const MOST = Math.max(...YEARS.map((y) => papers.filter((q) => q.year === y).length));
@@ -158,6 +165,9 @@ export default function Globe({ playable }: { playable: Playable }) {
   const choose = (i: number) => { clear(); setPick(i); if (i >= 0) { if (papers[i].year > year) setYear(LAST); goal.current = i; spin.current.to = turnTo(spots[i], nearNow.current); } spin.current.idle = i < 0 && topic < 0 && nearNow.current === 1; history.replaceState(null, "", i < 0 ? location.pathname : `#${papers[i].id}`); };
   const visit = (t: number) => { clear(); setPick(-1); setTopic(t); goal.current = -1; setZoom(1); nearNow.current = 1; spin.current.idle = t < 0; if (t >= 0) { spin.current.to = turnTo(new THREE.Vector3(...topics[t].at)); setYear(LAST); } history.replaceState(null, "", location.pathname); };
   useEffect(() => { const open = () => { const i = papers.findIndex((p) => p.id === location.hash.slice(1)); setPick(i); if (i >= 0) spin.current = { q: turnTo(spots[i]), idle: false }; }; open(); addEventListener("hashchange", open); return () => removeEventListener("hashchange", open); }, []);
+  // The panel's words are replaced when something is chosen, and the button that was pressed goes with them. The keyboard carries on from the new heading.
+  const place = useRef(false);
+  useEffect(() => { if (place.current) panel.current?.querySelector("h1")?.focus({ preventScroll: true }); place.current = true; }, [pick, topic]);
   // Left alone, the globe visits one playground after another, so a visitor sees what a line means before touching anything.
   const resting = !held && pick < 0 && topic < 0 && over < 0 && !running && zoom === 1 && year === LAST && !!device && !device.still;
   useEffect(() => {
@@ -180,29 +190,29 @@ export default function Globe({ playable }: { playable: Playable }) {
   const few = (l: number[]) => `${l.slice(0, 3).map((k) => papers[k].short).join(", ")}${l.length > 3 ? ` and ${l.length - 3} more` : ""}`;
   const sheets = useMemo(() => papers.map((q, i): Sheet => { const old = links.filter((l) => l[0] === i).map((l) => l[1]).sort(byName), young = fans[i].filter((k) => papers[k].year <= year), n = young.length; return { at: spots[i].clone().multiplyScalar(R + 0.013 + (n + 0.95) * PAGE), turn: basis[i].clone().multiply(new THREE.Quaternion().setFromAxisAngle(pole, n ? Math.sin(i * 7.3 + n * 2.4) * 0.13 : 0)), wide: 0.235, cover: { name: q.short, topic: topics[q.topic].name, year: q.year, about: playable[q.id]?.about ?? q.say, title: q.title, by: q.by, open: dark[i], links: [...(old.length ? [["Refers to", few(old)] as [string, string]] : []), ...(fans[i].length ? [["Referred to by", few([...fans[i]].sort(byName))] as [string, string]] : [])] } }; }), [year, playable, dark]);
   const p = papers[pick], play = p && playable[p.id], open = p && (p.url ?? `https://arxiv.org/abs/${p.id}`), [older, newer] = useMemo(() => [links.filter((l) => l[0] === pick).map((l) => l[1]).sort(byName), pick < 0 ? [] : [...fans[pick]].sort(byName)], [pick]);
-  const Row = ({ i, about }: { i: number; about?: boolean }) => <li><button onClick={() => choose(i)} onPointerEnter={(e) => e.pointerType === "mouse" && setOver(i)} onPointerLeave={() => setOver(-1)}><b>{papers[i].short}</b>{dark[i] && <em>Playground</em>}<span>{papers[i].year}</span>{about && <small>{papers[i].say}</small>}</button></li>;
-  const Rows = ({ of, name, strong }: { of: number[]; name: string; strong?: boolean }) => of.length > 0 && <div className="refs"><h2><i data-strong={strong || undefined} />{name}<span>{of.length}</span></h2><ul>{of.slice(0, all ? 99 : 5).map((i) => <Row key={i} i={i} />)}</ul></div>;
+  const row = (i: number, about = false) => <li key={i}><button onClick={() => choose(i)} onPointerEnter={(e) => e.pointerType === "mouse" && setOver(i)} onPointerLeave={() => setOver(-1)}><b>{papers[i].short}</b>{dark[i] && <em>Playground</em>}<span>{papers[i].year}</span>{about && <small>{papers[i].say}</small>}</button></li>;
+  const rows = (of: number[], name: string, strong = false) => of.length > 0 && <div className="refs"><h2><i data-strong={strong || undefined} />{name}<span>{of.length}</span></h2><ul>{of.slice(0, all ? undefined : 5).map((i) => row(i))}</ul></div>;
   const count = papers.filter((_, i) => live(i)).length;
   return (
     <section className="atlas" aria-label="A globe of papers" data-close={zoom > 1.2 || undefined}>
       <div className="atlas-panel" ref={panel}>
         {p ? <>
           <button className="link back" onClick={() => choose(-1)}>{topic >= 0 ? topics[topic].name : "All papers"}</button>
-          <div aria-live="polite" className="atlas-paper"><h1>{p.short}</h1><p className="lead">{p.say}</p><p className="tag">{p.title}. {p.by}, {p.year}.</p></div>
+          <div aria-live="polite" className="atlas-paper"><h1 tabIndex={-1}>{p.short}</h1><p className="lead">{p.say}</p><p className="tag">{p.title}. {p.by}, {p.year}.</p></div>
           {play?.card && <a className="shot" href={play.href} tabIndex={-1} aria-hidden="true"><img src={play.card} alt="" width={640} height={400} /></a>}
           <div className="go">{play ? <><a className="button" href={play.href}>Walk inside</a><a href={open}>Read the paper</a></> : p.kind ? <><a className="button" href={`/your-paper#play=%22${p.kind}%22`}>Try one like it</a><a href={open}>Read the paper</a></> : <a className="button" href={open}>Read the paper</a>}</div>
           {!play && p.kind && <p className="tag">A small working model of the same kind, not this paper&apos;s own. It runs on your device.</p>}
-          <Rows of={older} name="Refers to" strong /><Rows of={newer} name="Referred to by" />
+          {rows(older, "Refers to", true)}{rows(newer, "Referred to by")}
           {!all && Math.max(older.length, newer.length) > 5 && <button className="link more-rows" onClick={() => setAll(true)}>Show all {older.length + newer.length}</button>}
           <p className="tag">Taken from the papers&apos; own reference lists. Only the {papers.length} papers on this globe are counted.</p>
         </> : topic >= 0 ? <>
           <button className="link back" onClick={() => visit(-1)}>All topics</button>
-          <h1>{topics[topic].name}</h1>
-          <div className="refs"><ul>{order.filter((i) => papers[i].topic === topic).map((i) => <Row key={i} i={i} about />)}</ul></div>
+          <h1 tabIndex={-1}>{topics[topic].name}</h1>
+          <div className="refs"><ul>{order.filter((i) => papers[i].topic === topic).map((i) => row(i, true))}</ul></div>
         </> : <>
-          <h1>How papers connect</h1>
+          <h1 tabIndex={-1}>How papers connect</h1>
           <p className="lead">Every pile is a paper. It gets one more page for each paper here that refers to it.</p>
-          <label className="map-find">Find one<input name="paper" autoComplete="off" list="map-papers" value={asked} placeholder="Transformer, Raft, YOLO…" onChange={(e) => { const v = e.target.value, i = papers.findIndex((q) => [q.short, q.title].some((n) => n.toLowerCase() === v.trim().toLowerCase())); setAsked(i < 0 ? v : ""); if (i >= 0) choose(i); }} /></label>
+          <label className="map-find">Find one<input name="paper" autoComplete="off" list="map-papers" value={asked} placeholder="Transformer, Raft, YOLO…" onChange={(e) => { const v = e.target.value, i = called(v), typing = /^insertText|^delete/.test((e.nativeEvent as InputEvent).inputType ?? ""), found = i >= 0 && !(typing && longer(v)); setAsked(found ? "" : v); if (found) choose(i); }} onKeyDown={(e) => { const i = e.key === "Enter" ? called(asked) : -1; if (i >= 0) { setAsked(""); choose(i); } }} /></label>
           <datalist id="map-papers">{papers.map((q) => <option key={q.id} value={q.short}>{q.title}</option>)}</datalist>
           <div className="refs"><h2>Or pick a topic</h2>{fields.map((f, k) => <section className="branch" key={f}><h3>{f}<span>{papers.filter((q) => topics[q.topic].field === k).length}</span></h3><ul className="topics">{topics.map((t, i) => t.field === k && <li key={t.name}><button onClick={() => visit(i)}><b>{t.name}</b><span>{papers.filter((q) => q.topic === i).length}</span></button></li>)}</ul></section>)}</div>
           <p className="key"><i data-dark />Dark piles open as playgrounds. Zoom in to read any cover.</p>

@@ -52,7 +52,7 @@ export function Back({ paper, title, steps, onVisit, own }: { paper: string; /**
     } catch { failed("network"); setProblem("We could not reach the server. Check your connection and try again."); }
     setBusy(false);
   };
-  const talk = useTalk(send, !busy, (p) => setProblem(p === NO_MIC ? `${p} Type it instead.` : p), "/api/back", true, MINUTE);
+  const talk = useTalk(send, !busy, (p) => setProblem(p === NO_MIC ? `${p} Type it instead.` : p), "/api/back", /* Beside a paper of the learner's own there is a question panel too, and Space is that one's. */ !own, MINUTE);
   // Browsers know Odia as "or".
   const html = (code?: string) => code?.slice(0, 2).replace("od", "or") ?? "en", lang = html(got?.language);
   return (
@@ -60,11 +60,11 @@ export function Back({ paper, title, steps, onVisit, own }: { paper: string; /**
       <summary>Explain it in your own words</summary>
       <p>{own ? "Hold the button and say what this paper is about, as you would tell a friend. English, Hindi, Tamil or eight more Indian languages. You have one minute." : "Hold the button and say what this model does. English, Hindi, Tamil or eight more Indian languages. You have one minute."}</p>
       <button className="button" disabled={busy} {...talk.hold}>{talk.listening ? "Let go to send" : "Hold and explain"}</button>
-      <Keyed />
+      {!own && <Keyed />}
       {talk.listening && <Heard mic={talk.mic} of={MINUTE} />}
       <details><summary>Type it instead</summary>
         <form className="find" onSubmit={(e: FormEvent) => { e.preventDefault(); if (typed.trim() && !busy) send(typed); }}>
-          <input type="text" value={typed} maxLength={1500} aria-label={own ? "Your explanation of this paper" : "Your explanation of this model"} autoComplete="off" enterKeyHint="send" onChange={(e) => setTyped(e.target.value)} />
+          <input type="text" required value={typed} maxLength={1500} aria-label={own ? "Your explanation of this paper" : "Your explanation of this model"} autoComplete="off" enterKeyHint="send" onChange={(e) => setTyped(e.target.value)} />
           <button className="button quiet" disabled={busy}>Check</button>
         </form>
       </details>

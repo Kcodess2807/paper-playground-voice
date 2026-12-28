@@ -19,7 +19,6 @@ export const hinglish = (text: string) => /\b(kya|hai|hain|kaise|kyun|kyu|ka|ki|
 const how = (l: Language, question: string) => (l !== "en-IN" ? `${LANGUAGES[l]} as students speak it, in its own script` : hinglish(question) ? "Hinglish, in Latin letters" : "simple English");
 /** Said when nothing in the paper answers. We wrote these two. In the other languages the model says it in its own words. */
 const NONE: Partial<Record<Language, string>> = { "en-IN": "I could not find a sentence in this paper that answers that. Try asking it another way.", "hi-IN": "इस पेपर में मुझे इसका जवाब देने वाला वाक्य नहीं मिला। सवाल दूसरे तरीके से पूछकर देखिए।" };
-/** Added to what is read aloud. In the other languages the page is only shown on screen. */
 /** Said before a reply whose sentences do not state what was asked. In the other languages it is only shown on screen. */
 const NEAR: Partial<Record<Language, string>> = { "en-IN": "The paper does not say this directly. The closest it comes: ", "hi-IN": "पेपर में यह सीधे नहीं लिखा है। सबसे करीबी बात यह है: " };
 /**
@@ -39,6 +38,7 @@ export function support(text: string, all: Line[], most = 4) {
   for (const w of each) for (const x of w) if (wanted.has(x)) held.set(x, (held.get(x) ?? 0) + 1);
   return each.map((w, i) => ({ i, score: [...w].reduce((n, x) => n + (held.has(x) ? Math.log(all.length / held.get(x)!) : 0), 0) })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, most).map((x) => all[x.i]);
 }
+/** Added to what is read aloud. In the other languages the page is only shown on screen. */
 const PAGE: Partial<Record<Language, (page: number) => string>> = { "en-IN": (n) => ` This is on page ${n}.`, "hi-IN": (n) => ` यह पेज ${n} पर लिखा है।` };
 const SCRIPTS: [RegExp, Language][] = [[/[\u0980-\u09FF]/, "bn-IN"], [/[\u0A00-\u0A7F]/, "pa-IN"], [/[\u0A80-\u0AFF]/, "gu-IN"], [/[\u0B00-\u0B7F]/, "od-IN"], [/[\u0B80-\u0BFF]/, "ta-IN"], [/[\u0C00-\u0C7F]/, "te-IN"], [/[\u0C80-\u0CFF]/, "kn-IN"], [/[\u0D00-\u0D7F]/, "ml-IN"], [/[\u0900-\u097F]/, "hi-IN"]];
 /** The language of a typed question, from the letters it is written in. Hindi and Marathi share their letters, so this says Hindi for both. */

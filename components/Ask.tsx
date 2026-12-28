@@ -3,19 +3,17 @@ import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "rea
 import { Heard, Models, NO_MIC, useTalk, Keyed } from "./Talk";
 import { Sound } from "./Sound";
 import { count } from "../lib/count";
-import { eachLine } from "../lib/lines";
+import { eachLine, share } from "../lib/lines";
 import { chosen } from "../lib/tongue";
 
 const failed = (why: string | number) => count("answer_failed", { where: "ask", why: String(why) });
 
 type Reply = { /** Seconds each of Sarvam's models took so far: hearing, finding, then translating. */ took?: number[]; heard: string; quotes: { page: number; text: string; translated?: string }[]; reply: string; /** Such as ta-IN, and its name, Tamil. */ language: string; named: string; through?: number; /** The paper does not state what was asked, and the sentences are the closest it comes. */ near?: boolean; /** Seconds Sarvam Prism took to check the sentences. */ checked?: number; say: string };
-/** How much of a paper goes with a question: all 80 pages we read of nearly every paper. The server drops the reference list and sends the model up to 400,000 characters of sentences. */
-const MOST = 700_000;
 /** The question a voice last handed over, so it is asked once however often the panel is opened again. */
 let last: object | undefined;
-/** Questions to tap, so nobody starts from an empty box. The last shows that any language works. */
 /** Sarvam's models in the order they work on a question, and what each one does. */
 const MODELS = { hear: ["Dictate", "hears your question"], find: ["Sarvam 105B", "finds the paper's sentences"], check: ["Prism", "checks they really say it"], put: ["Mayura", "puts one into your language"], say: ["Bulbul", "reads the answer aloud"] } as const;
+/** Questions to tap, so nobody starts from an empty box. The last shows that any language works. */
 const STARTERS = ["What problem does this paper solve?", "What is the main result?", "इस पेपर का main idea क्या है?"];
 
 /** Ask the open paper a question, out loud or typed. The answer is the paper's own sentences, then a short reply spoken in the asker's language. */
@@ -30,18 +28,22 @@ export function Ask({ pages, parts, onPart, asked, starters = STARTERS, children
   // A paper that has to be fetched is started as soon as the panel opens, so the first answer is not kept waiting for it.
   useEffect(() => { if (typeof pages === "function") pages().catch(() => {}); }, [pages]);
 
+  // The panel can be closed while an answer is on its way. That answer must not move the walk the learner has gone on to.
+  const gone = useRef(false);
+  useEffect(() => { gone.current = false; return () => { gone.current = true; }; }, []);
+
   const send = async (asked: { audio?: Blob; question?: string; /** Tapped, not written: it is answered in the language the asker reads the site in. */ tapped?: boolean }) => {
     setProblem(""); setSilent(false); onPart?.(); setHeard(""); setTook([]); setSpoke(undefined); setVoiced(!!asked.audio);
-    const mine = ++turn.current;
+    const mine = ++turn.current, stale = () => gone.current || mine !== turn.current;
     let all = pages as string[];
     if (typeof pages === "function") {
       setState("fetching");
       try { all = await pages(); } catch { failed("arxiv"); setProblem("We could not get this paper from arXiv. Check your connection and try again."); setState("idle"); return; }
     }
+    if (stale()) return;
     setState("thinking");
-    let size = 0;
-    const sent = all.filter((p) => (size += p.length) <= MOST || size === p.length), form = new FormData();
-    form.set("pages", JSON.stringify(sent.map((p) => p.slice(0, 40_000))));
+    const sent = share(all), form = new FormData();
+    form.set("pages", JSON.stringify(sent));
     if (parts) form.set("parts", JSON.stringify(parts));
     // The last question and its answer go along, so "why?" is understood.
     if (got?.quotes.length) form.set("before", JSON.stringify({ q: got.heard.slice(0, 300), a: got.reply.slice(0, 700) }));
@@ -55,7 +57,7 @@ export function Ask({ pages, parts, onPart, asked, starters = STARTERS, children
         // What was heard comes first, then the answer, which is shown and spoken. When the paper's sentence is also put into the asker's language, the same answer comes again with it.
         let answered = false;
         const take = (a: Reply & { part?: number; problem?: string }) => {
-          if (mine !== turn.current) return;
+          if (stale()) return;
           if (a.problem) { failed("answer"); return setProblem(a.problem); }
           setTook(a.took ?? []);
           if (a.reply === undefined) return setHeard(a.heard);
@@ -90,7 +92,7 @@ export function Ask({ pages, parts, onPart, asked, starters = STARTERS, children
       <Keyed />
       {talk.listening && <Heard mic={talk.mic} />}
       <form className="find" onSubmit={(e: FormEvent) => { e.preventDefault(); if (typed.trim() && free) send({ question: typed }); }}>
-        <input type="text" name="question" value={typed} maxLength={300} aria-label="Type a question about this paper" placeholder="What is the main idea?" autoComplete="off" enterKeyHint="send" onChange={(e) => setTyped(e.target.value)} />
+        <input type="text" name="question" required value={typed} maxLength={300} aria-label="Type a question about this paper" placeholder="What is the main idea?" autoComplete="off" enterKeyHint="send" onChange={(e) => setTyped(e.target.value)} />
         <button className="button quiet" disabled={!free}>Ask</button>
       </form>
       <div className="chips" role="group" aria-label="Questions to start with">{starters.map((q) => <button key={q} lang={/[\u0900-\u097F]/.test(q) ? "hi" : undefined} disabled={!free} onClick={() => send({ question: q, tapped: true })}>{q}</button>)}</div>

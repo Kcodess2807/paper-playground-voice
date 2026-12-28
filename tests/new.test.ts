@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { scribble, SHAPES, sketch } from "../lib/live";
-import { alike, Bends, CRUMB, FEAST, FROM, NAMES, recall, Splits, SQUARES, Tries, Words } from "../lib/live-new";
+import { alike, Bends, CRUMB, FEAST, NAMES, recall, Splits, SQUARES, Tries, Words } from "../lib/live-new";
 import { readPaper } from "../lib/read-paper";
 import { seeded } from "../lib/tensor";
 
@@ -11,7 +11,7 @@ test("a ring needs a hidden layer, and a spiral needs more neurons", () => {
   expect(right(0, 0, 4)).toBeGreaterThan(0.97); expect(right(1, 0, 4)).toBeLessThan(0.75); expect(right(1, 1, 4)).toBeGreaterThan(0.97); expect(right(2, 1, 2)).toBeLessThan(0.88); expect(right(2, 2, 8)).toBeGreaterThan(0.95);
 }, 60000);
 test("more specialists follow the wave better, and sending a busy one home hurts", () => {
-  const [one, two, four, eight] = [1, 2, 4, 8].map((experts) => after(new Splits({ experts }), 1500)), shares = [0, 1, 2, 3].map((e) => four.ask(four.exam.at).who.filter((w) => w === e).length);
+  const [one, four] = [1, 4].map((experts) => after(new Splits({ experts }), 1500)), shares = [0, 1, 2, 3].map((e) => four.ask(four.exam.at).who.filter((w) => w === e).length);
 
   expect(one.test()).toBeLessThan(0.85); expect(four.test()).toBeGreaterThan(one.test() + 0.1); expect(four.test([shares.indexOf(Math.max(...shares))])).toBeLessThan(four.test() - 0.05);
 }, 60000);

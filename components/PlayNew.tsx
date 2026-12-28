@@ -8,11 +8,10 @@ import { CUT, practise, ROUGH, rough, size, strongest } from "../lib/live-sys";
 import { DARK, GREY, LIGHT } from "../lib/scene";
 import { flag, type Line, many, one, packLines, readLines, whole } from "../lib/share";
 import { seeded } from "../lib/tensor";
-import { Card, Chips, COPY, Pad, Paper, percent, Progress, type Props, Runs, useDevice, useKept, useLesson, useRoom } from "./PlayParts";
+import { Card, Chips, COPY, Pad, Paper, percent, Progress, type Props, Runs, useDevice, useKept, useLesson, useRoom, hand, range } from "./PlayParts";
 import { Slide } from "./PlayMore";
 import { drawMachine, Flat, type Machine, MachineView, shade, Stage, tapped, tileAt, Word, write } from "./Stage";
 
-const range = (n: number) => Array.from({ length: n }, (_, i) => i), hand = (on: boolean) => () => { document.body.style.cursor = on ? "pointer" : ""; };
 
 // ---------- A floor that rises where the network is sure ----------
 const NET = 49, HALF = 3.2, TALL = 1.5, FLOOR = Float32Array.from(range(NET * NET).flatMap((i) => [((i % NET) / (NET - 1)) * 2 - 1, (Math.floor(i / NET) / (NET - 1)) * 2 - 1])), tone = (v: number) => new THREE.Color(shade(v));

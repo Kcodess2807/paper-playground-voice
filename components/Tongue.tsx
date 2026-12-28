@@ -5,8 +5,17 @@ import { KEPT, TONGUES, type Tongue, choose, chosen, html, said, spoken, worded 
 
 type Words = Record<string, string>;
 const loaded = new Map<string, Promise<Words>>();
-// The page's first script has already asked for the chosen language's words, before this code was loaded.
-const load = (code: Tongue) => loaded.get(code) ?? loaded.set(code, (window as { ui?: Record<string, Promise<Words>> }).ui?.[code] ?? fetch(`/ui/${code}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))).get(code)!;
+/** The site's words in one language. A file that did not arrive is forgotten, so choosing the language again asks for it again. */
+function load(code: Tongue) {
+  // The page's first script has already asked for the chosen language's words, before this code was loaded.
+  const early = (window as { ui?: Record<string, Promise<Words>> }).ui;
+  const asked = loaded.get(code) ?? (early?.[code] ?? fetch(`/ui/${code}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))).then((words: Words) => {
+    if (!Object.keys(words).length) { loaded.delete(code); delete early?.[code]; }
+    return words;
+  });
+  loaded.set(code, asked);
+  return asked;
+}
 
 // The pages are written in English. In another language, the menus, buttons and headings are swapped on the page for words Sarvam 105B made
 // when the site was built. What each piece of text said in English is remembered, so it can be put back, and so that a change React makes is seen.
@@ -90,14 +99,16 @@ export function useTongue() {
 /** The choice of language in the header, under each language's own name. A list of buttons and not a select, so it looks the same in every browser. */
 export function Menu() {
   const code = useTongue(), box = useRef<HTMLDetailsElement>(null);
+  /** Closes the list. A keyboard that was inside it goes back to the button that opened it. */
+  const shut = () => { const inside = box.current!.contains(document.activeElement); box.current!.open = false; if (inside) box.current!.querySelector("summary")!.focus(); };
   useEffect(() => {
-    const away = (e: Event) => { if (box.current?.open && !(e instanceof KeyboardEvent ? e.key !== "Escape" : box.current.contains(e.target as Node))) box.current.open = false; };
+    const away = (e: Event) => { if (box.current?.open && !(e instanceof KeyboardEvent ? e.key !== "Escape" : box.current.contains(e.target as Node))) shut(); };
     addEventListener("pointerdown", away); addEventListener("keydown", away); return () => { removeEventListener("pointerdown", away); removeEventListener("keydown", away); };
   }, []);
   return (<>
     <details className="tongue-menu" ref={box} data-keep>
       <summary aria-label={`Language: ${TONGUES[code]}`}><span lang={html(code)}>{TONGUES[code]}</span></summary>
-      <ul>{Object.entries(TONGUES).map(([c, name]) => <li key={c}><button lang={html(c)} aria-current={c === code || undefined} onClick={() => { choose(c as Tongue); box.current!.open = false; }}>{name}</button></li>)}</ul>
+      <ul>{Object.entries(TONGUES).map(([c, name]) => <li key={c}><button lang={html(c)} aria-current={c === code || undefined} onClick={() => { choose(c as Tongue); shut(); }}>{name}</button></li>)}</ul>
     </details>
     {/* A phone's header has no room for the list, and its own picker is easier there. */}
     <label className="tongue-small" data-keep><span aria-hidden="true">A/अ</span><select aria-label="Language" value={code} onChange={(e) => choose(e.target.value as Tongue)}>{Object.entries(TONGUES).map(([c, name]) => <option key={c} value={c} lang={html(c)}>{name}</option>)}</select></label>

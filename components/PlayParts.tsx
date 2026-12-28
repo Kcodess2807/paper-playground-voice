@@ -16,6 +16,9 @@ export function useKept<T>(name: string, start: T | (() => T), read: (v: unknown
   useEffect(() => { now[name] = write(value); });
   return state;
 }
+export const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+/** The pointer over something in the 3D view that can be pressed. */
+export const hand = (on: boolean) => () => { document.body.style.cursor = on ? "pointer" : ""; };
 export const percent = (v: number) => `${Math.round(v * 100)}%`;
 const NAMES: Record<Setting, string> = { layers: "Layers", heads: "Attention heads", width: "Numbers per word", steps: "Noise steps" };
 

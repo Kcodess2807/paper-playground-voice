@@ -159,7 +159,7 @@ export default function Walk({ walk, onLeave, more }: { walk: Path; onLeave?: ()
   }, []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest?.("input, select, textarea")) return;
+      if (e.altKey || e.ctrlKey || e.metaKey || (e.target as HTMLElement).closest?.("input, select, textarea")) return;
       const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
       if (by) { e.preventDefault(); go(at + by); }
     };

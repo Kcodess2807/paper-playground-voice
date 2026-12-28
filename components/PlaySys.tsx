@@ -5,13 +5,13 @@ import * as THREE from "three";
 import { APART, Batches, CHAIN, COPIES, CRAWL, DESKS, FILES, find, FITS, Fleet, Floor, HANDS, held, HOLD, Job, JOBS, KEYS, LAZY, Lines, MACHINES, MOST, moved, NEAR, NOTE_AT, NOTES, OPEN, ORDERS, owners, PAGES, PEERS, PIECES, PILES, PLACES, RACKS, RATE, ROOM, ROW, SERVERS, Shelf, SPACE, Sums, Votes, WARM, WAYS, WIDE } from "../lib/live-sys";
 import { flag, many, one, whole } from "../lib/share";
 import { Light, outline } from "./Model";
-import { Card, Chips, type Fact, Paper, percent, type Props, useDevice, useKept, useRoom } from "./PlayParts";
+import { Card, Chips, type Fact, Paper, percent, type Props, useDevice, useKept, useRoom, hand, range } from "./PlayParts";
 import { Flat, shade, Stage, tapped, Word, write } from "./Stage";
 
 /** Ten small systems. Each scene is made of the same two things: blocks that stand on the floor, and small blocks that fly to wherever they belong next. */
 type Post = { x: number; z: number; w: number; d?: number; h: number; ink: number; name?: string; /** A reading under the name, such as how full it is. */ more?: string; lit?: boolean; tap?: () => void };
 type Bit = { x: number; y: number; z: number; s: number; ink: number };
-const range = (n: number) => Array.from({ length: n }, (_, i) => i), hand = (on: boolean) => () => { document.body.style.cursor = on ? "pointer" : ""; }, POSTS = 80, BITS = 320, spot = new THREE.Object3D();
+const POSTS = 80, BITS = 320, spot = new THREE.Object3D();
 const NOTE = "Running on your device now. A small working copy of the method, not the real system";
 /** Where the n-th thing in a pile sits: layers of `across` by `deep`, stacked upwards. */
 const heap = (p: Post, n: number, s: number, across = 3, deep = across): [number, number, number] => [p.x + ((n % across) - (across - 1) / 2) * s, p.h + s / 2 + Math.floor(n / (across * deep)) * s, p.z + ((Math.floor(n / across) % deep) - (deep - 1) / 2) * s];

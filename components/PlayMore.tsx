@@ -8,10 +8,9 @@ import { filling } from "../lib/machines";
 import { DARK, GREY, LIGHT, MID } from "../lib/scene";
 import { flag, letters, type Line, many, one, packLines, readLines, whole } from "../lib/share";
 import { seeded } from "../lib/tensor";
-import { Card, Chips, COPY, Pad, Paper, percent, Progress, type Props, Runs, useDevice, useKept, useLesson, useRoom } from "./PlayParts";
+import { Card, Chips, COPY, Pad, Paper, percent, Progress, type Props, Runs, useDevice, useKept, useLesson, useRoom, hand, range } from "./PlayParts";
 import { drawMachine, Flat, MachineView, shade, Stage, tapped, tileAt, Word, write } from "./Stage";
 
-const range = (n: number) => Array.from({ length: n }, (_, i) => i), hand = (on: boolean) => () => { document.body.style.cursor = on ? "pointer" : ""; };
 export const Slide = ({ name, small, low, high, step = 1, value, on, ends }: { name: string; small: string; low: number; high: number; step?: number; value: number; on: (v: number) => void; ends?: [string, string] }) => (
   <label className="slider" style={{ "--p": (value - low) / (high - low || 1) } as CSSProperties}><span className="name">{name}<small>{small}</small></span><input type="range" min={low} max={high} step={step} value={value} aria-valuetext={small} onChange={(e) => on(+e.target.value)} />{ends && <span className="ends" aria-hidden="true">{ends.map((e) => <small key={e}>{e}</small>)}</span>}</label>
 );

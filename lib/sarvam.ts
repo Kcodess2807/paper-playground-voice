@@ -125,6 +125,7 @@ export async function think(messages: Message[], /** Let the model reason before
 export async function translate(text: string, to: Language, /** The language the text is in, when it is not English. */ from: Language = "en-IN") {
   // It usually takes a second or two. It only adds to an answer that is already found, so it gets less time than the other calls.
   const r = await (await call("/translate", json({ input: text, source_language_code: from, target_language_code: to, ...(to === "en-IN" ? { model: "sarvam-translate:v1" } : { model: "mayura:v1", mode: "code-mixed" }) }), 8_000)).json();
+  if (!r.translated_text) throw new Error("Sarvam returned no translation.");
   return r.translated_text as string;
 }
 

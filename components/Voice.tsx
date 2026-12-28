@@ -62,8 +62,8 @@ export function Voice() {
 
   return (
     <aside className="voice" aria-label="Talk to the site">
-      {(talk.listening || busy || problem || got) && (
-        <div className="voice-said" role="status">
+      {/* Always on the page, because a screen reader often misses a status that arrives together with its words. */}
+      <div className="voice-said" role="status">{(talk.listening || busy || problem || got) && (<>
           {talk.listening ? <><p>Listening. Let go to send.</p><Heard mic={talk.mic} /><p className="aside">Your voice goes to Sarvam, whose models hear, choose and speak.</p></>
             : busy ? <p>Working out what you said…</p>
             : problem ? <><p>{problem}</p><p className="aside">You can say: open the Transformer paper, show the paths, next step, or switch to Hindi.</p>{Type("Type it instead")}</>
@@ -77,8 +77,7 @@ export function Voice() {
               {Type("Not what you said? Correct it")}
             </>}
           {!talk.listening && !busy && <button className="link" onClick={() => { setGot(undefined); setProblem(""); setTour([]); }}>Close</button>}
-        </div>
-      )}
+      </>)}</div>
       <button className="button" disabled={busy} aria-label={talk.listening ? undefined : "Talk to the site"} {...talk.hold}>{talk.listening ? "Let go to send" : <>{/* A phone has room for one word: in Malayalam the whole label is three quarters of the screen. */}<span className="wide">Talk to the site</span><span className="narrow">Talk</span></>}</button>
     </aside>
   );

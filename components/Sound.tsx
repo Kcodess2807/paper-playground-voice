@@ -9,9 +9,12 @@ export function Sound({ src, lazy, ref, ...rest }: Omit<ComponentProps<"audio">,
   const own = useRef<HTMLAudioElement>(null);
   useEffect(() => {
     const el = own.current!;
+    const stop = new AbortController();
+    // One voice at a time.
+    el.addEventListener("play", () => document.querySelectorAll("audio").forEach((other) => other !== el && other.pause()), { signal: stop.signal });
     // ponytail: an iPhone has no MediaSource (it has ManagedMediaSource), so it is given the address as before. Feed that one too if iPhone learners report a slow voice.
-    if (!window.MediaSource?.isTypeSupported("audio/mpeg")) { el.src = src; return; }
-    const source = new MediaSource(), stop = new AbortController(), link = URL.createObjectURL(source);
+    if (!window.MediaSource?.isTypeSupported("audio/mpeg")) { el.preload = lazy ? "none" : "auto"; el.src = src; return () => stop.abort(); }
+    const source = new MediaSource(), link = URL.createObjectURL(source);
     let wanted = !lazy || el.autoplay, begun = false;
     const fill = async () => {
       if (begun || !wanted || source.readyState !== "open") return;

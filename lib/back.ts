@@ -7,11 +7,6 @@ import { mark } from "./mark.ts";
 import { LANGUAGES, decide, dictate, type listen, think, translate, type Language } from "./sarvam.ts";
 
 /**
- * A learner says a paper back in their own words, spoken or typed, in any language we hear.
- * Sarvam Prism, with Sarvam 105B for the steps it is unsure of, is asked one thing only, step by step: does the explanation give this step's main idea?
- * What is said back is written here from those numbers, so the reply cannot say anything about the paper that we did not write.
- */
-/**
  * A long explanation arrives as pieces of under 30 seconds, the longest clip Sarvam hears. They are heard at the same time and
  * joined in order. A piece with no words in it, such as a last fraction of a second, is left out.
  */
@@ -21,6 +16,11 @@ async function together(pieces: Promise<{ text: string; language: string | null 
   return { text: whole.map((p) => p.text.trim()).join(" "), language: whole[0].language };
 }
 
+/**
+ * A learner says a paper back in their own words, spoken or typed, in any language we hear.
+ * Sarvam Prism, with Sarvam 105B for the steps it is unsure of, is asked one thing only, step by step: does the explanation give this step's main idea?
+ * What is said back is written here from those numbers, so the reply cannot say anything about the paper that we did not write.
+ */
 export async function back(said: Blob | Blob[] | string, paper: string, steps: string[], ai: { listen: typeof listen; think: typeof think; put: typeof put; english: (text: string, from: Language) => Promise<string>; decide?: typeof decide } = { listen: dictate, think, decide, put, /** Mayura, the other way round: an explanation into English. */ english: (text: string, from: Language) => translate(text.slice(0, 2000), "en-IN", from) }, /** Given what was heard as soon as it has been heard. Marking takes several seconds more, and the learner should not wonder meanwhile whether they were heard. */ early?: (heard: string, language: Language) => void, /** A paper the learner brought: its title, and the points to mark against, each with the paper's own sentences. It takes the place of one of our papers and its steps. */ own?: { title: string; parts: { name: string; say: string }[] }, /** Given the marks Prism is sure of, while 105B looks at the rest. */ soon?: (sure: number[], open: number[]) => void) {
   const play = own ? undefined : PLAYS.find((p) => p.slug === paper);
   // Only steps this paper really has are checked, in the order they were walked.
