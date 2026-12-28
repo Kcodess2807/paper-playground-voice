@@ -4,7 +4,8 @@ import { findResnet } from "./results";
 
 /** One question per paper. Answers are worked out from the same data as the page, so they cannot drift apart. */
 export type Guess = { ask: string; options: string[]; answer: string };
-const from = attention.looks[attention.words.indexOf("it")], share = (word: string) => from[attention.words.indexOf(word)];
+const from = attention.looks[attention.words.indexOf("it")],
+  share = (word: string) => from[attention.words.indexOf(word)];
 const left = Math.round(signal(STEPS / 2) * 100);
 
 export const GUESSES: Record<"resnet" | "transformer" | "graph" | "diffusion", Guess> = {

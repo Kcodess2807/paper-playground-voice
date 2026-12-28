@@ -5,22 +5,44 @@
 const BASE = "https://api.sarvam.ai";
 
 /** The languages Bulbul speaks, which are the ones a learner can be answered in. */
-export const LANGUAGES = { "en-IN": "English", "hi-IN": "Hindi", "bn-IN": "Bengali", "gu-IN": "Gujarati", "kn-IN": "Kannada", "ml-IN": "Malayalam", "mr-IN": "Marathi", "od-IN": "Odia", "pa-IN": "Punjabi", "ta-IN": "Tamil", "te-IN": "Telugu" } as const;
+export const LANGUAGES = {
+  "en-IN": "English",
+  "hi-IN": "Hindi",
+  "bn-IN": "Bengali",
+  "gu-IN": "Gujarati",
+  "kn-IN": "Kannada",
+  "ml-IN": "Malayalam",
+  "mr-IN": "Marathi",
+  "od-IN": "Odia",
+  "pa-IN": "Punjabi",
+  "ta-IN": "Tamil",
+  "te-IN": "Telugu",
+} as const;
 export type Language = keyof typeof LANGUAGES;
 export type Message = { role: "system" | "user" | "assistant"; content: string };
 
-async function call(path: string, init: RequestInit, /** Milliseconds before we give up, waits and second tries included. */ limit = 30_000) {
+async function call(
+  path: string,
+  init: RequestInit,
+  /** Milliseconds before we give up, waits and second tries included. */ limit = 30_000,
+) {
   const key = process.env.SARVAM_API_KEY;
   if (!key) throw new Error("SARVAM_API_KEY is not set. Copy .env.example to .env and add your key.");
   // Sarvam usually answers in a few seconds. Without a limit, one stuck call would leave the learner waiting for ever.
-  const signal = AbortSignal.timeout(limit), end = Date.now() + limit;
-  const send = () => fetch(BASE + path, {
-    ...init,
-    signal,
-    headers: { ...init.headers, "api-subscription-key": key },
-  });
+  const signal = AbortSignal.timeout(limit),
+    end = Date.now() + limit;
+  const send = () =>
+    fetch(BASE + path, {
+      ...init,
+      signal,
+      headers: { ...init.headers, "api-subscription-key": key },
+    });
   // A connection that fails to open is tried once more. A call that ran out of time is not, because the learner has waited long enough.
-  const open = () => send().catch((e: Error) => { if (e.name === "TimeoutError") throw e; return send(); });
+  const open = () =>
+    send().catch((e: Error) => {
+      if (e.name === "TimeoutError") throw e;
+      return send();
+    });
   let res = await open();
   // "Too many requests" and "too busy" pass quickly: Sarvam gives our allowance back a little every second (60 calls a minute for 105B on the smallest plan).
   // So we wait about a second, then about two, and longer if Sarvam says so. The waits differ by chance, so that people turned away together do not all come back together.
@@ -65,7 +87,8 @@ export async function listen(audio: Blob, keyterms: string[] = []) {
  * the "um" and the false start. If Dictate cannot be reached, Saaras hears the clip instead, so a question is never lost.
  */
 export async function dictate(audio: Blob, names: string[] = []) {
-  const form = new FormData(), type = audio.type.split(";")[0];
+  const form = new FormData(),
+    type = audio.type.split(";")[0];
   form.append("file", new Blob([audio], { type }), `speech.${/webm|mp4|ogg|mpeg/.exec(type)?.[0] ?? "wav"}`);
   if (names.length) form.append("vocabulary", JSON.stringify(names.slice(0, 1000).map((word) => ({ word }))));
   form.append("context", JSON.stringify({ text: "A learner is asking about, or explaining, a machine learning research paper." }));
@@ -94,20 +117,34 @@ export async function identify(text: string) {
  * Sarvam Prism, the decision model, through Token Factory. It is asked yes-or-no questions about one text and gives, for each,
  * how likely the answer is yes, from 0 to 1. It writes nothing, so there is no reply to read wrongly.
  */
-export async function decide(state: string, questions: Record<string, { instructions: string; criteria?: { true: string; false: string } }>) {
+export async function decide(
+  state: string,
+  questions: Record<string, { instructions: string; criteria?: { true: string; false: string } }>,
+) {
   const asked = Object.fromEntries(Object.entries(questions).map(([id, q]) => [id, { type: "noul", ...q }]));
   const r = await (await call("/v2/systemone", json({ model: "sarvam-prism", state, questions: asked }), 20_000)).json();
   return Object.fromEntries(Object.keys(questions).map((id) => [id, Number(r.answers?.[id]?.noul)])) as Record<string, number>;
 }
 
 /** Sarvam 105B, the language model. Returns its reply as text. */
-export async function think(messages: Message[], /** Let the model reason before it answers. Slower by seconds, so only where a quick answer was measured to be wrong too often. */ careful = false) {
+export async function think(
+  messages: Message[],
+  /** Let the model reason before it answers. Slower by seconds, so only where a quick answer was measured to be wrong too often. */ careful = false,
+) {
   // Reasoning is off. The token limit also covers reasoning, and with it on, a one-sentence
   // translation spent all 2,048 tokens thinking and returned nothing. Off, it answers in a second.
-  const r = await (await call(
-    "/v2/chat/completions",
-    json({ model: "sarvam-105b", messages, temperature: 0, max_tokens: careful ? 4096 : 1024, reasoning_effort: careful ? "low" : "none" }),
-  )).json();
+  const r = await (
+    await call(
+      "/v2/chat/completions",
+      json({
+        model: "sarvam-105b",
+        messages,
+        temperature: 0,
+        max_tokens: careful ? 4096 : 1024,
+        reasoning_effort: careful ? "low" : "none",
+      }),
+    )
+  ).json();
   const { message, finish_reason } = r.choices[0];
   const text = ((message.content ?? "") as string).trim();
   if (!text) throw new Error(`Sarvam 105B returned no text (finish_reason: ${finish_reason}).`);
@@ -122,19 +159,31 @@ export async function think(messages: Message[], /** Let the model reason before
  * trial (scripts/try-back.ts hindi) explanations marked from Sarvam Translate's English got 102 of 104 steps right, from
  * Mayura's 98, and marked in Hindi as they were said 100.
  */
-export async function translate(text: string, to: Language, /** The language the text is in, when it is not English. */ from: Language = "en-IN") {
+export async function translate(
+  text: string,
+  to: Language,
+  /** The language the text is in, when it is not English. */ from: Language = "en-IN",
+) {
   // It usually takes a second or two. It only adds to an answer that is already found, so it gets less time than the other calls.
-  const r = await (await call("/translate", json({ input: text, source_language_code: from, target_language_code: to, ...(to === "en-IN" ? { model: "sarvam-translate:v1" } : { model: "mayura:v1", mode: "code-mixed" }) }), 8_000)).json();
+  const r = await (
+    await call(
+      "/translate",
+      json({
+        input: text,
+        source_language_code: from,
+        target_language_code: to,
+        ...(to === "en-IN" ? { model: "sarvam-translate:v1" } : { model: "mayura:v1", mode: "code-mixed" }),
+      }),
+      8_000,
+    )
+  ).json();
   if (!r.translated_text) throw new Error("Sarvam returned no translation.");
   return r.translated_text as string;
 }
 
 /** Bulbul, text to speech. Takes up to 2,500 characters and returns a WAV file. A speaker is optional. */
 export async function speak(text: string, language: Language, speaker?: string) {
-  const r = await (await call(
-    "/text-to-speech",
-    json({ text, language_code: language, model: "bulbul:v4-flash", speaker }),
-  )).json();
+  const r = await (await call("/text-to-speech", json({ text, language_code: language, model: "bulbul:v4-flash", speaker }))).json();
   return Buffer.from(r.audios[0] as string, "base64");
 }
 

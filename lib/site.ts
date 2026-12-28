@@ -1,12 +1,15 @@
 /** Where the site lives, and where its code is public. Mistakes are reported there, as an issue anyone can read. */
-export const SITE = "https://pgpaper.arushk.tech", REPO = "https://github.com/Kcodess2807/paper-playground-voice";
+export const SITE = "https://pgpaper.arushk.tech",
+  REPO = "https://github.com/Kcodess2807/paper-playground-voice";
 /** A prepared report about one page. */
-export const report = (path: string) => `${REPO}/issues/new?title=${encodeURIComponent(`Problem on ${path}`)}&body=${encodeURIComponent(`Page: ${SITE}${path}\n\nWhat is wrong? If the paper says otherwise, where?\n`)}`;
+export const report = (path: string) =>
+  `${REPO}/issues/new?title=${encodeURIComponent(`Problem on ${path}`)}&body=${encodeURIComponent(`Page: ${SITE}${path}\n\nWhat is wrong? If the paper says otherwise, where?\n`)}`;
 /** A prepared request for the next paper to get a walk of its own. Read by the same person, in the same public list. */
 export const REQUEST = `${REPO}/issues/new?title=${encodeURIComponent("Paper request: ")}&body=${encodeURIComponent("Which paper should get a 3D walk next? Give its title or its arXiv link.\n\nWhat do you want to understand about it?\n")}`;
 
 /** A day as the site writes it, "26 December 2026", from "2026-12-26". The same on the server and in any browser. */
-export const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+export const day = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 /** What every value on the site is marked with. */
 export const LABELS = [
@@ -19,4 +22,5 @@ export const LABELS = [
 ];
 
 /** Who built this, and where to write to them. */
-export const MAKER = "https://arushk.tech", MAIL = "arushkarnatak1881@gmail.com";
+export const MAKER = "https://arushk.tech",
+  MAIL = "arushkarnatak1881@gmail.com";

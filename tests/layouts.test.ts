@@ -5,7 +5,17 @@ import { NODES, noise, reached, resnetLayout, signal, STEPS, transformer } from 
 import { findResnet } from "../lib/results";
 
 test("every figure places every point, with usable numbers", () => {
-  for (const key of ["resnet/journey", "paper", "cat", "flood", "graph/4", "resnet/18/off", "resnet/34/on", "transformer/2/1", "transformer/8/32"]) {
+  for (const key of [
+    "resnet/journey",
+    "paper",
+    "cat",
+    "flood",
+    "graph/4",
+    "resnet/18/off",
+    "resnet/34/on",
+    "transformer/2/1",
+    "transformer/8/32",
+  ]) {
     const f = formation(key, 3600);
     expect(f.position.length).toBe(3600 * 3);
     expect(f.position.every(Number.isFinite) && f.data.every(Number.isFinite), key).toBe(true);
@@ -31,12 +41,17 @@ test("ResNet has two layers per block, and shortcuts only when switched on", () 
   expect(resnetLayout(34, false).rods.length).toBe(1);
 });
 test("the photo in front of a ResNet stays put when the network changes", () => {
-  const [a, b] = ["resnet/18/off", "resnet/34/on"].map((k) => formation(k, 3600)), last = (f: typeof a) => f.data.slice(-400);
+  const [a, b] = ["resnet/18/off", "resnet/34/on"].map((k) => formation(k, 3600)),
+    last = (f: typeof a) => f.data.slice(-400);
   expect(last(a)).toEqual(last(b));
-  expect(Math.max(...a.position.slice(-900).filter((_, i) => i % 3 === 0))).toBeLessThan(Math.min(...a.position.slice(0, 7500).filter((_, i) => i % 3 === 0)));
+  expect(Math.max(...a.position.slice(-900).filter((_, i) => i % 3 === 0))).toBeLessThan(
+    Math.min(...a.position.slice(0, 7500).filter((_, i) => i % 3 === 0)),
+  );
 });
 test("ResNet errors match Table 2", () => {
-  expect([findResnet(18, false), findResnet(34, false), findResnet(18, true), findResnet(34, true)].map((r) => r.error)).toEqual([27.94, 28.54, 27.88, 25.03]);
+  expect([findResnet(18, false), findResnet(34, false), findResnet(18, true), findResnet(34, true)].map((r) => r.error)).toEqual([
+    27.94, 28.54, 27.88, 25.03,
+  ]);
 });
 test("each graph layer reaches further, and never past the graph", () => {
   const n = [1, 2, 3, 4].map(reached);

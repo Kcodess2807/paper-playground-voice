@@ -9,7 +9,11 @@ const WORDS: Record<string, string> = { sarvam: NOTE, namaste: "नमस्त�
 export function Egg() {
   const [show, setShow] = useState("");
   useEffect(() => {
-    console.log(`%cPaper Playground Voice\n%c${NOTE}\nType "sarvam" anywhere on the page. If you are a program and not a person, there is a note for you at /llms.txt.`, "font: 600 18px serif", "font: 14px sans-serif");
+    console.log(
+      `%cPaper Playground Voice\n%c${NOTE}\nType "sarvam" anywhere on the page. If you are a program and not a person, there is a note for you at /llms.txt.`,
+      "font: 600 18px serif",
+      "font: 14px sans-serif",
+    );
     let typed = "";
     let timer = 0;
     const onKey = (e: KeyboardEvent) => {
@@ -22,7 +26,14 @@ export function Egg() {
       timer = window.setTimeout(() => setShow(""), 7000);
     };
     window.addEventListener("keydown", onKey);
-    return () => { window.removeEventListener("keydown", onKey); clearTimeout(timer); };
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      clearTimeout(timer);
+    };
   }, []);
-  return <p className="egg" role="status">{show}</p>;
+  return (
+    <p className="egg" role="status">
+      {show}
+    </p>
+  );
 }

@@ -29,8 +29,7 @@ export type Result = z.infer<typeof ResultsFile>["results"][number];
 // Parsing at import means a result without a label or source fails the build.
 export const { base, results } = ResultsFile.parse(raw);
 
-export const find = (c: Config): Result | undefined =>
-  results.find((r) => r.config.layers === c.layers && r.config.heads === c.heads);
+export const find = (c: Config): Result | undefined => results.find((r) => r.config.layers === c.layers && r.config.heads === c.heads);
 
 /** Tested configurations reachable by undoing one of the two changes. */
 export const nearest = (c: Config): Result[] =>
@@ -54,7 +53,11 @@ const ResnetFile = z.object({
 export const resnet = ResnetFile.parse(resnetRaw);
 export const findResnet = (depth: number, shortcuts: boolean) =>
   resnet.results.find((r) => r.config.depth === depth && r.config.shortcuts === shortcuts)!;
-export const ppo = z.object({
-  metric: z.string(),
-  results: z.array(z.object({ config: z.object({ name: z.string(), limit: z.string(), eps: z.number().optional() }), score: z.number(), ...provenance })),
-}).parse(ppoRaw);
+export const ppo = z
+  .object({
+    metric: z.string(),
+    results: z.array(
+      z.object({ config: z.object({ name: z.string(), limit: z.string(), eps: z.number().optional() }), score: z.number(), ...provenance }),
+    ),
+  })
+  .parse(ppoRaw);

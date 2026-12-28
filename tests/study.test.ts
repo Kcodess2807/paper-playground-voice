@@ -11,7 +11,8 @@ const pages = [
 test("a study sheet is made from the paper's own words", () => {
   const s = study(pages);
   expect(s.pages).toBe(3);
-  expect(s.abstract).toMatch(/^We study a small Transformer\./); expect(s.abstract).toMatch(/in every layer\.$/);
+  expect(s.abstract).toMatch(/^We study a small Transformer\./);
+  expect(s.abstract).toMatch(/in every layer\.$/);
   // Small capitals are put back together, and a numbered proof step written "4." is not taken for a section.
   expect(s.outline.map((o) => `${o.n} ${o.name}`)).toEqual(["1 Introduction", "2 What’s new?", "3 Method", "5 Results", "6 Conclusion"]);
   expect(s.outline[2].page).toBe(2);
@@ -26,12 +27,22 @@ test("nothing is made up for a paper with no abstract, sections or known ideas",
 });
 
 test("papers on the globe are found in the reference list only, and short titles are left out", () => {
-  const globe = [{ title: "Attention Is All You Need" }, { title: "MapReduce: Simplified Data Processing on Large Clusters" }, { title: "MPI" }, { title: "A Small Transformer and other stories" }, { title: "Deep Residual Learning for Image Recognition" }];
-  expect(cited(pages, globe).map((p) => p.title)).toEqual(["Attention Is All You Need", "MapReduce: Simplified Data Processing on Large Clusters"]);
+  const globe = [
+    { title: "Attention Is All You Need" },
+    { title: "MapReduce: Simplified Data Processing on Large Clusters" },
+    { title: "MPI" },
+    { title: "A Small Transformer and other stories" },
+    { title: "Deep Residual Learning for Image Recognition" },
+  ];
+  expect(cited(pages, globe).map((p) => p.title)).toEqual([
+    "Attention Is All You Need",
+    "MapReduce: Simplified Data Processing on Large Clusters",
+  ]);
   expect(cited([pages[0]], globe)).toEqual([]);
 });
 test("captions are the paper's own first sentence, once each, and stop where the caption stops", () => {
-  const page = "Some text that mentions Figure 1 in passing.\nFigure 1: Replicated state machine architecture. The con-\nsensus module manages a log.\nTable 2: Scores on the test set (higher\nis better)\n12\nModel BLEU\nFigure 1: A second mention is not a new figure.\nTable 3: Results using model A vs. B on the long-\nrange task.\nFigure 4: 0.1 0.2 0.3";
+  const page =
+    "Some text that mentions Figure 1 in passing.\nFigure 1: Replicated state machine architecture. The con-\nsensus module manages a log.\nTable 2: Scores on the test set (higher\nis better)\n12\nModel BLEU\nFigure 1: A second mention is not a new figure.\nTable 3: Results using model A vs. B on the long-\nrange task.\nFigure 4: 0.1 0.2 0.3";
   expect(captions(["no captions here", page])).toEqual([
     { name: "Figure 1", text: "Replicated state machine architecture.", page: 2 },
     { name: "Table 2", text: "Scores on the test set (higher is better)", page: 2 },

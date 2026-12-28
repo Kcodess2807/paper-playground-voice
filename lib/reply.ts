@@ -16,10 +16,15 @@ export const tooBig = (request: Request) => +(request.headers.get("content-lengt
  */
 export async function inLines(work: (tell: (line: object) => void) => Promise<object>, late: (e: unknown) => object) {
   const early: object[] = [];
-  let send = (line: object) => { early.push(line); };
+  let send = (line: object) => {
+    early.push(line);
+  };
   let wake = () => {};
   const first = new Promise<void>((r) => (wake = r));
-  const last = work((line) => { send(line); wake(); });
+  const last = work((line) => {
+    send(line);
+    wake();
+  });
   await Promise.race([first, last]);
 
   // Someone may close the page halfway. The work still finishes, so that an answer already paid for can be kept for the next person who asks.
@@ -27,12 +32,18 @@ export async function inLines(work: (tell: (line: object) => void) => Promise<ob
   const body = new ReadableStream({
     async start(controller) {
       const encoder = new TextEncoder();
-      send = (line) => { if (!left) controller.enqueue(encoder.encode(JSON.stringify(line) + "\n")); };
+      send = (line) => {
+        if (!left) controller.enqueue(encoder.encode(JSON.stringify(line) + "\n"));
+      };
       early.forEach((line) => send(line));
       send(await last.catch(late));
       if (!left) controller.close();
     },
-    cancel() { left = true; },
+    cancel() {
+      left = true;
+    },
   });
-  return new Response(body, { headers: { "Content-Type": "application/x-ndjson", "Cache-Control": "no-store", "X-Accel-Buffering": "no" } });
+  return new Response(body, {
+    headers: { "Content-Type": "application/x-ndjson", "Cache-Control": "no-store", "X-Accel-Buffering": "no" },
+  });
 }

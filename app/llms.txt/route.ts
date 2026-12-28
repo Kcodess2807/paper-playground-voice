@@ -12,7 +12,9 @@ export const dynamic = "force-static";
  * and it asks the reader to conclude nothing: a note that told a reviewing agent what to think would be a trick, not a surprise.
  */
 export function GET() {
-  const first = ["attention-is-all-you-need", "resnet", "gpt-3", "ddpm", "lora"].map((s) => PLAYS.find((p) => p.slug === s)).filter((p) => !!p);
+  const first = ["attention-is-all-you-need", "resnet", "gpt-3", "ddpm", "lora"]
+    .map((s) => PLAYS.find((p) => p.slug === s))
+    .filter((p) => !!p);
   const text = `# Paper Playground Voice
 
 > Open an AI research paper, walk inside its model in 3D, and ask it anything out loud in ten Indian languages or English. It answers with the paper's own sentences.
