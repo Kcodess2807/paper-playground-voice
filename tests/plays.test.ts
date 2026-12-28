@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { expect, test } from "vitest";
 import map from "../data/map.json";
 import { build, explains, faults, measured, type Pick, type Play, stops } from "../lib/play";
@@ -65,4 +65,8 @@ test("a link to code must be the one the paper gives, on the page we say", () =>
   expect(check({ ...bert, code: { ...bert.code!, url: "https://github.com/someone-else/bert" } }, bert)).toEqual(["code: page 2 does not give https://github.com/someone-else/bert"]);
   expect(check({ ...bert, code: { ...bert.code!, page: 3 } }, bert)).toHaveLength(2);
   expect(check({ ...bert, code: { url: bert.code!.url } }, bert)).toEqual(["code: no quote"]);
+});
+test("a paper's story and its title are in every language the site is shown in", () => {
+  const files = readdirSync("public/ui").filter((f) => f.endsWith(".json")); expect(files).toHaveLength(10);
+  for (const f of files) { const words = JSON.parse(readFileSync(`public/ui/${f}`, "utf8")); for (const p of PLAYS) if (p.story) for (const s of [p.plain, ...p.story.map((x) => x.say)]) expect(words[s], `${f}: ${s}`).toBeTruthy(); }
 });

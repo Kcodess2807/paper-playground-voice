@@ -9,7 +9,7 @@
  "story": [
    { "say": "Past a point, adding layers made networks worse, even on photos they had learned from.", "quote": "adding more layers to a suitably deep model leads to higher training error", "page": 1 },
    { "say": "Give the input a shortcut around every few layers, so they only learn what to add.", "quote": "the shortcut connections simply perform identity mapping, and their outputs are added to the outputs of the stacked layers", "page": 2 },
-   { "say": "A group of them won the 2015 photo contest, missing 3.57% with five guesses at each.", "quote": "Our ensemble has 3.57% top-5 error on the ImageNet test set, and won the 1st place in the ILSVRC 2015 classification competition", "page": 2 }
+   { "say": "A group of them won the 2015 photo contest. With five guesses a photo, it got only 3.57% wrong.", "quote": "Our ensemble has 3.57% top-5 error on the ImageNet test set, and won the 1st place in the ILSVRC 2015 classification competition", "page": 2 }
  ],
  "parts": [
   {

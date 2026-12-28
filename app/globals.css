@@ -1617,3 +1617,4 @@ h1[data-put], h1:has([data-put]) { letter-spacing: 0; line-height: 1.2; font-siz
 @media (max-width: 1024px) { .in-short { gap: 0.45rem; margin: 0.5rem 0 0.8rem; } .in-short dt { font-size: 0.95rem; } .in-short dd { font-size: 0.95rem; line-height: 1.35; } }
 /* Hindi and its sister scripts reach higher than English letters, and the card cut their tops off. */
 .play-card[data-mode="start"] h1[data-put] { padding-top: 0.3em; line-height: 1.2; }
+@media (max-width: 1024px) { .walk-card.play-card[data-mode="start"] h1[data-put] { font-size: 1.3rem; padding-top: 0.1em; } }

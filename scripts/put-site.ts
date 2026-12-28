@@ -62,7 +62,9 @@ const words = async (path: string) => {
   // A playground keeps its panels behind these buttons.
   for (const name of ["Walk through it", "Show me how it works", "Change it", "Ask it a question"]) { const b = page.getByRole("button", { name, exact: true }).first(); if (await b.isVisible().catch(() => false)) { await b.click().catch(() => {}); await page.waitForTimeout(500); seen = [...seen, ...(await page.evaluate(read, KEPT))]; } }
   return [...new Set(seen)].filter((s) => /[A-Za-z]{2}/.test(s) && s.length <= 900 && /^[A-Z0-9“]/.test(s) && !paper(s)); };
-const all = new Set<string>(ALSO), sizes: string[] = [];
+/** A paper's story and its plain title are our own words, not the paper's, so they are put into each language too. */
+const STORIES = readdirSync("papers").filter((d) => existsSync(`papers/${d}/play.json`)).map((d) => JSON.parse(readFileSync(`papers/${d}/play.json`, "utf8")) as { plain: string; story?: { say: string }[] }).flatMap((p) => (p.story ? [p.plain, ...p.story.map((x) => x.say)] : []));
+const all = new Set<string>([...ALSO, ...STORIES]), sizes: string[] = [];
 for (const path of WHOLE) { const got = await words(path); got.forEach((s) => all.add(s)); sizes.push(`${path}: ${got.length} pieces, ${got.join("").length} characters`); }
 for (const kind of KINDS) {
   const got: string[][] = []; for (const path of kind) got.push(await words(path));
