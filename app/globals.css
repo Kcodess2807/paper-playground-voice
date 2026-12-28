@@ -1488,6 +1488,9 @@ html[data-wait] body { opacity: 0; will-change: opacity; animation: shown 200ms 
 @media (max-width: 760px) and (max-aspect-ratio: 105/100) { body:has(#top[data-on="true"]) .voice { top: 4.4rem; bottom: auto; align-content: start; } body:has(#top[data-on="true"]) .voice > .button { order: -1; } }
 /* On a short phone the words move up, so the box and its button are on the first screen too. */
 @media (max-width: 760px) and (max-aspect-ratio: 105/100) and (max-height: 680px) { .hero { padding-top: 31svh; } .hero .hero-copy { gap: 0.7rem; } .hero .hero-copy > p { font-size: 0.97rem; line-height: 1.35; } }
+/* The site's reply to a visitor comes before the offer, and the globe's timeline lifts Talk higher. */
+body:has(.voice-said) .tongue-offer { display: none; }
+@media (min-width: 761px) { body:has(.atlas) .tongue-offer { bottom: 10.2rem; } }
 .tongue-pick { display: grid; gap: 0.5rem; margin-top: 1rem; }
 .tongue-pick select { font: inherit; font-size: 1rem; color: inherit; background: var(--surface); border: 1.5px solid var(--faint); border-radius: 99px; padding: 0.35rem 0.8rem; margin-inline-start: 0.3rem; min-height: 2.75rem; }
 .tongue-pick p { color: var(--faint); font-size: 0.875rem; max-width: 46rem; }

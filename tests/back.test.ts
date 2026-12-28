@@ -49,6 +49,9 @@ test("Prism marks the steps it is sure of, and Sarvam 105B is asked only when it
   expect(await mark("T", parts, "x", { decide: odds(0.9, 0.6, 0.4), think: two("", "2 no\n3 yes") })).toEqual([0, 2]);
   expect(await mark("T", parts, "x", { decide: odds(0.9, 0.4, 0.4), think: two("2 yes\n3 no", "2 no\n3 no") })).toEqual([0, 1]);
   // Prism is down: every step is 105B's, as before. Both down: no mark is made up.
+  // A long walk is shared out: each answer marks its own half, and where one never comes, Prism's guess stands for that half only.
+  const eight = Array.from({ length: 8 }, (_, i) => ({ name: `N${i}`, say: "Something happens." })), unsure = odds(0.6, 0.6, 0.6, 0.6, 0.6, 0.4, 0.4, 0.4);
+  expect(await mark("T", eight, "x", { decide: unsure, think: two("1 yes\n2 no\n3 yes\n4 no\n8 yes", "") })).toEqual([0, 2, 4]);
   expect(await mark("T", parts, "x", { decide: down, think: async () => "1 no\n2 yes\n3 yes" })).toEqual([1, 2]);
   await expect(mark("T", parts, "x", { decide: down, think: down })).rejects.toThrow("down");
 });

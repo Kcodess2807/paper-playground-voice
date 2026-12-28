@@ -1,4 +1,5 @@
 "use client";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { KEPT, TONGUES, type Tongue, choose, chosen, html, said, spoken, worded } from "../lib/tongue";
 
@@ -42,12 +43,13 @@ function fit() { const bar = document.querySelector(".bar"), nav = bar?.querySel
 /** Shows the site in the visitor's language once they choose it, and offers the one their browser or their state suggests. It is never switched for them. */
 export function Site() {
   // The chosen language is read at once in the browser, so the page is never shown in English first and swapped a moment later. Nothing drawn depends on it before an offer is made, so the server's page still matches.
-  const [code, setCode] = useState<Tongue>(() => (typeof window === "undefined" ? "en-IN" : chosen() ?? "en-IN")), [offer, setOffer] = useState<Tongue>(), [busy, setBusy] = useState(false);
+  const [code, setCode] = useState<Tongue>(() => (typeof window === "undefined" ? "en-IN" : chosen() ?? "en-IN")), [offer, setOffer] = useState<Tongue>(), [busy, setBusy] = useState(false), [from, setFrom] = useState(""), path = usePathname();
   useEffect(() => {
     const on = (e: Event) => { setCode((e as CustomEvent<Tongue>).detail); setOffer(undefined); }; addEventListener("tongue", on);
     const kept = chosen(); let live = true;
     // The words of a language that is offered are fetched with the offer, so taking it up shows at once.
-    const suggest = (code: Tongue) => { setOffer(code); load(code); };
+    // It is offered on the first page of a visit only. It used to come back on every page and lie over what was being read. The menu in the bar always has it.
+    const suggest = (code: Tongue) => { const here = location.pathname; try { if ((sessionStorage.getItem("offered") ?? here) !== here) return; sessionStorage.setItem("offered", here); } catch { /* A browser may keep nothing. */ } setFrom(here); setOffer(code); load(code); };
     if (kept) setCode(kept); else { const theirs = spoken(navigator.languages); if (theirs) suggest(theirs); else fetch("/api/near").then((r) => r.json()).then((a) => { if (live && a.language in TONGUES) suggest(a.language); }).catch(() => {}); }
     addEventListener("resize", fit);
     return () => { live = false; removeEventListener("tongue", on); removeEventListener("resize", fit); };
@@ -68,7 +70,7 @@ export function Site() {
     return () => { live = false; watch?.disconnect(); };
   }, [code]);
   if (busy) return <aside className="tongue-offer" role="status" data-keep><span lang={html(code)}>{TONGUES[code]} …</span></aside>;
-  if (!offer || code !== "en-IN") return null;
+  if (!offer || code !== "en-IN" || path !== from) return null;
   return (
     <aside className="tongue-offer" aria-label="Language" data-keep>
       <p>Menus and buttons can be shown in <b lang={html(offer)}>{TONGUES[offer]}</b>. The papers stay in English, and each step can be read aloud.</p>

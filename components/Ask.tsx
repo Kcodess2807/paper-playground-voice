@@ -90,7 +90,7 @@ export function Ask({ pages, parts, onPart, asked, starters = STARTERS, children
       <Keyed />
       {talk.listening && <Heard mic={talk.mic} />}
       <form className="find" onSubmit={(e: FormEvent) => { e.preventDefault(); if (typed.trim() && free) send({ question: typed }); }}>
-        <input type="text" name="question" value={typed} maxLength={300} aria-label="Type a question about this paper" placeholder="What is attention?" autoComplete="off" enterKeyHint="send" onChange={(e) => setTyped(e.target.value)} />
+        <input type="text" name="question" value={typed} maxLength={300} aria-label="Type a question about this paper" placeholder="What is the main idea?" autoComplete="off" enterKeyHint="send" onChange={(e) => setTyped(e.target.value)} />
         <button className="button quiet" disabled={!free}>Ask</button>
       </form>
       <div className="chips" role="group" aria-label="Questions to start with">{starters.map((q) => <button key={q} lang={/[\u0900-\u097F]/.test(q) ? "hi" : undefined} disabled={!free} onClick={() => send({ question: q, tapped: true })}>{q}</button>)}</div>
@@ -103,7 +103,7 @@ export function Ask({ pages, parts, onPart, asked, starters = STARTERS, children
           <p lang={lang}>{got.heard}</p>
           {!!got.quotes.length && <p className="label">{got.near ? "The closest the paper comes" : "The paper says"}</p>}
           {got.quotes.map((q) => <blockquote key={q.text}>{q.text}{q.translated && <span className="theirs" lang={lang}>{q.translated}</span>}<cite>Page {q.page}</cite></blockquote>)}
-          <p className="label">{got.language === "en-IN" ? "In short" : `In ${got.named}`}</p>
+          <p className="label">In short</p>
           {got.near && <p>The paper does not say this directly. A second model read these sentences and judged that they do not state what you asked.</p>}
           <p lang={lang}>{got.reply}</p>
           {children}

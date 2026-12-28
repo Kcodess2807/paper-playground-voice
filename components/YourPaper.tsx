@@ -155,7 +155,7 @@ export default function YourPaper() {
             </div>}
             <div>
               <h3>{ideas.length ? "Play with its ideas" : "We couldn't tell what kind of model this is"}</h3>
-              {ideas.length ? <ul className="plays">{ideas.map((i) => <li key={i.kind}><button onClick={() => { setKind(i.kind); setInside(true); }}><b>{KIND_NAMES[i.kind]}</b><span>{i.times > 1 ? `Named ${i.times} times` : "Named"}{i.quote ? `, as on page ${i.page}: “${i.quote.length > 150 ? `${i.quote.slice(0, i.quote.lastIndexOf(" ", 150))}…` : i.quote}”` : ""}</span><i>Play</i></button></li>)}</ul> : <p>It may not be about one of the kinds of model we know. If you know which one fits, pick it here.</p>}
+              {ideas.length ? <ul className="plays">{ideas.map((i) => <li key={i.kind}><button onClick={() => { setKind(i.kind); setInside(true); }}><b>{KIND_NAMES[i.kind]}</b><span>{i.times > 1 ? `Named ${i.times} times` : "Named"}{i.quote ? `, as on page ${i.page}: “${i.quote.length > 150 ? `${i.quote.slice(0, i.quote.lastIndexOf(" ", 150))}…` : i.quote}”` : ""}</span><i>Open</i></button></li>)}</ul> : <p>It may not be about one of the kinds of model we know. If you know which one fits, pick it here.</p>}
               <label className="pick">{ideas.length ? "Or open another kind" : "Kind of model"}
                 <select value="" onChange={(e) => { setKind(e.target.value as Kind); setInside(true); }}>
                   <option value="" disabled>Choose one</option>

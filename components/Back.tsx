@@ -82,7 +82,7 @@ export function Back({ paper, title, steps, onVisit, own }: { paper: string; /**
         <p className="told" lang={lang}>{got.reply}</p>
         <Sound key={got.say} src={got.say} controls autoPlay aria-label="The result, read aloud" onError={() => setSilent(true)} onPlaying={() => setTook((t) => (t.spoke === undefined ? { ...t, spoke: lap() } : t))} />
         {silent && <p>The voice did not arrive. The result is written above.</p>}
-        {title && got.got.length > 0 && <><p><a className="button quiet" href={boast(title, paper, got.got.length, got.of, location.origin)} target="_blank" rel="noopener noreferrer">Post my score on X</a></p><p className="tag">You can edit it first. It holds your score, not what you said.</p></>}
+        {title && got.got.length > 0 && <><p><a className="button quiet" href={boast(title, paper, got.got.length, got.of, location.origin)} target="_blank" rel="noopener noreferrer">Post my score on X</a></p><p className="tag">You can edit it first. Only your score is in it, not what you said.</p></>}
       </>}
       {!got && best && <p>Your best on this paper so far: <b data-keep>{best[0]} / {best[1]}</b>. <a href="/progress">See all your progress</a></p>}
       <p className="label">{own ? (got ? "Point by point" : "Or check yourself: say each point, then open it") : got ? "Step by step" : "Or check yourself: say each step, then open it"}</p>

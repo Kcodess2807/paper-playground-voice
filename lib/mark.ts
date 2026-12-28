@@ -9,9 +9,10 @@ export const WAIT = 16_000;
  * Marks an explanation against the steps of a walk, and returns the steps it covers, counted from 0.
  * Sarvam Prism marks every step at once, in about a third of a second, and says how sure it is. If it is sure of every step, that
  * is the answer. Otherwise Sarvam 105B reasons through the explanation for some seconds, and its word is taken for the steps Prism
- * was unsure of. 105B is asked twice at the same moment, and a step counts if either answer finds it: on 28 December 2026 about one
- * answer in six never came, because it spent all its tokens thinking, and most of its other slips were steps it missed. If neither
- * comes, or after WAIT, Prism's better guess stands, so the learner always gets a mark. Without Prism every step is 105B's, as it was before Prism was added.
+ * was unsure of. 105B is asked twice at the same moment. It sees every step both times, but in a long walk each answer marks only half
+ * of them: on 28 December 2026, marking all eight steps of one Hindi explanation, 5 of 6 answers never came, because all the tokens
+ * went on thinking. Marking half, 6 of 6 came. A short list is marked whole by both, and a step counts if either finds it. For a step
+ * with no answer, or after WAIT, Prism's better guess stands, so the learner always gets a mark. Without Prism every step is 105B's, as it was before Prism was added.
  */
 export async function mark(title: string, parts: { name?: string; say?: string }[], meant: string, ai: { think: typeof think; decide?: typeof decide } = { think, decide }, /** The parts are points of a paper, each given in the paper's own sentences, and not steps of a model. */ points = false) {
   const all = parts.map((_, i) => i);
@@ -24,16 +25,17 @@ export async function mark(title: string, parts: { name?: string; say?: string }
   if (open.length) {
     // This is the one place the model reasons before it answers. Without that it was right on 4 of 17 trial explanations, with it on 16.
     // 105B sees every step, because it marked a few steps on their own more generously than the same steps in the whole list.
-    const ask = () => ai.think([
+    const half = Math.ceil(all.length / 2), shares = (all.length > 5 ? [all.slice(0, half), all.slice(half)] : [all, all]).filter((share) => share.some((i) => open.includes(i)));
+    const ask = (share: number[]) => ai.think([
       { role: "system", content: `A beginner has walked through the research paper "${title}" and now explains it back in their own words, in English or an Indian language. You get the ${points ? "main points of the paper, each in the paper's own words" : "steps of the walk"}, numbered, and what they said.
-Go through the steps one at a time. For each step write one line: its number, then yes if their explanation gives the main idea of that step, in any words and any language, even if a detail is left out, or no if it does not mention that idea or says something wrong about it. Using the step's name without saying what it does is a no. Write nothing else.` },
+Go through ${share.length < all.length ? `only steps ${share[0] + 1} to ${share.at(-1)! + 1},` : "the steps"} one at a time. For each step write one line: its number, then yes if their explanation gives the main idea of that step, in any words and any language, even if a detail is left out, or no if it does not mention that idea or says something wrong about it. Using the step's name without saying what it does is a no. Write nothing else.` },
       { role: "user", content: `Steps:\n${parts.map((p, i) => `${i + 1}. ${p.name}: ${p.say}`).join("\n")}\n\nWhat they said: ${meant}` },
     ], true), late = new Promise<undefined>((done) => setTimeout(done, WAIT)); let fault: unknown;
-    const replies = (await Promise.all([ask(), ask()].map((asked) => (odds ? Promise.race([asked, late]) : asked).catch((e) => { fault = e; return undefined; })))).filter((r) => r !== undefined);
-    if (!replies.length && !odds) throw fault;
+    const replies = await Promise.all(shares.map(ask).map((asked) => (odds ? Promise.race([asked, late]) : asked).catch((e) => { fault = e; return undefined; }))), answered = new Set(shares.flatMap((share, k) => (replies[k] === undefined ? [] : share)));
+    if (!odds && answered.size < all.length) throw fault;
     // Only a line that gives a real step a plain yes counts, so the count can never be more than what was walked.
-    if (replies.length) for (const m of replies.join("\n").matchAll(/^\D{0,8}(\d+)\D{0,8}\b(yes|no)\b/gim)) { const i = +m[1] - 1; if (m[2].toLowerCase() === "yes" && open.includes(i)) got.add(i); }
-    else for (const i of open) if (odds![i] >= 0.5) got.add(i);
+    shares.forEach((share, k) => { for (const m of (replies[k] ?? "").matchAll(/^\D{0,8}(\d+)\D{0,8}\b(yes|no)\b/gim)) { const i = +m[1] - 1; if (m[2].toLowerCase() === "yes" && share.includes(i) && open.includes(i)) got.add(i); } });
+    for (const i of open) if (!answered.has(i) && odds![i] >= 0.5) got.add(i);
   }
   return [...got].sort((x, y) => x - y);
 }

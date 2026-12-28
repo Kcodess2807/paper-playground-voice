@@ -16,7 +16,7 @@
   <img alt="10 Indian languages" src="https://img.shields.io/badge/Indian_languages-10-1B1A18?style=flat-square">
   <img alt="60 papers to walk through" src="https://img.shields.io/badge/papers_to_walk_through-60-1B1A18?style=flat-square">
   <img alt="756 papers on the map" src="https://img.shields.io/badge/papers_on_the_map-756-1B1A18?style=flat-square">
-  <img alt="175 tests" src="https://img.shields.io/badge/tests-175-1B1A18?style=flat-square">
+  <img alt="179 tests" src="https://img.shields.io/badge/tests-179-1B1A18?style=flat-square">
   <br>
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-6B655B?style=flat-square&logo=nextdotjs&logoColor=white">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-6B655B?style=flat-square&logo=react&logoColor=white">
@@ -32,6 +32,7 @@
 
 <p align="center">
   <a href="#try-it-in-one-minute">Try it</a> ·
+  <a href="#the-complete-flow">The flow</a> ·
   <a href="#what-you-can-do">What you can do</a> ·
   <a href="#sarvam-is-the-whole-conversation-not-one-call">Sarvam</a> ·
   <a href="#measured-not-claimed">Measured</a> ·
@@ -54,9 +55,30 @@ Nothing to install. Open [pgpaper.arushk.tech](https://pgpaper.arushk.tech) on a
 | 2 | "Walk me through this paper" | Every step is shown on the model and read aloud |
 | 3 | "Use only one head" | The model is rebuilt, and you hear what the paper measured for that design |
 | 4 | "Why do they use many heads?" | The paper answers with its own sentences and their page |
-| 5 | "Switch to Tamil" | The menus and buttons change |
+| 5 | "Next step", or "अगला स्टेप" | The 3D model moves on, and the step is read aloud |
+| 6 | "Switch to Tamil" | The menus and buttons change |
+
+Then see if you understood it: [pgpaper.arushk.tech/explain](https://pgpaper.arushk.tech/explain) opens straight at explaining the Transformer back in your own words. `/explain/resnet` does the same for ResNet, and so on for all 60 papers.
+
+Would you rather listen first? The front page plays a real question asked in Hindi and the paper's answer, with the time each Sarvam model took.
 
 No microphone? Tap the button once, choose "Type it instead", and type the same things. Every button also works without the voice. On a laptop, hold the Space key instead of the button when you ask a paper or explain it back.
+
+<br>
+
+## The complete flow
+
+From "I want to understand this" to "I can explain it", and the Sarvam model behind each step.
+
+| | You | The site | Sarvam behind it |
+|---|---|---|---|
+| 1 | Say or type what you want to learn: "How does ChatGPT work?" | Opens the right paper, or a path of papers in reading order | Saaras hears it, Sarvam 105B picks where to go |
+| 2 | Walk inside the paper | Shows the model in 3D, one plain step at a time, and reads any step aloud | Mayura, Bulbul |
+| 3 | Change a part: "Use only one head" | Rebuilds the model and shows the result the paper itself measured | Sarvam 105B picks the setting. The number comes from our checked file, not from a model |
+| 4 | Ask, out loud: "इस paper में shortcut क्यों चाहिए?" | Shows the authors' own sentences with their page, then says a short answer | Dictate, Sarvam 105B, Sarvam Prism, Mayura, Bulbul |
+| 5 | Explain it back in your own words | Marks each step covered or left out, and reads you the result | Dictate, Sarvam Translate, Sarvam Prism, Sarvam 105B, Mayura, Bulbul |
+| 6 | Bring your own PDF | Lets you ask it and explain it back the same way. The PDF is read on your device | Sarvam 105B finds its main points, Sarvam Prism checks each one |
+| 7 | Come back | Brings the paper up again after 1 day, then 3, 7, 14 and 30 | None. It is kept in your own browser |
 
 <br>
 
@@ -68,8 +90,8 @@ No microphone? Tap the button once, choose "Type it instead", and type the same 
     <td width="50%" valign="top"><img src="docs/shot-change.jpg" alt="The ResNet paper with two settings, arches in or out and depth 18 or 34, and the measured result 25.03 photos named wrong in 100, from Table 2, page 5."><br><b>Change it.</b> Pick a different design and see the result the paper itself measured, with the table and page it came from. Guess first.</td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/shot-back.jpg" alt="After an explanation: You covered 3 of 8 steps, read aloud, and each of the eight steps marked Covered or Left out."><br><b>Explain it back.</b> At the end of a walk, say what the model does in your own words. You have a minute. Each step is marked covered or left out, and the result is read to you.</td>
-    <td valign="top"><img src="docs/shot-globe.jpg" alt="A globe with one pile of pages for each of 756 papers, the Transformer, GPT-2, GPT-3, ResNet and Adam labelled, a search box, topics, and a timeline from 1943 to 2026."><br><b>See how papers connect.</b> 585 papers on one map, from 1943 to 2026. A pile grows by one page for every paper here that refers to it.</td>
+    <td valign="top"><img src="docs/shot-back.jpg" alt="After an explanation: You covered 3 of 8 steps, read aloud, and each of the eight steps marked Covered or Left out."><br><b>Explain it back.</b> At the end of a walk, say what the model does in your own words. You have a minute. Each step is marked covered or left out, and the result is read to you. You can post your score on X; it holds the score, never what you said.</td>
+    <td valign="top"><img src="docs/shot-globe.jpg" alt="A globe with one pile of pages for each of 756 papers, the Transformer, GPT-2, GPT-3, ResNet and Adam labelled, a search box, topics, and a timeline from 1943 to 2026."><br><b>See how papers connect.</b> 756 papers on one map, from 1943 to 2026. A pile grows by one page for every paper here that refers to it.</td>
   </tr>
   <tr>
     <td valign="top"><img src="docs/shot-path.jpg" alt="Paths through the papers: 23 short routes through 48 papers, starting with Understand ChatGPT in six papers."><br><b>Follow a path.</b> 23 short routes, such as "Understand ChatGPT in six papers" and "AI for India's languages, in four papers". Pick a pace and every paper gets a date for your calendar.</td>
@@ -77,13 +99,24 @@ No microphone? Tap the button once, choose "Type it instead", and type the same 
   </tr>
 </table>
 
-You can also bring your own paper: search for any paper or upload a PDF, ask it questions the same way, and explain it back against its own sentences. A progress page keeps what you have walked and explained back in your own browser, with no account.
+You can also bring your own paper: search for any paper or upload a PDF, ask it questions the same way, and explain it back against its own sentences. Save any paper for later. A progress page keeps what you have saved, walked and explained back in your own browser, with no account.
 
 <br>
 
 ## Sarvam is the whole conversation, not one call
 
-Eight Sarvam products: **Dictate, Saaras, Sarvam 105B, Sarvam Prism, Token Factory, Mayura, Language Identification and Bulbul**. Every spoken or typed exchange runs through several of them.
+Eight Sarvam models and services, with Sarvam 105B and Sarvam Prism called through **Token Factory**. Every spoken or typed exchange runs through several of them.
+
+| | Model | Its job here |
+|---|---|---|
+| **Dictate** | | Hears questions and explanations, and spells the paper's own names the paper's way |
+| **Saaras** | `saaras:v4` | Hears short commands, and steps in if Dictate cannot be reached |
+| **Sarvam 105B** | `sarvam-105b` | Finds the sentences that answer, picks the action for a command, and decides the marks Prism is unsure of |
+| **Sarvam Prism** | `sarvam-prism` | Checks that a quoted sentence really answers the question, and marks every step of an explanation at once |
+| **Mayura** | `mayura:v1` | Puts the paper's sentence and the spoken replies into your language |
+| **Sarvam Translate** | `sarvam-translate:v1` | Puts your explanation into English, so every language is marked the same way |
+| **Language Identification** | | Tells Hindi from Marathi when you type |
+| **Bulbul** | `bulbul:v4-flash` | Speaks every reply, starting while the rest is still being made |
 
 ![Two flows, drawn from real output. Asking a paper out loud: Dictate hears the question, Sarvam 105B finds the sentences the authors wrote, Mayura puts one into your language, Bulbul says the answer back. Explaining a paper back: Dictate hears you, Sarvam Translate puts it into English, Sarvam Prism marks all eight steps at once, Sarvam 105B decides the steps Prism was unsure of, Bulbul says the result.](docs/flow.svg)
 
@@ -92,12 +125,12 @@ Eight Sarvam products: **Dictate, Saaras, Sarvam 105B, Sarvam Prism, Token Facto
 | Say a command on any page | Saaras → Sarvam 105B picks the action → Mayura → Bulbul |
 | Ask a paper out loud | Dictate, given the paper's own names so it writes "IndicBERT" and "chrF++" the paper's way → Sarvam 105B reads the whole paper and finds the sentences that answer → Sarvam Prism checks that each one really says it → Mayura → Bulbul |
 | Explain your own paper back | Sarvam 105B reads the whole paper and names its own sentences for the problem, idea, method, result and limits → Sarvam Prism drops any that do not state their point → then the same marking as below, against those sentences |
-| Explain a paper back | Dictate → Sarvam Translate into English → Sarvam Prism marks every step and says how sure it is → Sarvam 105B reasons about the steps Prism was unsure of → Mayura → Bulbul |
-| Type a question | Language Identification tells Hindi from Marathi → Sarvam 105B → Mayura → Bulbul |
+| Explain a paper back | Dictate → Sarvam Translate into English → Sarvam Prism marks every step and says how sure it is → Sarvam 105B, in two calls at once that each mark half the steps, reasons about the ones Prism was unsure of → Mayura → Bulbul |
+| Type a question | Language Identification tells Hindi from Marathi → Sarvam 105B → Sarvam Prism → Mayura → Bulbul |
 | Hear a step of a walk | Mayura → Bulbul |
 | Read the menus in your language | Sarvam 105B put every label into ten languages once; the result is kept in this repository |
 
-Sarvam 105B and Sarvam Prism are called through Token Factory. If Dictate cannot be reached, Saaras hears the clip instead. Without Sarvam the 3D models still open, but the site cannot hear, answer, translate or speak.
+Without Sarvam the 3D models still open, but the site cannot hear, answer, translate or speak.
 
 **Ten Indian languages, each heard, answered and spoken:** हिन्दी, বাংলা, ગુજરાતી, ಕನ್ನಡ, മലയാളം, मराठी, ଓଡ଼ିଆ, ਪੰਜਾਬੀ, தமிழ், తెలుగు. English too, and Hinglish typed in Latin letters is answered in Hinglish. You never pick a language: Sarvam works out which one you spoke.
 
@@ -112,7 +145,8 @@ Before the site relies on a part, we try it on a small set of examples. We wrote
 | What was tried | Result | The trial |
 |---|---|---|
 | Every quote and number against the paper's own PDF | **60 of 60** papers pass | A program, last run on 26 December 2026. Each paper's first screen shows its own counts |
-| Marking an explanation: Sarvam Prism first, Sarvam 105B for the unsure steps | **108 and 111 of 112** marks right. Sarvam 105B alone: 102 and 96 | 14 explanations of one paper, marked by hand first, run twice |
+| Marking an explanation: Sarvam Prism first, Sarvam 105B for the unsure steps | **108 and 111 of 112** marks right. Sarvam 105B alone: 102 and 96 | 14 explanations of one paper, marked by hand first, run twice, on 26 December 2026 |
+| Sharing a long walk between two Sarvam 105B calls, so it does not run out of room to think | **237 of 240** marks right. On one hard Hindi explanation 6 of 6 calls answered, was 1 of 6 | 15 explanations, 3 of them in Hindi, marked twice on 28 December 2026. [What went wrong before](SARVAM.md#asking-sarvam-105b-twice-tried-on-28-december-2026) |
 | Explaining back a paper we never saw, marked against the paper's own sentences | **42 of 43** marks as a fair marker would give; the one miss was generous | 9 explanations of 3 papers, one in Hindi, one about the wrong paper. A small trial |
 | Asking a paper we never saw: the whole paper read, then Sarvam Prism checks each quoted sentence | **37 of 40**. First 15 pages and no check: 28. Answers late in a long paper: 9 of 11, was 3. Things the paper does not say: 8 of 8 not shown as answers, was 5 | 40 questions about 9 papers in four languages, each tied to its sentence. `scripts/try-papers.ts` |
 | Hearing a paper's own names with Dictate | **11 of 14** names right. Saaras: 2, and 6 when given the names | 8 questions spoken by Bulbul, not by people |
@@ -197,7 +231,7 @@ Sarvam 105B never writes an address, a setting or a quote. For a command it is s
 | **The site** | Next.js, React, TypeScript and three.js. The 3D models, walks and settings run on your device |
 | **The key** | Held by our server only. The browser never sees it, and the build fails if a key is in any file git could commit |
 | **A paper** | One checked file, `papers/<name>/play.json`. A script downloads the paper's PDF and checks every quote and number in that file against the stated page |
-| **Tests** | 175, none of which spend Sarvam credit |
+| **Tests** | 179, none of which spend Sarvam credit |
 
 [ARCHITECTURE.md](ARCHITECTURE.md) follows one request step by step.
 
@@ -210,7 +244,7 @@ Needs Node 24 and a Sarvam API key. The site itself runs on Node 22.13 or later;
     npm install
     cp .env.example .env     # then paste your key into .env
     npm run dev              # open localhost:3000
-    npm test                 # 175 tests
+    npm test                 # 179 tests
 
     npm run try-ask -- paper.pdf "What is attention?"    # ask a PDF from the terminal
 

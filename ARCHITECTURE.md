@@ -90,7 +90,7 @@ A question makes up to four Sarvam calls, one after another, so each saved call 
 | Smaller recordings | The browser records speech at 32 kbit/s | Saaras still heard a Hindi question word for word |
 | Each step is timed | `/api/ask` sends how long each model took with every line of its reply | Shown under the question, beside each model's name |
 
-What still limits the site: Sarvam 105B takes 60 requests a minute on our plan, about one new question a second for everyone together. Past that the page says many people are asking and to try again in a few seconds. The memory of past answers and the counts that limit use are each held by one server, so they need a shared store once the site runs on several.
+What still limits the site: Sarvam 105B takes 60 requests a minute on our plan, about one new question a second for everyone together. Marking an explanation can use two. Past that the page says many people are asking and to try again in a few seconds. The memory of past answers and the counts that limit use are each held by one server, so they need a shared store once the site runs on several.
 
 ## Where voice joins the site
 
@@ -138,7 +138,7 @@ The page then does the one thing: it moves with the router, so the reply keeps p
 | `app/api/ask`, `app/api/say` | The two server routes the page calls: one answers, one speaks |
 | `components/Ask.tsx` | The "Ask this paper" panel on `/your-paper` |
 | `lib/go.ts`, `app/api/go` | Talking to the site: the list of what can be done, the choice, and the reply |
-| `lib/back.ts`, `lib/mark.ts`, `app/api/back`, `components/Back.tsx` | Explaining a paper back at the end of its walk: the learner's words, the yes or no for each step, and the reply written from the count. `mark` asks Sarvam Prism about every step at once. A step it is at least 75% sure of, either way, is settled. If any step is left, Sarvam 105B reasons through the explanation and its word is taken for those steps only. If 105B gives no answer in 16 seconds, Prism's better guess stands. `scripts/try-back.ts` measures all three ways against marks written by hand |
+| `lib/back.ts`, `lib/mark.ts`, `app/api/back`, `components/Back.tsx` | Explaining a paper back at the end of its walk: the learner's words, the yes or no for each step, and the reply written from the count. `mark` asks Sarvam Prism about every step at once. A step it is at least 75% sure of, either way, is settled. If any step is left, Sarvam 105B is asked twice at the same moment to reason through the explanation, and its word is taken for those steps only. In a walk of more than five steps each call marks half of them; a shorter list is marked whole by both, and a step counts if either finds it. For a step with no answer in 16 seconds, Prism's better guess stands. `scripts/try-back.ts` measures all three ways against marks written by hand |
 | `components/Voice.tsx`, `components/Talk.tsx` | The "Talk to the site" button on every page, and the hold-to-talk recorder it shares with the Ask panel. On a keyboard, holding the Space key works as the button for asking a paper and explaining it back; a short tap still scrolls the page |
 | `scripts/try-sarvam.ts`, `scripts/try-ask.ts` | Real calls to Sarvam from the command line |
 | `scripts/check-key.mjs` | The check that keeps the API key out of the repository |

@@ -125,6 +125,8 @@ export default function Story({ children }: { children: ReactNode }) {
   // On a slow laptop on 27 December 2026 the tap took 11.2 s to answer half a second after the page loaded, and 0.8 s once the text was in.
   // A phone waits for the first touch. Fetching and reading the 2 MB file kept a throttled phone's processor busy for 3 to 12 s of its first ten, against about 2.5 s without, and a visitor who leaves at once should not pay for it.
   useEffect(() => {
+    // Our own server sleeps when nobody has asked for a while, so it is woken while the visitor reads.
+    fetch("/api/ask").catch(() => {});
     if (matchMedia("(pointer: fine)").matches) return warm(SAMPLE_PAPER, 1000);
     let off = () => {}; const go = () => { off = warm(SAMPLE_PAPER, 0); };
     addEventListener("pointerdown", go, { once: true, passive: true });

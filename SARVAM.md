@@ -258,6 +258,22 @@ Prism was sure of every step for only 3 of the 14 explanations, so 105B was stil
 
 What it does not show: it is one paper and 14 explanations that we wrote and marked ourselves, the two runs differ, and no learner's real answer is in it.
 
+## Asking Sarvam 105B twice, tried on 28 December 2026
+
+The same explanation was marked 4 of 8, then 3 of 8. We called 105B 24 times on the four hardest explanations of the trial above to see why. Four of the 24 answers were empty: `finish_reason` was `length`, because all 4,096 tokens went on reasoning. Prism's guess then stood, and it was sometimes wrong. Most other slips were a step 105B missed.
+
+| Tried | What happened |
+|---|---|
+| 8,192 tokens instead of 4,096 | No empty answers in 12 calls, but two took 24 and 28 seconds |
+| Quote the learner's words, then yes or no, reasoning off | 0.5 s a call, but 111.3 of 120 marks right against 116.5 |
+| Ask twice at the same moment; a step counts if either answer finds it | 117.5 of 120 marks right |
+
+116.5 and 117.5 are too close to call on 15 explanations. The gain is that a mark repeats. Worked out from the 24 saved answers, two tries on the four hardest gave the same marks 77% of the time when 105B was asked once, and 97% when asked twice. Steps marked wrong fell from 0.25 a try to 0.02.
+
+What is left: sent through the site five times, the explanation we started from got 4 of 8 four times and 3 of 8 once. One other explanation was given a step it had arguably not earned in all four live tries. It costs up to two 105B calls where there was one, and marking took 9 to 14 seconds in these runs.
+
+**Then a phone found the case this missed.** On a real phone, an explanation typed in Hindi got 2 of 8 where 4 was fair. Marking all eight steps of it, 5 of 6 calls spent every token thinking and answered nothing, so asking twice did not help. Now both calls still see every step, but in a walk of more than five steps each marks only half of them: 6 of 6 calls answered. With that, 15 explanations (the 14 above and this Hindi one), each marked twice, got 237 of 240 marks right. The middle time was 7.2 seconds and the longest 14.3. 3 of 44 calls still gave no answer, and Prism's guess stood for those steps.
+
 Explanations spoken in Hindi are put into English first. `node --env-file=.env scripts/try-back.ts hindi` marked the same explanations after Mayura had put them into Hindi, plus one really spoken: 104 marks. Marked from Sarvam Translate's English 102 were right, from Mayura's English 98, and marked in Hindi as said 100. Mayura also dropped a whole sentence of the spoken one. That is why Sarvam Translate does this step.
 
 ## Hearing a paper's names with Dictate, tried on 26 December 2026
