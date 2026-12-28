@@ -5,8 +5,8 @@ import * as THREE from "three";
 import { APART, Batches, CHAIN, COPIES, CRAWL, DESKS, FILES, find, FITS, Fleet, Floor, HANDS, held, HOLD, Job, JOBS, KEYS, LAZY, Lines, MACHINES, MOST, moved, NEAR, NOTE_AT, NOTES, OPEN, ORDERS, owners, PAGES, PEERS, PIECES, PILES, PLACES, RACKS, RATE, ROOM, ROW, SERVERS, Shelf, SPACE, Sums, Votes, WARM, WAYS, WIDE } from "../lib/live-sys";
 import { flag, many, one, whole } from "../lib/share";
 import { Light, outline } from "./Model";
-import { Card, Chips, type Fact, Paper, percent, type Props, useDevice, useKept } from "./PlayParts";
-import { Flat, shade, Stage, tapped, useRoom, Word, write } from "./Stage";
+import { Card, Chips, type Fact, Paper, percent, type Props, useDevice, useKept, useRoom } from "./PlayParts";
+import { Flat, shade, Stage, tapped, Word, write } from "./Stage";
 
 /** Ten small systems. Each scene is made of the same two things: blocks that stand on the floor, and small blocks that fly to wherever they belong next. */
 type Post = { x: number; z: number; w: number; d?: number; h: number; ink: number; name?: string; /** A reading under the name, such as how full it is. */ more?: string; lit?: boolean; tap?: () => void };

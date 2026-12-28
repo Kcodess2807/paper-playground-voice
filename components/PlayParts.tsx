@@ -1,4 +1,5 @@
-import { createContext, type PointerEvent, type ReactNode, useContext, useEffect, useRef, useState } from "react";
+import { createContext, type PointerEvent, type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
+import type { Room } from "../lib/camera";
 import type { Live } from "../lib/live";
 import type { Lesson, Taught } from "../lib/live.worker";
 import { type Kind, PAPERS, type Reading, type Setting, USES } from "../lib/read-paper";
@@ -121,3 +122,15 @@ export function Paper({ kind, reading, here }: { kind: Kind; reading?: Reading; 
 export const COPY = "Running on your device now. A small copy of this kind of model, not your paper's own";
 export type Props = { kind: Kind; reading?: Reading };
 export const nearest = (options: number[], v?: number) => (v ? options.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a)) : undefined);
+
+/** Measures what the card leaves free, on any window. */
+/** The part of the window the scene may use. `foot` keeps a strip free under it on a wide screen. */
+export function useRoom(card: RefObject<HTMLElement | null>, foot = 0) {
+  const [room, setRoom] = useState<Room>();
+  useEffect(() => {
+    const measure = () => { const q = card.current!.getBoundingClientRect(), W = innerWidth, H = innerHeight, tall = W < H * 1.05, top = H < 560 ? 58 : tall ? 68 : 96; setRoom(tall ? { x: 18, y: top, w: W - 36, h: Math.max(120, q.top - top - 14) } : { x: q.right + W * 0.035, y: top, w: W * 0.945 - q.right - 24, h: H - top - (H <= 560 ? 18 : 56 + foot) }); };
+    const watch = new ResizeObserver(measure); watch.observe(card.current!); addEventListener("resize", measure);
+    return () => { watch.disconnect(); removeEventListener("resize", measure); };
+  }, [card, foot]);
+  return room;
+}

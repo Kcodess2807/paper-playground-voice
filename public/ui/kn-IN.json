@@ -1287,5 +1287,7 @@
  "reads the answer aloud": "ಉತ್ತರವನ್ನು ಜೋರಾಗಿ ಓದುತ್ತದೆ",
  "reads the result aloud": "ಫಲಿತಾಂಶವನ್ನು ಜೋರಾಗಿ ಓದುತ್ತದೆ",
  "“Not reported” means we didn't find it in the paper. Repeating a run shows whether a result was luck.": "\"ವರದಿಯಾಗಿಲ್ಲ\" ಎಂದರೆ ಆ ಪ್ರಬಂಧದಲ್ಲಿ ನಮಗೆ ಅದು ಸಿಗಲಿಲ್ಲ ಎಂದರ್ಥ. ರನ್ ಅನ್ನು ಪುನರಾವರ್ತಿಸುವುದರಿಂದ ಫಲಿತಾಂಶವು ಅದೃಷ್ಟದಿಂದ ಬಂದದ್ದೇ ಎಂದು ತಿಳಿಯುತ್ತದೆ.",
- "“Switched off” means that what the head found is replaced by zeros. Researchers saw the same thing in 2019:": "“ಸ್ವಿಚ್ ಆಫ್” ಅಂದರೆ ಹೆಡ್ ಕಂಡುಕೊಂಡದ್ದನ್ನು ಸೊನ್ನೆಗಳೊಂದಿಗೆ ಬದಲಾಯಿಸಲಾಗುತ್ತದೆ. ಸಂಶೋಧಕರು 2019 ರಲ್ಲಿ ಇದೇ ವಿಷಯವನ್ನು ನೋಡಿದರು:"
+ "“Switched off” means that what the head found is replaced by zeros. Researchers saw the same thing in 2019:": "“ಸ್ವಿಚ್ ಆಫ್” ಅಂದರೆ ಹೆಡ್ ಕಂಡುಕೊಂಡದ್ದನ್ನು ಸೊನ್ನೆಗಳೊಂದಿಗೆ ಬದಲಾಯಿಸಲಾಗುತ್ತದೆ. ಸಂಶೋಧಕರು 2019 ರಲ್ಲಿ ಇದೇ ವಿಷಯವನ್ನು ನೋಡಿದರು:",
+ "Play": "ಚಲಾಯಿಸಿ",
+ "Run it for me": "ನನಗಾಗಿ ಚಲಾಯಿಸಿ"
 }

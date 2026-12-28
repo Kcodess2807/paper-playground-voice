@@ -1287,5 +1287,7 @@
  "reads the answer aloud": "ଉତ୍ତରକୁ ପାଟିରେ ପଢ଼େ",
  "reads the result aloud": "ଫଳାଫଳକୁ ଉଚ୍ଚ ସ୍ୱରରେ ପଢ଼େ",
  "“Not reported” means we didn't find it in the paper. Repeating a run shows whether a result was luck.": "“ରିପୋର୍ଟ କରାଯାଇନାହିଁ” ର ଅର୍ଥ ହେଉଛି ଆମେ ଏହାକୁ ପେପରରେ ପାଇଲୁ ନାହିଁ। ଗୋଟିଏ ରନ୍‌କୁ ପୁନରାବୃତ୍ତି କଲେ ଜଣାପଡ଼େ ଯେ ଫଳାଫଳଟି କେବଳ ଭାଗ୍ୟ ଥିଲା କି ନାହିଁ।",
- "“Switched off” means that what the head found is replaced by zeros. Researchers saw the same thing in 2019:": "“ସ୍ୱିଚ୍‌ଡ୍ ଅଫ୍” ର ଅର୍ଥ ହେଉଛି ହେଡ୍ ଯାହା ପାଇଲା ତାହା ଶୂନ (zeros) ଦ୍ୱାରା ବଦଳାଯାଏ। ଗବେଷକମାନେ 2019 ରେ ସମାନ ଜିନିଷ ଦେଖିଥିଲେ:"
+ "“Switched off” means that what the head found is replaced by zeros. Researchers saw the same thing in 2019:": "“ସ୍ୱିଚ୍‌ଡ୍ ଅଫ୍” ର ଅର୍ଥ ହେଉଛି ହେଡ୍ ଯାହା ପାଇଲା ତାହା ଶୂନ (zeros) ଦ୍ୱାରା ବଦଳାଯାଏ। ଗବେଷକମାନେ 2019 ରେ ସମାନ ଜିନିଷ ଦେଖିଥିଲେ:",
+ "Play": "ଚଲାନ୍ତୁ",
+ "Run it for me": "ମୋ ପାଇଁ ଚଲାନ୍ତୁ"
 }

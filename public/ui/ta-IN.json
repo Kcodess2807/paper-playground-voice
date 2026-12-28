@@ -1287,5 +1287,7 @@
  "reads the answer aloud": "பதிலைச் சத்தமாகப் படிக்கிறது",
  "reads the result aloud": "முடிவை சத்தமாக படிக்கிறது",
  "“Not reported” means we didn't find it in the paper. Repeating a run shows whether a result was luck.": "“Not reported” என்றால், அந்த ஆய்வுக் கட்டுரையில் (paper) அதைக் காணவில்லை என்று அர்த்தம். ஒரு run-ஐ மீண்டும் செய்வது, ஒரு முடிவு அதிர்ஷ்டத்தால்தானா என்பதைத் தெரிவிக்கும்.",
- "“Switched off” means that what the head found is replaced by zeros. Researchers saw the same thing in 2019:": "“ஸ்விட்ச்டு ஆஃப்” என்றால், ஹெட் கண்டுபிடித்தது பூஜ்ஜியங்களால் மாற்றப்படுகிறது என்று அர்த்தம். ஆராய்ச்சியாளர்கள் 2019-ல் இதே விஷயத்தைப் பார்த்தனர்:"
+ "“Switched off” means that what the head found is replaced by zeros. Researchers saw the same thing in 2019:": "“ஸ்விட்ச்டு ஆஃப்” என்றால், ஹெட் கண்டுபிடித்தது பூஜ்ஜியங்களால் மாற்றப்படுகிறது என்று அர்த்தம். ஆராய்ச்சியாளர்கள் 2019-ல் இதே விஷயத்தைப் பார்த்தனர்:",
+ "Play": "இயக்கு",
+ "Run it for me": "எனக்காக இயக்கு"
 }

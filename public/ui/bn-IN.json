@@ -1286,5 +1286,7 @@
  "reads the answer aloud": "উত্তরটি জোরে পড়ে শোনায়",
  "reads the result aloud": "ফলাফলটি জোরে পড়ে",
  "“Not reported” means we didn't find it in the paper. Repeating a run shows whether a result was luck.": "\"রিপোর্ট করা হয়নি\" মানে আমরা পেপারটিতে এটি খুঁজে পাইনি। একটি রান রিপিট করে দেখালে বোঝা যায় ফলাফলটি কেবল ভাগ্যের কারণে হয়েছিল কি না।",
- "“Switched off” means that what the head found is replaced by zeros. Researchers saw the same thing in 2019:": "“Switched off” মানে হলো হেড যা খুঁজে পেয়েছে তা শূন্য দিয়ে প্রতিস্থাপিত করা হয়েছে। গবেষকরা 2019 সালে একই জিনিস দেখেছিলেন:"
+ "“Switched off” means that what the head found is replaced by zeros. Researchers saw the same thing in 2019:": "“Switched off” মানে হলো হেড যা খুঁজে পেয়েছে তা শূন্য দিয়ে প্রতিস্থাপিত করা হয়েছে। গবেষকরা 2019 সালে একই জিনিস দেখেছিলেন:",
+ "Play": "চালান",
+ "Run it for me": "আমার জন্য চালান"
 }

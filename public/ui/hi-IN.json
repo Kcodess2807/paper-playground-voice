@@ -1287,5 +1287,7 @@
  "reads the answer aloud": "जवाब को बोलकर पढ़ता है",
  "reads the result aloud": "परिणाम को बोलकर पढ़ता है",
  "“Not reported” means we didn't find it in the paper. Repeating a run shows whether a result was luck.": "“Not reported” का मतलब है कि हमें यह पेपर में नहीं मिला। एक रन को दोहराने से पता चलता है कि कोई रिज़ल्ट सिर्फ किस्मत था या नहीं।",
- "“Switched off” means that what the head found is replaced by zeros. Researchers saw the same thing in 2019:": "“स्विच्ड ऑफ” का मतलब है कि हेड को जो मिला है, उसकी जगह ज़ीरो लगा दिया गया है। रिसर्चर्स ने 2019 में भी यही चीज़ देखी थी:"
+ "“Switched off” means that what the head found is replaced by zeros. Researchers saw the same thing in 2019:": "“स्विच्ड ऑफ” का मतलब है कि हेड को जो मिला है, उसकी जगह ज़ीरो लगा दिया गया है। रिसर्चर्स ने 2019 में भी यही चीज़ देखी थी:",
+ "Play": "चलाएँ",
+ "Run it for me": "मेरे लिए चलाएँ"
 }

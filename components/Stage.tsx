@@ -16,18 +16,6 @@ const SAND = "#E6DFD1", pale = new THREE.Color(PALE), ink = new THREE.Color(DARK
 /** The colour of a value from 0 to 1. The curve keeps small values from looking like nothing: colours blend in linear light, where a little ink hardly shows. */
 const inked = (v: number, none = pale) => { const k = Math.min(1, Math.max(0, v)); return tint.lerpColors(none, ink, 1 - (1 - k) ** 2.2); };
 
-/** Measures what the card leaves free, on any window. */
-/** The part of the window the scene may use. `foot` keeps a strip free under it on a wide screen. */
-export function useRoom(card: RefObject<HTMLElement | null>, foot = 0) {
-  const [room, setRoom] = useState<Room>();
-  useEffect(() => {
-    const measure = () => { const q = card.current!.getBoundingClientRect(), W = innerWidth, H = innerHeight, tall = W < H * 1.05, top = H < 560 ? 58 : tall ? 68 : 96; setRoom(tall ? { x: 18, y: top, w: W - 36, h: Math.max(120, q.top - top - 14) } : { x: q.right + W * 0.035, y: top, w: W * 0.945 - q.right - 24, h: H - top - (H <= 560 ? 18 : 56 + foot) }); };
-    const watch = new ResizeObserver(measure); watch.observe(card.current!); addEventListener("resize", measure);
-    return () => { watch.disconnect(); removeEventListener("resize", measure); };
-  }, [card, foot]);
-  return room;
-}
-
 function Rig({ corners, room, side, tilt, turn, still }: { corners: THREE.Vector3[]; room: Room; side: number; tilt: number; turn: RefObject<[number, number, number]>; still: boolean }) {
   const { camera, size: { width: w, height: h } } = useThree(), at = useRef<{ far: number; x: number; y: number } | null>(null);
   const goal = useMemo(() => fit({ z: 0, far: 20, side, tilt, ahead: 0 }, corners, room, w, h), [corners, room, side, tilt, w, h]);

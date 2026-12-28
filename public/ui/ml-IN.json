@@ -1287,5 +1287,7 @@
  "reads the answer aloud": "ഉത്തരം ഉറക്കെ വായിക്കുന്നു",
  "reads the result aloud": "ഫലം ഉറക്കെ വായിക്കുന്നു",
  "“Not reported” means we didn't find it in the paper. Repeating a run shows whether a result was luck.": "\"റിപ്പോർട്ട് ചെയ്തിട്ടില്ല\" എന്നാൽ ആ പേപ്പറിൽ ഞങ്ങൾക്കത് കണ്ടെത്താനായില്ല എന്നാണ് അർത്ഥമാക്കുന്നത്. ഒരു റൺ ആവർത്തിച്ചു നോക്കുമ്പോൾ ആ റിസൾട്ട് വെറുമൊരു ഭാഗ്യമായിരുന്നോ എന്ന് മനസ്സിലാക്കാം.",
- "“Switched off” means that what the head found is replaced by zeros. Researchers saw the same thing in 2019:": "\"സ്വിച്ച്ഡ് ഓഫ്\" എന്നാൽ ഹെഡ് കണ്ടെത്തിയത് പൂജ്യങ്ങൾ ഉപയോഗിച്ച് മാറ്റിസ്ഥാപിക്കുന്നു എന്നാണ് അർത്ഥമാക്കുന്നത്. ഗവേഷകർ 2019-ൽ ഇതേ കാര്യം കണ്ടു:"
+ "“Switched off” means that what the head found is replaced by zeros. Researchers saw the same thing in 2019:": "\"സ്വിച്ച്ഡ് ഓഫ്\" എന്നാൽ ഹെഡ് കണ്ടെത്തിയത് പൂജ്യങ്ങൾ ഉപയോഗിച്ച് മാറ്റിസ്ഥാപിക്കുന്നു എന്നാണ് അർത്ഥമാക്കുന്നത്. ഗവേഷകർ 2019-ൽ ഇതേ കാര്യം കണ്ടു:",
+ "Play": "പ്രവർത്തിപ്പിക്കുക",
+ "Run it for me": "എനിക്കായി പ്രവർത്തിപ്പിക്കുക"
 }

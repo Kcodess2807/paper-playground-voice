@@ -8,9 +8,9 @@ import { CUT, practise, ROUGH, rough, size, strongest } from "../lib/live-sys";
 import { DARK, GREY, LIGHT } from "../lib/scene";
 import { flag, type Line, many, one, packLines, readLines, whole } from "../lib/share";
 import { seeded } from "../lib/tensor";
-import { Card, Chips, COPY, Pad, Paper, percent, Progress, type Props, Runs, useDevice, useKept, useLesson } from "./PlayParts";
+import { Card, Chips, COPY, Pad, Paper, percent, Progress, type Props, Runs, useDevice, useKept, useLesson, useRoom } from "./PlayParts";
 import { Slide } from "./PlayMore";
-import { drawMachine, Flat, type Machine, MachineView, shade, Stage, tapped, tileAt, useRoom, Word, write } from "./Stage";
+import { drawMachine, Flat, type Machine, MachineView, shade, Stage, tapped, tileAt, Word, write } from "./Stage";
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i), hand = (on: boolean) => () => { document.body.style.cursor = on ? "pointer" : ""; };
 
