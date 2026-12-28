@@ -388,7 +388,7 @@ From Sarvam's documentation, pay-as-you-go plan, read on 25 December 2026.
 | Dictate and Saaras audio length | 30 seconds a clip | The button is held while speaking. A question or a command stops at 20 seconds. An explanation may run for a minute: the browser cuts it into pieces of under 30 seconds, and the pieces are heard at the same time and joined (see below) |
 | Bulbul text length | 2,500 characters a request | Replies are a few sentences |
 | Saaras and Bulbul rate | 150 requests a minute each | 12 requests a minute and 120 a day for one visitor, and 600 a day for the site, well below this |
-| Sarvam 105B rate | 60 requests a minute | The same cap |
+| Sarvam 105B rate | 60 requests a minute | The same cap. If Sarvam still answers 429 (too many requests) or 503 (too busy), the call waits 1 to 1.5 seconds and is made again, then 2 to 3 seconds and once more, within the time it had anyway. Sarvam gives the allowance back a little every second, so a short rush passes; a long one still shows the visitor a message |
 | Empty credit | Calls return 402 | The page says the site's Sarvam credit has run out. A missing or refused key gets its own message too |
 | A busy day | Every call spends credit | When a visitor's 120 or the site's daily budget is used, the page says so and when it comes back. The budget is the setting `SARVAM_DAY_BUDGET`; 0 pauses asking while the walks carry on. The counts are kept by each server, so several servers each allow this many |
 

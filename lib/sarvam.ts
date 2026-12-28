@@ -9,17 +9,29 @@ export const LANGUAGES = { "en-IN": "English", "hi-IN": "Hindi", "bn-IN": "Benga
 export type Language = keyof typeof LANGUAGES;
 export type Message = { role: "system" | "user" | "assistant"; content: string };
 
-async function call(path: string, init: RequestInit, /** Milliseconds before we give up. */ limit = 30_000) {
+async function call(path: string, init: RequestInit, /** Milliseconds before we give up, waits and second tries included. */ limit = 30_000) {
   const key = process.env.SARVAM_API_KEY;
   if (!key) throw new Error("SARVAM_API_KEY is not set. Copy .env.example to .env and add your key.");
   // Sarvam usually answers in a few seconds. Without a limit, one stuck call would leave the learner waiting for ever.
+  const signal = AbortSignal.timeout(limit), end = Date.now() + limit;
   const send = () => fetch(BASE + path, {
     ...init,
-    signal: AbortSignal.timeout(limit),
+    signal,
     headers: { ...init.headers, "api-subscription-key": key },
   });
   // A connection that fails to open is tried once more. A call that ran out of time is not, because the learner has waited long enough.
-  const res = await send().catch((e: Error) => { if (e.name === "TimeoutError") throw e; return send(); });
+  const open = () => send().catch((e: Error) => { if (e.name === "TimeoutError") throw e; return send(); });
+  let res = await open();
+  // "Too many requests" and "too busy" pass quickly: Sarvam gives our allowance back a little every second (60 calls a minute for 105B on the smallest plan).
+  // So we wait about a second, then about two, and longer if Sarvam says so. The waits differ by chance, so that people turned away together do not all come back together.
+  // ponytail: this smooths a short rush. If more people ask than the plan allows for minutes on end, they still see the message, and the cure is a bigger plan.
+  for (const pause of [1000, 2000]) {
+    if (res.status !== 429 && res.status !== 503) break;
+    const wait = Math.max(pause * (1 + Math.random() / 2), (Number(res.headers.get("retry-after")) || 0) * 1000);
+    if (Date.now() + wait >= end) break;
+    await new Promise((r) => setTimeout(r, wait));
+    res = await open();
+  }
   if (!res.ok) {
     const body = (await res.text()).split(key).join("[key]").slice(0, 300);
     throw new Error(`Sarvam ${path} answered ${res.status}: ${body}`);

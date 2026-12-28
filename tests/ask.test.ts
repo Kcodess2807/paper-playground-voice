@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { near, put, step } from "../lib/hear";
 import { TONGUES, said, spoken, worded } from "../lib/tongue";
 import { LANGUAGES } from "../lib/sarvam";
@@ -369,4 +369,21 @@ test("a sentence left in English is dropped from a Hindi reply, and nothing else
   const hindi = "decoder में masking की जाती है जिससे वो आगे के positions को attend नहीं कर पाता।";
   expect(native(`${hindi} This allows the predictions for position i to depend only on the known outputs.`)).toBe(hindi);
   for (const kept of [`${hindi} BLEU 41.8.`, "Base model को 3.5 days में train किया गया। Error 3.57 percent था।", "The whole reply came back in English this time.", "Scaled dot-product attention with 8 heads vs. additive attention में फ़र्क speed का है।", "इस paper का नाम यह है। Attention Is All You Need."]) expect(native(kept)).toBe(kept);
+});
+
+test("a busy Sarvam is asked again after a short wait, and nothing else is", async () => {
+  const { think, identify } = await import("../lib/sarvam"), ok = { choices: [{ message: { content: "hello" }, finish_reason: "stop" }] };
+  const run = async (codes: number[], ask: () => Promise<unknown>, after?: string) => {
+    let calls = 0; vi.stubEnv("SARVAM_API_KEY", "test"); vi.useFakeTimers();
+    vi.stubGlobal("fetch", async () => { const status = codes[Math.min(calls++, codes.length - 1)]; return new Response(JSON.stringify(status === 200 ? ok : {}), { status, headers: after ? { "retry-after": after } : {} }); });
+    const from = Date.now(), end = ask().then((x) => String(x), (e: Error) => e.message); await vi.runAllTimersAsync();
+    const got = { end: await end, calls, waited: Date.now() - from }; vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); return got;
+  }, hi = () => think([{ role: "user", content: "hi" }]);
+  expect(await run([200], hi)).toEqual({ end: "hello", calls: 1, waited: 0 });
+  for (const busy of [429, 503]) { const once = await run([busy, 200], hi); expect(once).toMatchObject({ end: "hello", calls: 2 }); expect(once.waited).toBeLessThanOrEqual(1500); }
+  const never = await run([429], hi); expect(never.calls).toBe(3); expect(never.end).toContain("answered 429"); expect(never.waited).toBeLessThanOrEqual(4500);
+  // A refused key or no credit will not pass, a wait longer than the time left is not begun, and Sarvam's own wait is kept to.
+  for (const code of [401, 402, 500]) expect((await run([code, 200], hi)).calls).toBe(1);
+  expect((await run([429, 200], hi, "60")).calls).toBe(1); expect((await run([429, 200], () => identify("नमस्ते"), "5")).calls).toBe(1);
+  expect((await run([429, 200], hi, "5")).waited).toBe(5000);
 });
