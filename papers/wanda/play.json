@@ -6,6 +6,11 @@
  "arxiv": "2306.11695",
  "plain": "Cutting half of a language model away",
  "hook": "Set half the weights of a finished language model to zero, with no retraining. Which half you pick decides whether it still works.",
+ "story": [
+   { "say": "Cutting parts out of a huge language model usually meant training it again, at great cost.", "quote": "retraining, which is rarely affordable for billion-scale LLMs", "page": 1 },
+   { "say": "Judge each weight by its size and by how strong the signal through it is. Cut the weakest ones.", "quote": "prunes weights with the smallest magnitudes multiplied by the corresponding input activations", "page": 1 },
+   { "say": "The smaller model works straight away. Cutting by size alone gives a worse model.", "quote": "Wanda significantly outperforms the established baseline of magnitude pruning", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/locuslab/wanda",
   "quote": "Code is available at",

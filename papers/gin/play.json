@@ -6,6 +6,11 @@
  "arxiv": "1810.00826",
  "plain": "Why adding beats averaging",
  "hook": "To tell two networks apart, every point in them asks its neighbours. Add up what they say and the shape shows. Average it, and the shape can vanish.",
+ "story": [
+   { "say": "Networks that learn from graphs worked well, but nobody knew what they could not see.", "quote": "there is limited understanding of their representational properties and limitations", "page": 1 },
+   { "say": "Work out which shapes they mix up, then build one that tells apart as much as possible.", "quote": "provably the most expressive among the class of GNNs", "page": 1 },
+   { "say": "It matched or beat the best results on several tests of recognising graphs.", "quote": "demonstrate that our model achieves state-of-the-art performance", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/weihua916/powerful-gnns",
   "quote": "The code is available at",

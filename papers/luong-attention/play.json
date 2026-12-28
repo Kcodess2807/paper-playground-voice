@@ -4,8 +4,13 @@
  "authors": "Minh-Thang Luong and 2 others",
  "year": 2015,
  "arxiv": "1508.04025",
- "plain": "Looking back at the right words while translating",
+ "plain": "Looking again at the original while translating",
  "hook": "A translator that looks back at the sentence it is translating, for every word it writes. This paper tested where it should look and how it should judge a match.",
+ "story": [
+   { "say": "Translation models had begun rechecking the original sentence. Few had tested the best way.", "quote": "there has been little work exploring useful architectures for attention-based NMT", "page": 1 },
+   { "say": "Compare two ways: look at every word each time, or only at a few near the right spot.", "quote": "a global approach which always attends to all source words and a local one that only looks at a subset", "page": 1 },
+   { "say": "Looking again at a few nearby words gave clearly better translations than not looking.", "quote": "With local attention, we achieve a significant gain of 5.0 BLEU points over non-attentional systems", "page": 1 }
+ ],
  "parts": [
   {
    "id": "in",

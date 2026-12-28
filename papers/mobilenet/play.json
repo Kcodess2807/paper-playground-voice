@@ -6,6 +6,11 @@
  "arxiv": "1704.04861",
  "plain": "How a phone recognises a photo",
  "hook": "One clever split makes a network about eight times cheaper, small enough to run on a phone.",
+ "story": [
+   { "say": "Photo networks kept getting more accurate, but not smaller or faster.", "quote": "not necessarily making networks more efficient with respect to size and speed", "page": 1 },
+   { "say": "Split one heavy step into two light ones, so the network does far less work.", "quote": "uses depthwise separable convolutions to build light weight deep neural networks", "page": 1 },
+   { "say": "It was small enough for phones, and only a little less accurate than some much larger networks.", "quote": "show strong performance compared to other popular models on ImageNet classification", "page": 1 }
+ ],
  "parts": [
   {
    "id": "in",

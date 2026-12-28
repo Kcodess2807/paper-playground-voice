@@ -4,8 +4,13 @@
  "authors": "Robin Rombach and 4 others",
  "year": 2021,
  "arxiv": "2112.10752",
- "plain": "Draw it small, then unpack it",
+ "plain": "Draw a small picture, then make it big",
  "hook": "Cleaning noise out of a full-size picture takes huge computers. Do the same work on a squeezed-down copy, unpack it at the end, and far smaller ones will do.",
+ "story": [
+   { "say": "Making pictures from noise at full size took hundreds of days of computing to learn.", "quote": "often consumes hundreds of GPU days", "page": 1 },
+   { "say": "Shrink the picture first, do the work on the small copy, then unpack it.", "quote": "we apply them in the latent space of powerful pretrained autoencoders", "page": 1 },
+   { "say": "It needed far less computing and kept the detail. It could also draw pictures from text.", "quote": "powerful and flexible generators for general conditioning inputs such as text or bounding boxes", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/CompVis/latent-diffusion",
   "quote": "we release pretrained latent diffusion and autoencoding models at",

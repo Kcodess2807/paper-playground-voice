@@ -8,7 +8,7 @@ import { PLAYS } from "../lib/plays";
 const pages = (quotes: { quote?: string; page?: number }[]) => { const out: string[] = Array(20).fill(""); for (const q of quotes) if (q.page) out[q.page - 1] += `${q.quote} `; return out; };
 const said = (p: Play) => [...p.results, ...p.knobs.flatMap((k) => (k.why ? [k.why] : [])), ...(p.sure ? [p.sure] : [])];
 const code = (p: Play) => (p.code ? [p.code, { quote: p.code.url, page: p.code.page }] : []);
-const check = (p: Play, from = p) => faults(p, pages([...from.parts, ...(from.story ?? []), ...code(from), ...(from.by ? [] : said(from))]), pages(said(from)));
+const check = (p: Play, from = p) => faults(p, pages([...from.parts, ...from.story, ...code(from), ...(from.by ? [] : said(from))]), pages(said(from)));
 const picks = (p: Play) => p.knobs.reduce<Pick[]>((all, k) => all.flatMap((a) => k.options.map(([v]) => ({ ...a, [k.key]: v }))), [{}]);
 
 test.each(PLAYS.map((p) => [p.slug, p] as const))("%s: every design can be built, walked and tapped", (_, p) => {
@@ -25,7 +25,7 @@ test("a wrong number, a made-up quote, a made-up reason or a missing part is cau
   const p = PLAYS[0], bad = structuredClone(p);
   bad.results[0].values.right = 0.6; bad.parts[0].quote = "never written"; bad.parts[1].name = undefined; bad.knobs[0].why = { say: "Because.", quote: "never written either", page: 1 };
   expect(check(bad, p)).toHaveLength(4);
-  const told = PLAYS.find((x) => x.story)!, wrong = structuredClone(told); wrong.story![1].quote = "never written";
+  const told = PLAYS[0], wrong = structuredClone(told); wrong.story[1].quote = "never written";
   expect(check(wrong, told)).toEqual([expect.stringMatching(/^story 2: .*never written/)]);
 });
 test("every playground has its picture on the papers page", () => { for (const p of PLAYS) expect(existsSync(`public/cards/${p.slug}.webp`), p.slug).toBe(true); });
@@ -68,5 +68,5 @@ test("a link to code must be the one the paper gives, on the page we say", () =>
 });
 test("a paper's story and its title are in every language the site is shown in", () => {
   const files = readdirSync("public/ui").filter((f) => f.endsWith(".json")); expect(files).toHaveLength(10);
-  for (const f of files) { const words = JSON.parse(readFileSync(`public/ui/${f}`, "utf8")); for (const p of PLAYS) if (p.story) for (const s of [p.plain, ...p.story.map((x) => x.say)]) expect(words[s], `${f}: ${s}`).toBeTruthy(); }
+  for (const f of files) { const words = JSON.parse(readFileSync(`public/ui/${f}`, "utf8")); for (const p of PLAYS) for (const s of [p.plain, ...p.story.map((x) => x.say)]) expect(words[s], `${f}: ${s}`).toBeTruthy(); }
 });

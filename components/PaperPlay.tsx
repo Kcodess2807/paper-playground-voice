@@ -190,7 +190,7 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
     if (w && me.before !== undefined) names.push({ key: "window", name: `${w} × ${w} window`, more: part!.looks === "sheets" ? "one layer at a time" : "through every layer", at: pin, below: true });
     if (next >= 0) names.push(label(next));
   // The story comes first. A model covered in names is a lot to meet at once, so until the walk starts only the part pointed at is named.
-  } else if (mode === "start" && play.story) { /* No names yet. */ }
+  } else if (mode === "start") { /* No names yet. */ }
   else if (bridge) names.push(...mine.slice(0, 1).map((i) => ({ ...label(i), strong: true })));
   else trip.forEach((id) => { const i = scene.spots.findIndex((s) => s.id === id); names.push(label(i, "")); });
   if (over >= 0 && over < view.spots.length && !names.some((n) => n.key === `${over}`)) names.unshift(label(over));
@@ -204,7 +204,7 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
   // What stands behind the page, counted from the page itself. Each label is the same on every paper, so it can be translated; the numbers sit apart.
   const Checked = <details className="checked"><summary>How this page was checked</summary>
         <dl>
-          <div><dt>Quotes matched to the paper&apos;s PDF</dt><dd>{play.parts.filter((p) => p.quote).length + (play.story?.length ?? 0)}</dd></div>
+          <div><dt>Quotes matched to the paper&apos;s PDF</dt><dd>{play.parts.filter((p) => p.quote).length + play.story.length}</dd></div>
           <div><dt>Results matched to their source PDF</dt><dd>{play.results.length}</dd></div>
           <div><dt>Last checked by the program</dt><dd><time dateTime={checked.on}>{day(checked.on)}</time></dd></div>
           <div><dt>Explanations</dt><dd>Written by us</dd></div>
@@ -238,21 +238,12 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
       <header className="bar"><a className="wordmark" href="/">Paper Playground</a><nav aria-label="Main"><button className="share" onClick={() => { const on = save(play.slug); setKeep(on); if (on) count("paper_saved", { paper: play.slug }); }}>{keep ? "Saved" : "Save"}</button><button className="share" onClick={share} aria-live="polite">{copied || "Share"}</button><a className="button" href="/papers">All papers</a></nav></header>
       <section className="walk-card play-card" data-mode={mode} ref={card}>
         {mode === "start" && <>
-          <h1>{play.plain}</h1>{play.story ? <dl className="in-short">{play.story.map((s, i) => <div key={STORY[i]}><dt>{STORY[i]}</dt><dd>{s.say}</dd></div>)}</dl> : <p>{play.hook}</p>}
+          <h1>{play.plain}</h1><dl className="in-short">{play.story.map((s, i) => <div key={STORY[i]}><dt>{STORY[i]}</dt><dd>{s.say}</dd></div>)}</dl>
           {device?.gl === false && <p className="tag">This browser can&apos;t show 3D, so you see a picture of the model. You can still read and change everything.</p>}
-          {play.story ? <>
-            <div className="go"><button className="button" onClick={() => visit(trip[0])}>Show me how it works</button>{play.arxiv && <button className="link" onClick={() => setMode("ask")}>Ask it a question</button>}</div>
-            <p className="tag">{source}</p>
-            <details className="says"><summary>The paper&apos;s own words</summary>{play.story.map((s) => <blockquote key={s.quote}>{s.quote}<cite>Page {s.page}</cite></blockquote>)}</details>
-            <details className="says"><summary>More on this paper</summary><div className="go"><button className="link" onClick={() => setMode("change")}>Change it</button>{play.use && <a href={play.use}>Use a real one</a>}</div>{Checked}{deeper}</details>
-          </> : <>
-          {/* What a visitor leaves with, said before they start: the walk ends by explaining the paper back. */}
-          <p className="tag">At the end, explain it back in your own words and see which steps you covered.</p>
-          <div className="go"><button className="button" onClick={() => visit(trip[0])}>Walk through it</button>{play.use ? <a href={play.use}>Use a real one</a> : <button className="link" onClick={() => setMode("change")}>Change it</button>}{play.arxiv && <button className="link" onClick={() => setMode("ask")}>Ask it a question</button>}</div>
-          <p className="tag">You can also tap any part. {source}</p>
-          {Checked}
-          {deeper}
-          </>}
+          <div className="go"><button className="button" onClick={() => visit(trip[0])}>Show me how it works</button>{play.arxiv && <button className="link" onClick={() => setMode("ask")}>Ask it a question</button>}</div>
+          <p className="tag">{source}</p>
+          <details className="says"><summary>The paper&apos;s own words</summary>{play.story.map((s) => <blockquote key={s.quote}>{s.quote}<cite>Page {s.page}</cite></blockquote>)}</details>
+          <details className="says"><summary>More on this paper</summary><div className="go"><button className="link" onClick={() => setMode("change")}>Change it</button>{play.use && <a href={play.use}>Use a real one</a>}</div>{Checked}{deeper}</details>
         </>}
         {mode === "walk" && part && <>
           {Tabs}

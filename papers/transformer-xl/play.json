@@ -6,6 +6,11 @@
  "arxiv": "1901.02860",
  "plain": "Reading on without forgetting",
  "hook": "Models of its day read a long text in separate chunks and forgot each one. This one keeps notes from the chunk before, so it can look much further back.",
+ "story": [
+   { "say": "Transformers read long texts in separate chunks, and could not look back past each one.", "quote": "limited by a fixed-length context", "page": 1 },
+   { "say": "Keep notes from the chunk before, so the next one can still use them.", "quote": "segment-level recurrence mechanism", "page": 1 },
+   { "say": "It could look back 450% further than an ordinary transformer.", "quote": "450% longer than vanilla Transformers", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/kimiyoung/transformer-xl",
   "quote": "Our code, pretrained models, and hyperparameters are available in both Tensorflow and PyTorch",

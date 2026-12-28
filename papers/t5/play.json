@@ -6,6 +6,11 @@
  "arxiv": "1910.10683",
  "plain": "Every language task as text in, text out",
  "hook": "Translating, summing up, answering questions: each task is written as text and answered in text. So one model, trained one way, can learn them all.",
+ "story": [
+   { "say": "There were so many ways to train language models that nobody could compare them fairly.", "quote": "make it difficult to compare different algorithms", "page": 2 },
+   { "say": "Treat every task the same way: text goes in, and text comes out.", "quote": "taking text as input and producing new text as output", "page": 2 },
+   { "say": "One model broke records at writing summaries, answering questions and more.", "quote": "results on many benchmarks covering summarization, question answering, text classification, and more", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/google-research/text-to-text-transfer-transformer",
   "quote": "we release our data set, pre-trained models, and code.",

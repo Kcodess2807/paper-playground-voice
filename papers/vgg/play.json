@@ -6,6 +6,11 @@
  "arxiv": "1409.1556",
  "plain": "What if we just go deeper?",
  "hook": "One tiny window, used again and again. The question was simply how many layers to stack.",
+ "story": [
+   { "say": "People were improving photo networks in many ways. How much would more layers help?", "quote": "we address another important aspect of ConvNet architecture design", "page": 1 },
+   { "say": "Use only tiny windows, keep the rest the same, and add more and more layers.", "quote": "steadily increase the depth of the network by adding more convolutional layers", "page": 1 },
+   { "say": "With 16 to 19 layers, it came first at finding things and second at naming them in a 2014 contest.", "quote": "our team secured the first and the second places in the localisation and classification tracks respectively", "page": 1 }
+ ],
  "parts": [
   {
    "id": "in",

@@ -6,6 +6,11 @@
  "arxiv": "2211.09536",
  "plain": "Giving 13 Indian languages a voice",
  "hook": "To speak, a model first draws a picture of the sound, then turns the picture into a wave. This paper tried the main ways of doing both, in Hindi and Tamil, and built voices for 13 languages.",
+ "story": [
+   { "say": "Computer voices had improved quickly, but few had tested the new methods on Indian languages.", "quote": "these advances have not been thoroughly investigated for Indian language speech synthesis", "page": 1 },
+   { "say": "Try the main methods side by side, and keep the pair that sounds best.", "quote": "we evaluate the choice of acoustic models, vocoders, supplementary loss functions, training schedules", "page": 1 },
+   { "say": "They built voices for 13 languages that did better than the ones before.", "quote": "we train TTS models for the 13 languages and establish that these models improve upon existing TTS models", "page": 2 }
+ ],
  "parts": [
   {
    "id": "in",

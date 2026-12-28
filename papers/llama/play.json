@@ -6,6 +6,11 @@
  "arxiv": "2302.13971",
  "plain": "Language models trained on public text only",
  "hook": "It learned only from text that anyone can get, and from more of it than usual. One of its smaller versions beats GPT-3 on most tests at a tenth of the size.",
+ "story": [
+   { "say": "The best language models were huge, and many learned from text others could not get.", "quote": "proprietary and inaccessible datasets", "page": 1 },
+   { "say": "Train smaller models on much more text, using only what is public.", "quote": "using publicly available datasets exclusively", "page": 1 },
+   { "say": "A model over ten times smaller than GPT-3 beat it on most tests.", "quote": "LLaMA-13B outperforms GPT-3 (175B) on most benchmarks", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/facebookresearch/llama",
   "quote": "We release all our models to the research community",

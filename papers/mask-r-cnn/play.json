@@ -6,6 +6,11 @@
  "arxiv": "1703.06870",
  "plain": "Tracing the outline of every object",
  "hook": "It finds each thing in a photo, names it and traces its outline, all in one network. A small fix to how each box is cut out made the outlines sharp.",
+ "story": [
+   { "say": "Tracing each thing in a photo is hard: you must find them all and get every edge right.", "quote": "it requires the correct detection of all objects in an image while also precisely segmenting each instance", "page": 1 },
+   { "say": "Take a network that finds things, and add a small branch that draws each outline.", "quote": "adding a branch for predicting an object mask in parallel with the existing branch", "page": 1 },
+   { "say": "It beat every single model before it, including the 2016 contest winners.", "quote": "outperforms all existing, single-model entries on every task, including the COCO 2016 challenge winners", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/facebookresearch/Detectron",
   "quote": "Code has been made available at:",

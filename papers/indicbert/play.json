@@ -6,6 +6,11 @@
  "arxiv": "2212.05409",
  "plain": "One model that reads 24 Indian languages",
  "hook": "Train a gap-filling model on Indian languages only, so they need not share it with a hundred others. Teach it a task in English, then test it in languages it never saw the task in.",
+ "story": [
+   { "say": "Over a billion people speak Indian languages, but AI had little text and few tests for them.", "quote": "collective speaker base of more than one billion speakers", "page": 1 },
+   { "say": "Gather far more text in 24 languages, and train a model on Indian languages.", "quote": "covering 24 languages from 4 language families", "page": 1 },
+   { "say": "It beat strong models on 7 of 9 kinds of task.", "quote": "it outperforms strong baselines on 7/9 evaluation tasks", "page": 2 }
+ ],
  "code": {
   "url": "https://github.com/AI4Bharat/IndicBERT",
   "quote": "The data and models are available at",

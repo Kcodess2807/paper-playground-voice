@@ -4,8 +4,13 @@
  "authors": "Jie Hu and 4 others",
  "year": 2017,
  "arxiv": "1709.01507",
- "plain": "Turning the useful patterns up",
+ "plain": "Making the useful patterns stronger",
  "hook": "A tiny extra step lets a network turn its useful patterns up and the others down, one photo at a time. It won the 2017 ImageNet contest.",
+ "story": [
+   { "say": "Earlier work improved how networks see where things are in a photo. What else could help?", "quote": "seeking to strengthen the representational power of a CNN by enhancing the quality of spatial encodings", "page": 1 },
+   { "say": "Add a small step that makes useful patterns stronger and the others weaker, for each photo.", "quote": "adaptively recalibrates channel-wise feature responses", "page": 1 },
+   { "say": "It won the 2017 photo contest. With five guesses a photo, it got only 2.251% wrong.", "quote": "won first place and reduced the top-5 error to 2.251%", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/hujie-frank/SENet",
   "quote": "Models and code are available at",

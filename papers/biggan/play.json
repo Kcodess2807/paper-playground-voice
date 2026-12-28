@@ -4,8 +4,13 @@
  "authors": "Andrew Brock and 2 others",
  "year": 2018,
  "arxiv": "1809.11096",
- "plain": "A forger and a judge, scaled up",
+ "plain": "A forger and a judge, made much bigger",
  "hook": "One network draws, a second tries to catch its fakes. This paper showed that the same contest, made much bigger, gives far better pictures.",
+ "story": [
+   { "say": "Making sharp, varied pictures of many kinds of things was still out of reach.", "quote": "generating high-resolution, diverse samples from complex datasets such as ImageNet remains an elusive goal", "page": 1 },
+   { "say": "Take two networks, one drawing and one judging, and train them far bigger than before.", "quote": "we train Generative Adversarial Networks at the largest scale yet attempted", "page": 1 },
+   { "say": "Its score for picture quality rose from the old best of 52.5 to 166.5.", "quote": "from 52.52 and 18.65 to 166.5 and 7.4 respectively", "page": 2 }
+ ],
  "parts": [
   {
    "id": "z",

@@ -6,6 +6,11 @@
  "arxiv": "1711.00937",
  "plain": "A picture as a grid of codes",
  "hook": "Squeeze a picture into a small grid of codes from a learned list, then rebuild it. A second network can later write new grids, and so new pictures.",
+ "story": [
+   { "say": "Getting a network to find useful patterns with no labels at all is hard.", "quote": "Learning useful representations without supervision remains a key challenge in machine learning", "page": 1 },
+   { "say": "Describe each picture or sound with a small set of codes from a learned list.", "quote": "the encoder network outputs discrete, rather than continuous, codes", "page": 1 },
+   { "say": "From those codes, it could make new pictures, videos and speech.", "quote": "the model can generate high quality images, videos, and speech", "page": 1 }
+ ],
  "parts": [
   {
    "id": "in",

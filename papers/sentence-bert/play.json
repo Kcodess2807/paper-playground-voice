@@ -6,6 +6,11 @@
  "arxiv": "1908.10084",
  "plain": "Finding sentences that mean the same",
  "hook": "Finding the two most alike among 10,000 sentences took the older way about 65 hours. Give every sentence its own list of numbers, and it takes about 5 seconds.",
+ "story": [
+   { "say": "Finding the two most alike of 10,000 sentences took BERT about 65 hours.", "quote": "requires about 50 million inference computations", "page": 1 },
+   { "say": "Turn each sentence into its own list of numbers, then just compare the lists.", "quote": "derive semantically meaningful sentence embeddings that can be compared using cosine-similarity", "page": 1 },
+   { "say": "The same search took about 5 seconds, and was just as accurate.", "quote": "to about 5 seconds with SBERT, while maintaining the accuracy from BERT", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/UKPLab/sentence-transformers",
   "quote": "Code available:",

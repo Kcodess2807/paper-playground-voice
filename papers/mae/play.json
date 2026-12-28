@@ -4,8 +4,13 @@
  "authors": "Kaiming He and 5 others",
  "year": 2021,
  "arxiv": "2111.06377",
- "plain": "Learning to see by filling gaps",
+ "plain": "Learning to see by completing photos",
  "hook": "Hide three quarters of a photo and ask the network to paint the rest. To do that, it has to understand what it sees.",
+ "story": [
+   { "say": "Filling in hidden words had worked for language, but the same idea lagged behind for photos.", "quote": "progress of autoencoding methods in vision lags behind NLP", "page": 1 },
+   { "say": "Hide three quarters of each photo, and make the network paint the missing parts.", "quote": "we mask random patches of the input image and reconstruct the missing pixels", "page": 1 },
+   { "say": "Training ran at least 3 times faster, and the network got better at naming photos.", "quote": "we accelerate training (by 3× or more) and improve accuracy", "page": 1 }
+ ],
  "parts": [
   {
    "id": "in",

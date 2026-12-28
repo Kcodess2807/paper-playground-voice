@@ -6,6 +6,11 @@
  "arxiv": "1801.04381",
  "plain": "Thin, wide, thin again",
  "hook": "A phone network that keeps its notes short, and only spreads them out while it is working on them.",
+ "story": [
+   { "say": "The most accurate networks needed more computing than a phone has.", "quote": "require high computational resources beyond the capabilities of many mobile and embedded applications", "page": 1 },
+   { "say": "Keep the layers thin, widen them only while working, and link the thin parts directly.", "quote": "the shortcut connections are between the thin bottleneck layers", "page": 1 },
+   { "say": "It needed much less computing and memory than earlier phone networks, and was as accurate.", "quote": "significantly decreasing the number of operations and memory needed while retaining the same accuracy", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/tensorflow/models/tree/master/research/slim/nets/mobilenet",
   "quote": "Mobilenetv2 source code. Available from",

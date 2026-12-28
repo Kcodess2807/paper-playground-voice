@@ -6,6 +6,11 @@
  "arxiv": "2003.10555",
  "plain": "Spot the swapped word",
  "hook": "Instead of filling gaps, the model checks every word of a sentence: real, or slipped in by a helper? It learns more from the same text.",
+ "story": [
+   { "say": "Learning language by guessing hidden words takes a huge amount of computing.", "quote": "they generally require large amounts of compute to be effective", "page": 1 },
+   { "say": "Swap some words for believable fakes, and make the model check every word: real or fake?", "quote": "predicts whether each token in the corrupted input was replaced by a generator sample or not", "page": 1 },
+   { "say": "It learned better than BERT from the same text and the same computing.", "quote": "substantially outperform the ones learned by BERT given the same model size, data, and compute", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/google-research/electra",
   "quote": "Code and pre-trained weights will be released at",

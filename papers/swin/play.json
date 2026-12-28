@@ -6,6 +6,11 @@
  "arxiv": "2103.14030",
  "plain": "Looking through moving windows",
  "hook": "Letting every piece of a photo look at every other is slow. Small windows are fast, if you keep moving them.",
+ "story": [
+   { "say": "If every piece of a photo looks at every other piece, large photos take too much work.", "quote": "the computational complexity of its self-attention is quadratic to image size", "page": 2 },
+   { "say": "Look only inside small windows, then shift the windows so neighbours can meet.", "quote": "limiting self-attention computation to non-overlapping local windows while also allowing for cross-window connection", "page": 1 },
+   { "say": "One design worked for naming photos, finding things in them and tracing their outlines.", "quote": "make it compatible with a broad range of vision tasks", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/microsoft/Swin-Transformer",
   "quote": "The code and models are publicly available at",

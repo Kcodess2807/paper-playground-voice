@@ -6,6 +6,11 @@
  "arxiv": "2005.14165",
  "plain": "Big enough to learn from examples",
  "hook": "It only ever learned to guess the next word. Made large enough, it can pick up a new task from a few examples.",
+ "story": [
+   { "say": "Each new task took thousands of examples. People need only a few.", "quote": "still requires task-specific fine-tuning datasets of thousands or tens of thousands of examples", "page": 1 },
+   { "say": "Make the model ten times bigger, and put a few examples in the question.", "quote": "175 billion parameters, 10x more than any previous non-sparse language model", "page": 1 },
+   { "say": "It could translate, answer questions and add numbers with no extra training.", "quote": "achieves strong performance on many NLP datasets, including translation, question-answering, and cloze tasks", "page": 1 }
+ ],
  "parts": [
   {
    "id": "shot",

@@ -6,6 +6,11 @@
  "arxiv": "2004.05150",
  "plain": "Reading long texts through a small window",
  "hook": "When every word looks at every other word, a long text costs too much. Here each one looks through a small window instead, so whole documents fit.",
+ "story": [
+   { "say": "When every word looks at every other, a text twice as long costs four times the work.", "quote": "scales quadratically with the sequence length", "page": 1 },
+   { "say": "Let each word look only at its neighbours, and let a few chosen words look everywhere.", "quote": "combines a local windowed attention with a task motivated global attention", "page": 1 },
+   { "say": "It could read thousands of words at once, and beat a strong model on long documents.", "quote": "consistently outperforms RoBERTa on long document tasks", "page": 1 }
+ ],
  "parts": [
   {
    "id": "in",

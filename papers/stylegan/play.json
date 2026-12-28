@@ -4,8 +4,13 @@
  "authors": "Tero Karras and 2 others",
  "year": 2018,
  "arxiv": "1812.04948",
- "plain": "Made-up faces, steered at every layer",
+ "plain": "Faces of people who do not exist, controlled at every layer",
  "hook": "One network draws faces nobody has. This paper rebuilt it so that every layer is handed a style, which lets pose, features and fine detail be steered apart.",
+ "story": [
+   { "say": "Networks could make real-looking pictures, but nobody could see or control how they did it.", "quote": "the generators continue to operate as black boxes", "page": 1 },
+   { "say": "Hand every layer its own style, so big shapes and fine details can be steered apart.", "quote": "adjusts the “style” of the image at each convolution layer", "page": 1 },
+   { "say": "Pose and hair could be changed separately, and the pictures got better too.", "quote": "it enables intuitive, scale-specific control of the synthesis", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/NVlabs/stylegan",
   "quote": "We have made this dataset publicly available, along with our source code and pre-trained networks.",

@@ -6,6 +6,11 @@
  "arxiv": "1909.11942",
  "plain": "One layer, used again and again",
  "hook": "Let every layer share the same numbers, and keep the list for each word short. The model shrinks to a fraction of its size and loses only a little.",
+ "story": [
+   { "say": "Bigger language models did better, but they soon became too big for the computer's memory.", "quote": "further model increases become harder due to GPU/TPU memory limitations and longer training times", "page": 1 },
+   { "say": "Let every layer use the same numbers, and store each word in a shorter list.", "quote": "The default decision for ALBERT is to share all parameters across layers", "page": 4 },
+   { "say": "It set new records on three language tests, with fewer numbers than the large BERT.", "quote": "new state-of-the-art results on the GLUE, RACE, and SQuAD benchmarks while having fewer parameters compared to BERT-large", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/google-research/ALBERT",
   "quote": "The code and the pretrained models are available at",

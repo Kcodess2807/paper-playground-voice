@@ -6,6 +6,11 @@
  "arxiv": "1409.4842",
  "plain": "Looking through several windows at once",
  "hook": "Which window size is best? This network uses three at once in every block, and squeezes the layers first to keep the work small. That let it go 22 layers deep.",
+ "story": [
+   { "say": "Bigger networks are more accurate, but the computing they need grows very quickly.", "quote": "dramatically increased use of computational resources", "page": 3 },
+   { "say": "Look through several window sizes at once, and squeeze the layers first to save work.", "quote": "they are used mainly as dimension reduction modules to remove computational bottlenecks", "page": 2 },
+   { "say": "It set new records in the 2014 photo contest, at naming things and at finding them.", "quote": "setting the new state of the art for classification and detection in the ImageNet Large-Scale Visual Recognition Challenge 2014", "page": 1 }
+ ],
  "parts": [
   {
    "id": "in",

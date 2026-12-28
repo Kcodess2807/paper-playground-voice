@@ -6,6 +6,11 @@
  "arxiv": "1910.13461",
  "plain": "Learning language by repairing damaged text",
  "hook": "Damage a text on purpose, then train a model to write the original back. What it learns that way makes it good at both reading and writing.",
+ "story": [
+   { "say": "Earlier ways of training language models each suited only certain kinds of task.", "quote": "these methods typically focus on particular types of end tasks", "page": 1 },
+   { "say": "Damage a text on purpose, then teach the model to write the original text again.", "quote": "learning a model to reconstruct the original text", "page": 1 },
+   { "say": "It set new records at summarising, answering questions and dialogue.", "quote": "achieves new state-of-the-art results on a range of abstractive dialogue, question answering, and summarization tasks", "page": 1 }
+ ],
  "parts": [
   {
    "id": "in-mask",

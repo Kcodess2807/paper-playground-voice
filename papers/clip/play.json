@@ -6,6 +6,11 @@
  "arxiv": "2103.00020",
  "plain": "Matching photos with words",
  "hook": "One network looks at the photo, another reads the caption. They learn to agree, so new things can be named without training.",
+ "story": [
+   { "say": "Photo networks knew only a fixed list of things. Each new thing needed more labelled photos.", "quote": "additional labeled data is needed to specify any other visual concept", "page": 1 },
+   { "say": "Show it 400 million photos with their captions, and let it learn which belong together.", "quote": "predicting which caption goes with which image", "page": 1 },
+   { "say": "It could name things in new sets of photos without being trained on them.", "quote": "often competitive with a fully supervised baseline without the need for any dataset specific training", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/OpenAI/CLIP",
   "quote": "We release our code and pre-trained model weights at",

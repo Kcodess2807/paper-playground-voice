@@ -6,6 +6,11 @@
  "arxiv": "1506.01497",
  "plain": "Finding things in a photo, fast",
  "hook": "Guessing where things might be was the slow part of finding them in a photo. Here the network makes those guesses itself, almost for free.",
+ "story": [
+   { "say": "To find things in a photo, a computer first guesses where to look. That guess was the slow part.", "quote": "exposing region proposal computation as a bottleneck", "page": 1 },
+   { "say": "Let one network do both: suggest where to look, and name what is there.", "quote": "shares full-image convolutional features with the detection network", "page": 1 },
+   { "say": "Guessing became nearly free, and the whole system handled five photos a second.", "quote": "our detection system has a frame rate of 5fps (including all steps) on a GPU", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/rbgirshick/py-faster-rcnn",
   "quote": "Code has been made publicly available at",

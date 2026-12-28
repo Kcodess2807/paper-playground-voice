@@ -4,8 +4,13 @@
  "authors": "Ilya Sutskever and 2 others",
  "year": 2014,
  "arxiv": "1409.3215",
- "plain": "Squeeze a sentence, then translate it",
+ "plain": "Pack a sentence into numbers, then translate it",
  "hook": "One network reads a whole sentence into a single list of numbers. A second one writes the translation from it.",
+ "story": [
+   { "say": "Networks wanted inputs of a fixed size, but sentences come in every length.", "quote": "they require that the dimensionality of the inputs and outputs is known and fixed", "page": 2 },
+   { "say": "One network packs the whole sentence into a list of numbers. Another writes the translation.", "quote": "and then another deep LSTM to decode the target sequence from the vector", "page": 1 },
+   { "say": "It scored better than an older translation system, even on long sentences.", "quote": "the LSTM did not have difficulty on long sentences", "page": 1 }
+ ],
  "parts": [
   {
    "id": "in",

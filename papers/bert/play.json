@@ -6,6 +6,11 @@
  "arxiv": "1810.04805",
  "plain": "Learning language by filling gaps",
  "hook": "Hide some words, ask the model to guess them, and repeat with a huge pile of text.",
+ "story": [
+   { "say": "Earlier language models read in one direction, so they missed what came on the other side.", "quote": "The major limitation is that standard language models are unidirectional", "page": 1 },
+   { "say": "Hide some words, and make the model guess them using the words before and after.", "quote": "jointly conditioning on both left and right context in all layers", "page": 1 },
+   { "say": "It set new records on eleven different kinds of language task.", "quote": "It obtains new state-of-the-art results on eleven natural language processing tasks", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/google-research/bert",
   "quote": "The code and pre-trained models are available at",

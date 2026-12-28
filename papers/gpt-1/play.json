@@ -7,6 +7,11 @@
  "pdf": "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf",
  "plain": "Practise on books, then learn a task",
  "hook": "Let a model read thousands of books, guessing each next word. After that, a little teaching is enough for many language tasks.",
+ "story": [
+   { "say": "Plain text is everywhere, but people have labelled very little of it for each task.", "quote": "labeled data for learning these specific tasks is scarce", "page": 1 },
+   { "say": "Let a model learn from plain text first, then teach it each task with a few labels.", "quote": "generative pre-training of a language model on a diverse corpus of unlabeled text", "page": 1 },
+   { "say": "It set new records on 9 of the 12 language tasks they tried.", "quote": "significantly improving upon the state of the art in 9 out of the 12 tasks studied", "page": 1 }
+ ],
  "parts": [
   {
    "id": "book",

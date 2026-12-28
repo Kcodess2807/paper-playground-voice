@@ -6,6 +6,11 @@
  "arxiv": "2111.03945",
  "plain": "Teaching a computer to hear India's languages",
  "hook": "Let a model listen to 17,000 hours of speech in 40 Indian languages that nobody wrote down. After that, a few dozen written-down hours are enough to teach it to type what it hears.",
+ "story": [
+   { "say": "To learn to write down speech, a computer needs hours of examples. Most languages have few.", "quote": "rely on large amounts of labeled data for each language", "page": 1 },
+   { "say": "Let a model first listen to 17,000 hours of speech that nobody has written down.", "quote": "we curate 17,000 hours of raw speech data for 40 Indian languages", "page": 1 },
+   { "say": "After a little teaching in 9 languages, it set new records on 3 public tests.", "quote": "fine-tune this model for downstream ASR for 9 languages and obtain state-of-the-art results on 3 public datasets", "page": 1 }
+ ],
  "parts": [
   {
    "looks": "slab",

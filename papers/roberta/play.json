@@ -6,6 +6,11 @@
  "arxiv": "1907.11692",
  "plain": "The same model, trained better",
  "hook": "Nothing about the BERT network changes. It practises for longer, on ten times more text, with fresh gaps every time, and matches or beats the models that came after it.",
+ "story": [
+   { "say": "New language models kept claiming to beat BERT. It was hard to tell what really helped.", "quote": "careful comparison between different approaches is challenging", "page": 1 },
+   { "say": "Keep BERT as it is, but train it for longer, on more text and with better settings.", "quote": "carefully measures the impact of many key hyperparameters and training data size", "page": 1 },
+   { "say": "BERT had not been trained enough. With more training, it matched or beat every later model.", "quote": "BERT was significantly undertrained, and can match or exceed the performance of every model published after it", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/pytorch/fairseq",
   "quote": "Our models and code are available at:",

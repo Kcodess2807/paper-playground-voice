@@ -6,6 +6,11 @@
  "arxiv": "2305.13245",
  "plain": "Sharing notes to write faster",
  "hook": "A model that writes must load its stored notes again for every new word. Let groups of heads share one set of notes, and it writes much faster at nearly the same quality.",
+ "story": [
+   { "say": "To write each new word, a model reloads all its stored notes. That is slow.", "quote": "memory bandwidth overhead from loading decoder weights and all attention keys and values at every decoding step", "page": 1 },
+   { "say": "Let small groups of heads share one set of notes.", "quote": "shares single key and value heads for each group of query heads", "page": 2 },
+   { "say": "It was only a little slower than sharing one set, and only a little less accurate than sharing none.", "quote": "achieves quality close to multihead attention while being almost as fast as multiquery attention", "page": 1 }
+ ],
  "parts": [
   {
    "id": "in",

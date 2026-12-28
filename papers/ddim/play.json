@@ -6,6 +6,11 @@
  "arxiv": "2010.02502",
  "plain": "From noise to a picture, faster",
  "hook": "Start with pure noise and clean it up step by step. Skip most of the steps, and the picture still comes out.",
+ "story": [
+   { "say": "Making a picture from noise took a great many small steps, so it was slow.", "quote": "they require many iterations to produce a high quality sample", "page": 1 },
+   { "say": "Change how the steps work so most can be skipped, without training the network again.", "quote": "with the same training procedure as DDPMs", "page": 1 },
+   { "say": "Good pictures came out 10 to 50 times faster.", "quote": "DDIMs can produce high quality samples 10× to 50× faster in terms of wall-clock time compared to DDPMs", "page": 1 }
+ ],
  "parts": [
   {
    "id": "in",

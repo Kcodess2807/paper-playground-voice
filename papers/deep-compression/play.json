@@ -4,8 +4,13 @@
  "authors": "Song Han and 2 others",
  "year": 2015,
  "arxiv": "1510.00149",
- "plain": "Shrinking a network 35 times",
+ "plain": "Making a network 35 times smaller",
  "hook": "A trained network is mostly padding. Cut the weak links, let the rest share a few values, write those in short codes: 35 times smaller and just as accurate.",
+ "story": [
+   { "say": "Good networks took up too much space to put inside a phone app.", "quote": "the large storage overhead prevents deep neural networks from being incorporated into mobile apps", "page": 2 },
+   { "say": "Cut the weak links, let the rest share a few values, and store those in short codes.", "quote": "pruning, trained quantization and Huffman coding", "page": 1 },
+   { "say": "One photo network shrank from 240 MB to 6.9 MB and stayed just as accurate.", "quote": "from 240MB to 6.9MB, without loss of accuracy", "page": 1 }
+ ],
  "parts": [
   {
    "id": "in",

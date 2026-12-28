@@ -6,6 +6,11 @@
  "arxiv": "2005.12872",
  "plain": "Finding every thing in a photo",
  "hook": "Finding things in a photo used to take many hand-made steps. This model keeps a fixed set of empty slots and fills them all at once.",
+ "story": [
+   { "say": "Finding things in a photo took many steps designed by hand, such as removing duplicates.", "quote": "hand-designed components", "page": 1 },
+   { "say": "Give a transformer a fixed set of empty slots, and let it fill them all at once.", "quote": "Given a fixed small set of learned object queries", "page": 1 },
+   { "say": "It matched a well-tuned older method overall, but did worse on small things.", "quote": "It obtains, however, lower performances on small objects", "page": 2 }
+ ],
  "code": {
   "url": "https://github.com/facebookresearch/detr",
   "quote": "Training code and pretrained models are available at",

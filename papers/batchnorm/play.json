@@ -6,6 +6,11 @@
  "arxiv": "1502.03167",
  "plain": "Steady numbers, faster learning",
  "hook": "While a network learns, the numbers passed from layer to layer keep drifting. Evening them out, batch by batch, let training take far bigger steps.",
+ "story": [
+   { "say": "While a network learns, the numbers each layer receives keep shifting. That slows learning.", "quote": "the distribution of each layer’s inputs changes during training, as the parameters of the previous layers change", "page": 1 },
+   { "say": "Make those numbers more even at every layer, using one small batch of examples at a time.", "quote": "performing the normalization for each training mini-batch", "page": 1 },
+   { "say": "A strong photo network became just as accurate in 14 times fewer training steps.", "quote": "achieves the same accuracy with 14 times fewer training steps", "page": 1 }
+ ],
  "parts": [
   {
    "id": "in",

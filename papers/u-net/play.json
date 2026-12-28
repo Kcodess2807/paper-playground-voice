@@ -4,8 +4,13 @@
  "authors": "Olaf Ronneberger and 2 others",
  "year": 2015,
  "arxiv": "1505.04597",
- "plain": "How AI outlines every cell",
+ "plain": "How AI draws a line around every cell",
  "hook": "It shrinks a picture to understand it, then grows it back to answer for every single dot.",
+ "story": [
+   { "say": "Networks needed thousands of pictures marked by hand. In medicine, those are rare.", "quote": "thousands of training images are usually beyond reach in biomedical tasks", "page": 1 },
+   { "say": "Shrink the picture to understand it, then grow it back to mark every dot.", "quote": "a contracting path to capture context and a symmetric expanding path that enables precise localization", "page": 1 },
+   { "say": "It learned from very few pictures, and won a 2015 cell-tracking contest by a wide margin.", "quote": "won the ISBI cell tracking challenge 2015 in these categories by a large margin", "page": 1 }
+ ],
  "code": {
   "url": "http://lmb.informatik.uni-freiburg.de/people/ronneber/u-net",
   "quote": "The full implementation (based on Caffe) and the trained networks are available at",

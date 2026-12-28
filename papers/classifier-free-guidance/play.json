@@ -6,6 +6,11 @@
  "arxiv": "2207.12598",
  "plain": "Ask twice, then lean on the difference",
  "hook": "A network cleans noise into a picture of a named thing. Ask it twice, once without the name, and push away from the second answer. The picture gets clearer.",
+ "story": [
+   { "say": "To get clearer pictures, people had to train a second network that steered the first.", "quote": "it requires training an extra classifier", "page": 2 },
+   { "say": "Let one network answer twice, with and without the label, and lean on the difference.", "quote": "we jointly train a conditional and an unconditional diffusion model", "page": 1 },
+   { "say": "It gave clearer but less varied pictures, just like the older method, with no second network.", "quote": "we attain a FID/IS tradeoff similar to that attained by classifier guidance", "page": 2 }
+ ],
  "parts": [
   {
    "id": "in",

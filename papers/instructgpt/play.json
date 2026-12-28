@@ -6,6 +6,11 @@
  "arxiv": "2203.02155",
  "plain": "Teaching it to do what you ask",
  "hook": "GPT-3 could carry on any text, but often missed what you wanted. People showed it good answers, then ranked its own.",
+ "story": [
+   { "say": "Bigger language models did not follow instructions any better. Some answers were untrue or rude.", "quote": "Making language models bigger does not inherently make them better at following a user’s intent", "page": 1 },
+   { "say": "Show it good answers written by people, then let people rank its own answers.", "quote": "fine-tuning with human feedback", "page": 1 },
+   { "say": "GPT-3 is over 100 times bigger, yet people preferred the answers of this model.", "quote": "are preferred to outputs from the 175B GPT-3, despite having 100x fewer parameters", "page": 1 }
+ ],
  "parts": [
   {
    "id": "ask",

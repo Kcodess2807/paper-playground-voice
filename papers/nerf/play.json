@@ -6,6 +6,11 @@
  "arxiv": "2003.08934",
  "plain": "A whole scene inside a small network",
  "hook": "Photograph a thing from many sides, and a small network learns the whole scene. Then it can paint the view from a place where no photo was taken.",
+ "story": [
+   { "say": "Small networks could store simple 3D scenes, but not detailed, lifelike ones.", "quote": "unable to reproduce realistic scenes with complex geometry with the same fidelity", "page": 3 },
+   { "say": "Teach a small network the colour at every point in the scene, using only photos of it.", "quote": "represents a scene using a fully-connected", "page": 1 },
+   { "say": "It could show lifelike views from new angles, better than earlier methods.", "quote": "render photorealistic novel views of scenes with complicated geometry and appearance", "page": 1 }
+ ],
  "parts": [
   {
    "id": "in",

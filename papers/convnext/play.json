@@ -4,8 +4,13 @@
  "authors": "Zhuang Liu and 5 others",
  "year": 2022,
  "arxiv": "2201.03545",
- "plain": "An old idea catches up",
+ "plain": "An old design that is as good as the new one",
  "hook": "Transformers were taking over. So this team modernised the classic design one step at a time, and measured every step.",
+ "story": [
+   { "say": "Transformers had overtaken the classic photo network. Was the old design really worse?", "quote": "quickly superseded ConvNets as the state-of-the-art image classification model", "page": 1 },
+   { "say": "Update the classic network one step at a time, borrowing choices from transformers.", "quote": "a standard ResNet toward the design of a vision Transformer", "page": 1 },
+   { "say": "It got 87.8% right on a large photo test, and beat a leading transformer at finding things.", "quote": "achieving 87.8% ImageNet top-1 accuracy and outperforming Swin Transformers on COCO detection and ADE20K segmentation", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/facebookresearch/ConvNeXt",
   "quote": "Code:",

@@ -63,7 +63,7 @@ const words = async (path: string) => {
   for (const name of ["Walk through it", "Show me how it works", "Change it", "Ask it a question"]) { const b = page.getByRole("button", { name, exact: true }).first(); if (await b.isVisible().catch(() => false)) { await b.click().catch(() => {}); await page.waitForTimeout(500); seen = [...seen, ...(await page.evaluate(read, KEPT))]; } }
   return [...new Set(seen)].filter((s) => /[A-Za-z]{2}/.test(s) && s.length <= 900 && /^[A-Z0-9“]/.test(s) && !paper(s)); };
 /** A paper's story and its plain title are our own words, not the paper's, so they are put into each language too. */
-const STORIES = readdirSync("papers").filter((d) => existsSync(`papers/${d}/play.json`)).map((d) => JSON.parse(readFileSync(`papers/${d}/play.json`, "utf8")) as { plain: string; story?: { say: string }[] }).flatMap((p) => (p.story ? [p.plain, ...p.story.map((x) => x.say)] : []));
+const STORIES = readdirSync("papers").filter((d) => existsSync(`papers/${d}/play.json`)).map((d) => JSON.parse(readFileSync(`papers/${d}/play.json`, "utf8")) as { plain: string; story: { say: string }[] }).flatMap((p) => [p.plain, ...p.story.map((x) => x.say)]);
 const all = new Set<string>([...ALSO, ...STORIES]), sizes: string[] = [];
 for (const path of WHOLE) { const got = await words(path); got.forEach((s) => all.add(s)); sizes.push(`${path}: ${got.length} pieces, ${got.join("").length} characters`); }
 for (const kind of KINDS) {
@@ -105,7 +105,9 @@ async function put(batch: string[], language: string): Promise<(string | undefin
   const half = Math.ceil(batch.length / 2); return [...(await put(batch.slice(0, half), language)), ...(await put(batch.slice(half), language))];
 }
 mkdirSync("public/ui", { recursive: true });
-await Promise.all((Object.keys(TONGUES) as Language[]).filter((c) => c !== "en-IN" && (!only || c === only)).map(async (code) => {
+// Two languages at a time: the live site shares the key, and Sarvam allows an account only so many requests a minute.
+const codes = (Object.keys(TONGUES) as Language[]).filter((c) => c !== "en-IN" && (!only || c === only));
+await Promise.all([1, 2].map(async () => { for (let code: Language | undefined; (code = codes.shift()); ) {
   const file = `public/ui/${code}.json`, have: Record<string, string> = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}, batches: string[][] = [[]];
   for (const s of Object.keys(have)) { have[s] = plain(have[s]); if (!whole(s, have[s]) || !pure(code, have[s])) delete have[s]; }
   const todo = english.filter((s) => !have[s]), save = () => writeFileSync(file, JSON.stringify(Object.fromEntries(english.filter((s) => have[s]).map((s) => [s, have[s]])), null, 1));
@@ -118,4 +120,4 @@ await Promise.all((Object.keys(TONGUES) as Language[]).filter((c) => c !== "en-I
     save();
   }
   console.log(`${code}: ${todo.length} new pieces, ${todo.join("").length} characters, ${english.filter((s) => !have[s]).length} left in English`);
-}));
+} }));

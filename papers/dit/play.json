@@ -6,6 +6,11 @@
  "arxiv": "2212.09748",
  "plain": "A transformer that draws",
  "hook": "Image makers used to be built around a U-Net. Swap it for a transformer, and bigger simply means better.",
+ "story": [
+   { "say": "Picture makers that start from noise were nearly all built on one older design, the U-Net.", "quote": "they all adopt a convolutional U-Net architecture as the de-facto choice of backbone", "page": 1 },
+   { "say": "Use a transformer instead, which works on small pieces of the picture.", "quote": "replacing the commonly-used U-Net backbone with a transformer that operates on latent patches", "page": 1 },
+   { "say": "Bigger versions kept getting better, and the largest beat earlier models of its kind on two tests.", "quote": "outperform all prior diffusion models", "page": 1 }
+ ],
  "parts": [
   {
    "id": "in",

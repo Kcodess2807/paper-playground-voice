@@ -6,6 +6,11 @@
  "arxiv": "1803.08494",
  "plain": "Learning from two photos at a time",
  "hook": "The usual way to keep a network's numbers steady breaks down when it sees only a few photos at a time. Working in groups, inside each photo, fixes that.",
+ "story": [
+   { "say": "The usual way to steady a network goes wrong when it sees only a few photos at a time.", "quote": "error increases rapidly when the batch size becomes smaller", "page": 1 },
+   { "say": "Steady the numbers inside each photo, in groups, so the other photos do not matter.", "quote": "GN divides the channels into groups and computes within each group the mean and variance", "page": 1 },
+   { "say": "With two photos at a time, it got 24.1% wrong. The usual way got 34.7% wrong.", "quote": "GN has 10.6% lower error rate than its BN counterpart (24.1% vs. 34.7%)", "page": 6 }
+ ],
  "code": {
   "url": "https://github.com/facebookresearch/Detectron/blob/master/projects/GN",
   "quote": "Code of these results are in",

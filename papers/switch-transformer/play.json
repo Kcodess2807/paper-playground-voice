@@ -6,6 +6,11 @@
  "arxiv": "2101.03961",
  "plain": "Many experts, one for each word",
  "hook": "Most models push every word through the same numbers. This one keeps many experts and sends each word to just one, so it can hold far more without more work per word.",
+ "story": [
+   { "say": "Keeping many experts in one model saves work, but it was complicated and hard to train.", "quote": "widespread adoption has been hindered by complexity, communication costs, and training instability", "page": 1 },
+   { "say": "Send each word to just one expert, so a bigger model needs no more work per word.", "quote": "we route to only a single expert", "page": 6 },
+   { "say": "At best, it learned 7 times faster with the same computers.", "quote": "up to 7x increases in pre-training speed with the same computational resources", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/google-research/t5x",
   "quote": "JAX code for Switch Transformer and all model checkpoints are available at",

@@ -6,6 +6,11 @@
  "arxiv": "2305.16307",
  "plain": "Translating all 22 of India's scheduled languages",
  "hook": "One model translates between English and all 22 languages listed in India's Constitution. Most of the work was gathering sentence pairs. The last polish came from a small set translated by people.",
+ "story": [
+   { "say": "No translation model covered all 22 languages listed in India's Constitution.", "quote": "no existing translation models that support all 22 scheduled languages of India", "page": 1 },
+   { "say": "Collect sentence pairs for all 22, build a fair test, and train one model on them.", "quote": "BPCC contains a total of 230M bitext pairs", "page": 1 },
+   { "say": "It was the first to cover all 22, and it beat existing models on several tests.", "quote": "the first translation model to support all 22 languages, surpassing existing models", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/AI4Bharat/IndicTrans2",
   "quote": "we release our models and associated data with permissive licenses at",

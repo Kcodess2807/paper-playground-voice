@@ -6,6 +6,11 @@
  "arxiv": "1608.06993",
  "plain": "Every layer remembers the rest",
  "hook": "Instead of passing its work only to the next layer, each layer hands it to all the layers that follow.",
+ "story": [
+   { "say": "In a very deep network, what the first layers noticed can fade before it reaches the end.", "quote": "it can vanish and “wash out” by the time it reaches the end", "page": 1 },
+   { "say": "Pass each layer's work to every layer after it, not only to the next one.", "quote": "connects each layer to every other layer in a feed-forward fashion", "page": 1 },
+   { "say": "It did better than earlier networks on most photo tests, with less computing.", "quote": "whilst requiring less computation to achieve high performance", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/liuzhuang13/DenseNet",
   "quote": "Code and pre-trained models are available at",

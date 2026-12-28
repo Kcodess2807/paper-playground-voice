@@ -6,6 +6,11 @@
  "arxiv": "2204.14198",
  "plain": "Teaching a language model to see",
  "hook": "Take a network that sees and a model that writes, both already trained. Freeze them, and train only a few new layers in between that let the words look at the photo.",
+ "story": [
+   { "say": "A model usually needed thousands of labelled examples to learn each new task with pictures.", "quote": "successful finetuning often requires many thousands of annotated data points", "page": 3 },
+   { "say": "Connect two models, one that sees and one that writes, and train them on web pages.", "quote": "bridge powerful pretrained vision-only and language-only models", "page": 1 },
+   { "say": "With a few examples it beat specially trained models on 6 of 16 tasks.", "quote": "outperforms state-of-the-art fine-tuned models on 6 of the 16 tasks we consider with no fine-tuning", "page": 3 }
+ ],
  "parts": [
   {
    "id": "in",

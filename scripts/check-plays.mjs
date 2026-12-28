@@ -13,6 +13,8 @@ const pages = async (id, pdf = `https://arxiv.org/pdf/${id}`) => {
 };
 let bad = 0, done = 0;
 const only = process.argv.slice(2), queue = readdirSync("papers").filter((s) => existsSync(`papers/${s}/play.json`) && (!only.length || only.includes(s)));
+// A misspelt name would otherwise check nothing and still pass.
+const unknown = only.filter((s) => !queue.includes(s)); if (unknown.length) { console.error("No such paper:", unknown.join(", ")); process.exit(1); }
 await Promise.all(Array.from({ length: 6 }, async () => { for (let slug; (slug = queue.shift()); ) {
   const file = `papers/${slug}/play.json`;
   const play = PlaySchema.parse(JSON.parse(readFileSync(file, "utf8"))), found = faults(play, await pages(play.arxiv, play.pdf), play.by && (await pages(play.by.arxiv)));

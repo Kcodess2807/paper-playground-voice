@@ -6,6 +6,11 @@
  "arxiv": "2402.17764",
  "plain": "A language model made of −1, 0 and +1",
  "hook": "Every weight in a language model is normally a long fraction. Here each one is only minus one, zero or plus one, and the model still keeps up.",
+ "story": [
+   { "say": "Language models keep growing, and running them takes a lot of energy.", "quote": "their increasing size has posed challenges for deployment", "page": 2 },
+   { "say": "Store every weight as just −1, 0 or +1, so the machine mostly adds instead of multiplying.", "quote": "every single parameter (or weight) of the LLM is ternary", "page": 1 },
+   { "say": "It did as well as an ordinary model of the same size, with less memory and energy.", "quote": "It matches the full-precision (i.e., FP16 or BF16) Transformer LLM with the same model size", "page": 1 }
+ ],
  "parts": [
   {
    "id": "in",
