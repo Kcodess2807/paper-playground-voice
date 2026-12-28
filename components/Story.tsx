@@ -404,16 +404,16 @@ export default function Story({ children }: { children: ReactNode }) {
               <label htmlFor="want">What do you want to learn?</label>
               <div className="find"><input id="want" name="want" type="text" maxLength={300} placeholder="How does ChatGPT work?" autoComplete="off" enterKeyHint="go" />{/* One short word: "Take me there" was 433px wide in Tamil, wider than a phone. */}<button className="button">Go</button></div>
             </form>
+            {/* One question a student might ask, in the mix of Hindi and English they would ask it in. Tapping it asks the paper. */}
+            <p className="heard-one"><Link lang={html(tongue === "en-IN" ? "hi-IN" : tongue)} href={`/play/attention-is-all-you-need#ask=${encodeURIComponent(JSON.stringify(sample))}`}>“{sample}”</Link> <span>Tap to hear the paper answer. Ten Indian languages</span></p>
+            {/* The names choose what the figure beside them shows. As a table of rows, lines and buttons they were louder than the headline. */}
             <ul className="doors" onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(null)}>
-              {/* One question a student might ask, in the mix of Hindi and English they would ask it in. Tapping it asks the paper. */}
-              <li><Link href={`/play/attention-is-all-you-need#ask=${encodeURIComponent(JSON.stringify(sample))}`}><b lang={html(tongue === "en-IN" ? "hi-IN" : tongue)}>“{sample}”</b><span>Tap to hear the paper answer. Ten Indian languages</span><i>Ask it</i></Link></li>
-              {resume ? <li><a href={resume.href}><b>{resume.name}</b><span>{resume.note}</span><i>Carry on</i></a></li> : null}
+              {resume && <li className="resume"><a href={resume.href}><b>{resume.name}</b><span>{resume.note}</span></a></li>}
               {DOORS.map((d, i) => (
-                <li key={d.walk} className="paper" data-state={i === reel ? (running ? "run" : "on") : undefined}>
-                  <a href={d.walk} onPointerEnter={(e) => e.pointerType === "mouse" && peek(i)} onFocus={() => peek(i)}><b>{d.name}</b><span>{d.paper}, <span>{`${STOPS[d.walk]} steps`}</span></span><i>Walk inside</i></a>
+                <li key={d.walk} data-state={i === reel ? (running ? "run" : "on") : undefined}>
+                  <a href={d.walk} onPointerEnter={(e) => e.pointerType === "mouse" && peek(i)} onFocus={() => peek(i)}><b>{d.name}</b><span>{d.paper}</span></a>
                 </li>
               ))}
-              {/* Seven rows left each one 7px from its lines. The globe, the plan and the path gave up theirs. */}
             </ul>
             {!resume && <p className="ways"><a href="/progress?path=chatgpt#mine-plan">Make AI your 2027 resolution</a><a href="/path/india">AI for India&apos;s languages</a></p>}
           </div>
