@@ -16,7 +16,7 @@
   <img alt="10 Indian languages" src="https://img.shields.io/badge/Indian_languages-10-1B1A18?style=flat-square">
   <img alt="60 papers to walk through" src="https://img.shields.io/badge/papers_to_walk_through-60-1B1A18?style=flat-square">
   <img alt="756 papers on the map" src="https://img.shields.io/badge/papers_on_the_map-756-1B1A18?style=flat-square">
-  <img alt="180 tests" src="https://img.shields.io/badge/tests-180-1B1A18?style=flat-square">
+  <img alt="181 tests" src="https://img.shields.io/badge/tests-181-1B1A18?style=flat-square">
   <br>
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-6B655B?style=flat-square&logo=nextdotjs&logoColor=white">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-6B655B?style=flat-square&logo=react&logoColor=white">
@@ -231,7 +231,7 @@ Sarvam 105B never writes an address, a setting or a quote. For a command it is s
 | **The site** | Next.js, React, TypeScript and three.js. The 3D models, walks and settings run on your device |
 | **The key** | Held by our server only. The browser never sees it, and the build fails if a key is in any file git could commit |
 | **A paper** | One checked file, `papers/<name>/play.json`. A script downloads the paper's PDF and checks every quote and number in that file against the stated page |
-| **Tests** | 180, none of which spend Sarvam credit |
+| **Tests** | 181, none of which spend Sarvam credit |
 
 [ARCHITECTURE.md](ARCHITECTURE.md) follows one request step by step.
 
@@ -244,7 +244,7 @@ Needs Node 24 and a Sarvam API key. The site itself runs on Node 22.13 or later;
     npm install
     cp .env.example .env     # then paste your key into .env
     npm run dev              # open localhost:3000
-    npm test                 # 180 tests
+    npm test                 # 181 tests
 
     npm run try-ask -- paper.pdf "What is attention?"    # ask a PDF from the terminal
 

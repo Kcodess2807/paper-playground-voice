@@ -104,6 +104,12 @@ export function chosen(reply: string, count: number, parts = 0) {
   return { picks, said, part: named >= 0 && named < parts ? named : undefined };
 }
 
+/** A reply in an Indian language without any whole sentence left in English. In 42 Hindi replies, one ended with a sentence copied from the paper. A reply that is all English is kept: it is better than none. */
+export function own(said: string) {
+  const all = said.split(/(?<=[।?!.])\s+/), ours = all.filter((s) => /[\u0900-\u0D7F]/.test(s) || s.split(" ").length < 5);
+  return ours.some((s) => /[\u0900-\u0D7F]/.test(s)) ? ours.join(" ") : said;
+}
+
 // ponytail: answers are remembered in one server's memory, so each server learns them again. Use a shared store when the site runs on many.
 /** Answers to typed questions already asked of the same paper. Many learners tap the same starter question, and the second one costs no Sarvam call. */
 const kept = new Map<string, Answer>(), KEPT = 500;
@@ -122,7 +128,7 @@ export async function answer(all: Line[], asked: { audio?: Blob; question?: stri
   const found = picks.length > 0 && said.length > 0;
   // The paper is in English. For a learner who asked in another language, the sentence that answers best is also put into theirs. If that fails or is slow, it is shown without.
   // ponytail: only the first sentence, because translation costs as much per character as the voice and three would double the price of a question. Translate the others when one is tapped if learners want them.
-  const reply = found ? said : NONE[language] ?? (said || NONE["en-IN"]!);
+  const reply = found ? (language === "en-IN" ? said : own(said)) : NONE[language] ?? (said || NONE["en-IN"]!);
   // A second model checks the first. A sentence is shown as the paper's answer only if Sarvam Prism agrees that it states what was asked.
   // The reply is often right while a sentence beside it is not the one that says so. Then the sentences that share the reply's rarest words are checked too.
   let plain: Line[] = picks.map((i) => sent[i]), near: true | undefined, checked: number | undefined;
