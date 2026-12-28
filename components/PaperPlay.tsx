@@ -3,6 +3,7 @@ import { type ThreeEvent, useFrame } from "@react-three/fiber";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { edges, type Vec } from "../lib/layouts";
+import { count, walkedTo } from "../lib/count";
 import { build, explains, type Face, measured, num, type Pick, type Play, sized, stops, whole } from "../lib/play";
 import { canvas } from "../lib/scene";
 import type { Level } from "../lib/levels";
@@ -118,6 +119,8 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
     const all = unpack(location.hash), set = Object.fromEntries(play.knobs.flatMap((k) => (k.options.some(([v]) => v === all[k.key]) ? [[k.key, all[k.key] as number]] : [])));
     if (Object.keys(set).length) { setPick({ ...play.start, ...set }); setMode("change"); setSent(true); }
     if (play.parts.some((p) => p.id === all.at)) { setAt(all.at as string); setMode("walk"); }
+    // Straight to the first step, for the front page's button on a phone.
+    if (all.walk === true) { setAt(stops(play, play.start)[0]); setMode("walk"); }
     if (all.ask === true && play.arxiv) setMode("ask");
     // A link can also carry a question, which is asked on arrival: the front page has one to try.
     if (typeof all.ask === "string" && all.ask.trim() && play.arxiv) { setMode("ask"); setAsked({ q: all.ask.slice(0, 300) }); }
@@ -133,7 +136,7 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
   useEffect(() => setKeep(saved().includes(play.slug)), [play.slug]);
   const on = onPath(play.slug, by), last = on && on.i === on.path.steps.length - 1, deeper = <Levels of={more} here={`/play/${play.slug}`} />;
   const onward = <>{on && <p className="onward"><a href={last ? `/path/${on.path.slug}` : `/play/${on.path.steps[on.i + 1].slug}?path=${on.path.slug}`}>{last ? "Back to the path" : `Next: ${on.path.steps[on.i + 1].asks}`}</a><span><a href={`/path/${on.path.slug}`}>{on.path.short}</a>, {on.i + 1} of {on.path.steps.length}</span></p>}{deeper}</>;
-  useEffect(() => { if (mode === "walk" && here === trip.length - 1) mark(play.slug); }, [mode, here, trip.length, play.slug]);
+  useEffect(() => { if (mode !== "walk") return; walkedTo(play.slug, here, trip.length); if (here === trip.length - 1) mark(play.slug); }, [mode, here, trip.length, play.slug]);
   const visit = (id: string, copy = 0) => { setAt(id); setShown(0); setOver(-1); setNear(copy); setMode("walk"); };
   const change = (p: Pick) => { setPick(p); setMode("change"); setAt(""); };
   // Someone talking to the site can go through the walk, set the model and ask the paper. A result they asked for by voice is shown at once, with no guessing first.
@@ -194,7 +197,7 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
   const whys = changed && now && !asking ? play.knobs.filter((k) => k.why && pick[k.key] !== play.start[k.key]) : [];
   const spoken = part ? `${part.name}. ${part.say}` : `${play.plain}. A model in ${scene.spots.length} parts.`;
   const Tabs = <div className="modes" role="group" aria-label="What to do"><button aria-pressed={mode === "walk"} onClick={() => visit(at || trip[0])}>Look inside</button><button aria-pressed={mode === "change"} onClick={() => { setMode("change"); setAt(""); }}>Change it</button>{play.arxiv && <button aria-pressed={mode === "ask"} onClick={() => { if (mode !== "ask") setAt(""); setMode("ask"); }}>Ask it</button>}<button aria-pressed={mode === "back"} onClick={() => { setMode("back"); setAt(""); }}>Explain it</button></div>;
-  const Explain = <Back paper={play.slug} steps={trip.map((id) => { const p = whole(play, id); return { id, name: p.name ?? id, say: p.say ?? "" }; })} onVisit={visit} />;
+  const Explain = <Back paper={play.slug} title={play.title} steps={trip.map((id) => { const p = whole(play, id); return { id, name: p.name ?? id, say: p.say ?? "" }; })} onVisit={visit} />;
   return (
     <main className="walk playing toy" id="main">
       {/* The 3D model takes seconds to build on a slow phone. Its picture is in the page from the start and steps aside when the model has drawn. A browser without 3D keeps the picture. */}
@@ -216,7 +219,7 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
           </Slide>
         </Stage><TagWords tags={names} box={tags} /></>
       ) : null)}
-      <header className="bar"><a className="wordmark" href="/">Paper Playground</a><nav aria-label="Main"><button className="share" onClick={() => setKeep(save(play.slug))}>{keep ? "Saved" : "Save"}</button><button className="share" onClick={share} aria-live="polite">{copied || "Share"}</button><a className="button" href="/papers">All papers</a></nav></header>
+      <header className="bar"><a className="wordmark" href="/">Paper Playground</a><nav aria-label="Main"><button className="share" onClick={() => { const on = save(play.slug); setKeep(on); if (on) count("paper_saved", { paper: play.slug }); }}>{keep ? "Saved" : "Save"}</button><button className="share" onClick={share} aria-live="polite">{copied || "Share"}</button><a className="button" href="/papers">All papers</a></nav></header>
       <section className="walk-card play-card" data-mode={mode} ref={card}>
         {mode === "start" && <>
           <h1>{play.plain}</h1><p>{play.hook}</p>

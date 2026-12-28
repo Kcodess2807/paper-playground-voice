@@ -1,3 +1,4 @@
+import { boast } from "../lib/share";
 import { expect, test } from "vitest";
 import { back } from "../lib/back";
 import { mark } from "../lib/mark";
@@ -43,6 +44,10 @@ test("Prism marks the steps it is sure of, and Sarvam 105B is asked only when it
   // 105B gives no answer: Prism's better guess stands. A step Prism gave no number for is left out.
   expect(await mark("T", parts, "x", { decide: odds(0.9, 0.6, 0.4), think: down })).toEqual([0, 1]);
   expect(await mark("T", parts, "x", { decide: odds(0.9, 0.6), think: down })).toEqual([0, 1]);
+  // One of the two answers never comes: the other counts. Both come and differ: a step either one finds is covered.
+  const two = (...r: string[]) => async () => { const next = r.shift()!; if (!next) throw new Error("no text"); return next; };
+  expect(await mark("T", parts, "x", { decide: odds(0.9, 0.6, 0.4), think: two("", "2 no\n3 yes") })).toEqual([0, 2]);
+  expect(await mark("T", parts, "x", { decide: odds(0.9, 0.4, 0.4), think: two("2 yes\n3 no", "2 no\n3 no") })).toEqual([0, 1]);
   // Prism is down: every step is 105B's, as before. Both down: no mark is made up.
   expect(await mark("T", parts, "x", { decide: down, think: async () => "1 no\n2 yes\n3 yes" })).toEqual([1, 2]);
   await expect(mark("T", parts, "x", { decide: down, think: down })).rejects.toThrow("down");
@@ -59,8 +64,8 @@ test("a long explanation comes in pieces, which are joined in the order they wer
 });
 
 test("what was heard is handed over before the marking is done, and only when it was spoken", async () => {
-  let done = (_: string) => {};
-  const slow = { ...ai("1 yes"), decide: undefined, think: () => new Promise<string>((r) => (done = r)) }, early: string[] = [];
+  let done = (_: string) => {}; const answer = new Promise<string>((r) => (done = r));
+  const slow = { ...ai("1 yes"), decide: undefined, think: () => answer }, early: string[] = [];
   const whole = back(new Blob(["x"]), play.slug, steps, slow, (heard, language) => early.push(heard, language));
   await new Promise((r) => setTimeout(r, 5));
   // The marking has not come back yet, and the learner can already be shown their words.
@@ -69,4 +74,11 @@ test("what was heard is handed over before the marking is done, and only when it
   // A typed explanation is already on the learner's screen.
   let times = 0; await back("words look at each other", play.slug, steps, ai("1 yes"), () => times++);
   expect(times).toBe(0);
+});
+
+test("a shared score fits in a post, and leads back to the same paper", () => {
+  const to = new URL(boast("A title with & and # in it, ".repeat(12), "resnet", 6, 8, "https://x.test")), text = to.searchParams.get("text")!;
+  expect(to.searchParams.get("url")).toBe("https://x.test/explain/resnet"); expect(text).toContain("6 of its 8 steps"); expect(text).toContain("& and #");
+  // X counts any link as 23 characters.
+  expect(text.length + 23).toBeLessThanOrEqual(280);
 });

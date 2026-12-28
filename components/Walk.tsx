@@ -2,6 +2,7 @@
 import type { Level } from "../lib/levels";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Fragment, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { walkedTo } from "../lib/count";
 import * as THREE from "three";
 import { fit, FOV, type Pose, type Room, stand } from "../lib/camera";
 import type { Arc, Box, Panel, Pick, Stop, Walk as Path } from "../lib/scene";
@@ -180,6 +181,7 @@ export default function Walk({ walk, onLeave, more }: { walk: Path; onLeave?: ()
     return () => { watch.disconnect(); removeEventListener("resize", measure); };
   }, []);
   useEffect(() => { card.current.scrollTop = 0; }, [at]);
+  useEffect(() => walkedTo(location.pathname.split("/").pop() || "home", at, stops.length), [at, stops.length]);
   const corners = useMemo(() => {
     const here = (z: number) => z <= stop.z + 1 && z >= stop.z - (stop.deep ?? 3);
     return [

@@ -1,5 +1,6 @@
 "use client";
 import { type KeyboardEvent, type MouseEvent, type PointerEvent, useEffect, useRef, useState } from "react";
+import { count } from "../lib/count";
 
 /** Seconds of speech in one go, unless a screen asks for more. */
 export const LONGEST = 20;
@@ -64,7 +65,7 @@ export function useTalk(/** Given the recording. A long one comes in pieces, and
         }, 100);
         deaf.current = () => { clearInterval(tick); sound.close(); deaf.current = undefined; };
       } catch { /* No meter. */ }
-    } catch { held.current = false; tell(NO_MIC); }
+    } catch { held.current = false; count("answer_failed", { where: wake?.split("/").pop() ?? "", why: "microphone" }); tell(NO_MIC); }
   };
   const go = useRef(press); useEffect(() => { go.current = press; });
   useEffect(() => {

@@ -4,9 +4,11 @@ import { Models } from "./Talk";
 import { Sound } from "./Sound";
 import { count } from "../lib/count";
 import { eachLine } from "../lib/lines";
+import { boast } from "../lib/share";
 import { BACKS as KEY, backs as kept, said as again, studied } from "../lib/path";
 import { Heard, NO_MIC, useTalk, Keyed } from "./Talk";
 
+const failed = (why: string | number) => count("answer_failed", { where: "back", why: String(why) });
 /** Seconds to explain a whole model in. A question gets 20; eight steps need more. */
 const MINUTE = 60;
 
@@ -16,7 +18,7 @@ type Got = { heard: string; got: number[]; of: number; reply: string; language: 
  * At the end of a walk, the learner says the model back in their own words and sees which steps they covered. Without a try, it is the list of steps to check oneself against.
  * For a paper the learner brought there are no steps of ours. Then `own` is its title, and each step is a point of the paper with the paper's own sentences.
  */
-export function Back({ paper, steps, onVisit, own }: { paper: string; steps: { id: string; name: string; say: string; quotes?: { page: number; text: string }[] }[]; onVisit?: (id: string) => void; own?: string }) {
+export function Back({ paper, title, steps, onVisit, own }: { paper: string; /** Its title, for sharing a score. A paper the learner brought has none here: what they read is their own business. */ title?: string; steps: { id: string; name: string; say: string; quotes?: { page: number; text: string }[] }[]; onVisit?: (id: string) => void; own?: string }) {
   const [busy, setBusy] = useState(false), [got, setGot] = useState<Got>(), [problem, setProblem] = useState(""), [typed, setTyped] = useState(""), [best, setBest] = useState<[number, number]>(), [silent, setSilent] = useState(false), [early, setEarly] = useState<{ heard: string; language: string }>();
   // How long this try waited for each of Sarvam's models, as this browser saw it: to be heard, to be marked, and for the voice to start.
   const [voiced, setVoiced] = useState(false), [took, setTook] = useState<{ heard?: number; marked?: number; spoke?: number }>({}), since = useRef(0), lap = () => { const now = performance.now(), s = (now - since.current) / 1000; since.current = now; return s; };
@@ -31,10 +33,11 @@ export function Back({ paper, steps, onVisit, own }: { paper: string; steps: { i
     if (typeof said === "string") form.set("text", said); else [said, ...more].forEach((clip) => form.append("audio", clip));
     try {
       const r = await fetch("/api/back", { method: "POST", body: form });
+      if (!r.ok) failed(r.status);
       if (!r.ok) setProblem((await r.json()).problem ?? "Something went wrong. Try again.");
       // What was heard comes first and is shown while the marking goes on. Then the marks, or what went wrong.
       else await eachLine<Got & { problem?: string }>(r, (a) => {
-        if (a.problem) return setProblem(a.problem);
+        if (a.problem) { failed("answer"); return setProblem(a.problem); }
         if (!a.got) { setTook({ heard: lap() }); return setEarly(a); }
         setTook((t) => ({ ...t, marked: lap() }));
         setGot(a); setTyped(""); studied(); count("explained_back", { language: a.language, covered: a.got.length, of: a.of, own: !!own });
@@ -45,7 +48,7 @@ export function Back({ paper, steps, onVisit, own }: { paper: string; steps: { i
         const all = kept(), was = all[paper];
         if (!was || a.got.length >= was[0]) { try { localStorage.setItem(KEY, JSON.stringify({ ...all, [paper]: [a.got.length, a.of] })); } catch { /* A browser may keep nothing. */ } setBest([a.got.length, a.of]); }
       });
-    } catch { setProblem("We could not reach the server. Check your connection and try again."); }
+    } catch { failed("network"); setProblem("We could not reach the server. Check your connection and try again."); }
     setBusy(false);
   };
   const talk = useTalk(send, !busy, (p) => setProblem(p === NO_MIC ? `${p} Type it instead.` : p), "/api/back", true, MINUTE);
@@ -79,6 +82,7 @@ export function Back({ paper, steps, onVisit, own }: { paper: string; steps: { i
         <p className="told" lang={lang}>{got.reply}</p>
         <Sound key={got.say} src={got.say} controls autoPlay aria-label="The result, read aloud" onError={() => setSilent(true)} onPlaying={() => setTook((t) => (t.spoke === undefined ? { ...t, spoke: lap() } : t))} />
         {silent && <p>The voice did not arrive. The result is written above.</p>}
+        {title && got.got.length > 0 && <><p><a className="button quiet" href={boast(title, paper, got.got.length, got.of, location.origin)} target="_blank" rel="noopener noreferrer">Post my score on X</a></p><p className="tag">You can edit it first. It holds your score, not what you said.</p></>}
       </>}
       {!got && best && <p>Your best on this paper so far: <b data-keep>{best[0]} / {best[1]}</b>. <a href="/progress">See all your progress</a></p>}
       <p className="label">{own ? (got ? "Point by point" : "Or check yourself: say each point, then open it") : got ? "Step by step" : "Or check yourself: say each step, then open it"}</p>

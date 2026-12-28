@@ -24,3 +24,6 @@ export function readLines(v: unknown): Line[] | undefined {
   const lines = v.split(".").map((l) => (l.match(/.{4}/g) ?? []).map((p): [number, number] => [parseInt(p.slice(0, 2), 36) / 647.5 - 1, parseInt(p.slice(2), 36) / 647.5 - 1]));
   return lines.length <= 40 && lines.every((l) => l.length) ? lines : undefined;
 }
+
+/** A post on X with a score already written in it. The writer can change every word before it goes out. Only the paper and the score are in it, never what was said. */
+export const boast = (title: string, slug: string, got: number, of: number, site: string) => `https://x.com/intent/post?${new URLSearchParams({ text: `I explained "${title.length > 120 ? `${title.slice(0, 119).trimEnd()}…` : title}" in my own words and covered ${got} of its ${of} steps.\n\nCan you beat that?\n`, url: `${site}/explain/${slug}` })}`;

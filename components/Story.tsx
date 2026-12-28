@@ -395,6 +395,8 @@ export default function Story({ children }: { children: ReactNode }) {
             {/* The headline is one sentence in two lines, which cannot be put into another language half at a time. In another language it is one piece, and breaks where it fits. */}
             {tongue === "en-IN" ? <h1 data-keep><span>Walk inside</span> <span>a research paper</span></h1> : <h1 key="whole" className="whole"><span>Walk inside a research paper</span></h1>}
             <p>Papers are written for experts. Here you open one in 3D, change its parts, ask it out loud in your language, and explain it back.</p>
+            {/* On a phone the rows that open a walk are below the fold, so the one thing the headline promises gets a button of its own. */}
+            <a className="button begin" href="/play/attention-is-all-you-need#walk=true">Walk inside one now</a>
             {/* A visitor new to research does not know which paper they want. They say what they are after, and the site's assistant takes them there. */}
             <form className="want" onSubmit={(e) => { e.preventDefault(); const said = String(new FormData(e.currentTarget).get("want") ?? "").trim(); if (said) hand.send?.(said); }}>
               <label htmlFor="want">What do you want to learn?</label>

@@ -6,6 +6,8 @@ import { count } from "../lib/count";
 import { eachLine } from "../lib/lines";
 import { chosen } from "../lib/tongue";
 
+const failed = (why: string | number) => count("answer_failed", { where: "ask", why: String(why) });
+
 type Reply = { /** Seconds each of Sarvam's models took so far: hearing, finding, then translating. */ took?: number[]; heard: string; quotes: { page: number; text: string; translated?: string }[]; reply: string; /** Such as ta-IN, and its name, Tamil. */ language: string; named: string; through?: number; /** The paper does not state what was asked, and the sentences are the closest it comes. */ near?: boolean; /** Seconds Sarvam Prism took to check the sentences. */ checked?: number; say: string };
 /** How much of a paper goes with a question: all 80 pages we read of nearly every paper. The server drops the reference list and sends the model up to 400,000 characters of sentences. */
 const MOST = 700_000;
@@ -34,7 +36,7 @@ export function Ask({ pages, parts, onPart, asked, starters = STARTERS, children
     let all = pages as string[];
     if (typeof pages === "function") {
       setState("fetching");
-      try { all = await pages(); } catch { setProblem("We could not get this paper from arXiv. Check your connection and try again."); setState("idle"); return; }
+      try { all = await pages(); } catch { failed("arxiv"); setProblem("We could not get this paper from arXiv. Check your connection and try again."); setState("idle"); return; }
     }
     setState("thinking");
     let size = 0;
@@ -47,13 +49,14 @@ export function Ask({ pages, parts, onPart, asked, starters = STARTERS, children
     const theirs = chosen(); if (asked.tapped && theirs && theirs !== "en-IN" && !/[^\u0000-\u024F]/.test(asked.question ?? "")) form.set("language", theirs);
     try {
       const r = await fetch("/api/ask", { method: "POST", body: form });
+      if (!r.ok) failed(r.status);
       if (!r.ok) setProblem((await r.json()).problem ?? "Something went wrong. Try again.");
       else {
         // What was heard comes first, then the answer, which is shown and spoken. When the paper's sentence is also put into the asker's language, the same answer comes again with it.
         let answered = false;
         const take = (a: Reply & { part?: number; problem?: string }) => {
           if (mine !== turn.current) return;
-          if (a.problem) return setProblem(a.problem);
+          if (a.problem) { failed("answer"); return setProblem(a.problem); }
           setTook(a.took ?? []);
           if (a.reply === undefined) return setHeard(a.heard);
           if (!answered) { answered = true; since.current = performance.now(); count("question_asked", { language: a.language, spoken: !!asked.audio }); }
@@ -61,7 +64,7 @@ export function Ask({ pages, parts, onPart, asked, starters = STARTERS, children
         };
         await eachLine(r, take);
       }
-    } catch { if (mine === turn.current) setProblem("We could not reach the server. Check your connection and try again."); }
+    } catch { if (mine === turn.current) { failed("network"); setProblem("We could not reach the server. Check your connection and try again."); } }
     if (mine === turn.current) setState("idle");
   };
   // A browser without a microphone can still type.

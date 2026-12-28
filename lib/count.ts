@@ -31,4 +31,10 @@ export function tidy(set: Record<string, unknown>) {
 }
 
 /** Counts one named action. Say what kind it was, never what the visitor wrote or said. */
-export const count = (what: "question_asked" | "explained_back" | "own_paper_opened", more?: Record<string, string | number | boolean>) => { ready?.then((p) => p.capture(what, more), () => {}); };
+export const count = (what: "question_asked" | "explained_back" | "own_paper_opened" | "walk_started" | "walk_finished" | "paper_saved" | "answer_failed", more?: Record<string, string | number | boolean>) => { ready?.then((p) => p.capture(what, more), () => {}); };
+
+const told = new Set<string>();
+/** Counts a walk once when its first step is left behind, and once when its last is reached, however often a visitor goes back and forth. */
+export const walkedTo = (paper: string, step: number, steps: number) => {
+  for (const [what, yes] of [["walk_started", step > 0], ["walk_finished", step > 0 && step === steps - 1]] as const) if (yes && !told.has(what + paper)) { told.add(what + paper); count(what, { paper }); }
+};

@@ -1225,6 +1225,13 @@ blockquote cite { display: block; font: 500 0.875rem/1.5 var(--sans); color: var
 /* Where the list and the drawing cannot both fit, the page scrolls instead of stacking one on the other. */
 /* On a phone the figure gets the top two fifths of the opening screen, and the words start under it. */
 @media (max-aspect-ratio: 105/100) { .hero { padding-top: 42svh; } }
+.hero-copy .begin { display: none; }
+@media (max-width: 760px) and (max-aspect-ratio: 105/100) {
+  .hero { padding-top: 40svh; }
+  .hero-copy .begin { display: block; justify-self: stretch; text-align: center; }
+  /* One filled button at a time: the way in is the first thing to do here, and the others wait. */
+  .want .button, .doors li:first-child i { background: none; color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--fg); }
+}
 /* The Talk button floats over the bottom corner of a phone, so the rows keep that corner clear. */
 @media (max-width: 760px) { .doors li:not(:first-child) a { padding-inline-end: 4.6rem; } }
 @media (max-width: 760px) { .doors li:not(:first-child) i { display: none; } .doors li:not(:first-child) b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; } }
@@ -1475,6 +1482,12 @@ html[data-wait] body { opacity: 0; will-change: opacity; animation: shown 200ms 
 }
 /* The narrowest phones have room for the two names only. */
 @media (max-width: 23rem) { .tongue-offer { right: 6rem; gap: 0.2rem 0.7rem; } .tongue-offer .button { padding: 0.5rem 0.9rem; } .tongue-offer .link span { display: none; } }
+/* At the bottom of the front page it lay over the box and its button. */
+@media (max-width: 760px) and (max-aspect-ratio: 105/100) { body:has(.hero) .tongue-offer { inset: 4.4rem auto auto 1rem; } }
+/* Long words in Malayalam or Tamil put the first screen's buttons under Talk, so there it sits beneath the bar, as on a walk. */
+@media (max-width: 760px) and (max-aspect-ratio: 105/100) { body:has(#top[data-on="true"]) .voice { top: 4.4rem; bottom: auto; align-content: start; } body:has(#top[data-on="true"]) .voice > .button { order: -1; } }
+/* On a short phone the words move up, so the box and its button are on the first screen too. */
+@media (max-width: 760px) and (max-aspect-ratio: 105/100) and (max-height: 680px) { .hero { padding-top: 31svh; } .hero .hero-copy { gap: 0.7rem; } .hero .hero-copy > p { font-size: 0.97rem; line-height: 1.35; } }
 .tongue-pick { display: grid; gap: 0.5rem; margin-top: 1rem; }
 .tongue-pick select { font: inherit; font-size: 1rem; color: inherit; background: var(--surface); border: 1.5px solid var(--faint); border-radius: 99px; padding: 0.35rem 0.8rem; margin-inline-start: 0.3rem; min-height: 2.75rem; }
 .tongue-pick p { color: var(--faint); font-size: 0.875rem; max-width: 46rem; }
