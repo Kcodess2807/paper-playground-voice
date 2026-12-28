@@ -18,7 +18,7 @@ const site = process.argv[2] ?? "http://localhost:3333", count = process.argv.in
 const WHOLE = ["/", "/papers", "/path", "/about", "/your-paper", "/progress", "/glossary", "/try/translator", "/no-such-page"];
 /** Pages about one paper. Only what all pages of a kind share is the site's own: the rest is the paper, which stays in English and is read aloud. */
 const KINDS = [
-  ["/papers/attention-is-all-you-need", "/papers/resnet", "/papers/gcn"], ["/play/attention-is-all-you-need", "/play/resnet", "/play/gcn"],
+  ["/papers/attention-is-all-you-need", "/papers/resnet", "/papers/gcn"], ["/play/attention-is-all-you-need", "/play/resnet", "/play/gcn"], /* Papers without a story yet open on a different first screen. */ ["/play/bert", "/play/vision-transformer", "/play/clip"],
   ["/path/chatgpt", "/path/seeing", "/path/small-changes"], ["/deeper/attention-is-all-you-need", "/deeper/deep-residual-learning", "/deeper/ddpm"], ["/inside/transformer", "/inside/diffusion", "/inside/graph"],
 ];
 // ponytail: this is the same rule as swap() in components/Tongue.tsx, written twice because it runs inside the page. Change both together.
@@ -60,7 +60,7 @@ await page.route("https://arxiv.org/**", (r) => r.abort());
 const words = async (path: string) => {
   await page.goto(site + path, { waitUntil: "networkidle" }); await page.waitForTimeout(800); let seen = await page.evaluate(read, KEPT);
   // A playground keeps its panels behind these buttons.
-  for (const name of ["Walk through it", "Change it", "Ask it a question"]) { const b = page.getByRole("button", { name, exact: true }).first(); if (await b.isVisible().catch(() => false)) { await b.click().catch(() => {}); await page.waitForTimeout(500); seen = [...seen, ...(await page.evaluate(read, KEPT))]; } }
+  for (const name of ["Walk through it", "Show me how it works", "Change it", "Ask it a question"]) { const b = page.getByRole("button", { name, exact: true }).first(); if (await b.isVisible().catch(() => false)) { await b.click().catch(() => {}); await page.waitForTimeout(500); seen = [...seen, ...(await page.evaluate(read, KEPT))]; } }
   return [...new Set(seen)].filter((s) => /[A-Za-z]{2}/.test(s) && s.length <= 900 && /^[A-Z0-9“]/.test(s) && !paper(s)); };
 const all = new Set<string>(ALSO), sizes: string[] = [];
 for (const path of WHOLE) { const got = await words(path); got.forEach((s) => all.add(s)); sizes.push(`${path}: ${got.length} pieces, ${got.join("").length} characters`); }

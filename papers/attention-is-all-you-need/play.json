@@ -7,6 +7,11 @@
  "plain": "How AI reads a sentence",
  "use": "/try/translator",
  "hook": "The words of a sentence look straight at each other, all at once. Today's chatbots grew out of this design.",
+ "story": [
+   { "say": "Older AI read a sentence one word at a time, so each word had to wait its turn.", "quote": "This inherently sequential nature precludes parallelization within training examples", "page": 2 },
+   { "say": "Let every word look at every other word at once. This looking is called attention.", "quote": "based solely on attention mechanisms, dispensing with recurrence and convolutions entirely", "page": 1 },
+   { "say": "It set an English-to-French record for a single model. Today's chatbots grew out of it.", "quote": "our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/tensorflow/tensor2tensor",
   "quote": "The code we used to train and evaluate our models is available at",
@@ -26,7 +31,7 @@
   {
    "id": "look",
    "name": "Words look at each other",
-   "say": "Each word asks all the others: who matters to me? Several heads ask at once, each free to notice something different.",
+   "say": "Each word asks all the others: who matters to me? Several “heads” ask at the same time. A head is one way of looking, and each is free to notice something different.",
    "term": "Multi-head self-attention",
    "looks": "heads",
    "shows": "english",

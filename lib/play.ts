@@ -37,6 +37,7 @@ export const PlaySchema = z.object({
   slug: z.string(), title: z.string(), authors: z.string(), year: z.number(),
   /** Where the paper lives: its arXiv number, or its page and its PDF. */ arxiv: z.string().optional(), url: z.string().optional(), pdf: z.string().optional(),
   /** The page's name and its one opening line, in plain words. */ plain: z.string(), hook: z.string().max(200),
+  /** The paper in three short pieces, told before its model is shown: the problem, the idea and what happened, each with the paper's own words. */ story: z.array(z.object({ say: z.string().max(100), ...Quote })).length(3).optional(),
   parts: z.array(Part).min(2),
   /** How often a group of parts repeats. */ repeats: z.record(z.string(), Size).optional(),
   /** Groups with a shortcut around every repeat, and the setting that turns it on. */ jumps: z.record(z.string(), z.string()).optional(),
@@ -199,6 +200,7 @@ export function faults(play: Play, pages: string[], others?: string[]): string[]
     if (!p.like) quoted(p.id, p);
   }
   for (const k of play.knobs) { if (!k.options.some(([v]) => v === play.start[k.key])) bad.push(`${k.key}: starts at a value it does not offer`); if (k.why) quoted(`why ${k.key}`, k.why, play.by ? theirs ?? [] : text); }
+  play.story?.forEach((s, i) => quoted(`story ${i + 1}`, s));
   if (play.sure) quoted("sure", play.sure, play.by ? theirs ?? [] : text);
   if (play.code) { quoted("code", play.code); if (play.code.page && !text[play.code.page - 1]?.includes(bare(play.code.url.replace(/^https?:\/\/(www\.)?/, "")))) bad.push(`code: page ${play.code.page} does not give ${play.code.url}`); }
   for (const r of play.results) {

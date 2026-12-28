@@ -6,6 +6,11 @@
  "arxiv": "1609.02907",
  "plain": "You are known by your friends",
  "hook": "Which topic is a paper about? Its own words help. The papers it is linked to help a lot more.",
+ "story": [
+   { "say": "Many documents link to each other, but only a few have a topic. What are the rest about?", "quote": "where labels are only available for a small subset of nodes", "page": 1 },
+   { "say": "Let each document listen to the ones it is linked to, not just its own words.", "quote": "learns hidden layer representations that encode both local graph structure and features of nodes", "page": 1 },
+   { "say": "It clearly beat the earlier methods its authors tested it against.", "quote": "our approach outperforms related methods by a significant margin", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/tkipf/gcn",
   "quote": "Code to reproduce our experiments is available at",

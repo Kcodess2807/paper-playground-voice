@@ -6,6 +6,11 @@
  "arxiv": "2006.11239",
  "plain": "Pictures out of pure noise",
  "hook": "Bury a photo in noise, a little at a time. A network that learns to undo one small step can then turn pure noise into a new picture.",
+ "story": [
+   { "say": "As far as its authors knew, nobody had made good pictures by cleaning up noise.", "quote": "there has been no demonstration that they are capable of generating high quality samples", "page": 2 },
+   { "say": "Teach a network to undo one small step of noise. Then start from pure noise and repeat.", "quote": "Transitions of this chain are learned to reverse a diffusion process, which is a Markov chain that gradually adds noise to the data", "page": 2 },
+   { "say": "It set a record score on a well-known set of small pictures, without being told what to draw.", "quote": "On the unconditional CIFAR10 dataset, we obtain an Inception score of 9.46 and a state-of-the-art FID score of 3.17", "page": 1 }
+ ],
  "code": {
   "url": "https://github.com/hojonathanho/diffusion",
   "quote": "Our implementation is available at",

@@ -1606,3 +1606,14 @@ h1[data-put], h1:has([data-put]) { letter-spacing: 0; line-height: 1.2; font-siz
 /* The first screen gained a box for what the visitor wants. On a narrow or a short laptop window its parts stand a little closer, so the last row stays on the screen. */
 @media (min-aspect-ratio: 105/100) and (min-height: 561px) and (max-width: 1100px) { .hero .hero-copy { gap: 0.55rem; } .want .find input { padding-block: 0.35rem; } .want .button { padding-block: 0.4rem; } }
 @media (min-aspect-ratio: 105/100) and (min-height: 561px) and (max-height: 660px) { .want .find input { padding-block: 0.25rem; font-size: 0.95rem; } .want .button { padding-block: 0.3rem; font-size: 0.95rem; } .hero .hero-copy p { font-size: 1rem; } }
+
+/* A paper's story, told before its model: the problem, the idea, what happened. */
+.in-short { display: grid; gap: 0.9rem; margin: 1rem 0 1.4rem; }
+.in-short div, .in-short dd { margin: 0; }
+.in-short dt { font: 600 1rem/1.4 var(--sans); }
+.in-short dd { color: var(--soft); font-size: 1.05rem; line-height: 1.4; text-wrap: pretty; }
+.play-card .tag + .says { margin-top: 0.8rem; }
+.play-card .says + .says { margin-top: 0.5rem; }
+@media (max-width: 1024px) { .in-short { gap: 0.45rem; margin: 0.5rem 0 0.8rem; } .in-short dt { font-size: 0.95rem; } .in-short dd { font-size: 0.95rem; line-height: 1.35; } }
+/* Hindi and its sister scripts reach higher than English letters, and the card cut their tops off. */
+.play-card[data-mode="start"] h1[data-put] { padding-top: 0.3em; line-height: 1.2; }

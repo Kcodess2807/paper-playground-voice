@@ -104,6 +104,8 @@ function Slide({ to, still, children }: { to: [number, number, number]; still: b
 }
 
 type Mode = "start" | "walk" | "change" | "ask" | "back";
+/** The three pieces of a paper's story, in order. The same words on every paper, so they can be translated. */
+const STORY = ["The problem", "The idea", "What happened"];
 const GUESSES = ["Higher", "Lower", "The same"];
 export default function PaperPlay({ play, more }: { play: Play; /** Everything else we have for this paper. */ more: Level[] }) {
   const card = useRef<HTMLElement>(null), room = useRoom(card), device = useDevice(), [drawn, setDrawn] = useState(false);
@@ -187,7 +189,9 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
     names.push({ ...label(now3), strong: true }); if (me.before !== undefined) names.push(label(me.before));
     if (w && me.before !== undefined) names.push({ key: "window", name: `${w} × ${w} window`, more: part!.looks === "sheets" ? "one layer at a time" : "through every layer", at: pin, below: true });
     if (next >= 0) names.push(label(next));
-  } else if (bridge) names.push(...mine.slice(0, 1).map((i) => ({ ...label(i), strong: true })));
+  // The story comes first. A model covered in names is a lot to meet at once, so until the walk starts only the part pointed at is named.
+  } else if (mode === "start" && play.story) { /* No names yet. */ }
+  else if (bridge) names.push(...mine.slice(0, 1).map((i) => ({ ...label(i), strong: true })));
   else trip.forEach((id) => { const i = scene.spots.findIndex((s) => s.id === id); names.push(label(i, "")); });
   if (over >= 0 && over < view.spots.length && !names.some((n) => n.key === `${over}`)) names.unshift(label(over));
   const pictures = now3 >= 0 && part ? row(at, scene.spots[now3].copy) : -1;
@@ -196,6 +200,18 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
   const gap = now ? now.values[main.key] - base.values[main.key] : 0, truth = GUESSES[gap > 0 ? 0 : gap < 0 ? 1 : 2], asking = changed && now && !sent && guessed[design] === undefined;
   const whys = changed && now && !asking ? play.knobs.filter((k) => k.why && pick[k.key] !== play.start[k.key]) : [];
   const spoken = part ? `${part.name}. ${part.say}` : `${play.plain}. A model in ${scene.spots.length} parts.`;
+  const source = <>Source: <a href={`${play.url ?? `https://arxiv.org/abs/${play.arxiv}`}`}>{play.title}</a>, {play.authors}, {play.year}. <span>Explained by us, and not yet checked by a reviewer.</span> <span>Every quote and number here was matched to the paper&apos;s own PDF by a program.</span> <a href={report(`/play/${play.slug}`)}>Report a problem</a></>;
+  // What stands behind the page, counted from the page itself. Each label is the same on every paper, so it can be translated; the numbers sit apart.
+  const Checked = <details className="checked"><summary>How this page was checked</summary>
+        <dl>
+          <div><dt>Quotes matched to the paper&apos;s PDF</dt><dd>{play.parts.filter((p) => p.quote).length + (play.story?.length ?? 0)}</dd></div>
+          <div><dt>Results matched to their source PDF</dt><dd>{play.results.length}</dd></div>
+          <div><dt>Last checked by the program</dt><dd><time dateTime={checked.on}>{day(checked.on)}</time></dd></div>
+          <div><dt>Explanations</dt><dd>Written by us</dd></div>
+          <div><dt>Read by an outside reviewer</dt><dd>Not yet</dd></div>
+        </dl>
+        <a href="/about#checked">What the check covers, and what it does not</a>
+      </details>;
   const Tabs = <div className="modes" role="group" aria-label="What to do"><button aria-pressed={mode === "walk"} onClick={() => visit(at || trip[0])}>Look inside</button><button aria-pressed={mode === "change"} onClick={() => { setMode("change"); setAt(""); }}>Change it</button>{play.arxiv && <button aria-pressed={mode === "ask"} onClick={() => { if (mode !== "ask") setAt(""); setMode("ask"); }}>Ask it</button>}<button aria-pressed={mode === "back"} onClick={() => { setMode("back"); setAt(""); }}>Explain it</button></div>;
   const Explain = <Back paper={play.slug} title={play.title} steps={trip.map((id) => { const p = whole(play, id); return { id, name: p.name ?? id, say: p.say ?? "" }; })} onVisit={visit} />;
   return (
@@ -222,24 +238,21 @@ export default function PaperPlay({ play, more }: { play: Play; /** Everything e
       <header className="bar"><a className="wordmark" href="/">Paper Playground</a><nav aria-label="Main"><button className="share" onClick={() => { const on = save(play.slug); setKeep(on); if (on) count("paper_saved", { paper: play.slug }); }}>{keep ? "Saved" : "Save"}</button><button className="share" onClick={share} aria-live="polite">{copied || "Share"}</button><a className="button" href="/papers">All papers</a></nav></header>
       <section className="walk-card play-card" data-mode={mode} ref={card}>
         {mode === "start" && <>
-          <h1>{play.plain}</h1><p>{play.hook}</p>
+          <h1>{play.plain}</h1>{play.story ? <dl className="in-short">{play.story.map((s, i) => <div key={STORY[i]}><dt>{STORY[i]}</dt><dd>{s.say}</dd></div>)}</dl> : <p>{play.hook}</p>}
           {device?.gl === false && <p className="tag">This browser can&apos;t show 3D, so you see a picture of the model. You can still read and change everything.</p>}
+          {play.story ? <>
+            <div className="go"><button className="button" onClick={() => visit(trip[0])}>Show me how it works</button>{play.arxiv && <button className="link" onClick={() => setMode("ask")}>Ask it a question</button>}</div>
+            <p className="tag">{source}</p>
+            <details className="says"><summary>The paper&apos;s own words</summary>{play.story.map((s) => <blockquote key={s.quote}>{s.quote}<cite>Page {s.page}</cite></blockquote>)}</details>
+            <details className="says"><summary>More on this paper</summary><div className="go"><button className="link" onClick={() => setMode("change")}>Change it</button>{play.use && <a href={play.use}>Use a real one</a>}</div>{Checked}{deeper}</details>
+          </> : <>
           {/* What a visitor leaves with, said before they start: the walk ends by explaining the paper back. */}
           <p className="tag">At the end, explain it back in your own words and see which steps you covered.</p>
           <div className="go"><button className="button" onClick={() => visit(trip[0])}>Walk through it</button>{play.use ? <a href={play.use}>Use a real one</a> : <button className="link" onClick={() => setMode("change")}>Change it</button>}{play.arxiv && <button className="link" onClick={() => setMode("ask")}>Ask it a question</button>}</div>
-          <p className="tag">You can also tap any part. From <a href={`${play.url ?? `https://arxiv.org/abs/${play.arxiv}`}`}>{play.title}</a>, {play.authors}, {play.year}. <span>Explained by us, and not yet checked by a reviewer.</span> <span>Every quote and number here was matched to the paper&apos;s own PDF by a program.</span> <a href={report(`/play/${play.slug}`)}>Report a problem</a></p>
-          {/* What stands behind the page, counted from the page itself. Each label is the same on every paper, so it can be translated; the numbers sit apart. */}
-          <details className="checked"><summary>How this page was checked</summary>
-            <dl>
-              <div><dt>Quotes matched to the paper&apos;s PDF</dt><dd>{play.parts.filter((p) => p.quote).length}</dd></div>
-              <div><dt>Results matched to their source PDF</dt><dd>{play.results.length}</dd></div>
-              <div><dt>Last checked by the program</dt><dd><time dateTime={checked.on}>{day(checked.on)}</time></dd></div>
-              <div><dt>Explanations</dt><dd>Written by us</dd></div>
-              <div><dt>Read by an outside reviewer</dt><dd>Not yet</dd></div>
-            </dl>
-            <a href="/about#checked">What the check covers, and what it does not</a>
-          </details>
+          <p className="tag">You can also tap any part. {source}</p>
+          {Checked}
           {deeper}
+          </>}
         </>}
         {mode === "walk" && part && <>
           {Tabs}

@@ -49,7 +49,7 @@ The pages a visitor sees. **Built.**
 |---|---|---|
 | Pages | `app/` | Next.js App Router. Home, the globe at `/papers`, playgrounds at `/play/<paper>`, studies, deeper pages, learning paths, a glossary |
 | Your own paper | `app/your-paper`, `lib/read-paper.ts` | Reads an uploaded PDF in the browser and builds a study sheet |
-| Playground | `components/PaperPlay.tsx`, `lib/play.ts` | A 3D walk through a model, then a panel where you change a setting and see the paper's measured result |
+| Playground | `components/PaperPlay.tsx`, `lib/play.ts` | A 3D walk through a model, then a panel where you change a setting and see the paper's measured result A paper with a `story` in its `play.json` opens with three short pieces, the problem, the idea and what happened, each with a quote the checker matches to the PDF. Its model carries no names until the walk starts |
 | Paper files | `papers/<paper>/play.json` | Each paper's stops, settings and results. Every number carries its table, a quote and a page |
 | 3D drawing | `components/Field.tsx`, `components/Walk.tsx`, `lib/scene.ts` | three.js through React Three Fiber, with a flat fallback where 3D is not available |
 | Globe data | `data/map.json`, `scripts/map-papers.py` | 756 papers and the citation links between them |
