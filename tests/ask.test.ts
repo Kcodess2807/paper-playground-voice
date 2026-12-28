@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { near, put, step } from "../lib/hear";
 import { TONGUES, said, spoken, worded } from "../lib/tongue";
 import { LANGUAGES } from "../lib/sarvam";
-import { chosen, fit, hinglish, typedIn, lines, mended, prompt, sayRequest, written, own } from "../lib/ask";
+import { chosen, fit, hinglish, typedIn, lines, mended, prompt, sayRequest, written, native } from "../lib/ask";
 import { can, command, picked } from "../lib/go";
 import { PATHS } from "../lib/path";
 import { measured, stops } from "../lib/play";
@@ -367,6 +367,6 @@ test("the plainest commands never reach the model, so it cannot send next step b
 
 test("a sentence left in English is dropped from a Hindi reply, and nothing else is", () => {
   const hindi = "decoder में masking की जाती है जिससे वो आगे के positions को attend नहीं कर पाता।";
-  expect(own(`${hindi} This allows the predictions for position i to depend only on the known outputs.`)).toBe(hindi);
-  for (const kept of [`${hindi} BLEU 41.8.`, "Base model को 3.5 days में train किया गया। Error 3.57 percent था।", "The whole reply came back in English this time."]) expect(own(kept)).toBe(kept);
+  expect(native(`${hindi} This allows the predictions for position i to depend only on the known outputs.`)).toBe(hindi);
+  for (const kept of [`${hindi} BLEU 41.8.`, "Base model को 3.5 days में train किया गया। Error 3.57 percent था।", "The whole reply came back in English this time.", "Scaled dot-product attention with 8 heads vs. additive attention में फ़र्क speed का है।", "इस paper का नाम यह है। Attention Is All You Need."]) expect(native(kept)).toBe(kept);
 });

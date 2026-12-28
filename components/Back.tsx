@@ -71,7 +71,7 @@ export function Back({ paper, title, steps, onVisit, own }: { paper: string; /**
       <p role="status">{talk.listening ? "Listening. Let go to send." : busy ? (own ? "Checking what you said against each point…" : "Checking what you said against each step…") : problem}</p>
       {(busy || got) && <Models of={[
         voiced && ["Dictate", "hears your explanation", took.heard === undefined ? "now" : "done", took.heard],
-        (early?.language ?? got?.language ?? "en-IN") !== "en-IN" && ["Sarvam Translate", "puts it into English for marking", took.marked !== undefined ? "done" : voiced && took.heard === undefined ? "next" : "now"],
+        (early?.language ?? got?.language ?? "en-IN") !== "en-IN" && ["Sarvam Translate", "puts it into English for marking", took.marked !== undefined || soon ? "done" : voiced && took.heard === undefined ? "next" : "now"],
         ["Sarvam Prism", own ? "checks it against each point" : "checks it against each step", took.marked !== undefined || soon ? "done" : voiced && took.heard === undefined ? "next" : "now"],
         ["Sarvam 105B", "looks again where Prism is unsure", took.marked !== undefined ? "done" : voiced && took.heard === undefined ? "next" : "now", took.marked],
         ["Bulbul", "reads the result aloud", took.spoke !== undefined ? "done" : took.marked !== undefined ? "now" : "next", took.spoke],
