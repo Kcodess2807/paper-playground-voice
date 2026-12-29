@@ -110,6 +110,8 @@ const PROOF: { model: string; does: string; took: string; hindi?: string; paper?
 ];
 
 /** Everything the site does, in one screen. The first screen shows four papers and never said what else is here. */
+/** A phone held upright. The same words open the phone rules at the end of globals.css. */
+const PHONE = "(max-width: 760px) and (max-aspect-ratio: 105/100)";
 const CAN = [
   ["Walk inside a model", "Follow one input through the network in 3D, a step at a time.", "/inside/diffusion"],
   ["Change a part", "Switch a part off and the paper's own result moves. What was never measured says so.", "#transformer"],
@@ -316,6 +318,7 @@ export default function Story({ children }: { children: ReactNode }) {
     spin = useRef(0),
     until = useRef(1);
   const [dots, setDots] = useState(32400);
+  const field = useRef<HTMLDivElement>(null!);
 
   const setStep = useCallback((t: number) => {
     stepNow.current = t;
@@ -338,7 +341,9 @@ export default function Story({ children }: { children: ReactNode }) {
     setReady(true);
     // Sections are stacked: each one holds still while the next arrives behind it, and takes over at the top of the window.
     // A phone held sideways has no room for that, so there they simply follow each other and change halfway.
+    // On a phone held upright they follow each other too, and the figure scrolls with its own section (see the effect below).
     const flowing = matchMedia("(min-aspect-ratio: 105/100) and (max-height: 560px)"),
+      phone = matchMedia(PHONE),
       all = [...document.querySelectorAll<HTMLElement>("[data-section]")];
     let watch: IntersectionObserver;
     const follow = () => {
@@ -350,12 +355,13 @@ export default function Story({ children }: { children: ReactNode }) {
           const last = all.findLast((el) => here.has(el));
           if (last) setSection(last.dataset.section as Section);
         },
-        { rootMargin: flowing.matches ? "-50% 0px -50% 0px" : "0px 0px -99% 0px" },
+        { rootMargin: flowing.matches ? "-50% 0px -50% 0px" : phone.matches ? "-75% 0px -25% 0px" : "0px 0px -99% 0px" },
       );
       all.forEach((el) => watch.observe(el));
     };
     follow();
     flowing.addEventListener("change", follow);
+    phone.addEventListener("change", follow);
     // Content taller than the window scrolls to its end before it holds still, and then holds for less. The section carries the height for both rules.
     const tall = new ResizeObserver((entries) =>
       entries.forEach(({ target }) =>
@@ -367,8 +373,28 @@ export default function Story({ children }: { children: ReactNode }) {
       watch.disconnect();
       tall.disconnect();
       flowing.removeEventListener("change", follow);
+      phone.removeEventListener("change", follow);
     };
   }, [setStep]);
+
+  // On a phone the figure stood still while the words scrolled over it. There it is laid at the top of the section it belongs to, and moves with it.
+  useEffect(() => {
+    const phone = matchMedia(PHONE),
+      pin = document.querySelector(`#${section} .pin`);
+    if (!pin) return;
+    const put = () => {
+      field.current.style.top = phone.matches ? `${pin.getBoundingClientRect().top + scrollY}px` : "";
+    };
+    put();
+    // Another language, or an answered question, changes the height of everything above.
+    const tall = new ResizeObserver(put);
+    tall.observe(document.getElementById("main")!);
+    phone.addEventListener("change", put);
+    return () => {
+      tall.disconnect();
+      phone.removeEventListener("change", put);
+    };
+  }, [section]);
 
   // The opening reel, and each chapter stepping through its own settings.
   useEffect(() => {
@@ -811,7 +837,7 @@ export default function Story({ children }: { children: ReactNode }) {
 
   return (
     <div className="page" data-ready={ready}>
-      <div className="field" aria-hidden="true">
+      <div className="field" aria-hidden="true" ref={field}>
         {!drawn && section === "top" && (
           <picture>
             <source media="(prefers-reduced-motion: reduce) and (max-aspect-ratio: 105/100)" srcSet="/story/first-photo-tall.webp" />
