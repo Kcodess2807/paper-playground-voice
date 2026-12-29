@@ -17,6 +17,8 @@
 * { box-sizing: border-box; margin: 0; }
 /* Nothing that is focused or linked to may stop under the bar. */
 html { scroll-padding: 5rem 0 1rem; scroll-behavior: smooth; background: var(--beige); }
+/* A tap flashes grey, not the blue some phones use. */
+html { -webkit-tap-highlight-color: rgb(111 107 100 / 0.28); }
 body { font: 400 1.0625rem/1.5 var(--sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 h1, h2 { font-family: var(--serif); font-weight: 400; text-wrap: balance; }
 h1 { font-size: clamp(2.9rem, 6.2vw, 6.8rem); line-height: 0.93; letter-spacing: -0.045em; }
