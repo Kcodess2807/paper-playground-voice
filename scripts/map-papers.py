@@ -201,6 +201,7 @@ bengio-2003|1|words|First neural language model|Guesses the next word with a net
 2405.04517|1|recurrent|xLSTM|Updates the classic memory network of the 1990s to compete with today's language models.
 2502.09992|1||LLaDA|Writes by filling in hidden words step by step, the way image makers clean up noise.
 2510.04871|1||Tiny Recursive Model|A tiny network that solves hard puzzles by improving its own answer again and again.
+2510.25741|1|transformer|Looped transformer|Sends each word through the same layers several times, so a small model thinks longer.
 lenet-5|0|convolutional|LeNet-5|Reads handwritten digits by sliding small windows over the picture.
 2003.08934|0|network|NeRF|Learns a 3D scene from a set of photos, then shows it from any new angle.
 2005.12872|0|transformer|DETR|Finds every object in a photo in one go, using a transformer.

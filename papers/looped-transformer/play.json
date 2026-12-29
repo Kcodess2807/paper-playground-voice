@@ -1,0 +1,314 @@
+{
+ "slug": "looped-transformer",
+ "title": "Scaling Latent Reasoning via Looped Language Models",
+ "authors": "Rui-Jie Zhu and 32 others",
+ "year": 2025,
+ "arxiv": "2510.25741",
+ "plain": "Thinking again with the same layers",
+ "hook": "Instead of stacking on more layers, this model sends its work through the same ones again. After four rounds, a small model keeps up with some almost three times its size.",
+ "story": [
+  {
+   "say": "Better language models are usually bigger ones, and those are slow and costly to run.",
+   "quote": "deploying models with hundreds of billions of parameters requires extensive infrastructure, increasing latency and cost while limiting accessibility",
+   "page": 2
+  },
+  {
+   "say": "Send the work through the same layers several times, so it can think longer without growing.",
+   "quote": "a group of weight-tied layers are iteratively reused during the forward pass",
+   "page": 2
+  },
+  {
+   "say": "With 1.4 billion numbers, it matched ordinary models of 4 billion on most of the tests.",
+   "quote": "1.4B and 2.6B parameter LoopLMs match 4B and 8B standard transformers on most benchmarks",
+   "page": 2
+  }
+ ],
+ "parts": [
+  {
+   "id": "in",
+   "name": "A sentence goes in",
+   "say": "A piece of text with the next word missing. Each word becomes a list of 2,048 numbers for the layers to work on.",
+   "term": "Token embedding",
+   "looks": "words",
+   "shows": "next",
+   "quote": "Ouro 1.4B 1.4B 24 2048 MHA SwiGLU RoPE 49,152",
+   "page": 9
+  },
+  {
+   "id": "stack",
+   "name": "Round the same layers",
+   "say": "Each thin sheet is one layer, where every word looks back at earlier ones. Every round uses these same layers, so nothing more is stored. We draw each round apart, as the paper does.",
+   "term": "Looped Transformer, weight-tied layers",
+   "looks": "heads",
+   "shows": "next",
+   "count": {
+    "by": "size",
+    "is": {
+     "1": 24,
+     "2": 48
+    }
+   },
+   "note": "the same layers in every round",
+   "in": "loop",
+   "quote": "the model applies a stack of N layers repeatedly for Tmax recurrent steps",
+   "page": 4
+  },
+  {
+   "id": "gate",
+   "name": "Stop, or go round again?",
+   "say": "After each round a small gate gives the chance that this is enough. That lets easy words stop early and hard ones go on. The scores here fix the number of rounds instead.",
+   "term": "Exit gate",
+   "looks": "slab",
+   "side": 6,
+   "deep": 16,
+   "beside": true,
+   "dark": true,
+   "note": "the chance of stopping here",
+   "in": "loop",
+   "quote": "we add an exit gate that runs in parallel with the LM head at each step",
+   "page": 5
+  },
+  {
+   "id": "out",
+   "name": "Guess the next word",
+   "say": "Every word it knows gets a chance. The model can be asked for its guess after any round, which is how the paper scored it at each one.",
+   "term": "Language modeling head",
+   "looks": "bars",
+   "quote": "model produces a language modeling head output",
+   "page": 5
+  }
+ ],
+ "repeats": {
+  "loop": [
+   1,
+   "loops"
+  ]
+ },
+ "knobs": [
+  {
+   "key": "loops",
+   "name": "Rounds",
+   "hint": "times through the same layers",
+   "options": [
+    [
+     1,
+     "1"
+    ],
+    [
+     2,
+     "2"
+    ],
+    [
+     3,
+     "3"
+    ],
+    [
+     4,
+     "4"
+    ],
+    [
+     6,
+     "6"
+    ],
+    [
+     8,
+     "8"
+    ]
+   ],
+   "why": {
+    "say": "Each round works further on what the last one made. The model was trained with at most four rounds. These scores peak there, then slip.",
+    "quote": "the model was trained with a maximum of 4 steps. Performance peaks at the trained depth (T = 4) and then degrades.",
+    "page": 15
+   }
+  },
+  {
+   "key": "size",
+   "name": "Size",
+   "hint": "numbers it learned",
+   "options": [
+    [
+     1,
+     "1.4B"
+    ],
+    [
+     2,
+     "2.6B"
+    ]
+   ],
+   "why": {
+    "say": "The bigger model has 48 layers to go round, not 24. The paper reports its higher scores without giving a cause.",
+    "quote": "Both models share the same vocabulary and core component types, differing in parameter count and layer depth.",
+    "page": 9
+   }
+  }
+ ],
+ "start": {
+  "loops": 4,
+  "size": 1
+ },
+ "measures": [
+  {
+   "key": "mmlu",
+   "name": "Exam questions right",
+   "unit": "in 100",
+   "better": "higher"
+  },
+  {
+   "key": "arc",
+   "name": "Science questions right",
+   "unit": "in 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "mmlu": 67.45,
+    "arc": 60.92
+   },
+   "where": "Table 10",
+   "quote": "4 60.92 83.96 75.43 74.29 67.45 72.30",
+   "page": 15
+  },
+  {
+   "pick": {
+    "loops": 1
+   },
+   "values": {
+    "mmlu": 41.21,
+    "arc": 37.63
+   },
+   "where": "Table 10",
+   "quote": "1 37.63 63.85 44.64 55.24 41.21 56.99",
+   "page": 15
+  },
+  {
+   "pick": {
+    "loops": 2
+   },
+   "values": {
+    "mmlu": 60.43,
+    "arc": 54.86
+   },
+   "where": "Table 10",
+   "quote": "2 54.86 80.30 67.98 71.15 60.43 66.69",
+   "page": 15
+  },
+  {
+   "pick": {
+    "loops": 3
+   },
+   "values": {
+    "mmlu": 66.71,
+    "arc": 59.47
+   },
+   "where": "Table 10",
+   "quote": "3 59.47 83.33 74.37 74.07 66.71 71.35",
+   "page": 15
+  },
+  {
+   "pick": {
+    "loops": 6
+   },
+   "values": {
+    "mmlu": 65.77,
+    "arc": 59.73
+   },
+   "where": "Table 10",
+   "quote": "6 59.73 82.58 74.94 72.77 65.77 71.03",
+   "page": 15
+  },
+  {
+   "pick": {
+    "loops": 8
+   },
+   "values": {
+    "mmlu": 64.49,
+    "arc": 58.19
+   },
+   "where": "Table 10",
+   "quote": "8 58.19 82.07 73.55 71.60 64.49 69.30",
+   "page": 15
+  },
+  {
+   "pick": {
+    "loops": 1,
+    "size": 2
+   },
+   "values": {
+    "mmlu": 51.55,
+    "arc": 47.95
+   },
+   "where": "Table 11",
+   "quote": "1 47.95 72.39 57.58 68.94 51.55 61.48",
+   "page": 15
+  },
+  {
+   "pick": {
+    "loops": 2,
+    "size": 2
+   },
+   "values": {
+    "mmlu": 67.63,
+    "arc": 62.37
+   },
+   "where": "Table 11",
+   "quote": "2 62.37 85.23 76.90 77.61 67.63 70.48",
+   "page": 15
+  },
+  {
+   "pick": {
+    "loops": 3,
+    "size": 2
+   },
+   "values": {
+    "mmlu": 73.57,
+    "arc": 65.36
+   },
+   "where": "Table 11",
+   "quote": "3 65.36 87.33 79.77 79.12 73.57 74.35",
+   "page": 15
+  },
+  {
+   "pick": {
+    "size": 2
+   },
+   "values": {
+    "mmlu": 74.6,
+    "arc": 66.38
+   },
+   "where": "Table 11",
+   "quote": "4 66.38 86.95 81.65 79.56 74.60 75.53",
+   "page": 15
+  },
+  {
+   "pick": {
+    "loops": 6,
+    "size": 2
+   },
+   "values": {
+    "mmlu": 73.79,
+    "arc": 65.02
+   },
+   "where": "Table 11",
+   "quote": "6 65.02 86.74 81.08 79.63 73.79 75.37",
+   "page": 15
+  },
+  {
+   "pick": {
+    "loops": 8,
+    "size": 2
+   },
+   "values": {
+    "mmlu": 72.24,
+    "arc": 64.76
+   },
+   "where": "Table 11",
+   "quote": "8 64.76 86.49 81.08 79.50 72.24 74.59",
+   "page": 15
+  }
+ ],
+ "side": -0.72,
+ "tilt": 0.42
+}

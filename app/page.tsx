@@ -9,7 +9,7 @@ const PAST = [
   [
     "globe",
     "Then a map of papers",
-    "It began with 71 papers, linked where one builds on another. That first globe was hard to read, so we drew it again. It holds 756 now.",
+    "It began with 71 papers, linked where one builds on another. That first globe was hard to read, so we drew it again. It holds 757 now.",
   ],
   ["real", "Now, a real one to break", "Type a sentence, switch parts off, and watch the translation change. It runs on your own device."],
 ];

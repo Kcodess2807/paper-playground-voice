@@ -58,6 +58,7 @@ import classifierFreeGuidance from "../papers/classifier-free-guidance/play.json
 import googlenet from "../papers/googlenet/play.json";
 import batchnorm from "../papers/batchnorm/play.json";
 import latentDiffusion from "../papers/latent-diffusion/play.json";
+import loopedTransformer from "../papers/looped-transformer/play.json";
 import { PlaySchema } from "./play";
 
 /** Every paper with a playground of its own, oldest first. */
@@ -118,6 +119,7 @@ export const PLAYS = [
   googlenet,
   batchnorm,
   latentDiffusion,
+  loopedTransformer,
   indicwav2vec,
   indicbert,
   indictrans2,
