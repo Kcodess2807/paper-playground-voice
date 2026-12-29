@@ -59,6 +59,7 @@ import googlenet from "../papers/googlenet/play.json";
 import batchnorm from "../papers/batchnorm/play.json";
 import latentDiffusion from "../papers/latent-diffusion/play.json";
 import darwinGodelMachine from "../papers/darwin-godel-machine/play.json";
+import deepseekR1 from "../papers/deepseek-r1/play.json";
 import loopedTransformer from "../papers/looped-transformer/play.json";
 import { PlaySchema } from "./play";
 
@@ -122,6 +123,7 @@ export const PLAYS = [
   latentDiffusion,
   loopedTransformer,
   darwinGodelMachine,
+  deepseekR1,
   indicwav2vec,
   indicbert,
   indictrans2,

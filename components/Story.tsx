@@ -128,6 +128,12 @@ const CAN = [
   ["Bring your own paper", "Search for any paper or upload a PDF, then ask it and explain it back the same way.", "/your-paper"],
   ["See how papers connect", "758 papers on a globe, with short paths to follow through them.", "/papers"],
 ];
+/** Three papers from 2025: the plain title, the name it goes by, and its walk. */
+const NEW = [
+  ["An AI that learns to reason by trying", "DeepSeek-R1, 2025", "/play/deepseek-r1"],
+  ["An AI that rewrites its own code", "Darwin Gödel Machine, 2025", "/play/darwin-godel-machine"],
+  ["Thinking again with the same layers", "Looped transformer, 2025", "/play/looped-transformer"],
+];
 const DOORS = [
   { name: "How AI recognises a photo", paper: "Deep Residual Learning, 2015", walk: "/inside/residual-network", figure: "resnet/34/on" },
   {
@@ -981,6 +987,17 @@ export default function Story({ children }: { children: ReactNode }) {
                 <a href={href}>
                   <b>{name}</b>
                   <span>{text}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <h2>New in AI</h2>
+          <ul className="new">
+            {NEW.map(([name, paper, href]) => (
+              <li key={href}>
+                <a href={href}>
+                  <b>{name}</b>
+                  <span>{paper}</span>
                 </a>
               </li>
             ))}
