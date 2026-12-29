@@ -58,6 +58,7 @@ import classifierFreeGuidance from "../papers/classifier-free-guidance/play.json
 import googlenet from "../papers/googlenet/play.json";
 import batchnorm from "../papers/batchnorm/play.json";
 import latentDiffusion from "../papers/latent-diffusion/play.json";
+import darwinGodelMachine from "../papers/darwin-godel-machine/play.json";
 import loopedTransformer from "../papers/looped-transformer/play.json";
 import { PlaySchema } from "./play";
 
@@ -120,6 +121,7 @@ export const PLAYS = [
   batchnorm,
   latentDiffusion,
   loopedTransformer,
+  darwinGodelMachine,
   indicwav2vec,
   indicbert,
   indictrans2,

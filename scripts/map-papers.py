@@ -569,6 +569,7 @@ bm25|13||BM25|Explains the maths behind a classic way to rank documents by how w
 2407.16741|13|agent|OpenHands|An open platform where agents write code, run commands and browse the web in a sealed-off space.
 2504.19413|13|agent|Mem0|A memory layer that pulls key facts from conversations and stores them for later sessions.
 2506.13131|13|agent|AlphaEvolve|A coding agent that improves programs through repeated rounds of model-written changes and automatic checks.
+2505.22954|13|agent|Darwin Gödel Machine|A coding agent rewrites its own code, tests each new version and keeps the ones that work.
 lstm|6|recurrent|LSTM|A memory cell with gates lets a network remember things across long stretches.
 bleu|1||BLEU|Scores a machine translation by how many word groups it shares with human translations.
 1606.05250|1||SQuAD|Over 100,000 questions about Wikipedia articles, each answered by a piece of the article's text.

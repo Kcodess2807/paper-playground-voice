@@ -15,8 +15,8 @@
 <p align="center">
   <img alt="8 Sarvam products" src="https://img.shields.io/badge/Sarvam_products-8-1B1A18?style=flat-square">
   <img alt="10 Indian languages" src="https://img.shields.io/badge/Indian_languages-10-1B1A18?style=flat-square">
-  <img alt="61 papers to walk through" src="https://img.shields.io/badge/papers_to_walk_through-61-1B1A18?style=flat-square">
-  <img alt="757 papers on the map" src="https://img.shields.io/badge/papers_on_the_map-757-1B1A18?style=flat-square">
+  <img alt="62 papers to walk through" src="https://img.shields.io/badge/papers_to_walk_through-62-1B1A18?style=flat-square">
+  <img alt="758 papers on the map" src="https://img.shields.io/badge/papers_on_the_map-758-1B1A18?style=flat-square">
   <img alt="190 tests" src="https://img.shields.io/badge/tests-190-1B1A18?style=flat-square">
   <br>
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-6B655B?style=flat-square&logo=nextdotjs&logoColor=white">
@@ -59,7 +59,7 @@ Nothing to install. Open [pgpaper.arushk.tech](https://pgpaper.arushk.tech) on a
 | 5 | "Next step", or "अगला स्टेप" | The 3D model moves on, and the step is read aloud |
 | 6 | "Switch to Tamil" | The menus and buttons change |
 
-Then see if you understood it: [pgpaper.arushk.tech/explain](https://pgpaper.arushk.tech/explain) opens straight at explaining the Transformer back in your own words. `/explain/resnet` does the same for ResNet, and so on for all 61 papers.
+Then see if you understood it: [pgpaper.arushk.tech/explain](https://pgpaper.arushk.tech/explain) opens straight at explaining the Transformer back in your own words. `/explain/resnet` does the same for ResNet, and so on for all 62 papers.
 
 Would you rather listen first? The front page plays a real question asked in Hindi and the paper's answer, with the time each Sarvam model took.
 
@@ -92,7 +92,7 @@ From "I want to understand this" to "I can explain it", and the Sarvam model beh
     <td width="50%" valign="top"><img src="docs/shot-story-hi.jpg" alt="The same page in Hindi: the title, the problem, the idea and what happened are all in Hindi."></td>
   </tr>
   <tr>
-    <td colspan="2"><b>Start with the story.</b> All 61 papers open with a plain title and three short parts: the problem, the idea and what happened. You can read them in English and ten Indian languages, and the paper's own sentence for each part is one tap away. A tester told us the site made papers look more complicated than they are, so we built this.</td>
+    <td colspan="2"><b>Start with the story.</b> All 62 papers open with a plain title and three short parts: the problem, the idea and what happened. You can read them in English and ten Indian languages, and the paper's own sentence for each part is one tap away. A tester told us the site made papers look more complicated than they are, so we built this.</td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="docs/screen-ask.jpg" alt="A question typed in Hindi beside the 3D Transformer. Below it, two sentences quoted from page 3 of the paper, one also in Hindi, and a short answer in Hindi."><br><b>Ask it, in your language.</b> You get the authors' own sentences first, with the page, then a short spoken answer. The model turns to the part the answer is about.</td>
@@ -153,7 +153,7 @@ Before the site relies on a part, we try it on a small set of examples. We wrote
 
 | What was tried | Result | The trial |
 |---|---|---|
-| Every quote and number against the paper's own PDF | **61 of 61** papers pass | A program, last run on 29 December 2026. Each paper's page says how it was checked |
+| Every quote and number against the paper's own PDF | **62 of 62** papers pass | A program, last run on 29 December 2026. Each paper's page says how it was checked |
 | Marking an explanation: Sarvam Prism first, Sarvam 105B for the unsure steps | **108 and 111 of 112** marks right. Sarvam 105B alone: 102 and 96 | 14 explanations of one paper, marked by hand first, run twice, on 26 December 2026 |
 | Sharing a long walk between two Sarvam 105B calls, so it does not run out of room to think | **237 of 240** marks right. On one hard Hindi explanation 6 of 6 calls answered, was 1 of 6 | 15 explanations, 3 of them in Hindi, marked twice on 28 December 2026. [What went wrong before](SARVAM.md#asking-sarvam-105b-twice-tried-on-28-december-2026) |
 | Explaining back a paper we never saw, marked against the paper's own sentences | **42 of 43** marks as a fair marker would give; the one miss was generous | 9 explanations of 3 papers, one in Hindi, one about the wrong paper. A small trial |
@@ -174,7 +174,7 @@ We looked for other sites that do these things and found none. If you know one, 
 
 | | What we found elsewhere | Here |
 |---|---|---|
-| The model | A diagram, or a chat about the PDF | A 3D model you walk through, for 61 papers |
+| The model | A diagram, or a chat about the PDF | A 3D model you walk through, for 62 papers |
 | Changing a part | Not possible, or a toy model's output | The paper's own measured number for that design, with its table and page |
 | Answers | Written by a model, hard to check | The authors' sentences first, with the page; the model only picks which sentences |
 | Voice | Reads text aloud | Drives the site: opens papers, moves through a walk, changes the model, switches language |
@@ -192,7 +192,7 @@ Sarvam 105B never writes an address, a setting or a quote. For a command it is s
 | Seeing how far you are | An account, or nothing | A progress page kept in your own browser: papers walked, steps explained back, paths and study days. No sign-up, and nothing is sent to us |
 | Keeping the resolution | A streak, or a reminder that needs an account | Pick a path and one, two or three papers a week. Every paper gets a date, and the dates go into your own calendar as a file |
 | Remembering it | Cards you have to write yourself | A paper you explained back comes up again after 1 day, then 3, 7, 14 and 30, to say out loud once more |
-| Running the real thing | A search for the code, and a guess at which copy is the authors' | 35 of the 61 papers link to their authors' own code. It is the link the paper itself prints, with the page it is on, and a check opens each one |
+| Running the real thing | A search for the code, and a guess at which copy is the authors' | 36 of the 62 papers link to their authors' own code. It is the link the paper itself prints, with the page it is on, and a check opens each one |
 
 </details>
 

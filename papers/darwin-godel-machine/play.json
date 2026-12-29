@@ -1,0 +1,298 @@
+{
+ "slug": "darwin-godel-machine",
+ "title": "Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents",
+ "authors": "Jenny Zhang, Shengran Hu, Cong Lu, Robert Lange and Jeff Clune",
+ "year": 2025,
+ "arxiv": "2505.22954",
+ "plain": "An AI that rewrites its own code",
+ "hook": "A coding AI is told to improve its own code, then tested to see if the change helped. After 80 rounds it fixed 50 of 100 real software problems, up from 20.",
+ "story": [
+  {
+   "say": "People design today's AI systems, and those systems cannot keep improving themselves.",
+   "quote": "constrained by human-designed, fixed architectures and cannot autonomously and continuously improve themselves",
+   "page": 1
+  },
+  {
+   "say": "Let a coding AI rewrite its own code, test each new version, and keep the old ones to build on.",
+   "quote": "iteratively modifies its own code (thereby also improving its ability to modify its own codebase) and empirically validates each change using coding benchmarks",
+   "page": 1
+  },
+  {
+   "say": "After 80 rounds it fixed 50 of 100 real software problems. The first version fixed 20.",
+   "quote": "performance increases from 20.0% to 50.0% on SWE-bench",
+   "page": 6
+  }
+ ],
+ "parts": [
+  {
+   "id": "first",
+   "name": "The first version",
+   "say": "A small coding helper around a language model, with two tools: one runs commands, one edits files. It fixed 20 of 100 real problems. The language model itself never changes.",
+   "term": "Base agent",
+   "looks": "slab",
+   "side": 8,
+   "deep": 16,
+   "note": "two tools",
+   "quote": "a Bash tool for executing bash commands, and an edit tool for viewing and editing directories and entire files",
+   "page": 5
+  },
+  {
+   "id": "shelf",
+   "name": "Pick a version to build on",
+   "say": "Every version that still works is kept, and any of them can be picked next. Better ones are picked more often, but a weak one can still lead somewhere. We draw 3 of the 80 rounds.",
+   "term": "Archive",
+   "looks": "heads",
+   "side": 32,
+   "count": 1,
+   "note": "the versions kept so far",
+   "quote": "All agents retain a non-zero selection probability",
+   "page": 4
+  },
+  {
+   "id": "edit",
+   "name": "Change its own code",
+   "say": "The version picked reads the record of its own tests, decides what to add next, and writes that into its own code. That makes a new version.",
+   "term": "Self-modification",
+   "looks": "slab",
+   "side": 16,
+   "deep": 128,
+   "dark": true,
+   "note": "a new version is written",
+   "quote": "The parent then implements the suggested feature into its own codebase, generating a new coding agent",
+   "page": 4
+  },
+  {
+   "id": "test",
+   "name": "Test the new version",
+   "say": "Nobody proves the change is good. The new version is given real coding tasks and scored. If it can no longer edit code, it is thrown away.",
+   "term": "Evaluate on benchmark",
+   "looks": "bars",
+   "note": "scored on coding tasks",
+   "quote": "Only agents that compile successfully and retain the ability to edit a given codebase are added to the DGM archive",
+   "page": 4
+  },
+  {
+   "id": "shelf2",
+   "like": "shelf",
+   "side": 32,
+   "count": {
+    "by": "from",
+    "is": {
+     "1": 2,
+     "2": 2,
+     "3": 1
+    }
+   }
+  },
+  {
+   "id": "edit2",
+   "like": "edit",
+   "side": 16,
+   "deep": 128
+  },
+  {
+   "id": "test2",
+   "like": "test"
+  },
+  {
+   "id": "shelf3",
+   "like": "shelf",
+   "side": 32,
+   "count": {
+    "by": "from",
+    "is": {
+     "1": 4,
+     "2": 4,
+     "3": 1
+    }
+   }
+  },
+  {
+   "id": "edit3",
+   "like": "edit",
+   "side": 16,
+   "deep": 128
+  },
+  {
+   "id": "test3",
+   "like": "test"
+  },
+  {
+   "id": "best",
+   "name": "The best version found",
+   "say": "It gave itself finer editing tools, made several tries at each problem, and had a second model pick the best try. It ran in a sealed-off space, and people watched the changes.",
+   "term": "Best discovered agent",
+   "looks": "slab",
+   "side": 64,
+   "deep": 512,
+   "dark": true,
+   "note": "after 80 rounds",
+   "quote": "making multiple attempts to solve a task and using another FM to evaluate and select the best solution",
+   "page": 8
+  },
+  {
+   "id": "helper",
+   "like": "first",
+   "side": 8,
+   "deep": 16,
+   "lane": 1,
+   "when": {
+    "who": [
+     2
+    ]
+   }
+  },
+  {
+   "id": "hand",
+   "name": "The first version does the work",
+   "say": "Here the first version makes every change, whichever version was picked. It never gets better at the job, so the new skills are not used to find the next ones.",
+   "term": "DGM w/o self-improve",
+   "looks": "bridge",
+   "quote": "the meta agent responsible for modifying the coding agents remains fixed as the base agent throughout the experiment",
+   "page": 6,
+   "joins": [
+    [
+     "helper",
+     "edit"
+    ],
+    [
+     "helper",
+     "edit2"
+    ],
+    [
+     "helper",
+     "edit3"
+    ]
+   ],
+   "when": {
+    "who": [
+     2
+    ]
+   }
+  }
+ ],
+ "knobs": [
+  {
+   "key": "from",
+   "name": "Builds on",
+   "hint": "which old version it may pick",
+   "options": [
+    [
+     1,
+     "Any version"
+    ],
+    [
+     2,
+     "The best"
+    ],
+    [
+     3,
+     "The newest"
+    ]
+   ],
+   "why": {
+    "say": "A weaker old version can still lead to a better one, so all of them stay in play. With only the newest kept, one bad change makes every later one harder.",
+    "quote": "only the most recent agent is retained, so a poorly performing self-modification makes subsequent improvements harder to achieve",
+    "page": 8
+   }
+  },
+  {
+   "key": "who",
+   "name": "Who makes the change",
+   "options": [
+    [
+     1,
+     "The version picked"
+    ],
+    [
+     2,
+     "Always the first"
+    ]
+   ],
+   "why": {
+    "say": "If the first version makes every change, nothing gets better at making changes. The gains come early, then fade.",
+    "quote": "improves the agents in early iterations, but its gains taper off quickly",
+    "page": 8
+   }
+  }
+ ],
+ "start": {
+  "from": 1,
+  "who": 1
+ },
+ "measures": [
+  {
+   "key": "swe",
+   "name": "Real problems fixed",
+   "unit": "in 100",
+   "better": "higher"
+  },
+  {
+   "key": "poly",
+   "name": "Exercises solved",
+   "unit": "in 100",
+   "better": "higher"
+  }
+ ],
+ "results": [
+  {
+   "pick": {},
+   "values": {
+    "swe": 50,
+    "poly": 38
+   },
+   "where": "Table 1",
+   "quote": "DGM 50.0% 38.0%",
+   "page": 25
+  },
+  {
+   "pick": {
+    "from": 2
+   },
+   "values": {
+    "swe": 39.7,
+    "poly": 30
+   },
+   "where": "Table 1",
+   "quote": "DGM Greedy 39.7% 30.0%",
+   "page": 25
+  },
+  {
+   "pick": {
+    "from": 3
+   },
+   "values": {
+    "swe": 23,
+    "poly": 14
+   },
+   "where": "Table 1",
+   "quote": "DGM w/o Open-ended exploration 23.0% 14.0%",
+   "page": 25
+  },
+  {
+   "pick": {
+    "who": 2
+   },
+   "values": {
+    "swe": 39,
+    "poly": 28
+   },
+   "where": "Table 1",
+   "quote": "DGM w/o Self-improve 39.0% 28.0%",
+   "page": 25
+  }
+ ],
+ "sure": {
+  "kind": "one",
+  "say": "The software problem scores come from one run. The authors repeated the exercises three times: 40.7 on average, give or take 2.3.",
+  "quote": "The DGM achieved a mean accuracy of 40.7% with a standard deviation of 2.3%",
+  "page": 26
+ },
+ "code": {
+  "url": "https://github.com/jennyzzt/dgm",
+  "quote": "All code is open-sourced at",
+  "page": 1
+ },
+ "side": -0.72,
+ "tilt": 0.42
+}

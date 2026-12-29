@@ -126,7 +126,7 @@ const CAN = [
     "/play/attention-is-all-you-need#again=true",
   ],
   ["Bring your own paper", "Search for any paper or upload a PDF, then ask it and explain it back the same way.", "/your-paper"],
-  ["See how papers connect", "757 papers on a globe, with short paths to follow through them.", "/papers"],
+  ["See how papers connect", "758 papers on a globe, with short paths to follow through them.", "/papers"],
 ];
 const DOORS = [
   { name: "How AI recognises a photo", paper: "Deep Residual Learning, 2015", walk: "/inside/residual-network", figure: "resnet/34/on" },
