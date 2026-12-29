@@ -389,6 +389,7 @@ export default function Story({ children }: { children: ReactNode }) {
       pin = document.querySelector(`#${section} .pin`);
     if (!pin) return;
     const put = () => {
+      if (!field.current) return; // the watcher can fire once more as the page is left
       field.current.style.top = phone.matches ? `${pin.getBoundingClientRect().top + scrollY}px` : "";
     };
     put();
