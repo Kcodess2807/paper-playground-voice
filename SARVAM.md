@@ -84,6 +84,7 @@ The formal style turned "attention" into the everyday word for paying attention 
 | `text` | The short answer and its page | |
 | `language_code` | One of eleven, such as `hi-IN`, `ta-IN` or `en-IN` | Matches the language Saaras detected |
 | `model` | `bulbul:v4-flash` | |
+| `speaker` | One for each language, such as `thenmozhi_ta_customer` (`VOICES` in `lib/sarvam.ts`) | Left out, one deep Hindi and English voice, `shubh_enhi_ads`, read all eleven languages. If Bulbul refuses a voice, we ask again without one |
 | `output_audio_bitrate` | `64k` | Speech sounds fine at this rate and the file is half the size |
 
 The reply is MP3, sent in pieces while it is being made. Our `/api/say` route passes the pieces on as they come, and the page feeds them to its audio player one by one ([`components/Sound.tsx`](components/Sound.tsx)), so the learner hears the first words about a fifth of a second after the sound is asked for. Giving the player only the address was slower: [see the trial](#a-faster-spoken-answer-measured-on-27-december-2026). The site uses this call. The whole-file call above is kept for scripts.

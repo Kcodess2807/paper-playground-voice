@@ -19,6 +19,21 @@ export const LANGUAGES = {
   "te-IN": "Telugu",
 } as const;
 export type Language = keyof typeof LANGUAGES;
+
+/** Who speaks each language. With no voice named, Bulbul reads all of them in one very deep Hindi and English advertising voice. */
+export const VOICES: Record<Language, string> = {
+  "en-IN": "aparna_en_edtech",
+  "hi-IN": "ritu_hi_customer_warm",
+  "bn-IN": "roopa_bn_conversational",
+  "gu-IN": "pooja_gu_conversational",
+  "kn-IN": "sahana_kn_customer",
+  "ml-IN": "anagha_ml_companion",
+  "mr-IN": "ishita_mr_conversational",
+  "od-IN": "rashmita_or_companion",
+  "pa-IN": "anand_pa_conversation",
+  "ta-IN": "thenmozhi_ta_customer",
+  "te-IN": "sravani_te_companion",
+};
 export type Message = { role: "system" | "user" | "assistant"; content: string };
 
 async function call(
@@ -193,9 +208,13 @@ export async function speak(text: string, language: Language, speaker?: string) 
  * for one sentence, and this one finished in 2 to 8.
  */
 export async function speakStream(text: string, language: Language) {
-  const res = await call(
-    "/text-to-speech/stream",
-    json({ text, language_code: language, model: "bulbul:v4-flash", output_audio_bitrate: "64k" }),
-  );
+  const say = (speaker?: string) =>
+    call("/text-to-speech/stream", json({ text, language_code: language, model: "bulbul:v4-flash", output_audio_bitrate: "64k", speaker }));
+  const res = await say(VOICES[language]).catch((e: Error) => {
+    // If Sarvam ever drops a voice, its default one speaks instead. A call that ran out of time or was turned away as busy is not made again.
+    if (!/answered (400|404|422|500)/.test(e.message)) throw e;
+    console.error("Bulbul refused a voice, so its default one spoke:", e.message);
+    return say();
+  });
   return res.body!;
 }
